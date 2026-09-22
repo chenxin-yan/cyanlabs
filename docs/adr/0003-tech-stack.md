@@ -1,0 +1,54 @@
+---
+status: accepted
+---
+
+# Postgres and a shared Effect HTTP contract, with SvelteKit and Crust Surfaces
+
+Use Bun, TypeScript and Effect v4 in one monorepo, with Postgres for structured Stores, Drizzle's native Effect integration for SQL authoring, and Effect HttpApi as the shared domain transport. SvelteKit and Crust are Surfaces over that contract, not alternative implementations of Module logic. These are accepted architecture choices; the exact compatible version set still requires the [stack compatibility task](https://github.com/chenxin-yan/os/issues/23).
+
+## Store and schema ownership
+
+- Choose Postgres over SQLite to keep the Store independent of API and worker deployments. The owner values that deployment freedom enough to accept a separate service; no throughput requirement or measured speed advantage drove the choice. This does not require multiple API replicas or separate workers immediately, nor guarantee zero downtime.
+- Keep Atlas as ordinary files and preserve the authority rules in [ADR-0001](0001-module-boundaries.md). This is the structured Store substrate, not a replacement for external-provider authority or a decision on Calendar interoperability.
+- Use Drizzle's native Effect Postgres driver on `@effect/sql-pg`, not a Promise wrapper or a second pool. Table-derived query typing, autocomplete and generated migrations justify the extra dependency over handwritten Effect SQL. Drizzle delegates transactions to the Effect client; its additional query-error wrapper must be translated at the Module interface.
+- Effect Schema remains the runtime validation/serialization language for domain and HTTP contracts. Drizzle owns relational declarations and can derive Effect row/insert/update schemas; inferred query types are not runtime validation. Keep persistence schemas inside their owning implementation where appropriate, and do not expose whole tables as API contracts or duplicate validators in another schema library.
+- Modules access other Modules through interfaces, never tables. A shared Postgres service does not grant cross-Module SQL access. Standard Postgres data, SQL migrations and export/restore must remain usable outside Railway; migration away from Drizzle would still require rewriting its query declarations.
+
+## Migrations and recovery
+
+Use generated, reviewed forward migrations with one Drizzle migration history and one explicit deployment migration step. Do not use schema push against live data or run competing migration systems from API/worker startup. A failed migration blocks the release. Review destructive changes and backfills and take a recoverable backup before destructive changes; recovery can require maintenance and restore. Rolling old/new schema compatibility and automatic down-migrations are not promised.
+
+Postgres export/restore and portable deployment must satisfy [ADR-0002](0002-hosting-and-access.md). Independent backup consistency, retention, keys and restore testing remain the [backup and recovery decision](https://github.com/chenxin-yan/os/issues/21); neither snapshots nor migrations alone satisfy it. Hosting capacity and the budget remain unverified.
+
+## One API, distinct Surfaces
+
+Use Effect HttpApi only, rather than maintaining both HttpApi and Effect RPC contracts. Web, CLI and agent-facing operations use the same HTTP domain contract and Schema validation. A SvelteKit server load is still a Surface caller: it does not bypass the API to call Stores. Framework page transport does not create another domain API.
+
+**Web:** SvelteKit with default SSR, hydration and client navigation. Native Svelte state owns drafts and other presentation state; Effect handles typed API/async operations. TanStack Svelte Query owns reusable server-data caching and the mutation lifecycle; Kit loads feed the SSR/hydration flow rather than independently caching the same resources. Use Kit's request-specific fetch during loading, keep SSR state request-scoped, and give retry/cancellation policy an explicit owner instead of stacking automatic retries.
+
+Do not add web-only business logic or duplicate every API operation in Kit remote functions/form actions. Presentation adapters can be considered for a concrete need, but must delegate domain operations to HttpApi. Prefer TanStack libraries where a real requirement fits; this is not a mandate to install the whole ecosystem or replace Kit's router.
+
+Choose SSR for useful initial content and the owner's interest in SvelteKit, accepting a UI server and adapter lifecycle rather than a static SPA. Bun documents the community `svelte-adapter-bun`; it is not a Svelte-maintained adapter and the selected combination is not yet tested. If compatibility fails, return to the owner rather than silently switching to Node or disabling SSR.
+
+Performance is an acceptance concern, not a framework guarantee: prioritize desktop interaction performance while retaining first-class phone support. Measure production startup, navigation and mutations with representative data; avoid request waterfalls, duplicate hydration fetches, unnecessary browser dependencies and unbounded result rendering. Detailed budgets, offline behavior and page design belong to the [Surfaces decision](https://github.com/chenxin-yan/os/issues/15).
+
+**CLI:** Crust with its official Effect adapter and packaged skill tooling. Crust owns invocation/parsing/presentation; the adapter bridges Effect Layers, errors and cancellation. Choose it for declarative command authoring, command-derived skills and extension/build hooks. The owner authors Crust and can fix framework defects upstream; keep OS-specific behavior in this repo and avoid local dependency patches.
+
+Prefer agents invoking this same CLI without a separate MCP server or bespoke tool layer unless a concrete need emerges. Crust command metadata describes CLI syntax and guidance; HttpApi remains the domain contract. Generated skills do not enforce permissions, confirmations or retry safety. Machine-readable output, noninteractive behavior, destructive-action policy, CLI/API version skew and the broader [Agent Surface](https://github.com/chenxin-yan/os/issues/14) remain to be specified there and in Surfaces. Do not assume the CLI must be every agent's only transport or expose Stores directly.
+
+## Tooling and release discipline
+
+- One monorepo using Bun workspaces and Turborepo. Package layout, task graph, catalogs, lint/format/typecheck/test conventions and build order remain with their existing decisions; do not scaffold them in this planning ticket.
+- Pin exact compatible dependency versions and commit the lockfile when implementation begins. Keep one shared Effect version/copy across adapters. Review upgrades weekly; adopt them only after relevant checks pass, never automatically upgrade production.
+- Depend on Effect's HTTP/HttpApi and SQL capabilities plus Schema and the Bun/Postgres adapters. In the inspected published v4 RC, the module paths are `effect/unstable/http`, `effect/unstable/httpapi` and `effect/unstable/sql`, not the old standalone v3 packages. Choosing Effect v4 does not adopt its CLI, RPC, cluster, workflow engine or AI modules; those need a concrete requirement from their owning decisions.
+- Research inspected Effect/platform-bun/sql-pg `4.0.0-rc.117`, Drizzle ORM/Kit `1.0.0-rc.4`, Crust core/skills `0.3.5` and Crust Effect adapter `0.1.1`. These are evidence versions, not a verified installation manifest. Crust's adapter documentation targets Effect `rc.115`; peer ranges do not prove compatibility. SvelteKit, TanStack Query and the Bun adapter also need exact compatible pins.
+
+The compatibility task must typecheck and exercise the SQL, migration, SSR/Query and CLI integration paths before implementation relies on them. Real private ingress, capacity and recovery verification remain in [Deployment contract](https://github.com/chenxin-yan/os/issues/22). No implementation, runtime tests or performance measurements were performed to establish this ADR.
+
+## References
+
+- [Tech stack: Store, API style, web/CLI frameworks on Bun + Effect](https://github.com/chenxin-yan/os/issues/4)
+- [Published Effect rc.117 exports](https://registry.npmjs.org/effect/4.0.0-rc.117), [Postgres driver](https://unpkg.com/@effect/sql-pg@4.0.0-rc.117/src/PgClient.ts), [SqlSchema](https://unpkg.com/effect@4.0.0-rc.117/src/unstable/sql/SqlSchema.ts)
+- [Drizzle native Effect driver](https://unpkg.com/drizzle-orm@1.0.0-rc.4/effect-postgres/driver.js), [transactions](https://unpkg.com/drizzle-orm@1.0.0-rc.4/effect-postgres/session.js), [Effect schema generation](https://unpkg.com/drizzle-orm@1.0.0-rc.4/effect-schema/schema.js)
+- [SvelteKit rendering](https://svelte.dev/docs/kit/page-options), [data loading](https://svelte.dev/docs/kit/load), [Bun deployment guide](https://bun.com/guides/ecosystem/sveltekit), [TanStack Query SSR integration](https://tanstack.com/query/latest/docs/framework/svelte/ssr)
+- [Crust Effect integration](https://crustjs.com/docs/modules/effect), [agent skills](https://crustjs.com/docs/modules/skills), [extensions](https://crustjs.com/docs/guide/extensions)
