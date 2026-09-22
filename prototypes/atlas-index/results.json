@@ -1,0 +1,77 @@
+{
+  "bun": "1.4.2",
+  "scenarios": [
+    "Source status, Projects interpretation, draft discovery, metadata/body backlinks, ambiguous names, malformed YAML, code exclusion",
+    "HttpApi validated edit writes through Sync, reads own indexed update, rejects stale revision and unknown path",
+    "Two API writers sharing a base revision: exactly one success, one conflict",
+    "Injected SQL constraint failure leaves committed file and old intact index; blind retry conflicts; rebuild recovers",
+    "Scratch filesystem editor change reaches index through watcher; subsequent stale API edit conflicts",
+    "Linux case-only rename preserves frontmatter ID lookup but breaks case-sensitive path links; no implicit repair",
+    "Move changes the indexed path, not the frontmatter ID; the old path leaves the index",
+    "Duplicate IDs fail closed, prospective Topic links resolve on creation, discarded index rebuilds identically"
+  ],
+  "postgres": "PostgreSQL 18.4 (Debian 18.4-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+  "watcherFreshnessMs": 3.1,
+  "benchmarks": [
+    {
+      "name": "atlas-fixture",
+      "files": 6,
+      "bytes": 388,
+      "fullRefreshMs": [
+        2.81,
+        1.87,
+        1.79
+      ],
+      "sourceQueryMs": {
+        "p50": 0.19,
+        "p95": 0.23
+      },
+      "returnedSources": 0,
+      "malformed": 1,
+      "sourceRoles": 1,
+      "links": 4,
+      "resolved": 2,
+      "ambiguous": 1
+    },
+    {
+      "name": "private-markdown-sample",
+      "files": 163,
+      "bytes": 3390276,
+      "fullRefreshMs": [
+        72.34,
+        67.53,
+        71.43
+      ],
+      "sourceQueryMs": {
+        "p50": 0.15,
+        "p95": 0.19
+      },
+      "returnedSources": 0,
+      "malformed": 0,
+      "sourceRoles": 0,
+      "links": 85,
+      "resolved": 31,
+      "ambiguous": 0
+    },
+    {
+      "name": "synthetic-10000",
+      "files": 10000,
+      "bytes": 9421114,
+      "fullRefreshMs": [
+        669.51,
+        690.11,
+        727.42
+      ],
+      "sourceQueryMs": {
+        "p50": 2.58,
+        "p95": 3.8
+      },
+      "returnedSources": 50,
+      "malformed": 0,
+      "sourceRoles": 10000,
+      "links": 10000,
+      "resolved": 10000,
+      "ambiguous": 0
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "name": "atlas-index-prototype",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "spike": "bun spike.ts",
+    "check": "tsc --noEmit --target esnext --module preserve --moduleResolution bundler --strict --skipLibCheck spike.ts"
+  },
+  "dependencies": {
+    "@effect/platform-bun": "4.0.0-rc.117",
+    "@effect/sql-pg": "4.0.0-rc.117",
+    "drizzle-orm": "1.0.0-rc.5-5935859",
+    "effect": "4.0.0-rc.117"
+  },
+  "devDependencies": {
+    "@types/bun": "1.3.14",
+    "drizzle-kit": "1.0.0-rc.5-5935859",
+    "typescript": "5.9.3"
+  }
+}
