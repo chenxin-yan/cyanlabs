@@ -15,15 +15,15 @@ One self-contained domain package holding all of that domain's logic and none of
 _Avoid_: feature, service, plugin
 
 **Core**:
-Shared non-domain code every Module and Surface may depend on: the Ref type, HTTP host, auth, config loading, agent-tool registry. Owns no domain facts.
+Shared non-domain code every Module and Surface may depend on: the Ref type, HTTP host, auth, config loading. Owns no domain facts.
 _Avoid_: kernel, shared, common, platform
 
 **Surface**:
-A way into the OS that a person or agent uses: web app, CLI, HTTP API, agent tools.
+A way into the OS that a person or agent uses: web app, CLI, HTTP API.
 _Avoid_: client, frontend, interface
 
 **Workflow**:
-A reusable function that composes Module interfaces to carry out a cross-Module action (email → task, weekly review). Owns no state; callable from any Surface.
+A reusable function that composes Module interfaces to carry out a cross-Module action (email → task). Owns no state; callable from any Surface. A human review checklist is not a Workflow.
 _Avoid_: orchestration, saga, use case
 
 **Store**:

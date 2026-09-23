@@ -4,7 +4,7 @@ status: accepted
 
 # Module boundaries and authority rules
 
-The OS is split into six Modules (Tasks, Notes, Projects, Calendar, Mail, Sync) plus Core. A Module is a cohesive domain responsibility behind a small interface; it does not need its own Store. Capture, Planning/Review, and Config are not Modules: Capture is a Surface action writing into an existing inbox, Planning/Review are Workflows, Config is decided per Module.
+The OS is split into six Modules (Tasks, Notes, Projects, Calendar, Mail, Sync) plus Core. A Module is a cohesive domain responsibility behind a small interface; it does not need its own Store. Capture, Planning/Review, and Config are not Modules: Capture is a Surface action writing into an existing inbox, Planning/Review are owner-directed procedures, Config is decided per Module. Cross-Module software actions are Workflows; [ADR-0006](0006-agents-use-the-cli.md) keeps review checklists outside that abstraction.
 
 ## Rules
 
@@ -28,5 +28,5 @@ The OS is split into six Modules (Tasks, Notes, Projects, Calendar, Mail, Sync) 
 
 - **Notes owns the Atlas tree, Sync is a peer writing the same files.** Rejected: an API write bypassing a CAS + revision-log engine is an unversioned second writer. Cost accepted: Sync is a build-order prerequisite for Notes.
 - **Central Links Module storing every edge.** Rejected by the deletion test until several Modules need N:M edges.
-- **Projects as a capability of Notes.** Rejected: Tasks, Calendar, and the review Workflow all reference Projects and none should depend on Notes internals; remove the Module and "which projects are active" reappears in three places.
+- **Projects as a capability of Notes.** Rejected: Tasks, Calendar, and review Surfaces all reference Projects and none should depend on Notes internals; remove the Module and "which projects are active" reappears in three places.
 - **Directory-owned project state (`backlog/`, `next/`, `paused/`).** Rejected in favour of `status` in `project.md`: pausing no longer moves documents, a Project can exist before it has material, and folder location returns to pure filing.

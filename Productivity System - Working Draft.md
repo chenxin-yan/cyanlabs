@@ -540,9 +540,11 @@ There is no universal reminder interval.
 
 A Surface can show dated Tasks and Calendar events together without copying either into the other's Store. Use Today/Upcoming for dated work; select undated future work during planning. A Task planned date or deadline does not automatically create an event.
 
-Calendar account access, visibility, and the combined desktop/phone experience remain separate Calendar and Surface decisions. This spec does not change live Todoist or Google Calendar integrations.
+[ADR-0007](docs/adr/0007-headless-first-surfaces.md) scopes the headless-first API/CLI and everyday desktop/phone web Surfaces. Today is the home view; Tasks and Calendar remain independently usable pieces, without a dedicated weekly-planning workspace or an enforced planning procedure. Its capture, draft/autosave, polling and performance rules do not change live Todoist or Google Calendar integrations. Calendar account access and visibility remain with the Calendar decision.
 
 ## 8. Daily, Weekly, and Month-rollover Workflows
+
+These are owner-directed procedures, not executable OS Workflows. Agents use the ordinary CLI; custom skills/prompts are later owner configuration, not a v1 review engine. The agent boundary is recorded in [ADR-0006](docs/adr/0006-agents-use-the-cli.md).
 
 ### Daily
 
@@ -556,7 +558,9 @@ Create a Task for deeper synthesis only when deliberately committing to it, not 
 
 ### Weekly: Saturday Evening
 
-Keep the existing Saturday-evening review appointment. The calendar week is Monday through Sunday. A delayed or missed review does not redefine the week.
+Keep the existing Saturday-evening review appointment and use a recurring weekly-review Task with checklist steps for Cleanup, Review, and Planning below. The Task tracks review progress; the appointment reserves time. Do not maintain a duplicate Notes checklist. Completing a step records the owner's work; it does not execute a planning change.
+
+The calendar week is Monday through Sunday. A delayed or missed review does not redefine the week.
 
 #### Cleanup
 
@@ -671,7 +675,7 @@ The following sequence is a runbook outline for approval and testing, not a reco
 - Idea draft state comes from `ideas/drafts/`, not a second maturity property.
 - Source metadata uses `references` as a list. Zettel role tags replace the proposed `type` field. Outside zettel, no frontmatter is enforced.
 - Someday becomes Later. Existing task labels require classification by action, not a blind subject-to-label substitution.
-- The new weekly flow excludes the old System Audit, Raycast Notes, and Karakeep steps, while retaining the existing review appointment and a dated month-rollover Task.
+- The new weekly flow excludes the old System Audit, Raycast Notes, and Karakeep steps, while retaining the existing review appointment and a dated month-rollover Task, and adding the recurring weekly-review Task checklist.
 - Existing instructions that route every note through Inbox, duplicate task completion between notes and Todoist, or assume the old paths must be reconciled before agents operate on Atlas.
 
 ## 11. Open Decisions and Implementation Checks
@@ -686,7 +690,7 @@ The structural and operating decisions above are settled. The following items ar
 - How quick capture and temporary daily notes are configured on each device, without adding a new parallel capture system.
 - The actual old-to-new inventory and handling of duplicates and local-only files, applying the selected Sync inclusion policy without losing designated-computer Git history.
 - Obsidian template/property configuration and whether any directory-derived overview is useful. There is no required project board, project entry-note schema, or folder-dragging automation.
-- Tasks recurrence implementation against section 6: intervals, overdue resolution, rescheduling, month/year edges, and occurrence history. Calendar permissions/account visibility and the real desktop/phone combined display remain separate checks.
+- Tasks recurrence implementation against section 6: intervals, overdue resolution, rescheduling, month/year edges, and occurrence history. Calendar permissions/account visibility remain separate checks. Surface implementation must satisfy ADR-0007; rich-text Markdown fidelity and the detailed request/query/benchmark contract remain follow-up decisions.
 - The code-cloning workflow, replacement of Syncthing's development role, and music-production storage/access.
 
 Custom Sync implementation and independent backup design/implementation remain future work. Task reminders and free-text recurrence parsing are outside v1. The accepted Sync policy does not authorize enabling a transport or changing live files.
