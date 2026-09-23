@@ -1,0 +1,19 @@
+---
+status: accepted
+---
+
+# Private source workspaces with explicit portable and runtime entry points
+
+Keep one private Bun/Turborepo workspace per Module, with its contracts, Effect interface and implementation together but exposed through separate entry points. Applications compose implementations; Surfaces consume the browser-safe HTTP contract/client in `@os/api-client`. The [repository contract](../../README.md) is the single specification for paths, imports, tooling, artifacts and verification requirements.
+
+The owner chose locality over separate contract/implementation packages, accepting mandatory dependency checks to prevent server implementation from leaking through a convenient barrel or source-path shortcut. Internal packages export TypeScript source; only application artifacts require builds. All workspaces ship as one OS release, with no independent publishing or compatibility matrix.
+
+`@os/db` is a tooling-only workspace collecting Module-owned schema declarations into one reviewed migration history. Putting it under `packages/` makes its scripts and dependencies ordinary workspace members; it does not centralize domain schema ownership or grant Surfaces access to Stores.
+
+The CLI also hosts the desktop replica through the narrow `@os/sync/replica` entry. This is an explicit exception to the CLI's ordinary HTTP-caller role, not permission for other commands to load server Layers. Replica transport uses Sync's own HTTP contract to avoid a cycle through the aggregate client. Existing OS service managers supervise the foreground command rather than introducing a custom daemon supervisor.
+
+Home Manager owns declarative desktop installation/configuration and persistent enablement; CLI lifecycle commands change running state only. Nix supplies desktop packaging and the development shell, while Alchemy owns hosted provisioning outside application packages. Railway remains selected; Alchemy provider coverage and compatibility require verification, not an implicit provider change.
+
+Oxlint/Oxfmt and Svelte compiler/type diagnostics are selected without a second general linter. Effect v4/Vitest covers portable behavior, Bun checks retain runtime coverage, and Playwright covers the actual web app. Node is permitted for development tools, not as an alternative OS application runtime. The owner accepts the documented Svelte template-lint ceiling; this does not waive accessibility requirements.
+
+[Monorepo layout and per-package contract](https://github.com/chenxin-yan/os/issues/16) records the owner-confirmed decision. This is documentation only. Exact versions, installed dependency identity, runtime compatibility, Nix packaging and infrastructure behavior are not verified by the selection; the README links their follow-up decisions.

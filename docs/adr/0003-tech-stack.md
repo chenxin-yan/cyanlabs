@@ -38,7 +38,7 @@ Agents invoke this same CLI as ordinary users. Crust command metadata describes 
 
 ## Tooling and release discipline
 
-- One monorepo using Bun workspaces and Turborepo. Package layout, task graph, catalogs, lint/format/typecheck/test conventions and build order remain with their existing decisions; do not scaffold them in this planning ticket.
+- One monorepo using Bun workspaces and Turborepo. [ADR-0008](0008-monorepo-contract.md) and the [repository contract](../../README.md) settle package layout, task/cache rules, catalogs and development checks, including the CLI's local Sync runtime exception. Final Module build order remains with the architecture map; this is a specification, not a scaffold.
 - Pin exact compatible dependency versions and commit the lockfile when implementation begins. Keep one shared Effect version/copy across adapters. Review upgrades weekly; adopt them only after relevant checks pass, never automatically upgrade production.
 - Depend on Effect's HTTP/HttpApi and SQL capabilities plus Schema and the Bun/Postgres adapters. In the inspected published v4 RC, the module paths are `effect/unstable/http`, `effect/unstable/httpapi` and `effect/unstable/sql`, not the old standalone v3 packages. Choosing Effect v4 does not adopt its CLI, RPC, cluster, workflow engine or AI modules; those need a concrete requirement from their owning decisions.
 - Research inspected Effect/platform-bun/sql-pg `4.0.0-rc.117`, Drizzle ORM/Kit `1.0.0-rc.4`, Crust core/skills `0.3.5` and Crust Effect adapter `0.1.1`. These are evidence versions, not a verified installation manifest. Crust's adapter documentation targets Effect `rc.115`; peer ranges do not prove compatibility. SvelteKit, TanStack Query and the Bun adapter also need exact compatible pins.
