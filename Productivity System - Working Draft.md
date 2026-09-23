@@ -46,7 +46,7 @@ The document stays at its current location while we finish the design. Its event
 
 ### What Owns what
 
-- **Calendar** owns appointments, meetings, and reserved time; its provider and interop design is a separate Module decision.
+- **Calendar** provides views and actions over appointments, meetings, and reserved time in Google Calendar, which remains their authority. The OS owns account connections and calendar selection, not a second event Store.
 - **Tasks** owns independent actions, their completion, planned dates, and real deadlines.
 - **Atlas** owns notes, project support, knowledge, personal records, and ordinary documents.
 - **Project notes** own detailed execution checklists and work progress that do not need independent task-manager attention.
@@ -172,7 +172,7 @@ During weekly planning:
 
 1. Review project state and available capacity.
 2. Select the projects to work on this week.
-3. Reserve time in Blocks using `Focus: <Project or activity>` and link to the relevant note.
+3. Reserve time in Blocks using `Focus: <Project or activity>`. Open the relevant project note separately; Calendar has no structured OS Refs at v1.
 
 At the reserved time, open the note and work from its checklist. Record progress there. Do not create an uncompletable project pointer, a task for every session, or a task merely to check off a calendar reservation.
 
@@ -405,7 +405,7 @@ The Tasks Module holds completable actions, not project-status replicas, permane
 - An **Occurrence** belongs to a recurring Task and has its own identity, planned date, optional deadline, checklist progress, and completion or skip outcome. There is at most one unresolved occurrence per recurring Task; resolved history is retained.
 - A **Checklist step** has no independent date, deadline, priority, or list membership. Promote a step needing independent attention to a separate Task rather than adding nested Task scheduling. Completing the parent may leave steps unchecked; it never automatically checks them.
 
-Tasks stores its outgoing Refs. A Calendar Block stores its own Ref to a Task; related Blocks are found by query, not by a second editable Task-to-Block relationship. Linking a note never duplicates its checklist or progress, and neither completing a Task nor changing a Block changes the other's state.
+Tasks stores its outgoing Refs. Calendar has no structured Project/Task/note associations or related-Block queries at v1; Tasks' other Refs are unchanged. Linking a note never duplicates its checklist or progress, and neither completing a Task nor changing a Block changes the other's state.
 
 ### Lists and Execution Horizons
 
@@ -504,7 +504,9 @@ Keep one ordinary Task identifying the response being awaited. Its planned date 
 
 ## 7. Calendar and time Blocks
 
-Calendar owns events and reserved time; provider and interop choices belong to the Calendar Module decision. Tasks owns actions and their completion; displaying them together does not create a second owner.
+Google Calendar owns events and reserved time; the OS Calendar Module provides their views and actions under [ADR-0009](docs/adr/0009-google-calendar-client.md). Connect any Google account through the same flow and select calendars already available to it. Use one account connection per selected calendar; do not assume school/work access is permitted or add account-specific fallback adapters.
+
+Tasks owns actions and their completion; displaying them together does not create a second owner. Calendar has no structured OS Refs at v1. Project/Task/note associations, automatic linking and backlink queries are excluded, without removing other Modules' Refs.
 
 ### Blocks and Routine
 
@@ -512,11 +514,13 @@ Keep planned work blocks in **Blocks**, including work-related focus time. These
 
 The personal account also has a separate **routine** calendar for scheduled personal routines such as gym sessions. These events may recur. The routine calendar reserves time; the Tasks Routines list tracks actions and completion. Neither needs a matching entry for everything in the other.
 
+Blocks and routine are existing Google calendars, not OS-created calendar types. The OS does not infer behavior from their names, account, event titles, or a Block flag. A Block is ordinary planning vocabulary; it need not identify a particular Task or Project.
+
 ### Planning Blocks
 
 Use `Focus`, `Admin`, `Chores`, and `Errands` as plain-text block titles. These are not Tasks execution labels attached to Calendar events.
 
-- Use `Focus: <Project or activity>` for selected work and include its note link when relevant.
+- Use `Focus: <Project or activity>` to identify selected work, opening its note separately. Ordinary text or URLs in Google descriptions remain ordinary content, not OS-managed Refs.
 - Use bare category names for batches or deliberately flexible selection.
 - Reserve time for all relevant work categories, not just projects.
 - Keep appointments, classes, social events, and routines under meaningful event titles.
@@ -534,7 +538,15 @@ Use a quiet default:
 - Choose routine-calendar reminders by activity.
 - Task notifications are excluded from v1; see section 6. This does not remove Calendar reminders.
 
-There is no universal reminder interval.
+There is no universal reminder interval. These are owner-chosen reminder conventions, not inferred OS rules. The OS can use a calendar's Google defaults or edit per-event overrides; calendar-wide defaults remain managed in Google. Google delivers notifications, not a separate OS scheduler.
+
+### Calendar Actions and Availability
+
+Use the OS for ordinary event creation/editing/deletion, one-instance or whole-series recurrence edits, attendee management, RSVP and per-event reminders, where Google permits them. Guest-affecting changes notify guests. Use Google for calendar moves, “this and following” changes, specialist event editing and calendar administration; unsupported fields must survive ordinary OS edits.
+
+Fetch and cache requested date ranges, with Google expanding recurrence. Refresh active ranges approximately every minute under healthy conditions, with explicit refresh available. This is not a full event mirror, archive, offline dataset or guaranteed provider latency. Earlier/later dates are fetched when requested. Temporary failures retain visibly stale results, never a falsely empty calendar; explicit disconnect removes credentials and cached provider data. Google deletions disappear from current views after refresh.
+
+Writes require explicit submission and provider confirmation. Preserve edits and report conflicts or uncertain outcomes instead of blindly retrying. The detailed interface and safety contract lives in ADR-0009; actual account permissions and deployment compatibility remain unverified.
 
 ### Combined Task and Calendar Views
 

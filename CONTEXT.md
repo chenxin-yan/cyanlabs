@@ -85,5 +85,5 @@ One instance of a recurring Task, with its own identity and completion or skip o
 _Avoid_: copy, session Task
 
 **Block**:
-A Calendar event reserving time for work, carrying a Ref to the Project or Task it serves. Reserves capacity; never records completion.
+A Calendar event reserving time for work. Describes the reservation's purpose; never records completion.
 _Avoid_: time block, focus session, slot
