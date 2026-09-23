@@ -53,8 +53,36 @@ Competing Atlas changes that cannot be reconciled under the agreed rules without
 _Avoid_: duplicate note, losing edit
 
 **Project**:
-A finite outcome with uncertainty still to work through, kept as one folder in Atlas with a `project.md` record carrying its status. Work with known concrete steps is a Task with subtasks, not a Project.
+A finite outcome with uncertainty still to work through, kept as one folder in Atlas with a `project.md` record carrying its status. Work with known concrete steps is a Task with checklist steps, not a Project.
 _Avoid_: initiative, epic, goal
+
+**Task**:
+An action whose completion needs independent attention, distinct from a Project's lifecycle or a Calendar reservation. It may contain checklist steps or recur, independently of its list membership.
+_Avoid_: to-do, project pointer
+
+**Checklist step**:
+A completable part of a Task, without its own planned date, deadline, priority, or list membership. A step needing independent attention becomes a separate Task.
+_Avoid_: subtask, child Task
+
+**Execution horizon**:
+A deliberately chosen planning bucket: This Week, Next Week, This Month, Next Month, or Later. It expresses intended execution rather than being calculated from a Task's dates.
+_Avoid_: due-date range, date-derived list
+
+**Planned date**:
+The day intended for doing or finishing a Task, or checking or following up on a waiting Task. It is neither a real cutoff nor a reservation of time.
+_Avoid_: due date, deadline
+
+**Deadline**:
+The real latest permissible completion date or exact time for a Task. It is independent of the planned date and Execution horizon.
+_Avoid_: soft deadline, target date
+
+**Recurring Task**:
+A standing action that repeats on a calendar-based or completion-based cadence. Its occurrences record individual outcomes without completing the standing action itself.
+_Avoid_: repeating reminder, recurring event
+
+**Occurrence**:
+One instance of a recurring Task, with its own identity and completion or skip outcome. An unresolved occurrence remains outstanding rather than multiplying into an overdue backlog.
+_Avoid_: copy, session Task
 
 **Block**:
 A Calendar event reserving time for work, carrying a Ref to the Project or Task it serves. Reserves capacity; never records completion.

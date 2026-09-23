@@ -46,12 +46,12 @@ The document stays at its current location while we finish the design. Its event
 
 ### What Owns what
 
-- **Google Calendar** owns appointments, meetings, and reserved time.
-- **Todoist** owns independent actions, their completion, planned dates, and real deadlines.
+- **Calendar** owns appointments, meetings, and reserved time; its provider and interop design is a separate Module decision.
+- **Tasks** owns independent actions, their completion, planned dates, and real deadlines.
 - **Atlas** owns notes, project support, knowledge, personal records, and ordinary documents.
 - **Project notes** own detailed execution checklists and work progress that do not need independent task-manager attention.
 
-A calendar block reserves capacity; it does not complete work. A project note can link to a Todoist commitment without duplicating its checkbox or editable deadline. An event displayed in Todoist remains a calendar event.
+A calendar block reserves capacity; it does not complete work. A project note can reference a Task without duplicating its checkbox or editable deadline. An event displayed alongside Tasks remains a calendar event.
 
 ### Life as Code
 
@@ -146,7 +146,7 @@ Link to shared material rather than copying it into every related project. A cou
     project.md        # status: paused
 ```
 
-A project is a finite outcome with uncertainty still to work through. Work whose steps are already concrete is a task with subtasks, not a project.
+A project is a finite outcome with uncertainty still to work through. Work whose steps are already concrete is a Task with checklist steps, not a Project.
 
 Every folder in `01 projects/` is a project and holds a `project.md` whose frontmatter carries `status: active | paused | done`. The body is freeform: outcome, checklist, links. Location is filing; status is state. Pausing changes the status, not the path.
 
@@ -166,7 +166,7 @@ Outside zettel, notes are freeform. Optional properties and headings are allowed
 
 ### Project Execution
 
-Detailed work steps stay in project notes. Concrete commitments needing independent attention, such as submitting an essay, belong in Todoist with any real deadline. Link between the two without maintaining duplicate completion state.
+Detailed work steps stay in project notes. Concrete commitments needing independent attention, such as submitting an essay, belong in Tasks with any real deadline. Link between the two without maintaining duplicate completion state.
 
 During weekly planning:
 
@@ -176,7 +176,7 @@ During weekly planning:
 
 At the reserved time, open the note and work from its checklist. Record progress there. Do not create an uncompletable project pointer, a task for every session, or a task merely to check off a calendar reservation.
 
-An active project without a block remains visible in the project overview but does not automatically appear in Todoist. Reconsider it during review. If a block is missed, deliberately reschedule or drop the reservation; its underlying work and deadlines still exist.
+An active project without a block remains visible in the project overview but does not automatically appear in Tasks. Reconsider it during review. If a block is missed, deliberately reschedule or drop the reservation; its underlying work and deadlines still exist.
 
 When pausing or completing a project, remove unnecessary future reservations and resolve independent commitments explicitly. Moving its folder does not cancel those commitments.
 
@@ -199,7 +199,7 @@ Folder moves change paths. Internal note links, Todoist/calendar links, scripts,
 
 Resources is broader than zettel. A watchlist, equipment comparison, or collection of useful websites can remain an ordinary note in a relevant resource directory. It does not need to become a Source, Idea, or Topic.
 
-For example, `03 resources/cinema/films to watch.md` can be a retained collection of options. This does not change the low-friction capture default for an article found in passing: put its URL in Todoist Inbox and create an Atlas note when actually taking notes.
+For example, `03 resources/cinema/films to watch.md` can be a retained collection of options. This does not change the low-friction capture default for an article found in passing: put its URL in Tasks Inbox and create an Atlas note when actually taking notes.
 
 ## 4. Zettel
 
@@ -318,7 +318,7 @@ An Idea should contain enough explanation, reasoning, examples, and qualificatio
 
 A draft needs enough substance to resume, such as the idea, a motivating example, its provenance where relevant, and what remains unresolved. An intriguing title alone is still a capture, not a useful draft.
 
-Usable does not mean final, exhaustive, or proven true. State uncertainty and disagreement in the content. Unwritten Topic links do not by themselves make an Idea a draft. Drafts are not automatic Todoist obligations.
+Usable does not mean final, exhaustive, or proven true. State uncertainty and disagreement in the content. Unwritten Topic links do not by themselves make an Idea a draft. Drafts are not automatic Tasks obligations.
 
 ### Topics Grow from the Notes
 
@@ -359,7 +359,7 @@ Atlas has one document inbox: `+ inbox/`. Obsidian and a file manager are interf
 - If the destination is clear, file directly into the context.
 - If the destination or meaning is unclear, use the inbox.
 - During processing, decide what the item is, whether it contains an independent commitment, and where it belongs.
-- Capture independent actions in Todoist without duplicating project-local checklists.
+- Capture independent actions in Tasks without duplicating project-local checklists.
 - Keep useful material, or discard it deliberately. An agent must ask before deleting and use recoverable trash.
 
 Processed does not mean read or finished. An unread PDF can leave the inbox once its purpose and destination are clear.
@@ -368,19 +368,19 @@ Desktop and Downloads are collection points checked for material worth retaining
 
 ### Daily Notes
 
-Daily notes are temporary scratch space for loose thoughts, not a required journal or activity log. During note-making and review, move useful material into its context and capture independent commitments in Todoist.
+Daily notes are temporary scratch space for loose thoughts, not a required journal or activity log. During note-making and review, move useful material into its context and capture independent commitments in Tasks.
 
 Do not delete a daily note while useful unprocessed material remains. Once processed, discard the scratch note rather than retaining empty files for history. No automatic deletion is implied.
 
 ### Read, Watch, or Investigate Later
 
-When I encounter an article or similar item to revisit, capture it in **Todoist Inbox with its URL**. Do not make capture depend on classifying it as a firm commitment, optional possibility, reference collection, or future Source note.
+When I encounter an article or similar item to revisit, capture it in **Tasks Inbox with its URL**. Do not make capture depend on classifying it as a firm commitment, optional possibility, reference collection, or future Source note.
 
 Process it through the normal time-sector workflow later. A title such as `Read <article>` or `Watch <video>` makes the action clear. Capture alone does not commit it to This Week.
 
 Create an Atlas note when actually taking notes. Use the source template inside zettel or a freeform note in the appropriate project/area outside it. Do not create an empty companion note or a duplicate reading queue merely because a link was saved.
 
-Useful reference collections can still live in Atlas; they are not a mandatory intermediate capture step. Todoist owns the action and its completion. Atlas owns the notes that may remain useful afterward.
+Useful reference collections can still live in Atlas; they are not a mandatory intermediate capture step. Tasks owns the action and its completion. Atlas owns the notes that may remain useful afterward.
 
 Karakeep is excluded from the redesigned capture/review flow. Existing bookmarks and its service remain untouched until a separate migration decision.
 
@@ -389,42 +389,55 @@ Karakeep is excluded from the redesigned capture/review flow. Existing bookmarks
 For an email that contains an unfinished action or requires waiting for a response:
 
 1. Check whether the commitment already has a task.
-2. Create or update that Todoist task and link to the source email.
+2. Create or update that Task and reference the source email.
 3. Archive the processed message.
 
-Email remains the correspondence record. Todoist owns the action or waiting reminder. Inbox zero means nothing is unprocessed, not that every request has been completed.
+Email remains the correspondence record. Tasks owns the action or waiting follow-up. Inbox zero means nothing is unprocessed, not that every request has been completed.
 
 ## 6. Tasks
 
-Todoist holds completable actions, not project-status replicas, permanent pointers, or a second knowledge library.
+The Tasks Module holds completable actions, not project-status replicas, permanent pointers, or a second knowledge library. [ADR-0005](docs/adr/0005-task-planning-and-recurrence.md) records the rationale for independent planning fields and separately identified recurring occurrences.
+
+### Records and Ownership
+
+- A **Task** has a stable identity, title, optional description, exactly one home list, P1–P4 priority, zero or one execution label, optional checklist steps, and optional Refs to Projects, notes, or mail. A one-off Task also holds its planned date, deadline, and completion.
+- **Recurrence** is an optional setting on a Task, independent of its home, priority, label, and Refs. The Task supplies the recurring definition and checklist template; there is no separate pursuit or maintenance Task type.
+- An **Occurrence** belongs to a recurring Task and has its own identity, planned date, optional deadline, checklist progress, and completion or skip outcome. There is at most one unresolved occurrence per recurring Task; resolved history is retained.
+- A **Checklist step** has no independent date, deadline, priority, or list membership. Promote a step needing independent attention to a separate Task rather than adding nested Task scheduling. Completing the parent may leave steps unchecked; it never automatically checks them.
+
+Tasks stores its outgoing Refs. A Calendar Block stores its own Ref to a Task; related Blocks are found by query, not by a second editable Task-to-Block relationship. Linking a note never duplicates its checklist or progress, and neither completing a Task nor changing a Block changes the other's state.
 
 ### Lists and Execution Horizons
 
 - **Inbox:** captured but not processed.
-- **This Week:** work selected for the current planning week. Every task has a planned day.
+- **This Week:** work selected for the current planning week; assign a planned day during planning.
 - **Next Week:** work tentatively intended for the following week.
 - **This Month:** work intended for the month but not yet selected into a nearer weekly list.
 - **Next Month:** work tentatively intended for the following month.
 - **Later:** actions outside those horizons, including both required future work and optional actions without a chosen date.
-- **Areas:** recurring progress on ongoing pursuits.
-- **Routines:** recurring maintenance actions.
+- **Areas:** progress on ongoing pursuits, commonly recurring.
+- **Routines:** maintenance actions, commonly recurring.
 
-Time sectors organize intended execution, not project, subject, or importance. Later replaces Someday. Required work in Later keeps its real deadline and can have a useful advance reminder. It is not silently optional.
+Execution horizons are explicit planning buckets, not views calculated from dates. Required work in Later keeps its real deadline; it is not silently optional. Today/Upcoming are derived dated views across all home lists, not additional homes.
 
-Move the same task rather than duplicating it across lists. The Saturday rollover is defined in the weekly workflow. A strict rule for other week/month boundary overlaps remains a small open decision; see section 11.
+Move the same Task rather than duplicating it. When deliberately selecting work into This Week or Next Week, weekly placement takes precedence over monthly placement, including across month boundaries. This is a manual planning convention: dates never move Tasks, and weekly/monthly rollover never runs automatically. Saturday planning may retain Sunday's work while adding the coming week's work.
+
+Home and recurrence are independent. Recurring Tasks may live in any home, including Inbox and the execution horizons; occurrences use their Task's home without moving it. Areas/Routines remain useful defaults for pursuits and maintenance, not enforced types. One-off work is not forbidden there.
 
 ### Dates and Deadlines
 
-A **planned date** is normally when I intend to do or finish an action. For a waiting item, it is when I intend to check or follow up. It does not require an exact time or a calendar reservation.
+A **planned date** is the local day when I intend to do or finish an action. For a waiting Task, it is when I intend to check or follow up. It has no exact time and does not reserve Calendar capacity.
 
-A **deadline** is the real latest permissible completion date. Record it immediately when known, regardless of list, priority, or whether a planned day has been chosen. Do not invent deadlines for soft intentions.
+A **deadline** is the real latest permissible completion date or exact time. Record it immediately when known, regardless of home, priority, or planned date. Do not invent deadlines for soft intentions. Keep day-only deadlines as dates and exact cutoffs as unambiguous instants; use one configured planning timezone for date calculations rather than following each device's timezone.
 
-- Every This Week task needs a planned day, assigned during planning or when it enters midweek.
-- Dates are optional, not forbidden, in the other time sectors. Keep useful future work dates and reminder dates.
-- Areas and Routines retain their recurring dates and stay in their own lists.
-- Review real deadlines across all lists so preparation can start before a task reaches a nearer horizon.
+- Assign a planned day to This Week work during planning or when adding it midweek. This is operating guidance, not a save-blocking constraint.
+- Dates are optional, not forbidden, in other homes. Keep useful future work and follow-up dates.
+- Review real deadlines across all homes so preparation can start before work reaches a nearer horizon.
+- Recurrence generates planned dates only. An occurrence can have a manually set deadline, but it is not inferred or copied to future occurrences.
 
-If a planned day is missed, deliberately reschedule within the week or defer to another sector. Keep a still-valid date; replace an obsolete date if choosing a new day, or clear it if no replacement day is chosen. Preserve the actual deadline. Do not move a real deadline just to remove an overdue indicator.
+If a planned day is missed, deliberately reschedule or defer. Keep a still-valid date; replace an obsolete date if choosing a new day, or clear it if no replacement day is chosen. Preserve the real deadline. Neither moving a Task nor rescheduling it changes its deadline automatically.
+
+**No Task reminders in v1:** no reminder fields, scheduled Task notifications, or inferred alerts from dates/deadlines. Use dated views and manual reviews. Calendar reminder policy is separate.
 
 ### Priorities
 
@@ -433,74 +446,84 @@ If a planned day is missed, deliberately reschedule within the week or defer to 
 - **P3, Need:** a real obligation or necessary action with flexible timing.
 - **P4, Default:** remaining optional or low-stakes work; outside actively planned lists it also means not yet prioritized, not necessarily unimportant.
 
-Assign priorities during planning, primarily to This Week, Areas, and Routines. Inbox and future sectors do not need advance ranking; leave them at P4 until planning. Record real deadlines immediately regardless. A new midweek This Week task gets its day and priority when added. Areas/Routines priorities can persist without being re-entered every week.
+Assign priorities during planning, primarily to This Week, Areas, and Routines. New Inbox and future-horizon Tasks can remain P4 until planning. Record real deadlines immediately regardless. A new midweek This Week Task gets its day and priority during planning; persistent priorities do not need weekly re-entry.
 
-Aim for no more than two scheduled P1 tasks per day. This is a capacity target, not a quota or a cap on all P1 tasks. If genuine obligations collide, reduce negotiable work, renegotiate, or acknowledge an exceptional day. Do not distort priority just to satisfy the target. Account for task size, project blocks, events, and routines.
+Aim for no more than two scheduled P1 Tasks per day. This is a capacity target, not a quota or a save-blocking cap. If genuine obligations collide, reduce negotiable work, renegotiate, or acknowledge an exceptional day. Account for Task size, project Blocks, events, and routines rather than distorting priority to satisfy the target.
 
-Whether to reset an already-prioritized task to P4 when deferring it is still unconfirmed. Do not silently turn that suggestion into automation.
+Deferring a Task preserves its priority. Reassess it explicitly when useful; no move resets it to P4.
 
 ### Execution Labels
 
-A processed task has zero or one of these labels:
+A Task has zero or one of these labels:
 
 - **Focus:** substantive thinking, writing, studying, analysis, design, or coding.
 - **Admin:** correspondence, coordination, forms, bookings, payments, and procedural follow-through.
 - **Chores:** household upkeep performed at home.
 - **Errands:** actions whose purpose requires going somewhere, such as collecting a package or buying groceries in person.
 
-Choose by the action, not its subject. Writing an essay is Focus; submitting the finished essay is Admin. Researching a difficult financial decision may be Focus. An appointment is a calendar event, not an Errands task just because it involves travel.
+Choose by the action, not its subject. Writing an essay is Focus; submitting the finished essay is Admin. Researching a difficult financial decision may be Focus. An appointment is a Calendar event, not an Errands Task just because it involves travel.
 
-Leave a task unlabelled when no queue is useful. Taking vitamins can remain unlabelled; no Care, Misc, or Unlabelled category is required. Inbox membership signals unprocessed work, not absence of a label.
+Leave a Task unlabelled when no queue is useful. Taking vitamins can remain unlabelled; no Care, Misc, or Unlabelled category is required. Inbox membership signals unprocessed work, not absence of a label.
 
-Clarify vague actions. Split genuinely distinct commitments when needed, but do not turn everything into microsteps or accumulate labels for multiple contexts. A task's label changes only when the action changes, not because it moves between time sectors.
+Clarify vague actions. Split genuinely distinct commitments when needed, but do not turn everything into microsteps or accumulate labels for multiple contexts. A label changes only when the action changes, not because its Task moves between execution horizons.
 
-Labelled views are subsets. Daily and weekly review must include unlabelled work. Check for accidental omissions during weekly review without maintaining another list.
+Labelled views are subsets. Daily and weekly review include unlabelled work without maintaining another list.
+
+### Recurrence
+
+Use structured controls for mode, positive interval, day/week/month/year, start/anchor date, and weekday selection where relevant. Free-text recurrence parsing is not part of v1.
+
+- **Calendar-based:** keep an anchored cadence. “Every 2 days” starting Monday means Monday/Wednesday/Friday; completing Monday's occurrence on Tuesday leaves Wednesday next. Completion or Skip selects the next future scheduled date after the resolved occurrence, without generating a catch-up backlog. For Monday/Wednesday/Friday work completed on Thursday, Friday is next; Wednesday is not fabricated as completed or skipped.
+- **Completion-based:** count the interval from the day of the explicit completion or Skip. “Every 2 days after completion” completed Tuesday gives Thursday. Skip records omission, not completion; use Reschedule when the same occurrence is still owed.
+- **Month/year edges:** clamp missing days to the target month's last day. A calendar-based January 31 monthly anchor gives February 28/29 and then March 31; a February 29 annual anchor uses February's last day in non-leap years without losing the anchor.
+
+An overdue occurrence remains outstanding until explicitly completed, skipped, or rescheduled; time passing never creates multiple owed copies or silently resolves work. Advancing creates a fresh occurrence with unchecked checklist steps and no copied deadline. Completing an occurrence does not complete the standing Task.
+
+Reschedule changes the outstanding occurrence's planned date, not the recurrence anchor. Recurrence edits are explicit and preserve resolved history. Stopping recurrence prevents successors without silently completing the outstanding occurrence.
+
+This is not an accumulating obligations ledger. Skipping records omission, not discharge of a real obligation; separately owed work remains an ordinary Task. No automatic completion, catch-up policy, or matching Calendar event is implied.
 
 ### Areas and Routines
-
-Both lists use recurring dates. Occurrences stay in those lists rather than moving into This Week.
 
 - Areas supports pursuits currently being followed, such as learning web development. The linked area note holds direction, resources, progress, and detailed next steps.
 - Routines holds maintenance such as taking vitamins or washing bedsheets.
 
-An Areas occurrence is complete when a defined unit of progress has happened, not when the pursuit is finished or the reminder has been seen. Choose a meaningful unit from the learning context, such as a lesson or exercise; there is no universal duration. Keep one recurring task rather than creating a new session task each time.
+An Areas occurrence is complete when a defined unit of progress has happened, not when the pursuit is finished or the occurrence has merely been seen. Choose a meaningful unit from the context, such as a lesson or exercise; there is no universal duration. Keep the recurring Task instead of manually creating a new session Task each time.
 
-Choose calendar-based or completion-based recurrence according to the task. Make a deliberate choice to complete, reschedule, or skip each occurrence. Do not impose a universal catch-up rule or automatically check off missed work. Skipping a reminder does not cancel a real obligation.
-
-No fixed time or matching calendar event is required. Reconsider pursuits repeatedly passed over during review. The exact Todoist controls and recurrence effects still need implementation testing.
+No fixed time or matching Calendar event is required. Reconsider pursuits repeatedly passed over during review. All recurrence behavior follows the shared rules above, not list-specific machinery.
 
 ### Waiting for Responses
 
-Keep one task identifying the response being awaited. Its planned date is the next check or follow-up date, not a prediction of when the other person will answer.
+Keep one ordinary Task identifying the response being awaited. Its planned date is the next check or follow-up day, not a prediction of when the other person will answer.
 
-- Complete it when the awaited response arrives.
+- Explicitly complete it when the awaited response arrives. Receiving mail never completes it automatically.
 - Sending another follow-up alone does not complete it.
-- If there is no reply, follow up as appropriate and set the next reminder date on the same task.
-- Keep any real deadline separately and use the existing time-sector lists. No dedicated Waiting list or label is required.
+- If there is no reply, follow up as appropriate and set the next planned date on the same Task.
+- Keep any real deadline separately and use the existing homes. No dedicated Waiting status, list, label, or dependency system is required.
 - Process new work arising from the reply separately. Receiving a repair update is different from completing the repair.
 
 ## 7. Calendar and time Blocks
 
-Google Calendar owns events and reserved time. Edit ordinary events there. Todoist owns actions and their completion; merely displaying an event in Todoist does not create a second owner.
+Calendar owns events and reserved time; provider and interop choices belong to the Calendar Module decision. Tasks owns actions and their completion; displaying them together does not create a second owner.
 
 ### Blocks and Routine
 
 Keep planned work blocks in **Blocks**, including work-related focus time. These are personal planning reservations. Do not mirror them onto a work calendar or assume they make colleagues see me as unavailable. Organization-owned meetings remain in their existing calendars.
 
-The personal account also has a separate **routine** calendar for scheduled personal routines such as gym sessions. These events may recur. The routine calendar reserves time; the Todoist Routines list tracks actions and completion. Neither needs a matching entry for everything in the other.
+The personal account also has a separate **routine** calendar for scheduled personal routines such as gym sessions. These events may recur. The routine calendar reserves time; the Tasks Routines list tracks actions and completion. Neither needs a matching entry for everything in the other.
 
 ### Planning Blocks
 
-Use `Focus`, `Admin`, `Chores`, and `Errands` as plain-text block titles. These are not native Todoist labels attached to calendar events.
+Use `Focus`, `Admin`, `Chores`, and `Errands` as plain-text block titles. These are not Tasks execution labels attached to Calendar events.
 
 - Use `Focus: <Project or activity>` for selected work and include its note link when relevant.
 - Use bare category names for batches or deliberately flexible selection.
 - Reserve time for all relevant work categories, not just projects.
 - Keep appointments, classes, social events, and routines under meaningful event titles.
 
-Discretionary category blocks are **non-recurring**. Plan them freshly each week based on work and capacity; do not automatically copy last week's schedule. This rule does not prohibit recurring appointments, gym events, or Todoist tasks.
+Discretionary category blocks are **non-recurring**. Plan them freshly each week based on work and capacity; do not automatically copy last week's schedule. This rule does not prohibit recurring appointments, gym events, or Tasks.
 
-During a category block, choose the actual tasks from Todoist. During named project work, open its note. Do not copy task checklists into events or manufacture completion tasks for reservations.
+During a category block, choose the actual work from Tasks. During named project work, open its note. Do not copy task checklists into events or manufacture completion tasks for reservations.
 
 ### Notifications
 
@@ -509,40 +532,27 @@ Use a quiet default:
 - Appointments and meetings get reminders with appropriate preparation or travel lead time.
 - Blocks have no reminders by default.
 - Choose routine-calendar reminders by activity.
-- Use Todoist reminders when attention is needed at a particular time. A planned day alone does not require an alert.
-- Avoid duplicate task/calendar alerts for the same commitment.
+- Task notifications are excluded from v1; see section 6. This does not remove Calendar reminders.
 
 There is no universal reminder interval.
 
-### Todoist Calendar Integration
+### Combined Task and Calendar Views
 
-The accepted starting point is to display Google Calendar events alongside tasks in Todoist, with **task-to-calendar sync off**. Use Today/Upcoming for dated work and events; select undated future work during planning.
+A Surface can show dated Tasks and Calendar events together without copying either into the other's Store. Use Today/Upcoming for dated work; select undated future work during planning. A Task planned date or deadline does not automatically create an event.
 
-This integration has not been configured or tested as part of the redesign. Verify account access, calendar visibility, and the actual desktop/mobile views before relying on the combined schedule.
-
-Scheduled-task sync is an optional future extension, not a requirement. If enabled later, Todoist would own those actions and generate their calendar representation; do not also create matching manual events. The proposal for that extension leaves all-day task sync off to avoid filling the calendar with date-only tasks.
-
-Product behavior checked in official documentation on 2026-09-14, to recheck before implementation:
-
-- Calendar events are read-only in Todoist Today/Upcoming. Calendar layout requires Pro or Business; basic integration was available on all plans.
-- Events do not appear in the task widget or daily digest. Do not rely on those surfaces for the full schedule.
-- Only one calendar account could be connected at a time. Other calendars required suitable subscriptions/sharing and permissions. A personal, school, or work calendar must not be assumed visible without checking.
-- Optional task sync uses a dedicated Todoist calendar, not Blocks or the primary calendar. It does not automatically block work availability for colleagues.
-- Task dates/times drive task sync; a deadline is not a work reservation. Date-only tasks require the all-day setting.
-- Recurring-instance edits have limitations. Manage task-derived entries from Todoist and ordinary events from Google Calendar.
-- Manually adding an event to the integration's Todoist calendar does not create a task. Disabling task sync can delete that calendar's events, including manually added ones; do not toggle it casually.
+Calendar account access, visibility, and the combined desktop/phone experience remain separate Calendar and Surface decisions. This spec does not change live Todoist or Google Calendar integrations.
 
 ## 8. Daily, Weekly, and Month-rollover Workflows
 
 ### Daily
 
-**Morning:** open Todoist Today alongside calendar events and check that the plan still fits, especially P1 commitments. Do not create a separate daily plan or copy the task list into Markdown.
+**Morning:** open Tasks Today alongside calendar events and check that the plan still fits, especially P1 commitments. Do not create a separate daily plan or copy the task list into Markdown.
 
-**During the day:** work from Todoist or the relevant project note. Adjust planned dates and calendar blocks deliberately. Capture new material through the existing inboxes unless its destination is already clear.
+**During the day:** work from Tasks or the relevant project note. Adjust planned dates and calendar blocks deliberately. Capture new material through the existing inboxes unless its destination is already clear.
 
 **End of day:** resolve missed dates by rescheduling, deferring, or deliberately skipping a recurring occurrence. Preserve real deadlines. Make a short pass through daily captures and source notes: improve useful Ideas, connect them, and retain enough context for anything unfinished. There is no note-output quota or requirement to finish all synthesis.
 
-Create a Todoist action for deeper synthesis only when deliberately committing to it, not one task per highlight. Do not discard valuable unprocessed captures. No additional daily-review notification, task, or calendar event is required.
+Create a Task for deeper synthesis only when deliberately committing to it, not one task per highlight. Do not discard valuable unprocessed captures. No additional daily-review notification, task, or calendar event is required.
 
 ### Weekly: Saturday Evening
 
@@ -550,7 +560,7 @@ Keep the existing Saturday-evening review appointment. The calendar week is Mond
 
 #### Cleanup
 
-1. Process email inboxes and Todoist Inbox, including read/watch-later captures.
+1. Process email inboxes and Tasks Inbox, including read/watch-later captures.
 2. Process Atlas `+ inbox/` and loose daily-note captures.
 3. Collect and file material worth keeping from Desktop and Downloads.
 4. Capture independent commitments, file supporting material, and discard unnecessary material deliberately.
@@ -562,10 +572,10 @@ Processing does not mean completing the reading or work. Agent deletion requires
 1. Check unfinished/overdue work and remaining This Week tasks.
 2. Review upcoming calendar commitments and real deadlines across **all** task lists, allowing for preparation time.
 3. Review active and paused projects. `project.md` status is the state record.
-4. Review Areas, Routines, and waiting reminders, including unlabelled tasks.
+4. Review Areas, Routines, and waiting Tasks, including unlabelled work.
 5. Check for useful captures or source material missed during daily note-making. This is a safety net, not a mandatory synthesis session.
 
-Backlog is reviewed every week, without a promotion quota. The full weekly future-sector scan does not include Next Month or Later, but the cross-list deadline check still includes their obligations.
+Review Next Week and This Month during weekly planning, without a promotion quota. The full weekly future-horizon scan does not include Next Month or Later, but the cross-list deadline check still includes their obligations.
 
 #### Planning
 
@@ -582,9 +592,9 @@ The weekly review excludes Hermes/system audits, memory curation, computer optim
 
 ### Month Rollover
 
-Use the existing Next Month rollover task to review **Next Month and Later** when the new month arrives. Move work entering nearer horizons to the appropriate sector, without duplicating it. Preserve real deadlines and useful planned dates.
+Use a dated recurring rollover Task to review **Next Month and Later** when the new month arrives. Manually move work entering nearer horizons to the appropriate home, without duplicating it. Preserve real deadlines and useful planned dates.
 
-This is an extension of an existing reminder, not a new monthly-review ceremony. Dated reminders and the weekly cross-list deadline check cover obligations needing attention sooner.
+This is not a new monthly-review ceremony or an automatic rollover. Dated views and the weekly cross-list deadline check cover obligations needing attention sooner; no Task notification is required.
 
 ## 9. Archive, Cold Storage, Sync, and Recovery
 
@@ -661,17 +671,12 @@ The following sequence is a runbook outline for approval and testing, not a reco
 - Idea draft state comes from `ideas/drafts/`, not a second maturity property.
 - Source metadata uses `references` as a list. Zettel role tags replace the proposed `type` field. Outside zettel, no frontmatter is enforced.
 - Someday becomes Later. Existing task labels require classification by action, not a blind subject-to-label substitution.
-- The new weekly flow excludes the old System Audit, Raycast Notes, and Karakeep steps, while retaining the existing review appointment and month-rollover reminder.
+- The new weekly flow excludes the old System Audit, Raycast Notes, and Karakeep steps, while retaining the existing review appointment and a dated month-rollover Task.
 - Existing instructions that route every note through Inbox, duplicate task completion between notes and Todoist, or assume the old paths must be reconciled before agents operate on Atlas.
 
 ## 11. Open Decisions and Implementation Checks
 
 The structural and operating decisions above are settled. The following items are not grounds to reopen them wholesale.
-
-### Small Policy Decisions Still Unconfirmed
-
-- When an already-prioritized task is deferred to a future sector, should its flag reset to P4? This was suggested, not accepted. Preserve real deadlines either way.
-- Outside the agreed Saturday rollover, should weekly placement always take precedence over monthly placement when horizons overlap? That precise tie-breaker was suggested but not explicitly confirmed.
 
 ### Practical Implementation Still to Define or Verify
 
@@ -681,10 +686,10 @@ The structural and operating decisions above are settled. The following items ar
 - How quick capture and temporary daily notes are configured on each device, without adding a new parallel capture system.
 - The actual old-to-new inventory and handling of duplicates and local-only files, applying the selected Sync inclusion policy without losing designated-computer Git history.
 - Obsidian template/property configuration and whether any directory-derived overview is useful. There is no required project board, project entry-note schema, or folder-dragging automation.
-- Todoist recurrence operations, calendar permissions/account visibility, and the real desktop/mobile event display. Read documentation and test against the actual configuration before claiming integration works.
+- Tasks recurrence implementation against section 6: intervals, overdue resolution, rescheduling, month/year edges, and occurrence history. Calendar permissions/account visibility and the real desktop/phone combined display remain separate checks.
 - The code-cloning workflow, replacement of Syncthing's development role, and music-production storage/access.
 
-Custom Sync implementation, independent backup design/implementation and optional exact-time task-to-calendar sync remain future work. The accepted Sync policy does not authorize enabling a transport or changing live files.
+Custom Sync implementation and independent backup design/implementation remain future work. Task reminders and free-text recurrence parsing are outside v1. The accepted Sync policy does not authorize enabling a transport or changing live files.
 
 ## 12. References
 
