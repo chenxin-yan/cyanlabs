@@ -2,7 +2,7 @@
 aliases: [Productivity system redesign]
 status: working-draft
 created: 2026-09-13
-updated: 2026-09-21
+updated: 2026-09-23
 ---
 
 ## About This Document
@@ -611,13 +611,15 @@ The transfer/retrieval procedure, locator format, drive path, and restore checks
 
 ### Sync and Backup Direction
 
-Obsidian Sync is **not** the selected long-term transport for Atlas. A custom sync engine and backup mechanism are being considered as a separate engineering project. Their implementation is deferred; the information architecture does not depend on finishing them first.
+The selected long-term transport is the self-built, hub-authoritative Sync Module, not Obsidian Sync. [ADR-0004](docs/adr/0004-sync-semantics.md) owns the detailed conflict, rename, deletion, retention, inclusion and acknowledgement rules. The design is accepted; the protocol and its safety checks are not implemented or verified.
+
+macOS/Linux computers keep full local Atlas replicas for ordinary offline editing; the iPhone accesses Atlas through the OS web Surface. Conflicts are surfaced for manual review outside the live note tree, not silently overwritten or resolved by AI. File history has a configurable 90-day default; it does not replace independent backup. Operational settings are configurable, while preservation and authority rules remain safety guarantees.
+
+Ordinary hidden files and application configuration are included. Git metadata, OS junk and Sync internals are the narrow baseline exclusions; exclusions never authorize local deletion. The transport preserves document bytes, paths and file modification times, not a complete filesystem image. Unsupported symlinks and special files must be reported rather than followed or silently considered synced.
 
 Before using Atlas as the active library, choose an explicit interim protection and access arrangement if the custom system is not ready. Do not run competing sync engines over the same live tree. Existing services stay unchanged until their replacement and rollback paths are verified.
 
-The engineering review needs to address offline/concurrent edits, conflicts, renames, deletions, case differences, interrupted transfers, file integrity, exclusions, and mobile access. Define handling of hidden files, app configuration, and local Git metadata explicitly rather than inheriting Obsidian-specific behavior.
-
-Versioned recovery copies must remain recoverable if a sync bug or deletion propagates. A custom sync and backup system can share software, but live replication alone is not independent recovery. Verify actual restores before trusting the replacement with authoritative data.
+Independent recovery copies must remain recoverable if a sync bug or deletion propagates. Backup design is still a separate architecture decision, including excluded local Git history. Verify actual restores before trusting the replacement with authoritative data; deletion guards and revision history are not substitutes.
 
 ### Document Projects with Local Git History
 
@@ -629,7 +631,7 @@ A document project may use a local repository for checkpoints without a remote.
 - Back up the complete repository, including `.git`.
 - Before restoring history, stop conflicting edits elsewhere and account for how the restored documents will propagate.
 
-The designated computers, transport rules, checkpoint/restore procedure, and handling of device-local configuration still need testing. No separate clone/pull/push workflow for document-project edits has been selected.
+The designated computers and checkpoint/restore procedure still need to be established and tested. The selected transport excludes `.git` but includes ordinary application configuration; project moves must preserve excluded local Git metadata or stop for intervention. No separate clone/pull/push workflow for document-project edits has been selected.
 
 Syncthing's earlier role included `~/dev/`, not just documents. Retiring document transport does not authorize removing Syncthing entirely. Inspect uncommitted, untracked, ignored, and local-only development material before replacing that role. Music-production sync remains separate and unresolved.
 
@@ -677,12 +679,12 @@ The structural and operating decisions above are settled. The following items ar
 - Backup destinations, encryption, retention, independent restore tests, SSD transfer/retrieval, and return-to-active procedures.
 - Cross-device link and rename behavior, including case-only changes and external task/calendar links. Obsidian's internal-link updates do not establish that external links survive.
 - How quick capture and temporary daily notes are configured on each device, without adding a new parallel capture system.
-- The actual old-to-new inventory and handling of duplicates, local-only files, hidden configuration, and local Git history.
+- The actual old-to-new inventory and handling of duplicates and local-only files, applying the selected Sync inclusion policy without losing designated-computer Git history.
 - Obsidian template/property configuration and whether any directory-derived overview is useful. There is no required project board, project entry-note schema, or folder-dragging automation.
 - Todoist recurrence operations, calendar permissions/account visibility, and the real desktop/mobile event display. Read documentation and test against the actual configuration before claiming integration works.
 - The code-cloning workflow, replacement of Syncthing's development role, and music-production storage/access.
 
-Custom sync/backup development and optional exact-time task-to-calendar sync remain separate future work. Do not enable them merely to make the documentation look complete.
+Custom Sync implementation, independent backup design/implementation and optional exact-time task-to-calendar sync remain future work. The accepted Sync policy does not authorize enabling a transport or changing live files.
 
 ## 12. References
 

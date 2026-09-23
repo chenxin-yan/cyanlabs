@@ -40,6 +40,18 @@ _Avoid_: link (reserved for Markdown links inside notes), foreign key, pointer
 The owner's document library (`~/atlas/`): notes, project support, knowledge, records, as ordinary files and directories. The Sync Module owns the tree; Notes and Projects own the meaning of files in it.
 _Avoid_: vault, notes folder, PARA
 
+**Atlas hub**:
+The authority that accepts and orders changes to Atlas. Pending work on a computer is not an accepted Atlas change until the hub accepts it.
+_Avoid_: master, primary replica
+
+**Atlas replica**:
+A computer's local working copy of Atlas, including edits that may not yet be accepted by the Atlas hub. It is not an independent authority or a recovery backup.
+_Avoid_: mirror, backup
+
+**Sync conflict**:
+Competing Atlas changes that cannot be reconciled under the agreed rules without a decision. The accepted state and unresolved alternatives remain distinct until explicitly resolved.
+_Avoid_: duplicate note, losing edit
+
 **Project**:
 A finite outcome with uncertainty still to work through, kept as one folder in Atlas with a `project.md` record carrying its status. Work with known concrete steps is a Task with subtasks, not a Project.
 _Avoid_: initiative, epic, goal

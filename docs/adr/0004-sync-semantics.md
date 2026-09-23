@@ -1,0 +1,112 @@
+---
+status: accepted
+---
+
+# Hub-authoritative Atlas sync with explicit, recoverable conflicts
+
+Build Sync for ordinary Atlas documents, with one hosted commit authority, offline desktop replicas and manual conflict resolution. Preserve conflicting work rather than guessing intent or making modification times authoritative. This extends [ADR-0001](0001-module-boundaries.md) under the hosting and structured Store choices in [ADR-0002](0002-hosting-and-access.md) and [ADR-0003](0003-tech-stack.md).
+
+## Authority and access
+
+- The hub runs on Railway but its protocol, data and configuration must remain portable. One logical writer orders accepted operations; no peer-to-peer authority or automatic replica promotion at v1. Hub outages allow local desktop work, not new authoritative commits.
+- macOS/Linux computers hold full replicas of the included Atlas tree. Ordinary editors and file managers may change them offline; Sync reconciles those changes on reconnect. No selective hydration, placeholders or eviction at v1. Cold storage remains outside live Atlas.
+- The iPhone uses the web Surface, not a filesystem replica. Browser offline behavior is owned by the Surfaces decision.
+- API-facing edits, including Notes edits, pass through Sync. The hub's files are not an independently editable second entry point. A local desktop edit remains pending until the hub accepts it; local save, hub commit, replica delivery and Notes indexing are distinct states.
+- Preserve ordinary, independently readable files. Structured metadata belongs to Sync under the selected Postgres substrate; no other Module reads its tables or bypasses its interface. Replica bookkeeping must work offline and cannot require a connection to Postgres.
+
+## Included material and configuration
+
+Sync regular files and directories, their paths, file bytes and file modification times. Modification time is descriptive metadata, not a concurrency token or conflict winner. Do not promise synchronized directory timestamps, Unix permissions, ownership, ACLs, extended attributes, resource forks or hard-link relationships. Symlinks and special files are reported as unsupported, not followed or silently presented as synced. Hard-link topology is not recreated.
+
+Include ordinary hidden files and application configuration, including `.obsidian`. The narrow baseline exclusions are Git metadata (`.git` files and directories at any depth), OS junk (`.DS_Store` and OS-generated AppleDouble metadata), and Sync internals. Do not exclude all dotfiles or all application state. Sync metadata, staged transfers, revision contents and conflicts belong outside the live Atlas tree.
+
+Exclusions leave local contents intact; changing an exclusion must not issue a deletion. Excluded content is not promised to exist on the hub or another replica. Before a formerly excluded path is included, compare it as newly enrolled content rather than overwriting either side. Preserve designated-computer Git metadata during document-project moves; if the move cannot safely preserve excluded local contents, stop and report it. A complete repository backup must include the designated computer's `.git` separately.
+
+Operational settings are declarative and validated: retention (including forever), owner exclusions, local root paths, scan timing, transfer limits and bulk-deletion thresholds. These are settings, not switches for alternative authority or conflict policies. Settings do not turn unsupported file kinds or selective replicas into implemented capabilities. Sync internals and path-containment protections cannot be disabled; live Git metadata remains outside this document-sync contract. Core loads configuration; Sync owns its schema. Configuration syntax is left to the map's declarative-config decision, not independently invented here.
+
+## Conflicts and file operations
+
+All mutations carry the relevant expected revision or expected absence. Writes with a stale base must not silently overwrite newer content. Byte-identical outcomes can be reconciled without inventing a content conflict; differing concurrent content is not automatically merged at v1.
+
+| Concurrent operations | Result |
+| --- | --- |
+| Edit / edit | Keep the accepted hub version current; preserve the incoming candidate for manual review. |
+| Delete / edit | Keep the accepted hub state, even if it is deleted; preserve the competing edit and deletion intent for review. Do not automatically resurrect or discard the edit. |
+| Rename / edit | Combine at the new path only when identity is established and the operations do not otherwise conflict. Ambiguous observations become review items, not guessed renames. |
+| Rename / rename, or occupied destination | Never overwrite another entry. Preserve the proposals and ask for review. |
+| Folder deletion / descendant edit or creation | Do not silently discard the descendant. Validate the affected subtree and surface a conflict. |
+
+Sync's internal entry identity is distinct from a note's lazy frontmatter ID and Core's cross-Module Ref. Rename tracking cannot require every file to contain frontmatter. Explicit OS moves can carry known identity; filesystem observations must not treat matching names or content alone as proof of identity. Case-only renames are supported, and a move must not turn into an accidental delete/recreate that loses pending work.
+
+Paths preserve spelling, with consistent Unicode normalization and case-insensitive sibling uniqueness across macOS/Linux. Reject collisions rather than choosing a winner or automatically changing filenames. The working draft's lowercase naming convention is not a Sync content-rewriting rule. Reject traversal, paths outside Atlas and unsupported names; never follow a symlink encountered while applying an operation. Report an unrepresentable path instead of silently omitting it.
+
+A folder operation must not claim success after a partial application. Source, destination and affected descendants need appropriate preconditions; excluded local material must remain safe. Crash behavior and how to establish identity from ordinary-editor observations require the bounded protocol prototype described below, rather than assuming filesystem rename alone solves them.
+
+## Manual conflict review
+
+Preserve conflicting bytes as ordinary recoverable files in a separate Sync-owned conflict area, with the candidate's operation, path, base revision, origin and relationship to the current hub entry. Preserve a common base while available; explicitly report if it predates retained content. Never fabricate a base or let its absence justify overwriting work.
+
+- Web/CLI expose unresolved conflicts and their contents. Notes indexes accepted Atlas content only: a conflict must not create a duplicate note ID or a phantom Project.
+- Allow keeping the accepted state, accepting a candidate, or submitting an edited resolution. Choosing a deletion is an explicit resolution, not disappearance of a review item.
+- Apply a resolution against the current revision and conflict state. If either changed, require a fresh comparison; a stale review cannot overwrite later work. Keep further candidates rather than replacing an earlier unresolved candidate.
+- A conflicted local path must not be silently overwritten by a pull. Preserve the pending work durably and expose its status; unrelated paths can continue syncing. A locally visible pending version does not change what the hub or Notes considers current.
+- Resolving a conflict releases its content into normal revision-retention policy, starting at resolution so an old candidate is not immediately purged. Unresolved candidates are never automatically aged out.
+
+AI suggestions are deferred beyond v1. If revisited, models may propose resolutions but must not silently apply them. No hosted-model dependency is introduced into Sync. [Jev research](../research/jev-conflict-resolution.md) records why a typed classifier is not itself a merge generator or a correctness guarantee.
+
+## Durability, history and safety
+
+A successful mutation acknowledges a durable hub revision and stable operation identity, not delivery to every replica or completion of a derived index. The operation's content and metadata must be recoverable together after a crash before reporting success. Filesystem operations and Postgres transactions are not one atomic transaction; the commit/recovery protocol must demonstrate this guarantee rather than assume it.
+
+Retries identify the same logical request and return its existing outcome, not a second mutation. Reusing an operation identity with different content is rejected. An interrupted connection can leave the outcome unknown to the caller; query/retry by operation identity before issuing a new mutation. Invalid input, stale revision/conflict, unsupported path, capacity failure and temporarily unavailable recovery state must remain distinguishable.
+
+- Keep current content indefinitely. Keep superseded/deleted content for 90 days from supersession/deletion by default, configurable through forever. Unresolved conflicts and content still needed by an active commit/recovery operation are protected from collection. Reducing retention must expose the resulting purge before it is applied.
+- Keep the revision log append-only. Retention of historical bytes is distinct from revision/tombstone metadata: expiring bytes does not erase evidence needed to reject stale writes or prevent resurrection. A long-offline or state-lost replica must reconcile against the current tree, preserving its local work; missing baseline state is not permission to infer deletions or silently upload an old tree as new authority.
+- Restoring retained content creates a new conditional revision. A restore never rewinds the log or silently overwrites concurrent work. Report expired historical content honestly.
+- Verify transferred content before publication; stage interrupted transfers separately from live files. Disk-full, corrupt content and interrupted transfers must leave the previous accepted state intact. If storage cannot preserve required history/conflicts, stop accepting affected changes and report capacity failure rather than silently weakening retention.
+- Watchers accelerate detection; successful complete scans reconcile missed events. Missing/unreadable roots, missing replica state or incomplete scans halt deletion inference. Root identity must be checked so an unmounted/replaced directory is not mistaken for an empty Atlas.
+- Large filesystem-originated deletion batches require confirmation under a configurable threshold. Approval is bound to the reviewed paths/revisions and must be reconsidered if those change. Splitting a scan into smaller requests must not evade the guard. Small healthy deletions still use revision checks and recoverable history.
+
+No watcher can promise to capture every intermediate keystroke or a file version overwritten before it was observed. History covers accepted revisions and preserved conflict candidates, not an unobserved sequence of editor saves. Simultaneous external-editor writes during replica installation are a concrete safety risk that must be tested before promising safe live use.
+
+## Interface to Notes and other callers
+
+The small Sync interface provides these capabilities; exact TypeScript names belong to implementation:
+
+- Read/list accepted entries with revisions, and obtain a consistent snapshot with a corresponding change cursor.
+- Submit conditional content, create, move, delete and restore operations; recover their outcomes by operation identity.
+- Read history and retained content, list/read conflicts, and submit conditional manual resolutions.
+- Consume ordered committed changes after a cursor, including moves and deletions. Expose replica progress, pending/conflicted paths and actionable errors separately from accepted content.
+
+The change feed is replayable and ordered by hub commit, not device clocks or watcher order. Consumers must tolerate replay and checkpoint only after processing successfully. Snapshot plus cursor must not lose changes occurring during a rebuild; if a cursor cannot be served, return an explicit resnapshot requirement, not an apparently empty feed. Consumers read revision-bound content or restart from a newer consistent snapshot if that content has expired. Conflict-only updates must not masquerade as accepted note edits.
+
+Notes uses this interface rather than watching or reading the hub's Store directly. A Sync commit is independent of Notes projection success; Notes decides its own query freshness, read-after-write and file-saved/index-failed responses in its existing decision ticket. Sync does not rewrite Markdown links or interpret note/project metadata.
+
+## Verification and remaining map work
+
+These are accepted requirements, not implemented or verified guarantees. The earlier Atlas-index prototype used a Sync stand-in and did not establish multi-device or crash safety.
+
+[Prototype: Sync commit recovery and ordinary-editor safety](https://github.com/chenxin-yan/os/issues/26) must decide and demonstrate the commit/materialization ordering and replica reconciliation strategy, including:
+
+1. Two stale-base edits, a lost response with retry, and a stale manual resolution: no silent overwrite or duplicate commit.
+2. Interruptions between content, log, tree materialization and acknowledgement; restart, hash mismatch and disk-full: one recoverable accepted outcome, never a falsely successful partial one.
+3. Ordinary-editor atomic saves and in-place edits racing with pulls; rename/edit, case-only rename, destination collision, duplicate-content files and directory moves containing excluded `.git`: no guessed identity or lost local work.
+4. Delete/edit, new descendants under deleted directories, missing/unreadable roots, incomplete scans and bulk deletion: no accidental delete propagation or resurrected stale tree.
+5. Offline/state-lost replicas returning after content expiry, unresolved-conflict retention and exclusion changes: preserved pending content and explicit reconciliation.
+6. Notes snapshot/feed restart, duplicate delivery and expired cursors/content: no missed accepted change or falsely fresh index.
+
+If these cannot satisfy ordinary-editor safety, return to the owner for a contract decision; do not silently require edits through the OS or weaken preservation. Protocol design and a runnable proof are the next decision, not production implementation hidden inside this ADR.
+
+Existing decisions retain ownership of Notes freshness, backup destination/consistency, and deployment/capacity. Backup must cover hub files, Sync metadata/history/conflicts, configuration and excluded designated-computer Git history. Deployment must size current content plus configurable retention and pinned conflicts against the existing budget; selecting 90 days does not prove affordability. No independent backup or restore has been verified here.
+
+## Trade-offs and evidence
+
+Manual review costs attention but avoids mistaking a timestamp or model answer for user intent. A separate conflict area keeps ordinary Atlas meaning clean at the cost of requiring explicit discovery through Sync Surfaces. Full desktop replicas and document-only metadata reduce scope but do not replace filesystem-faithful backup. Backups remain necessary even with the bulk-deletion guard and revision history.
+
+- [Sync Module: build vs adopt, conflict/rename/version semantics](https://github.com/chenxin-yan/os/issues/8)
+- [Notes Module: index freshness, write acknowledgement and recovery](https://github.com/chenxin-yan/os/issues/24)
+- [Backup & recovery: self-built independent copies and portable restore](https://github.com/chenxin-yan/os/issues/21)
+- [Deployment contract: private Railway ingress, capacity and portable exit](https://github.com/chenxin-yan/os/issues/22)
+- [Syncthing conflict semantics](https://docs.syncthing.net/users/syncing.html#conflicting-changes): preserves divergent content, mechanically chooses the current filename; not semantic merging.
+- [Syncthing filesystem coverage](https://docs.syncthing.net/users/faq.html#what-things-are-synced): broader platform-dependent support than the selected document-focused contract.
+- [Syncthing versioning](https://docs.syncthing.net/users/versioning.html): configurable, off by default and triggered by incoming remote replacements/deletions; not the selected hub revision model.
