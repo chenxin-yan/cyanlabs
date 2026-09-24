@@ -24,7 +24,7 @@ Each script creates and removes only its own synthetic temporary directory. No A
 
 Prepare incoming bytes and intent before moving anything. Retain the displaced inode itself. Publish without replacing an occupied destination. Recover the same operation, rather than displacing a second file on retry. Retained files must remain discoverable as potentially changing local work, not be treated as immutable archived bytes. The probe reads them directly; a production pending/conflict collector is not implemented.
 
-The owner subsequently required automatic cleanup during normal use and declined writer-free maintenance cleanup. [Reclamation research](reclamation-research.md) records the resulting platform gate; no acceptable reclamation protocol is established.
+The owner subsequently required automatic cleanup during normal use and declined writer-free maintenance cleanup. [Reclamation research](reclamation-research.md) records the resulting platform gate; no acceptable reclamation protocol is established. The owner-requested [Syncthing/Unison source comparison](established-engines.md) found check-to-replacement races, not a reusable mechanism meeting the stronger guarantee.
 
 **Unresolved cost:** the bounded installer never reclaims retained inodes. A completed installation or finite quiet interval does not establish that an ordinary editor has released its old descriptor. Automatic safe reclamation needs additional evidence/mechanisms; alternatively the owner could approve cleanup only during an explicit writer-free maintenance window. Unlimited retention is not a hidden production default. Storage exhaustion must stop affected installation, not discard protected work.
 
