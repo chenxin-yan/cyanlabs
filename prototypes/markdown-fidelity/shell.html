@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-__SCRIPT_HASH__'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Atlas editor · disposable fidelity probe</title>
+<style>
+:root{font:16px/1.5 system-ui,sans-serif;color:#243247;background:#f5f8fc;--accent:#2550a6;--line:#cbd6e4}
+*{box-sizing:border-box}body{margin:0}header{background:#e8eff9;padding:1.2rem 2rem}h1{font-size:1.5rem;margin:0}header p{max-width:80ch;margin:.4rem 0 0}main{max-width:1500px;margin:auto;padding:1.2rem;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:1.5rem}.writing{background:white;min-width:0;padding:1rem}.controls{min-width:0}h2{font-size:1.05rem;margin:1rem 0 .6rem}p{margin:.5rem 0}button,select{font:inherit;border:1px solid var(--line);background:white;color:#243247;border-radius:4px;padding:.45rem .6rem;min-height:42px}button{cursor:pointer}button:hover:not(:disabled){background:#e8eff9}button:disabled{opacity:.45;cursor:default}button.primary{background:var(--accent);color:white}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #658bd2;outline-offset:2px}select{width:100%;max-width:100%}label{display:block;margin:.5rem 0}input{margin-right:.5rem}small{display:block;color:#516278}.buttons{display:flex;gap:.4rem;flex-wrap:wrap;margin:.6rem 0}.status{border-left:4px solid var(--accent);padding:.6rem .8rem;background:#edf3fc;margin:.8rem 0}.status p{margin:.2rem 0}#save-status{font-weight:700}#mode-status,#storage-status{font-size:.9rem}#editor{min-height:440px;margin:1rem 0}.cm-editor{font-family:Georgia,serif;font-size:18px;line-height:1.65}.cm-content{padding:12px 0;min-height:440px;caret-color:var(--accent)}.cm-line{padding:0 12px}.cm-focused{outline:2px solid #cbd6e4}.cm-scroller{overflow:auto}.metadata{font:14px/1.5 ui-monospace,monospace;color:#516278;background:#f5f8fc}.heading{font-family:system-ui,sans-serif;font-weight:700;color:#213a65}.heading-1{font-size:1.65em}.heading-2{font-size:1.3em}.md-Emphasis{font-style:italic}.md-StrongEmphasis{font-weight:bold}.md-InlineCode,.md-FencedCode,.md-CodeBlock{font-family:ui-monospace,monospace;font-size:.88em;background:#f1f4f8}.md-Blockquote{color:#53677e}.preview-widget{display:inline-flex;flex-direction:column;color:var(--accent);max-width:100%;vertical-align:middle}.preview-widget img{object-fit:contain;background:#d6e6ff;image-rendering:pixelated}.excerpt{display:block;white-space:pre-wrap;border-left:3px solid #9bb3da;padding:.6rem 1rem;color:#324a69;font-size:.9em}.note-table{border-collapse:collapse;margin:.8rem 12px;font:15px/1.5 system-ui,sans-serif;max-width:95%}.note-table td,.note-table th{border:1px solid var(--line);padding:.5rem;text-align:left}.note-table th{background:#edf3fc}details{margin:1rem 0;border-top:1px solid var(--line);padding-top:.6rem}summary{cursor:pointer}pre{font:13px/1.5 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:350px;overflow:auto;padding:.8rem;background:#edf1f7}.compare{display:grid;grid-template-columns:1fr 1fr;gap:1rem}#scenarios button{font-size:.85rem}#walkthrough{font-size:.9rem;max-width:75ch}#log{max-height:230px}.fine{font-size:.85rem;color:#516278}hr{border:0;border-top:1px solid var(--line);margin:1.2rem 0}@media(max-width:850px){main{grid-template-columns:1fr;padding:.5rem}header{padding:1rem}.writing{padding:.65rem}.compare{grid-template-columns:1fr}.cm-editor{font-size:17px}.controls{padding:.5rem}#editor,.cm-content{min-height:300px}}
+</style>
+</head>
+<body>
+<header><h1>Atlas editor: preserve the source</h1><p>Disposable prototype, not the OS. Does source-backed live preview feel right without changing untouched Markdown? Can you tell a saved note from an uncertain write?</p><p class="fine">Synthetic files only. Notes/Sync responses, revisions and the server ledger are simulated. Scratch browser storage is used specifically to probe draft recovery.</p></header>
+<main><section class="writing" aria-label="Writing experiment">
+<label for="files">Synthetic Atlas file</label><select id="files"></select>
+<label><input id="source" type="checkbox">Always show source</label>
+<div class="status" aria-live="polite"><p id="save-status"></p><p id="index-status"></p><p id="storage-status"></p></div>
+<p id="mode-status"></p><div id="editor"></div>
+<div class="buttons"><button id="save" class="primary">Save now</button><button id="export">Export draft bytes</button></div>
+<small id="counts"></small><small id="newline"></small>
+<details id="comparison"><summary>Compare draft and accepted source</summary><p id="revision"></p><div class="compare"><div><h2>Your draft</h2><pre id="raw"></pre></div><div><h2>Accepted in the mock hub</h2><pre id="accepted"></pre></div></div></details>
+<h2>Guided experiments</h2><div class="buttons" id="scenarios"></div><p id="walkthrough"></p>
+</section>
+<aside class="controls" aria-label="Failure controls">
+<h2>Simulated save response</h2><select id="response" aria-label="Simulated save response"><option value="normal">Accepted response</option><option value="lost">Lose response after commit</option><option value="reject">Known rejection before commit</option></select>
+<label><input id="hold" type="checkbox">Hold response while I type</label><button id="release">Release held response</button>
+<label><input id="index-failure" type="checkbox">Index fails after acceptance</label><button id="index-ready">Recover index only</button>
+<hr><h2>Another device or agent</h2><div class="buttons"><button id="external">Commit external edit</button><button id="delete">Delete accepted note</button><button id="refresh">Refresh accepted state</button></div>
+<h2>Recovery, never blind replay</h2><div class="buttons"><button id="reconcile">Reconcile original operation</button><button id="resume">Resume after review</button><button id="review">Review current revision</button><button id="keep">Keep draft against reviewed revision</button><button id="discard">Discard draft / use current</button></div>
+<hr><h2>Device conditions</h2><label><input id="offline" type="checkbox">Offline</label><label><input id="storage-failure" type="checkbox">Draft storage fails</label><div class="buttons"><button id="reload">Reload prototype</button><button id="reset">Reset all scratch data</button></div>
+<details><summary>Outstanding submitted snapshot</summary><pre id="pending"></pre></details><h2>Operation observations</h2><pre id="log" aria-live="polite"></pre>
+<p class="fine">No remote resources, authored HTML, recursive embeds, production resolver, provider calls or actual network retries. Tables use plain-text cells. Reference definitions and known unsupported extensions fall back to source. Ordinary code fences remain source-styled.</p>
+</aside></main>
+<script>__SCRIPT__</script>
+</body></html>

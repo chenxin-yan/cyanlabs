@@ -1,0 +1,112 @@
+import { chromium } from 'playwright';
+import assert from 'node:assert/strict';
+import { readFile, writeFile } from 'node:fs/promises';
+import { pathToFileURL } from 'node:url';
+import { fixtures } from './fixtures.mjs';
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH, headless: true });
+const context = await browser.newContext({ viewport: { width: 1280, height: 950 }, acceptDownloads: true });
+const page = await context.newPage(), errors = [], remote = [], results = [];
+page.on('pageerror', error => errors.push(error.message));
+page.on('request', request => { if (/^https?:/.test(request.url()) && !request.url().startsWith('http://127.0.0.1:4317/')) remote.push(request.url()); });
+const pass = label => { results.push(label); console.log('PASS ' + label); };
+const text = () => page.evaluate(() => window.spike.state.draft);
+const append = value => page.evaluate(value => { const view = window.spike.view; view.dispatch({ changes: { from: view.state.doc.length, insert: value } }); }, value);
+const open = path => page.selectOption('#files', path);
+const saved = () => page.waitForFunction(() => !window.spike.state.pending && window.spike.state.draft === window.spike.state.base.text);
+try {
+  await page.goto('http://127.0.0.1:4317/'); await page.waitForFunction(() => !!window.spike);
+  await page.check('#source'); await page.uncheck('#source');
+  assert.equal(await page.evaluate(() => Object.keys(window.spike.hub.operations).length), 0);
+  pass('open and mode switches perform no writes');
+  assert.ok(await page.locator('.note-table').count());
+  assert.ok(await page.locator('.excerpt').count());
+  await page.waitForFunction(() => [...document.querySelectorAll('.preview-widget img')].every(image => image.complete && image.naturalWidth));
+  pass('table, local raster and read-only excerpt render');
+  await page.locator('.note-table td').first().click();
+  assert.equal(await page.locator('.note-table').count(), 0);
+  await page.evaluate(() => { window.spike.view.dispatch({ selection: { anchor: 0 } }); });
+  await page.locator('.excerpt').click();
+  assert.equal(await page.locator('.excerpt').count(), 0);
+  pass('clicking table and embed previews reveals editable source');
+
+  await open('Mixed newlines.md'); const before = await text();
+  await page.evaluate(() => { const view = window.spike.view; view.dispatch({ selection: { anchor: view.state.sliceDoc().indexOf('\r') } }); view.focus(); });
+  await page.keyboard.type('near CR');
+  assert.equal(await text(), before.replace('\r', 'near CR\r'));
+  await saved();
+  const downloadEvent = page.waitForEvent('download'); await page.click('#export'); const download = await downloadEvent;
+  const exported = await readFile(await download.path());
+  assert.deepEqual(exported, Buffer.from(before.replace('\r', 'near CR\r')));
+  pass('real keyboard edit beside CR and downloaded bytes preserve BOM/mixed newlines');
+
+  await open('Projects/Field notebook.md'); await page.check('#hold');
+  await append('\nsubmitted'); await page.click('#save'); await append(' and newer');
+  const submitted = await page.evaluate(() => window.spike.state.pending.text);
+  await page.click('#release');
+  assert.equal(await page.evaluate(() => window.spike.state.base.text), submitted);
+  assert.equal(await text(), submitted + ' and newer');
+  await page.uncheck('#hold'); await page.click('#save'); await saved();
+  pass('held acknowledgement does not clear newer typing');
+
+  await page.check('#index-failure'); await append('\nindex test'); await page.click('#save'); await saved();
+  assert.match(await page.locator('#index-status').textContent(), /failed/);
+  assert.match(await page.locator('#save-status').textContent(), /Saved/);
+  const count = await page.evaluate(() => Object.keys(window.spike.hub.operations).length);
+  await page.click('#index-ready');
+  assert.equal(await page.evaluate(() => Object.keys(window.spike.hub.operations).length), count);
+  await page.uncheck('#index-failure');
+  pass('index failure remains a saved note; index recovery submits no write');
+
+  await page.selectOption('#response', 'lost'); await append('\nlost response'); await page.click('#save');
+  await page.waitForFunction(() => window.spike.state.pause === 'uncertain');
+  await append(' with later typing');
+  const lostDraft = await text(), lostCount = await page.evaluate(() => Object.keys(window.spike.hub.operations).length);
+  await page.click('#reload'); await page.waitForFunction(() => !!window.spike);
+  assert.equal(await text(), lostDraft);
+  assert.equal(await page.evaluate(() => window.spike.state.pause), 'uncertain');
+  await page.click('#reconcile');
+  assert.equal(await text(), lostDraft);
+  assert.equal(await page.evaluate(() => Object.keys(window.spike.hub.operations).length), lostCount);
+  assert.equal(await page.evaluate(() => window.spike.state.pause), 'review');
+  pass('lost response survives reload and resolves the original operation without replay');
+
+  await page.check('#offline'); await append('\nmy offline draft'); await page.click('#external');
+  const conflictDraft = await text(); await page.uncheck('#offline');
+  assert.equal(await page.evaluate(() => window.spike.state.pause), 'conflict'); assert.equal(await text(), conflictDraft);
+  await page.click('#review'); await page.click('#external'); await page.click('#keep');
+  await page.waitForFunction(() => window.spike.state.pause === 'conflict' && !window.spike.state.pending);
+  assert.equal(await text(), conflictDraft);
+  pass('reconnect detects conflict; change after explicit review is not overwritten');
+
+  await page.check('#storage-failure'); await append('\nmemory only');
+  assert.match(await page.locator('#storage-status').textContent(), /memory-only/);
+  assert.equal(await page.locator('#save').isDisabled(), true);
+  await page.uncheck('#storage-failure');
+  pass('draft storage refusal is visible and prevents automatic submission');
+
+  await open('Hostile.md'); assert.match(await page.locator('#mode-status').textContent(), /fallback/);
+  assert.equal(await page.evaluate(() => window.hostileExecuted), undefined);
+  assert.equal(await page.locator('iframe').count(), 0);
+  await open('Remote resources.md');
+  assert.match(await page.locator('#editor').textContent(), /Not rendered/);
+  assert.equal(await page.locator('img[src^="http"]').count(), 0);
+  assert.deepEqual(remote, []);
+  pass('hostile source is inert; remote resources have placeholders and make no requests');
+
+  await open('Topic.md');
+  await page.locator('.cm-content').dispatchEvent('compositionstart');
+  await append('\n输入'); await page.evaluate(() => window.spike.save());
+  assert.equal(await page.evaluate(() => window.spike.state.pending), null);
+  await page.locator('.cm-content').dispatchEvent('compositionend'); await saved();
+  pass('synthetic composition defers submission until composition ends (not a real IME test)');
+  await open('Projects/Field notebook.md');
+  await page.screenshot({ path: 'screenshot.png', fullPage: true });
+  await page.setViewportSize({ width: 390, height: 844 });
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  pass('390px layout has no page-level horizontal overflow (not a phone test)');
+  await page.goto(pathToFileURL(process.cwd() + '/prototype.html').href); await page.waitForFunction(() => !!window.spike);
+  assert.equal(await page.evaluate(() => window.hostileExecuted), undefined);
+  pass('self-contained artifact opens directly from file without a network dependency');
+  assert.deepEqual(errors, []); assert.deepEqual(remote, []);
+  await writeFile('browser-results.json', JSON.stringify({ browser: browser.version(), checks: results, errors, remoteRequests: remote, actualPhone: 'NOT TESTED', actualIME: 'NOT TESTED' }, null, 2) + '\n');
+} finally { await browser.close(); }
