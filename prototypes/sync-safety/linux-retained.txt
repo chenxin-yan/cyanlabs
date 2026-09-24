@@ -1,0 +1,7 @@
+{"platform":"linux","release":"6.18.36","node":"v26.10.0"}
+PASS prepared: SIGKILL/restart preserves editor work, including late descriptor writes
+PASS displaced: SIGKILL/restart preserves editor work, including late descriptor writes
+PASS published: SIGKILL/restart preserves editor work, including late descriptor writes
+PASS completed: SIGKILL/restart preserves editor work, including late descriptor writes
+PASS occupied destination: stop, preserve editor/base/incoming, do not replace
+PASS bounded installer checks; retained-inode reclamation and full protocol remain UNPROVEN

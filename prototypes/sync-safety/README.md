@@ -1,0 +1,38 @@
+# Sync ordinary-editor safety — partial, throwaway evidence
+
+**Unresolved decision:** [Prototype: Sync commit recovery and ordinary-editor safety](https://github.com/chenxin-yan/os/issues/26). This is not production Sync, an accepted protocol, or a completed ticket. The owner explicitly retained automatic-pull safety with ordinary editors open after reviewing the first counterexamples.
+
+## Run
+
+With Node supporting direct TypeScript execution (tested Node v26.10.0):
+
+```sh
+node prototypes/sync-safety/editor-races.ts
+node prototypes/sync-safety/retained-install.ts
+```
+
+Each script creates and removes only its own synthetic temporary directory. No Atlas, user editor process, network provider, or production Store is used. SSH was used with owner permission to run the same scripts on `cyan-macbook` (macOS 14.7.1 / Darwin 23.6.0); Linux was kernel 6.18.36. Captured stdout is adjacent to the scripts. Both commands exited 0 on both hosts. Assertions confirm the named interleavings, not general Sync correctness.
+
+## Findings
+
+1. Checking a local file, copying a backup, then replacing it loses a save occurring after the check, whether the editor writes in place or uses atomic replacement.
+2. Moving the actual original inode into protected storage preserves later writes through an already-open editor descriptor. A copied snapshot does not capture subsequent writes to that inode. Unlinking that inode before the descriptor closes can still lose the edit.
+3. No-clobber publication using a hard link safely stops when an editor has occupied the destination. It does not by itself solve all races or directory operations.
+4. A bounded installer retaining the displaced inode recovered from injected process SIGKILL after durable intent preparation, displacement, publication and completion. An editor descriptor held by the harness survived the Sync child termination; writes during the outage and after recovery remained readable from the retained file. Recovery left an observed dirty original path untouched and did not overwrite an occupied destination.
+
+## Candidate, not selected protocol
+
+Prepare incoming bytes and intent before moving anything. Retain the displaced inode itself. Publish without replacing an occupied destination. Recover the same operation, rather than displacing a second file on retry. Retained files must remain discoverable as potentially changing local work, not be treated as immutable archived bytes. The probe reads them directly; a production pending/conflict collector is not implemented.
+
+**Unresolved cost:** the bounded installer never reclaims retained inodes. A completed installation or finite quiet interval does not establish that an ordinary editor has released its old descriptor. Automatic safe reclamation needs additional evidence/mechanisms; alternatively the owner could approve cleanup only during an explicit writer-free maintenance window. Unlimited retention is not a hidden production default. Storage exhaustion must stop affected installation, not discard protected work.
+
+## Evidence boundary
+
+- Scripted interleavings use real filesystem operations, not real editor applications. They are counterexamples and bounded positive checks, not an exhaustive concurrency proof.
+- Single regular file, private synthetic paths, same filesystem, and no unrelated writers into Sync internals. Hard-link publication and rename require compatible filesystem placement.
+- SIGKILL is process-crash evidence, not power-loss durability. No fault injection between every syscall, torn journal recovery, disk-full/corruption test, or proof of filesystem flush guarantees.
+- No Postgres/hub commit protocol, stable remote request deduplication, Notes snapshot/feed, retention reset, conflict resolution, bulk deletion, folder move, `.git` preservation, Unicode/case collision, symlink-containment or state-lost replica coverage yet.
+- No general filesystem identity tracking claim. The inode comparison only recognizes the live hard link created from this operation's retained incoming file.
+- No full selected-stack integration claim: this intentionally uses Node built-ins without an Effect/Drizzle application scaffold. The separate stack verification ticket owns the replacement dependency bundle.
+
+Main architecture documents are unchanged. Neither this candidate nor any relaxation of ADR-0004 has been accepted.

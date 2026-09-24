@@ -1,0 +1,7 @@
+{"platform":"linux","release":"6.18.36","node":"v26.10.0","root":"/tmp/os-sync-PROTOTYPE-UHUYLc"}
+CONFIRMED LOSS: in-place save between last check and replacement is absent from live and backup
+CONFIRMED LOSS: atomic-replacement save between last check and replacement is absent from live and backup
+PRESERVED WHILE RETAINED: late descriptor write reaches moved inode, not live file or copied snapshot
+CONFIRMED RETIREMENT HAZARD: unlinking retained inode leaves edit only on editor descriptor; close loses it
+SAFE STOP FOR THIS INTERLEAVING: no-clobber publication preserves all three versions
+PASS: all counterexamples and bounded preservation checks reproduced
