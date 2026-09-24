@@ -19,6 +19,7 @@ Each script creates and removes only its own synthetic temporary directory. No A
 2. Moving the actual original inode into protected storage preserves later writes through an already-open editor descriptor. A copied snapshot does not capture subsequent writes to that inode. Unlinking that inode before the descriptor closes can still lose the edit.
 3. No-clobber publication using a hard link safely stops when an editor has occupied the destination. It does not by itself solve all races or directory operations.
 4. A bounded installer retaining the displaced inode recovered from injected process SIGKILL after durable intent preparation, displacement, publication and completion. An editor descriptor held by the harness survived the Sync child termination; writes during the outage and after recovery remained readable from the retained file. Recovery left an observed dirty original path untouched and did not overwrite an occupied destination.
+5. A separate [hub commit experiment](hub-commit.md) checks real files plus Postgres, stable retry receipts, stale edits/resolutions, retained conflicts, and process-crash recovery. It does not use or validate the replica installer. Its candidate commits verified bytes before SQL and repairs the ordinary-file tree before serving; SQL commit and tree publication are not atomic.
 
 ## Candidate, not selected protocol
 
@@ -33,7 +34,7 @@ The owner subsequently required automatic cleanup during normal use and declined
 - Scripted interleavings use real filesystem operations, not real editor applications. They are counterexamples and bounded positive checks, not an exhaustive concurrency proof.
 - Single regular file, private synthetic paths, same filesystem, and no unrelated writers into Sync internals. Hard-link publication and rename require compatible filesystem placement.
 - SIGKILL is process-crash evidence, not power-loss durability. No fault injection between every syscall, torn journal recovery, disk-full/corruption test, or proof of filesystem flush guarantees.
-- No Postgres/hub commit protocol, stable remote request deduplication, Notes snapshot/feed, retention reset, conflict resolution, bulk deletion, folder move, `.git` preservation, Unicode/case collision, symlink-containment or state-lost replica coverage yet.
+- The original replica scripts do not cover the hub protocol. The separate hub experiment covers one fixed file's conditional commit, deduplication, conflict resolution and recovery only. Notes snapshot/feed, retention reset, bulk deletion, folder move, `.git` preservation, Unicode/case collision, symlink-containment and state-lost replica coverage remain absent.
 - No general filesystem identity tracking claim. The inode comparison only recognizes the live hard link created from this operation's retained incoming file.
 - No full selected-stack integration claim: this intentionally uses Node built-ins without an Effect/Drizzle application scaffold. The separate stack verification ticket owns the replacement dependency bundle.
 
