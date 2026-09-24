@@ -2,6 +2,8 @@
 
 Primary-source research for [Monorepo layout and per-package contract](https://github.com/chenxin-yan/os/issues/16), read on 2026-09-23. The [README](../../README.md) holds the accepted contract; this note records capabilities and evidence limits, not a second configuration specification.
 
+**Historical selection:** [ADR-0012](../adr/0012-runtime-and-development-tooling.md) supersedes the Bun/Turbo tooling choice with Node, pnpm and Vite+. The research below retains its original scope; [current research](runtime-tooling-reconsideration.md) and the [replacement verification task](https://github.com/chenxin-yan/os/issues/32) govern the new selection.
+
 No stack was installed and no compatibility tests were run. The first documentation pass stopped on HTTP 429; a same-tool follow-up retrieved the missing Bun/Turbo/Drizzle/Crust sections. Versions below identify evidence, not approved pins.
 
 ## Oxc and Svelte

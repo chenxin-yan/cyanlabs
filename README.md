@@ -32,12 +32,13 @@ infra/                  # @os/infra: Alchemy infrastructure workspace
 nix/                    # CLI package, development shell, Home Manager module
 flake.nix
 flake.lock
-package.json            # private root; workspaces and exact-version catalog
-bun.lock
-turbo.json
+package.json            # private root; scripts and package-manager identity
+pnpm-workspace.yaml     # workspace members and exact-version catalog
+pnpm-lock.yaml
+vite.config.ts          # shared tooling and Vite Task configuration
 ```
 
-Bun workspaces cover `apps/*`, `packages/*` and `infra`. Workspaces are private and ship under one OS release identity, not independent package versions. CLI/API matching remains [ADR-0006](docs/adr/0006-agents-use-the-cli.md). Applications may not import another application's source; shared behavior belongs in the owning Module, Workflow or Core.
+pnpm workspaces cover `apps/*`, `packages/*` and `infra`. Workspaces are private and ship under one OS release identity, not independent package versions. CLI/API matching remains [ADR-0006](docs/adr/0006-agents-use-the-cli.md). Applications may not import another application's source; shared behavior belongs in the owning Module, Workflow or Core.
 
 Internal packages export TypeScript source through explicit package exports. They do not invent a build script or declaration distribution solely to look like published libraries. Application builds consume those sources and produce release artifacts. The compatibility gate must prove that every selected consumer handles those exports; do not silently add a second source/compiled resolution model.
 
@@ -109,10 +110,16 @@ Alchemy lives in `infra/` and owns hosted provisioning. Application code must no
 
 ### Versions and runtime
 
-- Bun and TypeScript remain the application runtime/language. Pin Node in the development shell for tools requiring it; this does not authorize Node-hosted OS application processes.
-- The root Bun catalog is the source for exact JS dependency versions; workspace dependencies reference that catalog. Internal dependencies use workspace resolution. Commit `bun.lock`, require its presence and use frozen installation in CI. Nix pins the toolchain and its inputs through `flake.lock`; do not separately hard-code divergent Bun/Node versions in CI.
-- Maintain one compatible Effect version and runtime copy across integrations. Verify installed resolution and identity, including the selected Alchemy/test integrations; catalog equality or deduplication output alone is not proof. Do not override incompatible peer requirements to force a green install.
-- Review dependency/toolchain upgrades together and run affected gates before adoption. No floating production upgrades or independently published workspace packages.
+- Node LTS is the application runtime; TypeScript 7 is the language/checker toolchain. Production API, CLI and the official Kit 3 adapter-node output run on ordinary Node, without a development loader.
+- pnpm owns dependency installation. Its root workspace catalog is the source for exact JS dependency versions; internal dependencies use workspace resolution. Commit `pnpm-lock.yaml` and require frozen installation in CI. Nix pins the development toolchain through `flake.lock`; the root package-manager identity and Nix-provided pnpm must agree. CI consumes these pins rather than maintaining another version list. Choose configuration against the selected pnpm major's documentation.
+- Use project-local Vite+ for the coordinated Vite/Rolldown, Vitest, Oxlint/Oxfmt and Vite Task toolchain. Follow its documented core alias and Vitest alignment rules; do not independently upgrade bundled tools into an untested combination. Nix supplies Node/pnpm; do not add Vite+'s global environment manager, full Nub or a second orchestrator.
+- Evaluate exact-pinned `@nubjs/runner` as the preferred API/CLI development source runner. Adoption requires the compatibility gate below, including source exports, source maps, watch/restart, cancellation and bounded loader propagation. It does not wrap every Vite/test/build command or run production artifacts. No automatic fallback to another runner is approved.
+- Maintain one compatible Effect version and runtime copy across integrations. Verify installed resolution and identity, including the selected Alchemy/test integrations and Vite+/Vitest; catalog equality or deduplication output alone is not proof. Do not override incompatible peer requirements to force a green install.
+- Prefer compatible stable releases, with explicit exceptions for the selected SvelteKit 3/adapter, Effect v4/native Drizzle and Vite+ prerelease lines. Review dependency/toolchain upgrades weekly as a group and run affected gates before adoption. Exact pins and a lockfile are required, but the replacement compatible bundle has not yet been verified. No floating production upgrades or independently published workspace packages.
+
+### Temporary TS6 companion
+
+TS7 remains the checker; TS6 is retained solely for compiler APIs still required by Svelte tooling. Use the documented TS7 checking mode and verify stale generated-file cleanup; the earlier probe required `svelte-check --tsgo --incremental`. During weekly upgrades, review [published Svelte tooling support](https://github.com/sveltejs/language-tools/issues/3063) and Kit/adapter compatibility. Remove the companion and obsolete aliases only when published support, generation, TS/Svelte/accessibility diagnostics, cleanup and affected Node/browser/CLI checks pass. Refresh the catalog and lockfile together; a merged editor change alone is not enough.
 
 ### Checks
 
@@ -122,19 +129,21 @@ Alchemy lives in `infra/` and owns hosted provisioning. Application code must no
 | `lint`                    | Oxlint plus the repository dependency gate; no second general JS/TS linter                                                                                                                                |
 | `typecheck`               | Strict TypeScript checks; SvelteKit generation and `svelte-check` for web. Fail actionable compiler/type/accessibility diagnostics rather than hiding them                                                |
 | `test`                    | Matching Effect v4/Vitest helper for portable Module/Workflow behavior; test through interfaces, not private Store details                                                                                |
-| `test:runtime`            | Bun checks for actual runtime integrations, filesystem behavior, resources/cancellation and disposable Postgres where relevant                                                                            |
-| `test:web`                | Playwright against the production-built web/API running on Bun; SSR/hydration and meaningful browser behavior                                                                                             |
+| `test:runtime`            | Node-hosted Vitest integration checks for filesystem behavior, resources/cancellation and disposable Postgres where relevant                                                                                |
+| `test:web`                | Playwright against the production-built web/API running on Node; SSR/hydration and meaningful browser behavior                                                                                             |
 | `build`                   | Release artifacts for applications and CLI skills; no artificial internal-package build                                                                                                                   |
+
+Use Vite+'s bundled Oxc/Vitest commands for these responsibilities, not parallel standalone tool installations. Its integrated check command does not replace explicit TS7/Svelte diagnostics or the repository architecture gate.
 
 Oxlint does not provide full Svelte template lint coverage. The owner accepts compiler/type/accessibility diagnostics as the initial complement; no Svelte-specific ESLint pass is selected. These checks are not a substitute for accessible UI design or browser verification. Add component-level Vitest tests when meaningful behavior warrants them; do not duplicate whole suites merely to use both runners.
 
-Packages own their test commands so Bun's test discovery does not accidentally execute Vitest/Playwright suites. Runtime integration checks remain necessary even when Node-hosted portable Effect tests pass. Exact versions and runner interoperability have not yet been tested.
+Packages own their test commands, with portable, runtime and Playwright discovery kept intentional. Runtime integration checks remain necessary even when portable Effect tests pass on the same host. Do not retain a duplicate Bun suite.
 
-### Turbo graph and artifacts
+### Vite Task graph and artifacts
 
-Use a scriptless source-transit task with recursive dependency edges to include transitive workspace source changes in cached build/typecheck/test hashes. Add real ordering edges wherever a task consumes generated artifacts; for example web checks need SvelteKit-generated types and browser checks need built applications. Do not replace source tracking with empty build scripts.
+Vite Task is the sole task orchestrator. Put task dependencies and cache policy in the documented Vite configuration, with explicit recursive/parallel execution where needed. Order consumers after generated artifacts: web checks need SvelteKit-generated types and browser checks need built applications. Internal workspaces remain source-only; no empty build scripts or copied Turbo source-transit convention.
 
-Preserve default package inputs. Include relevant root configuration, manifests, lockfiles, toolchain/release identity and any output-affecting environment values. Keep strict environment handling; passthrough variables are not hashed inputs. Declare real artifact directories explicitly; non-emitting checks have no file outputs. Verify a dependency-source edit invalidates downstream results and a cache hit restores the promised artifacts.
+Use Vite Task's automatic file tracking, adding explicit inputs/outputs where the command's behavior requires them. Account for transitive source, root configuration, manifests, lockfile and toolchain/release identity. Explicitly configure output-affecting environment inputs outside supported cooperative reporting; automatic file observation is not universal environment tracking. Do not treat passthrough secrets as fingerprinted inputs. Verify source/environment changes invalidate downstream results and cache hits restore promised artifacts; non-emitting checks produce no file artifacts.
 
 Application release output belongs under each application's `dist/`, except SvelteKit's generated/adapter output, whose exact configured directories must be listed. The CLI build generates a dedicated `skills` directory with Crust tooling and includes it in the release artifact. Use the documented `.crust/artifacts/skills` build location and declare it alongside `dist/` in the CLI's outputs. Command metadata, authored skill additions and release version are generation inputs; generated skills are not committed. Installing/linking skills is a separate side effect, never a cached build action.
 
@@ -142,11 +151,11 @@ Keep dev/watch tasks persistent and uncached. Migration generation/application, 
 
 ## Verification and remaining decisions
 
-This is a planning contract. No production package, toolchain installation, Nix derivation, test suite, dependency gate or cache behavior was implemented or exercised to establish it. [Tooling research](docs/research/monorepo-tooling.md) distinguishes documented capabilities from version/runtime evidence.
+This remains a planning contract, not a production scaffold. [ADR-0012](docs/adr/0012-runtime-and-development-tooling.md) records the owner-approved tooling reconsideration. The [earlier Bun baseline](docs/research/stack-compatibility.md) preserves valid historical evidence, not a compatible catalog for this Node/pnpm/Vite+ selection. Production packages, Nix derivations and deployment/service lifecycles remain unimplemented. [Current tooling research](docs/research/runtime-tooling-reconsideration.md) records technical and community evidence; [earlier tooling research](docs/research/monorepo-tooling.md) is historical.
 
-- [Stack verification](https://github.com/chenxin-yan/os/issues/23) must establish the exact reproducible versions and exercise the selected contracts, tooling and runner split before implementation relies on them.
+- [Verify the Node and Vite+ stack and evaluate the Nub runner](https://github.com/chenxin-yan/os/issues/32) must establish the replacement catalog/lockfile and bounded runtime, SQL, browser, diagnostics, dependency-identity, runner and cache/artifact evidence. Reuse useful historical fixtures, not old certification. A failure returns to the owner rather than silently substituting tools or patching dependencies.
 - [Deployment contract](https://github.com/chenxin-yan/os/issues/22) owns Alchemy/Railway feasibility, state/credentials, process layout, private ingress and portable hosted artifacts.
 - [Desktop distribution and Sync lifecycle](https://github.com/chenxin-yan/os/issues/29) owns Nix packaging, Home Manager options, service installation/startup and macOS/non-Nix behavior.
 - Module operation details, declarative configuration schemas and the final Module build sequence remain with the architecture map. Headless domain capability must precede web implementation; Sync precedes Notes. This layout does not invent the remaining sequence.
 
-Decision: [Monorepo layout and per-package contract](https://github.com/chenxin-yan/os/issues/16), recorded with the rationale in [ADR-0008](docs/adr/0008-monorepo-contract.md).
+Decisions: [Monorepo layout and per-package contract](https://github.com/chenxin-yan/os/issues/16), recorded in [ADR-0008](docs/adr/0008-monorepo-contract.md), with runtime/tooling superseded by [Reconsider runtime and development tooling](https://github.com/chenxin-yan/os/issues/31) and [ADR-0012](docs/adr/0012-runtime-and-development-tooling.md).
