@@ -36,7 +36,7 @@ All mutations carry the relevant expected revision or expected absence. Writes w
 | Rename / rename, or occupied destination | Never overwrite another entry. Preserve the proposals and ask for review. |
 | Folder deletion / descendant edit or creation | Do not silently discard the descendant. Validate the affected subtree and surface a conflict. |
 
-Sync's internal entry identity is distinct from a note's lazy frontmatter ID and Core's cross-Module Ref. Rename tracking cannot require every file to contain frontmatter. Explicit OS moves can carry known identity; filesystem observations must not treat matching names or content alone as proof of identity. Case-only renames are supported, and a move must not turn into an accidental delete/recreate that loses pending work.
+Sync's internal entry identity is distinct from a public note address or Core's cross-Module Ref. [ADR-0013](0013-notes-semantics.md) selects path-based Notes addresses without frontmatter IDs. Rename tracking cannot require files to contain frontmatter. Explicit OS moves can carry known identity; filesystem observations must not treat matching names or content alone as proof of identity. Case-only renames are supported, and a move must not turn into an accidental delete/recreate that loses pending work.
 
 Paths preserve spelling, with consistent Unicode normalization and case-insensitive sibling uniqueness across macOS/Linux. Reject collisions rather than choosing a winner or automatically changing filenames. The working draft's lowercase naming convention is not a Sync content-rewriting rule. Reject traversal, paths outside Atlas and unsupported names; never follow a symlink encountered while applying an operation. Report an unrepresentable path instead of silently omitting it.
 
@@ -46,7 +46,7 @@ A folder operation must not claim success after a partial application. Source, d
 
 Preserve conflicting bytes as ordinary recoverable files in a separate Sync-owned conflict area, with the candidate's operation, path, base revision, origin and relationship to the current hub entry. Preserve a common base while available; explicitly report if it predates retained content. Never fabricate a base or let its absence justify overwriting work.
 
-- Web/CLI expose unresolved conflicts and their contents. Notes indexes accepted Atlas content only: a conflict must not create a duplicate note ID or a phantom Project.
+- Web/CLI expose unresolved conflicts and their contents. Notes indexes accepted Atlas content only: a conflict must not create a phantom indexed note or Project.
 - Allow keeping the accepted state, accepting a candidate, or submitting an edited resolution. Choosing a deletion is an explicit resolution, not disappearance of a review item.
 - Apply a resolution against the current revision and conflict state. If either changed, require a fresh comparison; a stale review cannot overwrite later work. Keep further candidates rather than replacing an earlier unresolved candidate.
 - A conflicted local path must not be silently overwritten by a pull. Preserve the pending work durably and expose its status; unrelated paths can continue syncing. A locally visible pending version does not change what the hub or Notes considers current.
@@ -80,7 +80,7 @@ The small Sync interface provides these capabilities; exact TypeScript names bel
 
 The change feed is replayable and ordered by hub commit, not device clocks or watcher order. Consumers must tolerate replay and checkpoint only after processing successfully. Snapshot plus cursor must not lose changes occurring during a rebuild; if a cursor cannot be served, return an explicit resnapshot requirement, not an apparently empty feed. Consumers read revision-bound content or restart from a newer consistent snapshot if that content has expired. Conflict-only updates must not masquerade as accepted note edits.
 
-Notes uses this interface rather than watching or reading the hub's Store directly. A Sync commit is independent of Notes projection success; [ADR-0011](0011-notes-consistency.md) defines Notes query freshness, read-after-write and saved-file/index-failure responses. Sync does not rewrite Markdown links or interpret note/project metadata.
+Notes uses this interface rather than watching or reading the hub's Store directly. A Sync commit is independent of Notes projection success; [ADR-0011](0011-notes-consistency.md) defines Notes query freshness, read-after-write and saved-file/index-failure responses. Sync does not rewrite Markdown links or interpret note/project metadata. [Prototype: safe Notes move and link repair](https://github.com/chenxin-yan/os/issues/34) owns any additional Sync capabilities needed for Notes to safely repair links across multiple files; this ADR does not imply an atomic move-plus-repair transaction.
 
 ## Verification and remaining map work
 

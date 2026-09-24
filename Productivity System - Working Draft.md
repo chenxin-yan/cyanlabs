@@ -2,7 +2,7 @@
 aliases: [Productivity system redesign]
 status: working-draft
 created: 2026-09-13
-updated: 2026-09-23
+updated: 2026-09-24
 ---
 
 ## About This Document
@@ -149,7 +149,7 @@ Review the folders in `01 projects/` during the weekly review; Later is reviewed
 
 Keep notes, documents, drafts, and supporting assets together in their context. There is no required entry note, `files/`, `attachments/`, ID, metadata header, or fixed set of headings. Use meaningful subfolders when needed rather than a mandatory scaffold.
 
-Outside zettel, notes are freeform. Optional properties and headings are allowed, but not enforced. Even a course or project note used as a source does not need the zettel source template.
+Outside zettel, notes are freeform. Optional properties and headings are allowed, but no role template is enforced. Notes interprets valid common aliases/tags and internal links, preserving extra properties without making them queryable custom fields. Even a course or project note used as a source does not need the zettel source template.
 
 ### Project Execution
 
@@ -180,7 +180,7 @@ For example:
 
 Add institution or term directories only when they help distinguish courses. The paths above are examples, not required areas.
 
-Folder moves change paths. Internal note links, Todoist/calendar links, scripts, and local Git history need a tested move procedure. Do not assume an app's internal-link updates repair external links.
+Folder moves change paths. The OS should automatically repair affected internal document links, without overwriting concurrent edits or hiding incomplete repairs; the safe procedure remains to be demonstrated under [ADR-0013](docs/adr/0013-notes-semantics.md). External moves require established identity rather than guessed renames. Copied OS URLs, Todoist/calendar links and scripts are not maintained links; local Git history still needs preservation. Notes have path-based addresses, not frontmatter IDs or permanent URLs.
 
 ### Ordinary Reference Collections
 
@@ -206,7 +206,9 @@ These are roles, not maturity levels or subject folders. Course notes and projec
 
 Within zettel, use the template for the note's role. Keep every defined key present even when its value is empty. List properties use `[]`; do not fill unknown values with guesses or a literal `undefined`.
 
-Each note has exactly one role tag: `source`, `idea`, or `topic`. Subject classification uses Topic links rather than equivalent subject hashtags. There is no separate `type` property.
+Each note has exactly one role tag: `source`, `idea`, or `topic`. The tag determines the role; a folder does not silently supply or change it. Subject classification uses Topic links rather than equivalent subject hashtags. There is no separate `type` property.
+
+These templates guide authoring, not permission to save unfinished text. [ADR-0013](docs/adr/0013-notes-semantics.md) defines field-level interpretation and diagnostics: valid fields remain usable when another field is invalid, unknown properties survive, raw Markdown stays saveable, and structured controls validate changes they introduce. The Notes interface provides name/alias and note-text search, known-field filters, direct links/backlinks and diagnostics; it is not a generic property-query engine.
 
 #### Source
 
@@ -321,7 +323,9 @@ An unresolved link is a retrieval hint, not an assignment to create an empty Top
 
 Create and develop a Topic when an overview would help. There is no minimum Idea count, predetermined hierarchy, or separate Topic review schedule. An Idea can appear in several Topics without being copied.
 
-Use internal links in metadata as quoted wikilinks. Standard Markdown links are fine in note bodies, but Obsidian Properties does not render ordinary Markdown formatting. Use vault-internal paths for library files rather than machine-specific absolute paths.
+Use internal links in metadata as quoted wikilinks. Notes uses CommonMark as its Markdown foundation with explicit Obsidian-compatible link extensions. When selecting an existing target, generate the shortest unambiguous wikilink; selecting an alias stores the filename/path as target and the alias as display text. Existing supported Markdown and wikilink forms remain valid and are not normalized on save. Use Atlas-internal paths rather than machine-specific absolute paths; explicit paths remain useful for prospective Topics.
+
+[ADR-0013](docs/adr/0013-notes-semantics.md) owns the relationship rules and compatibility boundary. Wrong-role Topic targets, self-parenting and cycles produce diagnostics without discarding ordinary links/backlinks; invalid edges do not become valid Topic relationships. Exact Obsidian lookup/fragment behavior and safe move repair remain bounded prototype decisions, not verified compatibility claims.
 
 ### Artifacts and Attachments
 
@@ -689,7 +693,7 @@ The structural and operating decisions above are settled. The following items ar
 
 - The exact interim editing, sync, backup, and mobile-access arrangement before the custom engine is ready.
 - Backup destinations, encryption, retention, independent restore tests, SSD transfer/retrieval, and return-to-active procedures.
-- Cross-device link and rename behavior, including case-only changes and external task/calendar links. Obsidian's internal-link updates do not establish that external links survive.
+- [Obsidian link resolution compatibility](https://github.com/chenxin-yan/os/issues/33) and [safe Notes move and link repair](https://github.com/chenxin-yan/os/issues/34): resolve exact lookup/fragment behavior and prove cross-device, case-only and concurrent-edit safety. The desired semantics are accepted in ADR-0013; copied external URLs are not maintained, and no runtime compatibility or repair guarantee has been verified.
 - How quick capture and temporary daily notes are configured on each device, without adding a new parallel capture system.
 - The actual old-to-new inventory and handling of duplicates and local-only files, applying the selected Sync inclusion policy without losing designated-computer Git history.
 - Obsidian template/property configuration and whether any directory-derived overview is useful. There is no required project board, project entry-note schema, or folder-dragging automation.

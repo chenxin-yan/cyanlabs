@@ -15,7 +15,7 @@ One self-contained domain package holding all of that domain's logic and none of
 _Avoid_: feature, service, plugin
 
 **Core**:
-Shared non-domain code every Module and Surface may depend on: the Ref type, HTTP host, auth, config loading. Owns no domain facts.
+Shared non-domain code every Module and Surface may depend on: any cross-Module Ref type, HTTP host, auth, config loading. Owns no domain facts.
 _Avoid_: kernel, shared, common, platform
 
 **Surface**:
@@ -47,6 +47,34 @@ _Avoid_: vault, notes folder, PARA
 **Notes index**:
 A rebuildable catalogue of accepted Atlas content and its interpreted metadata and links. It may lag behind saved files; it is neither their authority nor a backup.
 _Avoid_: notes Store, note archive, AI memory
+
+**Document link**:
+An authored reference inside an Atlas note to another document, asset or passage. It is distinct from an opaque cross-Module Ref.
+_Avoid_: Ref, foreign key
+
+**Zettel**:
+The Atlas collection of connected understanding developed through Sources, Ideas and Topics.
+_Avoid_: inbox, reading queue
+
+**Source**:
+A zettel note preserving what a source says and observations made while engaging with it. It is distinct from the original artifact and from a Task to read it.
+_Avoid_: reading task, artifact
+
+**Idea**:
+A focused, reusable explanation in the owner's own words, preserving enough reasoning and context to recover its meaning.
+_Avoid_: clover, summary quota
+
+**Draft Idea**:
+An Idea whose central explanation is not yet usable for its intended scope, but has enough substance to resume.
+_Avoid_: capture, Task obligation
+
+**Topic**:
+A zettel note organizing related Ideas and explaining useful relationships or reading paths. Its broader Topics are parents, not an exclusive subject tree.
+_Avoid_: subject hashtag, maturity level
+
+**Prospective Topic**:
+An intended Topic referred to by notes before its own note exists. It is a retrieval hint, not an obligation to create an empty note.
+_Avoid_: missing Task, empty Topic
 
 **Atlas hub**:
 The authority that accepts and orders changes to Atlas. Pending work on a computer is not an accepted Atlas change until the hub accepts it.
