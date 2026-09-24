@@ -17,7 +17,7 @@ Unresolved acceptance gates:
 - Mapping platform item versions, retries and collisions onto the hub's conditional operations and explicit conflicts, without introducing another authority or automatic conflict winner.
 - Native extension signing/distribution, lifecycle, stable API connection, minimum supported macOS and a portable backing/export strategy.
 
-No extension was built, installed or run. Source/doc evidence does not establish the exact descriptor-lifetime behavior or all preservation guarantees on this MacBook.
+No extension was built, installed or run. Source/doc evidence does not establish the exact descriptor-lifetime behavior or all preservation guarantees on this MacBook. The follow-up [File Provider requirements assessment](file-provider-requirements.md) checks the installed SDK and sample against Atlas, identifies exclusion/collision/root-placement pitfalls, and proposes a disposable experiment requiring owner approval.
 
 ## Linux: FUSE provides a real lifetime interface
 
