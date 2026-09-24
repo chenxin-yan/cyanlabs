@@ -1,0 +1,1 @@
+{"id":"probe-api","name":"Disposable Probe API","version":"0.0.1","minAppVersion":"1.13.7","description":"Expose the public API for this synthetic-vault experiment only.","author":"OS prototype","isDesktopOnly":true}

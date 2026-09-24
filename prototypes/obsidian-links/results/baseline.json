@@ -1,0 +1,2744 @@
+{
+  "version": "1.13.7",
+  "platform": "linux",
+  "versions": {
+    "node": "24.20.0",
+    "acorn": "8.18.0",
+    "ada": "4.0.0",
+    "amaro": "1.1.11",
+    "ares": "1.34.8",
+    "brotli": "1.2.0",
+    "cldr": "48.0",
+    "icu": "78.2",
+    "llhttp": "9.4.3",
+    "merve": "1.2.2",
+    "modules": "148",
+    "napi": "10",
+    "nbytes": "0.1.4",
+    "ncrypto": "0.0.1",
+    "nghttp2": "1.70.0",
+    "nghttp3": "",
+    "ngtcp2": "",
+    "openssl": "0.0.0",
+    "simdjson": "4.6.6",
+    "simdutf": "7.7.0",
+    "sqlite": "3.53.4",
+    "tz": "2025c",
+    "undici": "7.29.0",
+    "unicode": "17.0",
+    "uv": "1.52.1",
+    "uvwasi": "0.0.23",
+    "v8": "15.0.245.31-electron.0",
+    "zlib": "1.3.2.1-motley",
+    "zstd": "1.6.0",
+    "electron": "43.6.0",
+    "chrome": "150.0.7871.250"
+  },
+  "config": {
+    "alwaysUpdateLinks": true,
+    "newLinkFormat": "shortest",
+    "useMarkdownLinks": false,
+    "newFileLocation": "root",
+    "showUnsupportedFiles": true
+  },
+  "files": [
+    "A/Café.md",
+    "A/MixedCase.md",
+    "A/Source.md",
+    "A/Space Note.md",
+    "A/Sub/Source.md",
+    "A/Target.md",
+    "A/Unique.md",
+    "Assets/file.xyz",
+    "Assets/image.svg",
+    "B/Collision.md",
+    "B/Source.md",
+    "Closed/Source.md",
+    "Closed/Target.md",
+    "External/Source.md",
+    "External/Target.md",
+    "Moves/Source.md",
+    "Moves/Sub/Inside.md",
+    "Moves/Target.md",
+    "Probe.md",
+    "RootSource.md",
+    "Toggle/Source.md",
+    "Toggle/Target.md"
+  ],
+  "resolved": [
+    {
+      "source": "A/Source.md",
+      "target": "Target",
+      "path": "A/Target.md"
+    },
+    {
+      "source": "A/Source.md",
+      "target": "A/Target",
+      "path": "A/Target.md"
+    },
+    {
+      "source": "A/Source.md",
+      "target": "/A/Target",
+      "path": "A/Target.md"
+    },
+    {
+      "source": "A/Source.md",
+      "target": "./Target",
+      "path": "A/Target.md"
+    },
+    {
+      "source": "A/Source.md",
+      "target": "../Target",
+      "path": "A/Target.md"
+    },
+    {
+      "source": "A/Source.md",
+      "target": "Sub/../Target",
+      "path": null
+    },
+    {
+      "source": "A/Source.md",
+      "target": "Unique",
+      "path": "A/Unique.md"
+    },
+    {
+      "source": "A/Source.md",
+      "target": "AliasOnly",
+      "path": null
+    },
+    {
+      "source": "A/Source.md",
+      "target": "Collision",
+      "path": "B/Collision.md"
+    },
+    {
+      "source": "A/Source.md",
+      "target": "MixedCase",
+      "path": "A/MixedCase.md"
+    },
+    {
+      "source": "A/Source.md",
+      "target": "mixedcase",
+      "path": "A/MixedCase.md"
+    },
+    {
+      "source": "A/Source.md",
+      "target": "A/mixedcase",
+      "path": "A/MixedCase.md"
+    },
+    {
+      "source": "A/Source.md",
+      "target": "a/MixedCase",
+      "path": "A/MixedCase.md"
+    },
+    {
+      "source": "A/Source.md",
+      "target": "Café",
+      "path": "A/Café.md"
+    },
+    {
+      "source": "A/Source.md",
+      "target": "Café",
+      "path": null
+    },
+    {
+      "source": "A/Source.md",
+      "target": "Space Note",
+      "path": "A/Space Note.md"
+    },
+    {
+      "source": "A/Source.md",
+      "target": "Space%20Note",
+      "path": null
+    },
+    {
+      "source": "A/Source.md",
+      "target": "Assets/image.svg",
+      "path": "Assets/image.svg"
+    },
+    {
+      "source": "A/Source.md",
+      "target": "image.svg",
+      "path": "Assets/image.svg"
+    },
+    {
+      "source": "A/Source.md",
+      "target": "file.xyz",
+      "path": "Assets/file.xyz"
+    },
+    {
+      "source": "A/Source.md",
+      "target": "Future Topic",
+      "path": null
+    },
+    {
+      "source": "A/Source.md",
+      "target": "Topics/Future Topic",
+      "path": null
+    },
+    {
+      "source": "A/Sub/Source.md",
+      "target": "Target",
+      "path": "A/Target.md"
+    },
+    {
+      "source": "A/Sub/Source.md",
+      "target": "A/Target",
+      "path": "A/Target.md"
+    },
+    {
+      "source": "A/Sub/Source.md",
+      "target": "/A/Target",
+      "path": "A/Target.md"
+    },
+    {
+      "source": "A/Sub/Source.md",
+      "target": "./Target",
+      "path": null
+    },
+    {
+      "source": "A/Sub/Source.md",
+      "target": "../Target",
+      "path": "A/Target.md"
+    },
+    {
+      "source": "A/Sub/Source.md",
+      "target": "Sub/../Target",
+      "path": null
+    },
+    {
+      "source": "A/Sub/Source.md",
+      "target": "Unique",
+      "path": "A/Unique.md"
+    },
+    {
+      "source": "A/Sub/Source.md",
+      "target": "AliasOnly",
+      "path": null
+    },
+    {
+      "source": "A/Sub/Source.md",
+      "target": "Collision",
+      "path": "B/Collision.md"
+    },
+    {
+      "source": "A/Sub/Source.md",
+      "target": "MixedCase",
+      "path": "A/MixedCase.md"
+    },
+    {
+      "source": "A/Sub/Source.md",
+      "target": "mixedcase",
+      "path": "A/MixedCase.md"
+    },
+    {
+      "source": "A/Sub/Source.md",
+      "target": "A/mixedcase",
+      "path": "A/MixedCase.md"
+    },
+    {
+      "source": "A/Sub/Source.md",
+      "target": "a/MixedCase",
+      "path": "A/MixedCase.md"
+    },
+    {
+      "source": "A/Sub/Source.md",
+      "target": "Café",
+      "path": "A/Café.md"
+    },
+    {
+      "source": "A/Sub/Source.md",
+      "target": "Café",
+      "path": null
+    },
+    {
+      "source": "A/Sub/Source.md",
+      "target": "Space Note",
+      "path": "A/Space Note.md"
+    },
+    {
+      "source": "A/Sub/Source.md",
+      "target": "Space%20Note",
+      "path": null
+    },
+    {
+      "source": "A/Sub/Source.md",
+      "target": "Assets/image.svg",
+      "path": "Assets/image.svg"
+    },
+    {
+      "source": "A/Sub/Source.md",
+      "target": "image.svg",
+      "path": "Assets/image.svg"
+    },
+    {
+      "source": "A/Sub/Source.md",
+      "target": "file.xyz",
+      "path": "Assets/file.xyz"
+    },
+    {
+      "source": "A/Sub/Source.md",
+      "target": "Future Topic",
+      "path": null
+    },
+    {
+      "source": "A/Sub/Source.md",
+      "target": "Topics/Future Topic",
+      "path": null
+    },
+    {
+      "source": "B/Source.md",
+      "target": "Target",
+      "path": "A/Target.md"
+    },
+    {
+      "source": "B/Source.md",
+      "target": "A/Target",
+      "path": "A/Target.md"
+    },
+    {
+      "source": "B/Source.md",
+      "target": "/A/Target",
+      "path": "A/Target.md"
+    },
+    {
+      "source": "B/Source.md",
+      "target": "./Target",
+      "path": null
+    },
+    {
+      "source": "B/Source.md",
+      "target": "../Target",
+      "path": "A/Target.md"
+    },
+    {
+      "source": "B/Source.md",
+      "target": "Sub/../Target",
+      "path": null
+    },
+    {
+      "source": "B/Source.md",
+      "target": "Unique",
+      "path": "A/Unique.md"
+    },
+    {
+      "source": "B/Source.md",
+      "target": "AliasOnly",
+      "path": null
+    },
+    {
+      "source": "B/Source.md",
+      "target": "Collision",
+      "path": "B/Collision.md"
+    },
+    {
+      "source": "B/Source.md",
+      "target": "MixedCase",
+      "path": "A/MixedCase.md"
+    },
+    {
+      "source": "B/Source.md",
+      "target": "mixedcase",
+      "path": "A/MixedCase.md"
+    },
+    {
+      "source": "B/Source.md",
+      "target": "A/mixedcase",
+      "path": "A/MixedCase.md"
+    },
+    {
+      "source": "B/Source.md",
+      "target": "a/MixedCase",
+      "path": "A/MixedCase.md"
+    },
+    {
+      "source": "B/Source.md",
+      "target": "Café",
+      "path": "A/Café.md"
+    },
+    {
+      "source": "B/Source.md",
+      "target": "Café",
+      "path": null
+    },
+    {
+      "source": "B/Source.md",
+      "target": "Space Note",
+      "path": "A/Space Note.md"
+    },
+    {
+      "source": "B/Source.md",
+      "target": "Space%20Note",
+      "path": null
+    },
+    {
+      "source": "B/Source.md",
+      "target": "Assets/image.svg",
+      "path": "Assets/image.svg"
+    },
+    {
+      "source": "B/Source.md",
+      "target": "image.svg",
+      "path": "Assets/image.svg"
+    },
+    {
+      "source": "B/Source.md",
+      "target": "file.xyz",
+      "path": "Assets/file.xyz"
+    },
+    {
+      "source": "B/Source.md",
+      "target": "Future Topic",
+      "path": null
+    },
+    {
+      "source": "B/Source.md",
+      "target": "Topics/Future Topic",
+      "path": null
+    },
+    {
+      "source": "RootSource.md",
+      "target": "Target",
+      "path": "A/Target.md"
+    },
+    {
+      "source": "RootSource.md",
+      "target": "A/Target",
+      "path": "A/Target.md"
+    },
+    {
+      "source": "RootSource.md",
+      "target": "/A/Target",
+      "path": "A/Target.md"
+    },
+    {
+      "source": "RootSource.md",
+      "target": "./Target",
+      "path": "A/Target.md"
+    },
+    {
+      "source": "RootSource.md",
+      "target": "../Target",
+      "path": "A/Target.md"
+    },
+    {
+      "source": "RootSource.md",
+      "target": "Sub/../Target",
+      "path": null
+    },
+    {
+      "source": "RootSource.md",
+      "target": "Unique",
+      "path": "A/Unique.md"
+    },
+    {
+      "source": "RootSource.md",
+      "target": "AliasOnly",
+      "path": null
+    },
+    {
+      "source": "RootSource.md",
+      "target": "Collision",
+      "path": "B/Collision.md"
+    },
+    {
+      "source": "RootSource.md",
+      "target": "MixedCase",
+      "path": "A/MixedCase.md"
+    },
+    {
+      "source": "RootSource.md",
+      "target": "mixedcase",
+      "path": "A/MixedCase.md"
+    },
+    {
+      "source": "RootSource.md",
+      "target": "A/mixedcase",
+      "path": "A/MixedCase.md"
+    },
+    {
+      "source": "RootSource.md",
+      "target": "a/MixedCase",
+      "path": "A/MixedCase.md"
+    },
+    {
+      "source": "RootSource.md",
+      "target": "Café",
+      "path": "A/Café.md"
+    },
+    {
+      "source": "RootSource.md",
+      "target": "Café",
+      "path": null
+    },
+    {
+      "source": "RootSource.md",
+      "target": "Space Note",
+      "path": "A/Space Note.md"
+    },
+    {
+      "source": "RootSource.md",
+      "target": "Space%20Note",
+      "path": null
+    },
+    {
+      "source": "RootSource.md",
+      "target": "Assets/image.svg",
+      "path": "Assets/image.svg"
+    },
+    {
+      "source": "RootSource.md",
+      "target": "image.svg",
+      "path": "Assets/image.svg"
+    },
+    {
+      "source": "RootSource.md",
+      "target": "file.xyz",
+      "path": "Assets/file.xyz"
+    },
+    {
+      "source": "RootSource.md",
+      "target": "Future Topic",
+      "path": null
+    },
+    {
+      "source": "RootSource.md",
+      "target": "Topics/Future Topic",
+      "path": null
+    }
+  ],
+  "generated": [
+    {
+      "source": "A/Source.md",
+      "path": "A/Target.md",
+      "link": "[[A/Target]]",
+      "alias": "[[A/Target|AliasOnly]]"
+    },
+    {
+      "source": "A/Source.md",
+      "path": "A/Unique.md",
+      "link": "[[Unique]]",
+      "alias": "[[Unique|AliasOnly]]"
+    },
+    {
+      "source": "A/Source.md",
+      "path": "Assets/image.svg",
+      "link": "[[image.svg]]",
+      "alias": "[[image.svg|AliasOnly]]"
+    },
+    {
+      "source": "A/Sub/Source.md",
+      "path": "A/Target.md",
+      "link": "[[A/Target]]",
+      "alias": "[[A/Target|AliasOnly]]"
+    },
+    {
+      "source": "A/Sub/Source.md",
+      "path": "A/Unique.md",
+      "link": "[[Unique]]",
+      "alias": "[[Unique|AliasOnly]]"
+    },
+    {
+      "source": "A/Sub/Source.md",
+      "path": "Assets/image.svg",
+      "link": "[[image.svg]]",
+      "alias": "[[image.svg|AliasOnly]]"
+    },
+    {
+      "source": "B/Source.md",
+      "path": "A/Target.md",
+      "link": "[[A/Target]]",
+      "alias": "[[A/Target|AliasOnly]]"
+    },
+    {
+      "source": "B/Source.md",
+      "path": "A/Unique.md",
+      "link": "[[Unique]]",
+      "alias": "[[Unique|AliasOnly]]"
+    },
+    {
+      "source": "B/Source.md",
+      "path": "Assets/image.svg",
+      "link": "[[image.svg]]",
+      "alias": "[[image.svg|AliasOnly]]"
+    },
+    {
+      "source": "RootSource.md",
+      "path": "A/Target.md",
+      "link": "[[A/Target]]",
+      "alias": "[[A/Target|AliasOnly]]"
+    },
+    {
+      "source": "RootSource.md",
+      "path": "A/Unique.md",
+      "link": "[[Unique]]",
+      "alias": "[[Unique|AliasOnly]]"
+    },
+    {
+      "source": "RootSource.md",
+      "path": "Assets/image.svg",
+      "link": "[[image.svg]]",
+      "alias": "[[image.svg|AliasOnly]]"
+    }
+  ],
+  "fragments": [
+    {
+      "fragment": "#Title",
+      "result": {
+        "type": "heading",
+        "current": {
+          "position": {
+            "start": {
+              "line": 0,
+              "col": 0,
+              "offset": 0
+            },
+            "end": {
+              "line": 0,
+              "col": 7,
+              "offset": 7
+            }
+          },
+          "heading": "Title",
+          "level": 1
+        },
+        "next": null,
+        "start": {
+          "line": 0,
+          "col": 0,
+          "offset": 0
+        },
+        "end": null
+      }
+    },
+    {
+      "fragment": "#Hello, World!",
+      "result": {
+        "type": "heading",
+        "current": {
+          "position": {
+            "start": {
+              "line": 2,
+              "col": 0,
+              "offset": 9
+            },
+            "end": {
+              "line": 2,
+              "col": 16,
+              "offset": 25
+            }
+          },
+          "heading": "Hello, World!",
+          "level": 2
+        },
+        "next": {
+          "position": {
+            "start": {
+              "line": 6,
+              "col": 0,
+              "offset": 45
+            },
+            "end": {
+              "line": 6,
+              "col": 9,
+              "offset": 54
+            }
+          },
+          "heading": "Repeat",
+          "level": 2
+        },
+        "start": {
+          "line": 2,
+          "col": 0,
+          "offset": 9
+        },
+        "end": {
+          "line": 6,
+          "col": 0,
+          "offset": 45
+        }
+      }
+    },
+    {
+      "fragment": "#hello, world!",
+      "result": {
+        "type": "heading",
+        "current": {
+          "position": {
+            "start": {
+              "line": 2,
+              "col": 0,
+              "offset": 9
+            },
+            "end": {
+              "line": 2,
+              "col": 16,
+              "offset": 25
+            }
+          },
+          "heading": "Hello, World!",
+          "level": 2
+        },
+        "next": {
+          "position": {
+            "start": {
+              "line": 6,
+              "col": 0,
+              "offset": 45
+            },
+            "end": {
+              "line": 6,
+              "col": 9,
+              "offset": 54
+            }
+          },
+          "heading": "Repeat",
+          "level": 2
+        },
+        "start": {
+          "line": 2,
+          "col": 0,
+          "offset": 9
+        },
+        "end": {
+          "line": 6,
+          "col": 0,
+          "offset": 45
+        }
+      }
+    },
+    {
+      "fragment": "#Hello World",
+      "result": {
+        "type": "heading",
+        "current": {
+          "position": {
+            "start": {
+              "line": 2,
+              "col": 0,
+              "offset": 9
+            },
+            "end": {
+              "line": 2,
+              "col": 16,
+              "offset": 25
+            }
+          },
+          "heading": "Hello, World!",
+          "level": 2
+        },
+        "next": {
+          "position": {
+            "start": {
+              "line": 6,
+              "col": 0,
+              "offset": 45
+            },
+            "end": {
+              "line": 6,
+              "col": 9,
+              "offset": 54
+            }
+          },
+          "heading": "Repeat",
+          "level": 2
+        },
+        "start": {
+          "line": 2,
+          "col": 0,
+          "offset": 9
+        },
+        "end": {
+          "line": 6,
+          "col": 0,
+          "offset": 45
+        }
+      }
+    },
+    {
+      "fragment": "#hello-world",
+      "result": null
+    },
+    {
+      "fragment": "#Hello,%20World!",
+      "result": null
+    },
+    {
+      "fragment": "#Repeat",
+      "result": {
+        "type": "heading",
+        "current": {
+          "position": {
+            "start": {
+              "line": 6,
+              "col": 0,
+              "offset": 45
+            },
+            "end": {
+              "line": 6,
+              "col": 9,
+              "offset": 54
+            }
+          },
+          "heading": "Repeat",
+          "level": 2
+        },
+        "next": {
+          "position": {
+            "start": {
+              "line": 10,
+              "col": 0,
+              "offset": 71
+            },
+            "end": {
+              "line": 10,
+              "col": 9,
+              "offset": 80
+            }
+          },
+          "heading": "Parent",
+          "level": 2
+        },
+        "start": {
+          "line": 6,
+          "col": 0,
+          "offset": 45
+        },
+        "end": {
+          "line": 10,
+          "col": 0,
+          "offset": 71
+        }
+      }
+    },
+    {
+      "fragment": "#Repeat-1",
+      "result": null
+    },
+    {
+      "fragment": "#Parent#Child",
+      "result": {
+        "type": "heading",
+        "current": {
+          "position": {
+            "start": {
+              "line": 12,
+              "col": 0,
+              "offset": 82
+            },
+            "end": {
+              "line": 12,
+              "col": 9,
+              "offset": 91
+            }
+          },
+          "heading": "Child",
+          "level": 3
+        },
+        "next": {
+          "position": {
+            "start": {
+              "line": 16,
+              "col": 0,
+              "offset": 102
+            },
+            "end": {
+              "line": 16,
+              "col": 8,
+              "offset": 110
+            }
+          },
+          "heading": "Other",
+          "level": 2
+        },
+        "start": {
+          "line": 12,
+          "col": 0,
+          "offset": 82
+        },
+        "end": {
+          "line": 16,
+          "col": 0,
+          "offset": 102
+        }
+      }
+    },
+    {
+      "fragment": "#Other#Child",
+      "result": {
+        "type": "heading",
+        "current": {
+          "position": {
+            "start": {
+              "line": 18,
+              "col": 0,
+              "offset": 112
+            },
+            "end": {
+              "line": 18,
+              "col": 9,
+              "offset": 121
+            }
+          },
+          "heading": "Child",
+          "level": 3
+        },
+        "next": {
+          "position": {
+            "start": {
+              "line": 22,
+              "col": 0,
+              "offset": 138
+            },
+            "end": {
+              "line": 22,
+              "col": 9,
+              "offset": 147
+            }
+          },
+          "heading": "Repeat",
+          "level": 2
+        },
+        "start": {
+          "line": 18,
+          "col": 0,
+          "offset": 112
+        },
+        "end": {
+          "line": 22,
+          "col": 0,
+          "offset": 138
+        }
+      }
+    },
+    {
+      "fragment": "#Child",
+      "result": {
+        "type": "heading",
+        "current": {
+          "position": {
+            "start": {
+              "line": 12,
+              "col": 0,
+              "offset": 82
+            },
+            "end": {
+              "line": 12,
+              "col": 9,
+              "offset": 91
+            }
+          },
+          "heading": "Child",
+          "level": 3
+        },
+        "next": {
+          "position": {
+            "start": {
+              "line": 16,
+              "col": 0,
+              "offset": 102
+            },
+            "end": {
+              "line": 16,
+              "col": 8,
+              "offset": 110
+            }
+          },
+          "heading": "Other",
+          "level": 2
+        },
+        "start": {
+          "line": 12,
+          "col": 0,
+          "offset": 82
+        },
+        "end": {
+          "line": 16,
+          "col": 0,
+          "offset": 102
+        }
+      }
+    },
+    {
+      "fragment": "#Missing",
+      "result": null
+    },
+    {
+      "fragment": "#^block-id",
+      "result": {
+        "type": "block",
+        "block": {
+          "position": {
+            "start": {
+              "line": 26,
+              "col": 0,
+              "offset": 165
+            },
+            "end": {
+              "line": 26,
+              "col": 26,
+              "offset": 191
+            }
+          },
+          "id": "block-id"
+        },
+        "list": null,
+        "start": {
+          "line": 26,
+          "col": 0,
+          "offset": 165
+        },
+        "end": {
+          "line": 26,
+          "col": 26,
+          "offset": 191
+        }
+      }
+    },
+    {
+      "fragment": "#^BLOCK-ID",
+      "result": {
+        "type": "block",
+        "block": {
+          "position": {
+            "start": {
+              "line": 26,
+              "col": 0,
+              "offset": 165
+            },
+            "end": {
+              "line": 26,
+              "col": 26,
+              "offset": 191
+            }
+          },
+          "id": "block-id"
+        },
+        "list": null,
+        "start": {
+          "line": 26,
+          "col": 0,
+          "offset": 165
+        },
+        "end": {
+          "line": 26,
+          "col": 26,
+          "offset": 191
+        }
+      }
+    },
+    {
+      "fragment": "#^missing",
+      "result": null
+    },
+    {
+      "fragment": "#Café",
+      "result": {
+        "type": "heading",
+        "current": {
+          "position": {
+            "start": {
+              "line": 28,
+              "col": 0,
+              "offset": 193
+            },
+            "end": {
+              "line": 28,
+              "col": 7,
+              "offset": 200
+            }
+          },
+          "heading": "Café",
+          "level": 2
+        },
+        "next": null,
+        "start": {
+          "line": 28,
+          "col": 0,
+          "offset": 193
+        },
+        "end": null
+      }
+    },
+    {
+      "fragment": "#Café",
+      "result": null
+    }
+  ],
+  "targetMetadata": {
+    "headings": [
+      {
+        "position": {
+          "start": {
+            "line": 0,
+            "col": 0,
+            "offset": 0
+          },
+          "end": {
+            "line": 0,
+            "col": 7,
+            "offset": 7
+          }
+        },
+        "heading": "Title",
+        "level": 1
+      },
+      {
+        "position": {
+          "start": {
+            "line": 2,
+            "col": 0,
+            "offset": 9
+          },
+          "end": {
+            "line": 2,
+            "col": 16,
+            "offset": 25
+          }
+        },
+        "heading": "Hello, World!",
+        "level": 2
+      },
+      {
+        "position": {
+          "start": {
+            "line": 6,
+            "col": 0,
+            "offset": 45
+          },
+          "end": {
+            "line": 6,
+            "col": 9,
+            "offset": 54
+          }
+        },
+        "heading": "Repeat",
+        "level": 2
+      },
+      {
+        "position": {
+          "start": {
+            "line": 10,
+            "col": 0,
+            "offset": 71
+          },
+          "end": {
+            "line": 10,
+            "col": 9,
+            "offset": 80
+          }
+        },
+        "heading": "Parent",
+        "level": 2
+      },
+      {
+        "position": {
+          "start": {
+            "line": 12,
+            "col": 0,
+            "offset": 82
+          },
+          "end": {
+            "line": 12,
+            "col": 9,
+            "offset": 91
+          }
+        },
+        "heading": "Child",
+        "level": 3
+      },
+      {
+        "position": {
+          "start": {
+            "line": 16,
+            "col": 0,
+            "offset": 102
+          },
+          "end": {
+            "line": 16,
+            "col": 8,
+            "offset": 110
+          }
+        },
+        "heading": "Other",
+        "level": 2
+      },
+      {
+        "position": {
+          "start": {
+            "line": 18,
+            "col": 0,
+            "offset": 112
+          },
+          "end": {
+            "line": 18,
+            "col": 9,
+            "offset": 121
+          }
+        },
+        "heading": "Child",
+        "level": 3
+      },
+      {
+        "position": {
+          "start": {
+            "line": 22,
+            "col": 0,
+            "offset": 138
+          },
+          "end": {
+            "line": 22,
+            "col": 9,
+            "offset": 147
+          }
+        },
+        "heading": "Repeat",
+        "level": 2
+      },
+      {
+        "position": {
+          "start": {
+            "line": 28,
+            "col": 0,
+            "offset": 193
+          },
+          "end": {
+            "line": 28,
+            "col": 7,
+            "offset": 200
+          }
+        },
+        "heading": "Café",
+        "level": 2
+      }
+    ],
+    "sections": [
+      {
+        "type": "heading",
+        "position": {
+          "start": {
+            "line": 0,
+            "col": 0,
+            "offset": 0
+          },
+          "end": {
+            "line": 0,
+            "col": 7,
+            "offset": 7
+          }
+        }
+      },
+      {
+        "type": "heading",
+        "position": {
+          "start": {
+            "line": 2,
+            "col": 0,
+            "offset": 9
+          },
+          "end": {
+            "line": 2,
+            "col": 16,
+            "offset": 25
+          }
+        }
+      },
+      {
+        "type": "paragraph",
+        "position": {
+          "start": {
+            "line": 4,
+            "col": 0,
+            "offset": 27
+          },
+          "end": {
+            "line": 4,
+            "col": 16,
+            "offset": 43
+          }
+        },
+        "id": "block-id"
+      },
+      {
+        "type": "heading",
+        "position": {
+          "start": {
+            "line": 6,
+            "col": 0,
+            "offset": 45
+          },
+          "end": {
+            "line": 6,
+            "col": 9,
+            "offset": 54
+          }
+        }
+      },
+      {
+        "type": "paragraph",
+        "position": {
+          "start": {
+            "line": 8,
+            "col": 0,
+            "offset": 56
+          },
+          "end": {
+            "line": 8,
+            "col": 13,
+            "offset": 69
+          }
+        }
+      },
+      {
+        "type": "heading",
+        "position": {
+          "start": {
+            "line": 10,
+            "col": 0,
+            "offset": 71
+          },
+          "end": {
+            "line": 10,
+            "col": 9,
+            "offset": 80
+          }
+        }
+      },
+      {
+        "type": "heading",
+        "position": {
+          "start": {
+            "line": 12,
+            "col": 0,
+            "offset": 82
+          },
+          "end": {
+            "line": 12,
+            "col": 9,
+            "offset": 91
+          }
+        }
+      },
+      {
+        "type": "paragraph",
+        "position": {
+          "start": {
+            "line": 14,
+            "col": 0,
+            "offset": 93
+          },
+          "end": {
+            "line": 14,
+            "col": 7,
+            "offset": 100
+          }
+        }
+      },
+      {
+        "type": "heading",
+        "position": {
+          "start": {
+            "line": 16,
+            "col": 0,
+            "offset": 102
+          },
+          "end": {
+            "line": 16,
+            "col": 8,
+            "offset": 110
+          }
+        }
+      },
+      {
+        "type": "heading",
+        "position": {
+          "start": {
+            "line": 18,
+            "col": 0,
+            "offset": 112
+          },
+          "end": {
+            "line": 18,
+            "col": 9,
+            "offset": 121
+          }
+        }
+      },
+      {
+        "type": "paragraph",
+        "position": {
+          "start": {
+            "line": 20,
+            "col": 0,
+            "offset": 123
+          },
+          "end": {
+            "line": 20,
+            "col": 13,
+            "offset": 136
+          }
+        }
+      },
+      {
+        "type": "heading",
+        "position": {
+          "start": {
+            "line": 22,
+            "col": 0,
+            "offset": 138
+          },
+          "end": {
+            "line": 22,
+            "col": 9,
+            "offset": 147
+          }
+        }
+      },
+      {
+        "type": "paragraph",
+        "position": {
+          "start": {
+            "line": 24,
+            "col": 0,
+            "offset": 149
+          },
+          "end": {
+            "line": 24,
+            "col": 14,
+            "offset": 163
+          }
+        }
+      },
+      {
+        "type": "paragraph",
+        "position": {
+          "start": {
+            "line": 26,
+            "col": 0,
+            "offset": 165
+          },
+          "end": {
+            "line": 26,
+            "col": 26,
+            "offset": 191
+          }
+        },
+        "id": "block-id"
+      },
+      {
+        "type": "heading",
+        "position": {
+          "start": {
+            "line": 28,
+            "col": 0,
+            "offset": 193
+          },
+          "end": {
+            "line": 28,
+            "col": 7,
+            "offset": 200
+          }
+        }
+      },
+      {
+        "type": "paragraph",
+        "position": {
+          "start": {
+            "line": 30,
+            "col": 0,
+            "offset": 202
+          },
+          "end": {
+            "line": 30,
+            "col": 16,
+            "offset": 218
+          }
+        }
+      }
+    ],
+    "blocks": {
+      "block-id": {
+        "position": {
+          "start": {
+            "line": 26,
+            "col": 0,
+            "offset": 165
+          },
+          "end": {
+            "line": 26,
+            "col": 26,
+            "offset": 191
+          }
+        },
+        "id": "block-id"
+      }
+    }
+  },
+  "sourceMetadata": {
+    "links": [
+      {
+        "position": {
+          "start": {
+            "line": 4,
+            "col": 0,
+            "offset": 34
+          },
+          "end": {
+            "line": 4,
+            "col": 10,
+            "offset": 44
+          }
+        },
+        "link": "Target",
+        "original": "[[Target]]",
+        "displayText": "Target"
+      },
+      {
+        "position": {
+          "start": {
+            "line": 6,
+            "col": 0,
+            "offset": 46
+          },
+          "end": {
+            "line": 6,
+            "col": 12,
+            "offset": 58
+          }
+        },
+        "link": "A/Target",
+        "original": "[[A/Target]]",
+        "displayText": "A/Target"
+      },
+      {
+        "position": {
+          "start": {
+            "line": 8,
+            "col": 0,
+            "offset": 60
+          },
+          "end": {
+            "line": 8,
+            "col": 13,
+            "offset": 73
+          }
+        },
+        "link": "/A/Target",
+        "original": "[[/A/Target]]",
+        "displayText": "/A/Target"
+      },
+      {
+        "position": {
+          "start": {
+            "line": 10,
+            "col": 0,
+            "offset": 75
+          },
+          "end": {
+            "line": 10,
+            "col": 12,
+            "offset": 87
+          }
+        },
+        "link": "./Target",
+        "original": "[[./Target]]",
+        "displayText": "./Target"
+      },
+      {
+        "position": {
+          "start": {
+            "line": 12,
+            "col": 0,
+            "offset": 89
+          },
+          "end": {
+            "line": 12,
+            "col": 13,
+            "offset": 102
+          }
+        },
+        "link": "../Target",
+        "original": "[[../Target]]",
+        "displayText": "../Target"
+      },
+      {
+        "position": {
+          "start": {
+            "line": 14,
+            "col": 0,
+            "offset": 104
+          },
+          "end": {
+            "line": 14,
+            "col": 17,
+            "offset": 121
+          }
+        },
+        "link": "Sub/../Target",
+        "original": "[[Sub/../Target]]",
+        "displayText": "Sub/../Target"
+      },
+      {
+        "position": {
+          "start": {
+            "line": 16,
+            "col": 0,
+            "offset": 123
+          },
+          "end": {
+            "line": 16,
+            "col": 10,
+            "offset": 133
+          }
+        },
+        "link": "Unique",
+        "original": "[[Unique]]",
+        "displayText": "Unique"
+      },
+      {
+        "position": {
+          "start": {
+            "line": 18,
+            "col": 0,
+            "offset": 135
+          },
+          "end": {
+            "line": 18,
+            "col": 13,
+            "offset": 148
+          }
+        },
+        "link": "AliasOnly",
+        "original": "[[AliasOnly]]",
+        "displayText": "AliasOnly"
+      },
+      {
+        "position": {
+          "start": {
+            "line": 20,
+            "col": 0,
+            "offset": 150
+          },
+          "end": {
+            "line": 20,
+            "col": 13,
+            "offset": 163
+          }
+        },
+        "link": "Collision",
+        "original": "[[Collision]]",
+        "displayText": "Collision"
+      },
+      {
+        "position": {
+          "start": {
+            "line": 22,
+            "col": 0,
+            "offset": 165
+          },
+          "end": {
+            "line": 22,
+            "col": 13,
+            "offset": 178
+          }
+        },
+        "link": "MixedCase",
+        "original": "[[MixedCase]]",
+        "displayText": "MixedCase"
+      },
+      {
+        "position": {
+          "start": {
+            "line": 24,
+            "col": 0,
+            "offset": 180
+          },
+          "end": {
+            "line": 24,
+            "col": 13,
+            "offset": 193
+          }
+        },
+        "link": "mixedcase",
+        "original": "[[mixedcase]]",
+        "displayText": "mixedcase"
+      },
+      {
+        "position": {
+          "start": {
+            "line": 26,
+            "col": 0,
+            "offset": 195
+          },
+          "end": {
+            "line": 26,
+            "col": 15,
+            "offset": 210
+          }
+        },
+        "link": "A/mixedcase",
+        "original": "[[A/mixedcase]]",
+        "displayText": "A/mixedcase"
+      },
+      {
+        "position": {
+          "start": {
+            "line": 28,
+            "col": 0,
+            "offset": 212
+          },
+          "end": {
+            "line": 28,
+            "col": 15,
+            "offset": 227
+          }
+        },
+        "link": "a/MixedCase",
+        "original": "[[a/MixedCase]]",
+        "displayText": "a/MixedCase"
+      },
+      {
+        "position": {
+          "start": {
+            "line": 30,
+            "col": 0,
+            "offset": 229
+          },
+          "end": {
+            "line": 30,
+            "col": 8,
+            "offset": 237
+          }
+        },
+        "link": "Café",
+        "original": "[[Café]]",
+        "displayText": "Café"
+      },
+      {
+        "position": {
+          "start": {
+            "line": 32,
+            "col": 0,
+            "offset": 239
+          },
+          "end": {
+            "line": 32,
+            "col": 9,
+            "offset": 248
+          }
+        },
+        "link": "Café",
+        "original": "[[Café]]",
+        "displayText": "Café"
+      },
+      {
+        "position": {
+          "start": {
+            "line": 34,
+            "col": 0,
+            "offset": 250
+          },
+          "end": {
+            "line": 34,
+            "col": 14,
+            "offset": 264
+          }
+        },
+        "link": "Space Note",
+        "original": "[[Space Note]]",
+        "displayText": "Space Note"
+      },
+      {
+        "position": {
+          "start": {
+            "line": 36,
+            "col": 0,
+            "offset": 266
+          },
+          "end": {
+            "line": 36,
+            "col": 16,
+            "offset": 282
+          }
+        },
+        "link": "Space%20Note",
+        "original": "[[Space%20Note]]",
+        "displayText": "Space%20Note"
+      },
+      {
+        "position": {
+          "start": {
+            "line": 38,
+            "col": 0,
+            "offset": 284
+          },
+          "end": {
+            "line": 38,
+            "col": 20,
+            "offset": 304
+          }
+        },
+        "link": "Assets/image.svg",
+        "original": "[[Assets/image.svg]]",
+        "displayText": "Assets/image.svg"
+      },
+      {
+        "position": {
+          "start": {
+            "line": 40,
+            "col": 0,
+            "offset": 306
+          },
+          "end": {
+            "line": 40,
+            "col": 13,
+            "offset": 319
+          }
+        },
+        "link": "image.svg",
+        "original": "[[image.svg]]",
+        "displayText": "image.svg"
+      },
+      {
+        "position": {
+          "start": {
+            "line": 42,
+            "col": 0,
+            "offset": 321
+          },
+          "end": {
+            "line": 42,
+            "col": 12,
+            "offset": 333
+          }
+        },
+        "link": "file.xyz",
+        "original": "[[file.xyz]]",
+        "displayText": "file.xyz"
+      },
+      {
+        "position": {
+          "start": {
+            "line": 44,
+            "col": 0,
+            "offset": 335
+          },
+          "end": {
+            "line": 44,
+            "col": 16,
+            "offset": 351
+          }
+        },
+        "link": "Future Topic",
+        "original": "[[Future Topic]]",
+        "displayText": "Future Topic"
+      },
+      {
+        "position": {
+          "start": {
+            "line": 46,
+            "col": 0,
+            "offset": 353
+          },
+          "end": {
+            "line": 46,
+            "col": 23,
+            "offset": 376
+          }
+        },
+        "link": "Topics/Future Topic",
+        "original": "[[Topics/Future Topic]]",
+        "displayText": "Topics/Future Topic"
+      },
+      {
+        "position": {
+          "start": {
+            "line": 48,
+            "col": 0,
+            "offset": 378
+          },
+          "end": {
+            "line": 48,
+            "col": 25,
+            "offset": 403
+          }
+        },
+        "link": "Target.md",
+        "original": "[md:Target.md](Target.md)",
+        "displayText": "md:Target.md"
+      },
+      {
+        "position": {
+          "start": {
+            "line": 50,
+            "col": 0,
+            "offset": 405
+          },
+          "end": {
+            "line": 50,
+            "col": 29,
+            "offset": 434
+          }
+        },
+        "link": "./Target.md",
+        "original": "[md:./Target.md](./Target.md)",
+        "displayText": "md:./Target.md"
+      },
+      {
+        "position": {
+          "start": {
+            "line": 52,
+            "col": 0,
+            "offset": 436
+          },
+          "end": {
+            "line": 52,
+            "col": 35,
+            "offset": 471
+          }
+        },
+        "link": "../A/Target.md",
+        "original": "[md:../A/Target.md](../A/Target.md)",
+        "displayText": "md:../A/Target.md"
+      },
+      {
+        "position": {
+          "start": {
+            "line": 54,
+            "col": 0,
+            "offset": 473
+          },
+          "end": {
+            "line": 54,
+            "col": 31,
+            "offset": 504
+          }
+        },
+        "link": "/A/Target.md",
+        "original": "[md:/A/Target.md](/A/Target.md)",
+        "displayText": "md:/A/Target.md"
+      },
+      {
+        "position": {
+          "start": {
+            "line": 56,
+            "col": 0,
+            "offset": 506
+          },
+          "end": {
+            "line": 56,
+            "col": 29,
+            "offset": 535
+          }
+        },
+        "link": "A/Target.md",
+        "original": "[md:A/Target.md](A/Target.md)",
+        "displayText": "md:A/Target.md"
+      },
+      {
+        "position": {
+          "start": {
+            "line": 58,
+            "col": 0,
+            "offset": 537
+          },
+          "end": {
+            "line": 58,
+            "col": 37,
+            "offset": 574
+          }
+        },
+        "link": "Space Note.md",
+        "original": "[md:Space%20Note.md](Space%20Note.md)",
+        "displayText": "md:Space%20Note.md"
+      },
+      {
+        "position": {
+          "start": {
+            "line": 60,
+            "col": 0,
+            "offset": 576
+          },
+          "end": {
+            "line": 60,
+            "col": 25,
+            "offset": 601
+          }
+        },
+        "link": "AliasOnly",
+        "original": "[md:AliasOnly](AliasOnly)",
+        "displayText": "md:AliasOnly"
+      },
+      {
+        "position": {
+          "start": {
+            "line": 62,
+            "col": 0,
+            "offset": 603
+          },
+          "end": {
+            "line": 62,
+            "col": 19,
+            "offset": 622
+          }
+        },
+        "link": "#Local",
+        "original": "[md:#Local](#Local)",
+        "displayText": "md:#Local"
+      },
+      {
+        "position": {
+          "start": {
+            "line": 64,
+            "col": 0,
+            "offset": 624
+          },
+          "end": {
+            "line": 64,
+            "col": 57,
+            "offset": 681
+          }
+        },
+        "link": "Target.md#Hello, World!",
+        "original": "[md:Target.md#Hello,%20World!](Target.md#Hello,%20World!)",
+        "displayText": "md:Target.md#Hello,%20World!"
+      },
+      {
+        "position": {
+          "start": {
+            "line": 66,
+            "col": 0,
+            "offset": 683
+          },
+          "end": {
+            "line": 66,
+            "col": 49,
+            "offset": 732
+          }
+        },
+        "link": "Target.md#hello-world",
+        "original": "[md:Target.md#hello-world](Target.md#hello-world)",
+        "displayText": "md:Target.md#hello-world"
+      },
+      {
+        "position": {
+          "start": {
+            "line": 68,
+            "col": 0,
+            "offset": 734
+          },
+          "end": {
+            "line": 68,
+            "col": 45,
+            "offset": 779
+          }
+        },
+        "link": "Target.md#^block-id",
+        "original": "[md:Target.md#^block-id](Target.md#^block-id)",
+        "displayText": "md:Target.md#^block-id"
+      },
+      {
+        "position": {
+          "start": {
+            "line": 70,
+            "col": 0,
+            "offset": 781
+          },
+          "end": {
+            "line": 70,
+            "col": 10,
+            "offset": 791
+          }
+        },
+        "link": "#Local",
+        "original": "[[#Local]]",
+        "displayText": "Local"
+      },
+      {
+        "position": {
+          "start": {
+            "line": 71,
+            "col": 0,
+            "offset": 792
+          },
+          "end": {
+            "line": 71,
+            "col": 11,
+            "offset": 803
+          }
+        },
+        "link": "#^local",
+        "original": "[[#^local]]",
+        "displayText": "^local"
+      },
+      {
+        "position": {
+          "start": {
+            "line": 72,
+            "col": 0,
+            "offset": 804
+          },
+          "end": {
+            "line": 72,
+            "col": 18,
+            "offset": 822
+          }
+        },
+        "link": "Target#Missing",
+        "original": "[[Target#Missing]]",
+        "displayText": "Target > Missing"
+      }
+    ],
+    "headings": [
+      {
+        "position": {
+          "start": {
+            "line": 0,
+            "col": 0,
+            "offset": 0
+          },
+          "end": {
+            "line": 0,
+            "col": 7,
+            "offset": 7
+          }
+        },
+        "heading": "Local",
+        "level": 1
+      }
+    ],
+    "sections": [
+      {
+        "type": "heading",
+        "position": {
+          "start": {
+            "line": 0,
+            "col": 0,
+            "offset": 0
+          },
+          "end": {
+            "line": 0,
+            "col": 7,
+            "offset": 7
+          }
+        }
+      },
+      {
+        "type": "paragraph",
+        "position": {
+          "start": {
+            "line": 2,
+            "col": 0,
+            "offset": 9
+          },
+          "end": {
+            "line": 2,
+            "col": 23,
+            "offset": 32
+          }
+        },
+        "id": "local"
+      },
+      {
+        "type": "paragraph",
+        "position": {
+          "start": {
+            "line": 4,
+            "col": 0,
+            "offset": 34
+          },
+          "end": {
+            "line": 4,
+            "col": 10,
+            "offset": 44
+          }
+        }
+      },
+      {
+        "type": "paragraph",
+        "position": {
+          "start": {
+            "line": 6,
+            "col": 0,
+            "offset": 46
+          },
+          "end": {
+            "line": 6,
+            "col": 12,
+            "offset": 58
+          }
+        }
+      },
+      {
+        "type": "paragraph",
+        "position": {
+          "start": {
+            "line": 8,
+            "col": 0,
+            "offset": 60
+          },
+          "end": {
+            "line": 8,
+            "col": 13,
+            "offset": 73
+          }
+        }
+      },
+      {
+        "type": "paragraph",
+        "position": {
+          "start": {
+            "line": 10,
+            "col": 0,
+            "offset": 75
+          },
+          "end": {
+            "line": 10,
+            "col": 12,
+            "offset": 87
+          }
+        }
+      },
+      {
+        "type": "paragraph",
+        "position": {
+          "start": {
+            "line": 12,
+            "col": 0,
+            "offset": 89
+          },
+          "end": {
+            "line": 12,
+            "col": 13,
+            "offset": 102
+          }
+        }
+      },
+      {
+        "type": "paragraph",
+        "position": {
+          "start": {
+            "line": 14,
+            "col": 0,
+            "offset": 104
+          },
+          "end": {
+            "line": 14,
+            "col": 17,
+            "offset": 121
+          }
+        }
+      },
+      {
+        "type": "paragraph",
+        "position": {
+          "start": {
+            "line": 16,
+            "col": 0,
+            "offset": 123
+          },
+          "end": {
+            "line": 16,
+            "col": 10,
+            "offset": 133
+          }
+        }
+      },
+      {
+        "type": "paragraph",
+        "position": {
+          "start": {
+            "line": 18,
+            "col": 0,
+            "offset": 135
+          },
+          "end": {
+            "line": 18,
+            "col": 13,
+            "offset": 148
+          }
+        }
+      },
+      {
+        "type": "paragraph",
+        "position": {
+          "start": {
+            "line": 20,
+            "col": 0,
+            "offset": 150
+          },
+          "end": {
+            "line": 20,
+            "col": 13,
+            "offset": 163
+          }
+        }
+      },
+      {
+        "type": "paragraph",
+        "position": {
+          "start": {
+            "line": 22,
+            "col": 0,
+            "offset": 165
+          },
+          "end": {
+            "line": 22,
+            "col": 13,
+            "offset": 178
+          }
+        }
+      },
+      {
+        "type": "paragraph",
+        "position": {
+          "start": {
+            "line": 24,
+            "col": 0,
+            "offset": 180
+          },
+          "end": {
+            "line": 24,
+            "col": 13,
+            "offset": 193
+          }
+        }
+      },
+      {
+        "type": "paragraph",
+        "position": {
+          "start": {
+            "line": 26,
+            "col": 0,
+            "offset": 195
+          },
+          "end": {
+            "line": 26,
+            "col": 15,
+            "offset": 210
+          }
+        }
+      },
+      {
+        "type": "paragraph",
+        "position": {
+          "start": {
+            "line": 28,
+            "col": 0,
+            "offset": 212
+          },
+          "end": {
+            "line": 28,
+            "col": 15,
+            "offset": 227
+          }
+        }
+      },
+      {
+        "type": "paragraph",
+        "position": {
+          "start": {
+            "line": 30,
+            "col": 0,
+            "offset": 229
+          },
+          "end": {
+            "line": 30,
+            "col": 8,
+            "offset": 237
+          }
+        }
+      },
+      {
+        "type": "paragraph",
+        "position": {
+          "start": {
+            "line": 32,
+            "col": 0,
+            "offset": 239
+          },
+          "end": {
+            "line": 32,
+            "col": 9,
+            "offset": 248
+          }
+        }
+      },
+      {
+        "type": "paragraph",
+        "position": {
+          "start": {
+            "line": 34,
+            "col": 0,
+            "offset": 250
+          },
+          "end": {
+            "line": 34,
+            "col": 14,
+            "offset": 264
+          }
+        }
+      },
+      {
+        "type": "paragraph",
+        "position": {
+          "start": {
+            "line": 36,
+            "col": 0,
+            "offset": 266
+          },
+          "end": {
+            "line": 36,
+            "col": 16,
+            "offset": 282
+          }
+        }
+      },
+      {
+        "type": "paragraph",
+        "position": {
+          "start": {
+            "line": 38,
+            "col": 0,
+            "offset": 284
+          },
+          "end": {
+            "line": 38,
+            "col": 20,
+            "offset": 304
+          }
+        }
+      },
+      {
+        "type": "paragraph",
+        "position": {
+          "start": {
+            "line": 40,
+            "col": 0,
+            "offset": 306
+          },
+          "end": {
+            "line": 40,
+            "col": 13,
+            "offset": 319
+          }
+        }
+      },
+      {
+        "type": "paragraph",
+        "position": {
+          "start": {
+            "line": 42,
+            "col": 0,
+            "offset": 321
+          },
+          "end": {
+            "line": 42,
+            "col": 12,
+            "offset": 333
+          }
+        }
+      },
+      {
+        "type": "paragraph",
+        "position": {
+          "start": {
+            "line": 44,
+            "col": 0,
+            "offset": 335
+          },
+          "end": {
+            "line": 44,
+            "col": 16,
+            "offset": 351
+          }
+        }
+      },
+      {
+        "type": "paragraph",
+        "position": {
+          "start": {
+            "line": 46,
+            "col": 0,
+            "offset": 353
+          },
+          "end": {
+            "line": 46,
+            "col": 23,
+            "offset": 376
+          }
+        }
+      },
+      {
+        "type": "paragraph",
+        "position": {
+          "start": {
+            "line": 48,
+            "col": 0,
+            "offset": 378
+          },
+          "end": {
+            "line": 48,
+            "col": 25,
+            "offset": 403
+          }
+        }
+      },
+      {
+        "type": "paragraph",
+        "position": {
+          "start": {
+            "line": 50,
+            "col": 0,
+            "offset": 405
+          },
+          "end": {
+            "line": 50,
+            "col": 29,
+            "offset": 434
+          }
+        }
+      },
+      {
+        "type": "paragraph",
+        "position": {
+          "start": {
+            "line": 52,
+            "col": 0,
+            "offset": 436
+          },
+          "end": {
+            "line": 52,
+            "col": 35,
+            "offset": 471
+          }
+        }
+      },
+      {
+        "type": "paragraph",
+        "position": {
+          "start": {
+            "line": 54,
+            "col": 0,
+            "offset": 473
+          },
+          "end": {
+            "line": 54,
+            "col": 31,
+            "offset": 504
+          }
+        }
+      },
+      {
+        "type": "paragraph",
+        "position": {
+          "start": {
+            "line": 56,
+            "col": 0,
+            "offset": 506
+          },
+          "end": {
+            "line": 56,
+            "col": 29,
+            "offset": 535
+          }
+        }
+      },
+      {
+        "type": "paragraph",
+        "position": {
+          "start": {
+            "line": 58,
+            "col": 0,
+            "offset": 537
+          },
+          "end": {
+            "line": 58,
+            "col": 37,
+            "offset": 574
+          }
+        }
+      },
+      {
+        "type": "paragraph",
+        "position": {
+          "start": {
+            "line": 60,
+            "col": 0,
+            "offset": 576
+          },
+          "end": {
+            "line": 60,
+            "col": 25,
+            "offset": 601
+          }
+        }
+      },
+      {
+        "type": "paragraph",
+        "position": {
+          "start": {
+            "line": 62,
+            "col": 0,
+            "offset": 603
+          },
+          "end": {
+            "line": 62,
+            "col": 19,
+            "offset": 622
+          }
+        }
+      },
+      {
+        "type": "paragraph",
+        "position": {
+          "start": {
+            "line": 64,
+            "col": 0,
+            "offset": 624
+          },
+          "end": {
+            "line": 64,
+            "col": 57,
+            "offset": 681
+          }
+        }
+      },
+      {
+        "type": "paragraph",
+        "position": {
+          "start": {
+            "line": 66,
+            "col": 0,
+            "offset": 683
+          },
+          "end": {
+            "line": 66,
+            "col": 49,
+            "offset": 732
+          }
+        }
+      },
+      {
+        "type": "paragraph",
+        "position": {
+          "start": {
+            "line": 68,
+            "col": 0,
+            "offset": 734
+          },
+          "end": {
+            "line": 68,
+            "col": 45,
+            "offset": 779
+          }
+        }
+      },
+      {
+        "type": "paragraph",
+        "position": {
+          "start": {
+            "line": 70,
+            "col": 0,
+            "offset": 781
+          },
+          "end": {
+            "line": 72,
+            "col": 18,
+            "offset": 822
+          }
+        }
+      }
+    ],
+    "blocks": {
+      "local": {
+        "position": {
+          "start": {
+            "line": 2,
+            "col": 0,
+            "offset": 9
+          },
+          "end": {
+            "line": 2,
+            "col": 23,
+            "offset": 32
+          }
+        },
+        "id": "local"
+      }
+    }
+  },
+  "unresolved": {
+    "Probe.md": {},
+    "A/Café.md": {},
+    "A/MixedCase.md": {},
+    "A/Source.md": {
+      "Sub/../Target": 1,
+      "AliasOnly": 2,
+      "Space%20Note": 1,
+      "Future Topic": 1,
+      "Topics/Future Topic": 1
+    },
+    "A/Space Note.md": {},
+    "A/Target.md": {},
+    "A/Unique.md": {},
+    "A/Sub/Source.md": {},
+    "B/Collision.md": {},
+    "B/Source.md": {},
+    "RootSource.md": {},
+    "Moves/Source.md": {},
+    "Moves/Target.md": {},
+    "Moves/Sub/Inside.md": {},
+    "External/Source.md": {},
+    "External/Target.md": {},
+    "Closed/Source.md": {},
+    "Closed/Target.md": {},
+    "Toggle/Source.md": {},
+    "Toggle/Target.md": {}
+  },
+  "resolvedLinks": {
+    "Probe.md": {},
+    "A/Café.md": {},
+    "A/MixedCase.md": {},
+    "A/Source.md": {
+      "A/Target.md": 14,
+      "A/Unique.md": 1,
+      "B/Collision.md": 1,
+      "A/MixedCase.md": 4,
+      "A/Café.md": 2,
+      "A/Space Note.md": 2,
+      "Assets/image.svg": 2,
+      "Assets/file.xyz": 1,
+      "A/Source.md": 3
+    },
+    "A/Space Note.md": {},
+    "A/Target.md": {},
+    "A/Unique.md": {},
+    "A/Sub/Source.md": {},
+    "B/Collision.md": {},
+    "B/Source.md": {},
+    "RootSource.md": {},
+    "Moves/Source.md": {
+      "Moves/Target.md": 5,
+      "Assets/file.xyz": 1,
+      "Assets/image.svg": 2
+    },
+    "Moves/Target.md": {},
+    "Moves/Sub/Inside.md": {
+      "Moves/Target.md": 2,
+      "A/Unique.md": 1
+    },
+    "External/Source.md": {
+      "External/Target.md": 3
+    },
+    "External/Target.md": {},
+    "Closed/Source.md": {
+      "Closed/Target.md": 2
+    },
+    "Closed/Target.md": {},
+    "Toggle/Source.md": {
+      "Toggle/Target.md": 1
+    },
+    "Toggle/Target.md": {}
+  }
+}

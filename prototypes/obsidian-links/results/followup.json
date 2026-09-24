@@ -1,0 +1,56 @@
+[
+  {
+    "stage": "rendered-click",
+    "label": "Target",
+    "markup": "<a data-href=\"Target\" href=\"Target\" class=\"internal-link\" target=\"_blank\" rel=\"noopener nofollow\">Target</a>",
+    "path": "Target.md",
+    "createdRootNfc": false
+  },
+  {
+    "stage": "rendered-click",
+    "label": "./Target",
+    "markup": "<a data-href=\"./Target\" href=\"./Target\" class=\"internal-link\" target=\"_blank\" rel=\"noopener nofollow\">./Target</a>",
+    "path": "A/Target.md",
+    "createdRootNfc": false
+  },
+  {
+    "stage": "rendered-click",
+    "label": "Café",
+    "markup": "<a data-href=\"Café\" href=\"Café\" class=\"internal-link\" target=\"_blank\" rel=\"noopener nofollow\">Café</a>",
+    "path": "A/Café.md",
+    "createdRootNfc": false
+  },
+  {
+    "stage": "rendered-click",
+    "label": "md:Space%20Note.md",
+    "markup": "<a class=\"internal-link\" data-href=\"Space Note.md\" href=\"Space Note.md\" target=\"_blank\" rel=\"noopener nofollow\">md:Space%20Note.md</a>",
+    "path": "A/Space Note.md",
+    "createdRootNfc": false
+  },
+  {
+    "stage": "rendered-click",
+    "label": "md:Target.md",
+    "markup": "<a class=\"internal-link\" data-href=\"Target.md\" href=\"Target.md\" target=\"_blank\" rel=\"noopener nofollow\">md:Target.md</a>",
+    "path": "Target.md",
+    "createdRootNfc": false
+  },
+  {
+    "stage": "source-relative-move",
+    "before": "[[./A/Unique]]\n[relative](./A/Unique.md)\n",
+    "after": "[[A/Unique]]\n[relative](A/Unique.md)\n"
+  },
+  {
+    "stage": "folder-target-move",
+    "before": "[[Deep/One/Leaf]]\n[relative](Deep/One/Leaf.md)\n",
+    "after": "[[Relocated/One/Leaf]]\n[relative](Relocated/One/Leaf.md)\n"
+  },
+  {
+    "stage": "automatic-updates-disabled",
+    "dialog": "Update links\n\nDo you want to update internal links that link to this file?\n\nThis will affect 7 links in 3 files.\n\nAlways update\nJust once\nDo not update",
+    "buttons": [
+      "Always update",
+      "Just once",
+      "Do not update"
+    ]
+  }
+]

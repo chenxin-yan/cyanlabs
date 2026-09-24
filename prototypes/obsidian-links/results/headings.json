@@ -1,0 +1,235 @@
+{
+  "version": "1.13.7",
+  "body": "# Parent\n\n## Child\n\n# Parent\n\n## Unique child\n\n# Elsewhere\n\n## Child\n",
+  "normalization": [
+    {
+      "text": "Hello, World!",
+      "match": "Hello World",
+      "generated": "Hello, World!"
+    },
+    {
+      "text": "hello-world",
+      "match": "hello-world",
+      "generated": "hello-world"
+    },
+    {
+      "text": "A_B",
+      "match": "A_B",
+      "generated": "A_B"
+    },
+    {
+      "text": "It's",
+      "match": "It's",
+      "generated": "It's"
+    },
+    {
+      "text": "A—B",
+      "match": "A—B",
+      "generated": "A—B"
+    },
+    {
+      "text": "A&B",
+      "match": "A B",
+      "generated": "A&B"
+    },
+    {
+      "text": "**Bold** and `code`",
+      "match": "Bold and code",
+      "generated": "**Bold** and `code`"
+    },
+    {
+      "text": "A  B",
+      "match": "A B",
+      "generated": "A B"
+    },
+    {
+      "text": "Café",
+      "match": "Café",
+      "generated": "Café"
+    },
+    {
+      "text": "Café",
+      "match": "Café",
+      "generated": "Café"
+    }
+  ],
+  "chains": [
+    {
+      "fragment": "#Parent#Child",
+      "result": {
+        "type": "heading",
+        "current": {
+          "position": {
+            "start": {
+              "line": 2,
+              "col": 0,
+              "offset": 10
+            },
+            "end": {
+              "line": 2,
+              "col": 8,
+              "offset": 18
+            }
+          },
+          "heading": "Child",
+          "level": 2
+        },
+        "next": {
+          "position": {
+            "start": {
+              "line": 4,
+              "col": 0,
+              "offset": 20
+            },
+            "end": {
+              "line": 4,
+              "col": 8,
+              "offset": 28
+            }
+          },
+          "heading": "Parent",
+          "level": 1
+        },
+        "start": {
+          "line": 2,
+          "col": 0,
+          "offset": 10
+        },
+        "end": {
+          "line": 4,
+          "col": 0,
+          "offset": 20
+        }
+      }
+    },
+    {
+      "fragment": "#Parent#Unique child",
+      "result": {
+        "type": "heading",
+        "current": {
+          "position": {
+            "start": {
+              "line": 6,
+              "col": 0,
+              "offset": 30
+            },
+            "end": {
+              "line": 6,
+              "col": 15,
+              "offset": 45
+            }
+          },
+          "heading": "Unique child",
+          "level": 2
+        },
+        "next": {
+          "position": {
+            "start": {
+              "line": 8,
+              "col": 0,
+              "offset": 47
+            },
+            "end": {
+              "line": 8,
+              "col": 11,
+              "offset": 58
+            }
+          },
+          "heading": "Elsewhere",
+          "level": 1
+        },
+        "start": {
+          "line": 6,
+          "col": 0,
+          "offset": 30
+        },
+        "end": {
+          "line": 8,
+          "col": 0,
+          "offset": 47
+        }
+      }
+    },
+    {
+      "fragment": "#Elsewhere#Child",
+      "result": {
+        "type": "heading",
+        "current": {
+          "position": {
+            "start": {
+              "line": 10,
+              "col": 0,
+              "offset": 60
+            },
+            "end": {
+              "line": 10,
+              "col": 8,
+              "offset": 68
+            }
+          },
+          "heading": "Child",
+          "level": 2
+        },
+        "next": null,
+        "start": {
+          "line": 10,
+          "col": 0,
+          "offset": 60
+        },
+        "end": null
+      }
+    },
+    {
+      "fragment": "#Parent#Absent",
+      "result": null
+    },
+    {
+      "fragment": "#Parent##Child",
+      "result": {
+        "type": "heading",
+        "current": {
+          "position": {
+            "start": {
+              "line": 2,
+              "col": 0,
+              "offset": 10
+            },
+            "end": {
+              "line": 2,
+              "col": 8,
+              "offset": 18
+            }
+          },
+          "heading": "Child",
+          "level": 2
+        },
+        "next": {
+          "position": {
+            "start": {
+              "line": 4,
+              "col": 0,
+              "offset": 20
+            },
+            "end": {
+              "line": 4,
+              "col": 8,
+              "offset": 28
+            }
+          },
+          "heading": "Parent",
+          "level": 1
+        },
+        "start": {
+          "line": 2,
+          "col": 0,
+          "offset": 10
+        },
+        "end": {
+          "line": 4,
+          "col": 0,
+          "offset": 20
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "closedSourceBefore": "[[Closed/Target]]\n[link](Target.md)\n",
+  "operations": [
+    [
+      "Closed/Target.md",
+      "Closed/Renamed.md"
+    ],
+    [
+      "External",
+      "ExternalMoved"
+    ]
+  ]
+}
