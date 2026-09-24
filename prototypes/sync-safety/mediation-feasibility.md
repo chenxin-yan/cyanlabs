@@ -17,7 +17,7 @@ Unresolved acceptance gates:
 - Mapping platform item versions, retries and collisions onto the hub's conditional operations and explicit conflicts, without introducing another authority or automatic conflict winner.
 - Native extension signing/distribution, lifecycle, stable API connection, minimum supported macOS and a portable backing/export strategy.
 
-No extension was built, installed or run. Source/doc evidence does not establish the exact descriptor-lifetime behavior or all preservation guarantees on this MacBook. The follow-up [File Provider requirements assessment](file-provider-requirements.md) checks the installed SDK and sample against Atlas, identifies exclusion/collision/root-placement pitfalls, and proposes a disposable experiment requiring owner approval.
+Source/doc evidence does not establish the exact descriptor-lifetime behavior or all preservation guarantees on this MacBook. The follow-up [File Provider requirements assessment](file-provider-requirements.md) checks the installed SDK and sample against Atlas and identifies exclusion/collision/root-placement pitfalls. The owner subsequently approved a disposable certificate-free experiment; its [native launch gate](file-provider-launch/README.md) built and registered the test bundle but failed activation, then hit a launch-time signature rejection when using Apple's public testing entitlement. Test domains/registrations were cleaned up. No File Provider race tests or architectural adoption followed.
 
 ## Linux: FUSE provides a real lifetime interface
 

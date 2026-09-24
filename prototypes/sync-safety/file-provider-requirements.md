@@ -6,7 +6,7 @@ Scope is actor-neutral: two computers can produce competing edits, regardless of
 
 ## Evidence and compatibility
 
-Read-only SSH inspection found macOS **14.7.1**, Xcode **16.2**, macOS SDK **15.2**, and `security find-identity -v -p codesigning` reported **0 valid identities**. This is not proof that every possible local signing route is unavailable. No extension was built, registered, installed or run, and no signing or security settings were changed.
+Initial read-only SSH inspection found macOS **14.7.1**, Xcode **16.2**, macOS SDK **15.2**, and `security find-identity -v -p codesigning` reported **0 valid identities**. This is not proof that every possible local signing route is unavailable. The subsequently owner-approved [certificate-free launch probe](file-provider-launch/README.md) compiled and registered a temporary native bundle, but did not pass activation. Its public testing-entitlement variant was rejected at process launch by macOS signature validation. All test domains/registrations were cleaned up; no account setup or security-policy changes were made. No File Provider race tests ran.
 
 Sources below combine Apple's public documentation with headers from that installed SDK. An SDK availability declaration is evidence that an API is intended to work on macOS 14, not a runtime test of that implementation.
 
@@ -74,9 +74,9 @@ The [sample documentation][sample] says extension crashes cause modification ret
 
 The [domain removal modes][removal] include **preserve downloaded user data** (macOS 12+), returning a preserved location. This is a supported exit building block. It is not a guarantee that placeholders become files, unresolved conflicts outside the domain are exported, or uninstalling an app follows the same procedure. A portable exit must verify ordinary readable bytes for accepted content, pending edits and unresolved candidates, including excluded local `.git`. An offline exit and recovery after extension failure remain untested. The domain's disconnected state permits browsing but stops forwarding modifications (`NSFileProviderDomain.h:173–181`); this alone does not prove all reads/writes work after arbitrary provider failure.
 
-## Proposed next experiment — approval required
+## Experiment plan — approved, blocked at launch
 
-One disposable macOS-only File Provider domain, synthetic files and a local simulated hub. No real Atlas, production credentials, OS upgrade, driver installation or relaxed security policy. A small native adapter is experimental code, not approval to change the selected Node/TypeScript architecture. Signing/setup remains paused pending owner approval.
+The owner approved one disposable macOS-only File Provider experiment and specifically chose investigating certificate-free testing. The [launch-gate results](file-provider-launch/README.md) are negative; the remaining phases below have not run. No real Atlas, production credentials, OS upgrade, driver installation or relaxed security policy. A small native adapter is experimental code, not approval to change the selected Node/TypeScript architecture. Developer-account signing/setup remains paused pending separate owner approval.
 
 1. **Launch gate:** establish a supported build/signing/registration route on macOS 14.7.1. Record exact prerequisite failures; do not bypass them. No developer identity setup without approval.
 2. **First decisive test:** both sides start at A. Publish remote B while a local writer produces C through in-place write, atomic replacement, an old descriptor, and shared writable mmap. Exercise writes before/during/after remote installation, provider termination and restart. Require B and C to remain discoverable with C explicitly pending/conflicted; no automatic winner. After writers release handles and transfer processing finishes, verify automatic cleanup does not erase preserved candidates or leave an ever-growing set of obsolete probe generations. Bounded observations are not a universal proof.

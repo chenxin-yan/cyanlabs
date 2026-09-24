@@ -1,0 +1,48 @@
+Environment: macOS 14.7.1 (23H222), Xcode 16.2 (16C5032a), Apple Silicon.
+These are selected output excerpts; repeated absolute paths and plugin UUIDs are omitted.
+No file-content race test ran.
+
+1. Sandbox-only build — proc_580d, exit 0
+BUILD AND AD-HOC SIGNATURE CHECK PASSED; not registered or run
+codesign --verify --deep --strict reported:
+  valid on disk
+  satisfies its Designated Requirement
+
+2. Default activation — proc_3b6e, exit 1
+DOMAIN ADDED
+ROOT: /Users/yanchenxin/Library/CloudStorage/SyncSafetyLaunchProbe-OSSyncSafetyLaunchProbe
+COORDINATION FAILED: Error Domain=NSFileProviderErrorDomain Code=-2011 "Sync is not enabled for “SyncSafetyLaunchProbe”." UserInfo={NSFileProviderProviderDisplayName=SyncSafetyLaunchProbe}
+DOMAIN REMOVED; preserved location: none
+
+3. pluginkit -e use election — proc_7e3d, exit 1
+pluginkit matching output showed '+' before the exact test provider identifier.
+DOMAIN ADDED
+ROOT: /Users/yanchenxin/Library/CloudStorage/SyncSafetyLaunchProbe-OSSyncSafetyLaunchProbe
+COORDINATION FAILED: Error Domain=NSFileProviderErrorDomain Code=-2011 "Sync is not enabled for “SyncSafetyLaunchProbe”." UserInfo={NSFileProviderProviderDisplayName=SyncSafetyLaunchProbe}
+DOMAIN REMOVED; preserved location: none
+The command's EXIT trap restored election to default.
+
+4. Build with com.apple.developer.fileprovider.testing-mode on host — proc_bad8, exit 0
+BUILD AND AD-HOC SIGNATURE CHECK PASSED; not registered or run
+codesign --verify --deep --strict reported:
+  valid on disk
+  satisfies its Designated Requirement
+
+5. Launch entitlement-bearing host — proc_82ce, exit 137
+--- CONTROL: default domain activation ---
+control-exit=137
+The subsequent domains query was also killed (exit 137), so probe-enabled was never reached.
+No output from the host itself; launch was rejected before the File Provider calls.
+
+Targeted AMFI/kernel log excerpts for that bundle:
+AppleMobileFileIntegrityError Code=-420 "The signature on the file is invalid"
+code signature validation failed fatally
+Code has restricted entitlements, but the validation of its code signature failed.
+ASP: Security policy would not allow process
+
+6. Final cleanup using original sandbox-only host — exit 0
+DOMAINS: []
+DOMAIN CHECK AND UNREGISTRATION COMPLETE
+  (no matches)
+
+Cleanup commands restored the exact test plugin's default election, unregistered both test .appex paths with pluginkit, and unregistered both containing .app paths with Launch Services. The final pluginkit query used the exact test identifier, all versions and duplicates. Source/build files remain in their synthetic temporary directories; this does not claim removal of macOS-owned caches or logs.
