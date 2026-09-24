@@ -80,7 +80,7 @@ The small Sync interface provides these capabilities; exact TypeScript names bel
 
 The change feed is replayable and ordered by hub commit, not device clocks or watcher order. Consumers must tolerate replay and checkpoint only after processing successfully. Snapshot plus cursor must not lose changes occurring during a rebuild; if a cursor cannot be served, return an explicit resnapshot requirement, not an apparently empty feed. Consumers read revision-bound content or restart from a newer consistent snapshot if that content has expired. Conflict-only updates must not masquerade as accepted note edits.
 
-Notes uses this interface rather than watching or reading the hub's Store directly. A Sync commit is independent of Notes projection success; Notes decides its own query freshness, read-after-write and file-saved/index-failed responses in its existing decision ticket. Sync does not rewrite Markdown links or interpret note/project metadata.
+Notes uses this interface rather than watching or reading the hub's Store directly. A Sync commit is independent of Notes projection success; [ADR-0011](0011-notes-consistency.md) defines Notes query freshness, read-after-write and saved-file/index-failure responses. Sync does not rewrite Markdown links or interpret note/project metadata.
 
 ## Verification and remaining map work
 
@@ -97,7 +97,7 @@ These are accepted requirements, not implemented or verified guarantees. The ear
 
 If these cannot satisfy ordinary-editor safety, return to the owner for a contract decision; do not silently require edits through the OS or weaken preservation. Protocol design and a runnable proof are the next decision, not production implementation hidden inside this ADR.
 
-Existing decisions retain ownership of Notes freshness, backup destination/consistency, and deployment/capacity. Backup must cover hub files, Sync metadata/history/conflicts, configuration and excluded designated-computer Git history. Deployment must size current content plus configurable retention and pinned conflicts against the existing budget; selecting 90 days does not prove affordability. No independent backup or restore has been verified here.
+[ADR-0011](0011-notes-consistency.md) owns Notes freshness; existing decisions retain ownership of backup destination/consistency and deployment/capacity. Backup must cover hub files, Sync metadata/history/conflicts, configuration and excluded designated-computer Git history. Deployment must size current content plus configurable retention and pinned conflicts against the existing budget; selecting 90 days does not prove affordability. No independent backup or restore has been verified here.
 
 ## Trade-offs and evidence
 

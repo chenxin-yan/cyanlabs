@@ -72,7 +72,6 @@ The new document library is `~/atlas/`. It will be created separately from the e
   + inbox/
   01 projects/
     <one folder per project>/
-      project.md
   02 areas/
     system/
       system.md
@@ -88,10 +87,10 @@ The new document library is `~/atlas/`. It will be created separately from the e
   04 archive/
 ```
 
-`01 projects/` holds only project folders (active or paused). Other area and resource directories are created on demand.
+Every immediate child directory of `01 projects/` is a Project. Other area and resource directories are created on demand.
 
 - **`+ inbox/`** holds unprocessed notes and files whose destination or meaning is unclear.
-- **`01 projects/`** holds finite project work and its directory-owned lifecycle states.
+- **`01 projects/`** holds current project folders, without lifecycle states.
 - **`02 areas/`** holds ongoing responsibilities and practices, with their supporting material.
 - **`03 resources/`** holds independent reference collections, including zettel.
 - **`04 archive/`** holds inactive contexts and completed material that still benefits from local access.
@@ -136,31 +135,19 @@ Use the first appropriate home:
 
 Link to shared material rather than copying it into every related project. A course reading can stay with the course while individual assignments link to it. Do not mirror whole subject trees in Areas and Resources.
 
-### Project State Lives in `project.md`
+### Projects Are Folders
 
-```text
-01 projects/
-  an active project/
-    project.md        # status: active
-  a suspended project/
-    project.md        # status: paused
-```
+Every immediate child directory of `01 projects/` is a Project, even when empty. Its name is the Project name; its contents are freeform. Subdirectories inside it are supporting material, not nested Projects. There is no required `project.md`, metadata, persistent Project ID, or active/paused/done/cancelled status.
 
-A project is a finite outcome with uncertainty still to work through. Work whose steps are already concrete is a Task with checklist steps, not a Project.
+Use a Project folder for a finite outcome needing a place for research or material. Work whose steps are already concrete can remain a Task with checklist steps.
 
-Every folder in `01 projects/` is a project and holds a `project.md` whose frontmatter carries `status: active | paused | done`. The body is freeform: outcome, checklist, links. Location is filing; status is state. Pausing changes the status, not the path.
+Project ideas are tasks in Later. When an idea needs a folder, create one, transfer useful content, then explicitly remove the placeholder Task. These are separate manual actions, not a promotion Workflow.
 
-- **`active`:** a current commitment. It does not imply scheduled work every week.
-- **`paused`:** deliberately suspended with an intention to revisit.
-- **`done`:** set at completion, before the folder is filed to its owning area or `04 archive/`.
-
-Project ideas are tasks in Later. When an idea turns out to need research and a place for material, create its project folder and remove the task. Do not keep a placeholder task for a project that exists.
-
-Review active and paused projects during the weekly review; Later is reviewed at month rollover.
+Review the folders in `01 projects/` during the weekly review; Later is reviewed at month rollover. Project navigation is ordinary folder browsing. The OS recognizes a folder as a Project only while it is an immediate child of `01 projects/`; moving it elsewhere leaves ordinary Atlas content, not an archived Project record.
 
 ### Inside a Project or Area
 
-Keep notes, documents, drafts, and supporting assets together in their context. Beyond a project's `project.md`, there is no required `files/`, `attachments/`, ID, metadata header, or fixed set of headings. Use meaningful subfolders when needed rather than a mandatory scaffold.
+Keep notes, documents, drafts, and supporting assets together in their context. There is no required entry note, `files/`, `attachments/`, ID, metadata header, or fixed set of headings. Use meaningful subfolders when needed rather than a mandatory scaffold.
 
 Outside zettel, notes are freeform. Optional properties and headings are allowed, but not enforced. Even a course or project note used as a source does not need the zettel source template.
 
@@ -170,19 +157,19 @@ Detailed work steps stay in project notes. Concrete commitments needing independ
 
 During weekly planning:
 
-1. Review project state and available capacity.
+1. Review project folders and available capacity.
 2. Select the projects to work on this week.
 3. Reserve time in Blocks using `Focus: <Project or activity>`. Open the relevant project note separately; Calendar has no structured OS Refs at v1.
 
 At the reserved time, open the note and work from its checklist. Record progress there. Do not create an uncompletable project pointer, a task for every session, or a task merely to check off a calendar reservation.
 
-An active project without a block remains visible in the project overview but does not automatically appear in Tasks. Reconsider it during review. If a block is missed, deliberately reschedule or drop the reservation; its underlying work and deadlines still exist.
+A project without a block remains visible in the project overview but does not automatically appear in Tasks. Reconsider it during review. If a block is missed, deliberately reschedule or drop the reservation; its underlying work and deadlines still exist.
 
-When pausing or completing a project, remove unnecessary future reservations and resolve independent commitments explicitly. Moving its folder does not cancel those commitments.
+When setting work aside or finishing it, manually remove unnecessary future reservations and resolve independent commitments. The OS does not track this as a Project status. Moving a folder never changes Tasks or Calendar events.
 
 ### Completion and Context Lifecycle
 
-Completed work returns to its owning context when it still supports that context. Otherwise, archive it under a meaningful context. Do not accumulate completed projects in a permanent `done/` lane.
+When finished, manually move the folder to its owning context when it still supports that context, or archive it under a meaningful context. No completion action or automatic filing is required. Once outside `01 projects/`, the folder no longer appears in Project navigation. Do not accumulate completed projects in a permanent `done/` lane.
 
 For example:
 
@@ -389,10 +376,14 @@ Karakeep is excluded from the redesigned capture/review flow. Existing bookmarks
 For an email that contains an unfinished action or requires waiting for a response:
 
 1. Check whether the commitment already has a task.
-2. Create or update that Task and reference the source email.
-3. Archive the processed message.
+2. Manually create or update that Task; optionally paste an ordinary Gmail URL into its text.
+3. Archive the processed message separately.
 
-Email remains the correspondence record. Tasks owns the action or waiting follow-up. Inbox zero means nothing is unprocessed, not that every request has been completed.
+Email remains the correspondence record. Tasks owns the action or waiting follow-up. Inbox zero means nothing is unprocessed, not that every request has been completed. This is a human procedure, not a Mail-to-Tasks feature: no capture shortcut, structured mail Ref, backlink or combined create/archive action at v1.
+
+[ADR-0010](docs/adr/0010-google-mail-client.md) governs the everyday Gmail client: a combined inbox with account filters, separate account conversations, basic rich-text composition and attachments, Gmail search, existing labels, stars and Spam/Trash recovery. Saved compositions are Gmail drafts with explicit Save Draft and Send; unsaved text is recoverable on the same device. Edit sequentially across clients, not simultaneously. Use Gmail for advanced operations and notifications.
+
+Gmail owns messages and mailbox state. The OS backfills ordinary mail and attachments into a Mail mirror, not an independent archive; confirmed permanent Gmail deletions remove local copies. Access failures retain visibly stale downloaded mail, but explicit account removal deletes local mail data and credentials without deleting anything in Gmail. This does not promise an offline phone mailbox or school/work account access.
 
 ## 6. Tasks
 
@@ -400,12 +391,12 @@ The Tasks Module holds completable actions, not project-status replicas, permane
 
 ### Records and Ownership
 
-- A **Task** has a stable identity, title, optional description, exactly one home list, P1–P4 priority, zero or one execution label, optional checklist steps, and optional Refs to Projects, notes, or mail. A one-off Task also holds its planned date, deadline, and completion.
-- **Recurrence** is an optional setting on a Task, independent of its home, priority, label, and Refs. The Task supplies the recurring definition and checklist template; there is no separate pursuit or maintenance Task type.
+- A **Task** has a stable identity, title, optional description, exactly one home list, P1–P4 priority, zero or one execution label, and optional checklist steps. A one-off Task also holds its planned date, deadline, and completion.
+- **Recurrence** is an optional setting on a Task, independent of its home, priority, and label. The Task supplies the recurring definition and checklist template; there is no separate pursuit or maintenance Task type.
 - An **Occurrence** belongs to a recurring Task and has its own identity, planned date, optional deadline, checklist progress, and completion or skip outcome. There is at most one unresolved occurrence per recurring Task; resolved history is retained.
 - A **Checklist step** has no independent date, deadline, priority, or list membership. Promote a step needing independent attention to a separate Task rather than adding nested Task scheduling. Completing the parent may leave steps unchecked; it never automatically checks them.
 
-Tasks stores its outgoing Refs. Calendar has no structured Project/Task/note associations or related-Block queries at v1; Tasks' other Refs are unchanged. Linking a note never duplicates its checklist or progress, and neither completing a Task nor changing a Block changes the other's state.
+Tasks has no structured Refs at v1, including to Projects or notes. Ordinary text/URLs may point to useful material but create no maintained association, backlink or Project membership. Calendar and Mail likewise have no structured Task relationship. Referring to a note never duplicates its checklist or progress, and neither completing a Task nor changing a Block changes the other's state.
 
 ### Lists and Execution Horizons
 
@@ -506,7 +497,7 @@ Keep one ordinary Task identifying the response being awaited. Its planned date 
 
 Google Calendar owns events and reserved time; the OS Calendar Module provides their views and actions under [ADR-0009](docs/adr/0009-google-calendar-client.md). Connect any Google account through the same flow and select calendars already available to it. Use one account connection per selected calendar; do not assume school/work access is permitted or add account-specific fallback adapters.
 
-Tasks owns actions and their completion; displaying them together does not create a second owner. Calendar has no structured OS Refs at v1. Project/Task/note associations, automatic linking and backlink queries are excluded, without removing other Modules' Refs.
+Tasks owns actions and their completion; displaying them together does not create a second owner. Calendar has no structured OS Refs at v1. Calendar-to-Project/Task/note associations, automatic linking and backlink queries are excluded.
 
 ### Blocks and Routine
 
@@ -587,7 +578,7 @@ Processing does not mean completing the reading or work. Agent deletion requires
 
 1. Check unfinished/overdue work and remaining This Week tasks.
 2. Review upcoming calendar commitments and real deadlines across **all** task lists, allowing for preparation time.
-3. Review active and paused projects. `project.md` status is the state record.
+3. Review the folders in `01 projects/`; file finished work manually.
 4. Review Areas, Routines, and waiting Tasks, including unlabelled work.
 5. Check for useful captures or source material missed during daily note-making. This is a safety net, not a mandatory synthesis session.
 
@@ -682,7 +673,7 @@ The following sequence is a runbook outline for approval and testing, not a reco
 
 ### Legacy Items to Reconcile
 
-- The old project board groups by `note.status` with backlog/next/active/passive. Atlas uses `status` in `project.md` (`active | paused | done`); backlog and next ideas become tasks in Later. Do not automatically treat old passive projects as paused; inspect the actual intent. Redesign a derived view only if useful, or retire the old one during migration.
+- The old project board groups by `note.status` with backlog/next/active/passive. Retire that lifecycle model: Atlas recognizes Projects only by their direct placement under `01 projects/`, without status or a required entry note. Backlog and next ideas become tasks in Later. Inspect actual intent before filing existing work; this decision does not authorize deleting existing notes or metadata.
 - Clovers becomes Ideas; Maps/MOCs becomes Topics. Old source-year folders and Incubator/Consume/Synthesis stages need deliberate mapping, not a blind rename.
 - Idea draft state comes from `ideas/drafts/`, not a second maturity property.
 - Source metadata uses `references` as a list. Zettel role tags replace the proposed `type` field. Outside zettel, no frontmatter is enforced.

@@ -20,7 +20,6 @@ packages/
   core/                 # @os/core: domain-free shared mechanics
   tasks/                # @os/tasks
   notes/                # @os/notes
-  projects/             # @os/projects
   calendar/             # @os/calendar
   mail/                 # @os/mail
   sync/                 # @os/sync: hub and desktop replica implementation

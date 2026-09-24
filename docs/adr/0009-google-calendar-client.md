@@ -4,7 +4,7 @@ status: accepted
 
 # Google-authoritative Calendar with requested-range caching
 
-Calendar is an OS interface to Google Calendar, not a replacement event backend. Use the same account connection model everywhere and cache only requested date ranges. The owner chose independently usable Modules over integrated event-to-work associations: **Calendar has no cross-Module Refs at v1**, superseding its earlier Project/Task/note reference direction without changing other Modules' Refs.
+Calendar is an OS interface to Google Calendar, not a replacement event backend. Use the same account connection model everywhere and cache only requested date ranges. The owner chose independently usable Modules over integrated event-to-work associations: **Calendar has no cross-Module Refs at v1**, superseding its earlier Project/Task/note reference direction. Tasks' separate exclusion of structured Refs is recorded in [ADR-0001](0001-module-boundaries.md).
 
 ## Authority and scope
 
@@ -27,7 +27,7 @@ Expose the same domain capability through the API and CLI before the web, follow
 
 **Google handoffs:** calendar moves, “this and following” series changes, specialist event editing (birthdays, from-Gmail, focus-time/out-of-office/working-location types), calendar creation/sharing/admin, calendar-wide default reminders and unsupported recurrence transformations. Show readable specialist events without flattening them into editable ordinary events. Preserve existing conference/attachment data; no new conference provisioning or attachment-management feature is implied.
 
-Calendar actions use Google's scheduling, not an OS iMIP sender or a Mail prerequisite. [Calendar ↔ Mail coupling: remaining invitation affordances](https://github.com/chenxin-yan/os/issues/20) may decide whether any remaining Mail affordance is useful after Mail scope is settled; it must respect the no-Calendar-Refs boundary.
+Calendar actions use Google's scheduling, not an OS iMIP sender or a Mail prerequisite. [Calendar ↔ Mail coupling: remaining invitation affordances](https://github.com/chenxin-yan/os/issues/20#issuecomment-5804705000) confirms no added coupling at v1: RSVP stays in Calendar when the event is available there, otherwise the owner handles the invitation in Google. Mail does not parse invitations, import events or match messages to Calendar events.
 
 ## Requested-range cache, not synchronization of a full Store
 

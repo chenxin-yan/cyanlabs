@@ -11,7 +11,7 @@ The whole system: every Module, Surface, and Store, developed in this monorepo.
 _Avoid_: app, the system, productivity system
 
 **Module**:
-One self-contained domain package holding all of that domain's logic and none of its UI. The Modules are Tasks, Notes, Projects, Calendar, Mail, Sync.
+One self-contained domain package holding all of that domain's logic and none of its UI. The Modules are Tasks, Notes, Calendar, Mail, Sync.
 _Avoid_: feature, service, plugin
 
 **Core**:
@@ -23,7 +23,7 @@ A way into the OS that a person or agent uses: web app, CLI, HTTP API.
 _Avoid_: client, frontend, interface
 
 **Workflow**:
-A reusable function that composes Module interfaces to carry out a cross-Module action (email → task). Owns no state; callable from any Surface. A human review checklist is not a Workflow.
+A reusable function that composes Module interfaces to carry out a cross-Module action. Owns no state; callable from any Surface. A human review checklist is not a Workflow.
 _Avoid_: orchestration, saga, use case
 
 **Store**:
@@ -36,9 +36,17 @@ _Avoid_: link (reserved for Markdown links inside notes), foreign key, pointer
 
 ### Domain
 
+**Mail mirror**:
+The OS's downloaded view of a connected mailbox, following provider message changes and deletion. It is not an independent correspondence archive.
+_Avoid_: mail archive, mail backup
+
 **Atlas**:
-The owner's document library (`~/atlas/`): notes, project support, knowledge, records, as ordinary files and directories. The Sync Module owns the tree; Notes and Projects own the meaning of files in it.
+The owner's document library (`~/atlas/`): notes, project support, knowledge, records, as ordinary files and directories. The Sync Module owns the tree; Notes owns the meaning of files in it.
 _Avoid_: vault, notes folder, PARA
+
+**Notes index**:
+A rebuildable catalogue of accepted Atlas content and its interpreted metadata and links. It may lag behind saved files; it is neither their authority nor a backup.
+_Avoid_: notes Store, note archive, AI memory
 
 **Atlas hub**:
 The authority that accepts and orders changes to Atlas. Pending work on a computer is not an accepted Atlas change until the hub accepts it.
@@ -53,11 +61,11 @@ Competing Atlas changes that cannot be reconciled under the agreed rules without
 _Avoid_: duplicate note, losing edit
 
 **Project**:
-A finite outcome with uncertainty still to work through, kept as one folder in Atlas with a `project.md` record carrying its status. Work with known concrete steps is a Task with checklist steps, not a Project.
+An immediate child directory of Atlas's Projects directory, containing freeform material for a finite outcome. Work with known concrete steps can remain a Task with checklist steps.
 _Avoid_: initiative, epic, goal
 
 **Task**:
-An action whose completion needs independent attention, distinct from a Project's lifecycle or a Calendar reservation. It may contain checklist steps or recur, independently of its list membership.
+An action whose completion needs independent attention, distinct from a Project folder or a Calendar reservation. It may contain checklist steps or recur, independently of its list membership.
 _Avoid_: to-do, project pointer
 
 **Checklist step**:
