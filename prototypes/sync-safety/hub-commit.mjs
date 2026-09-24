@@ -123,9 +123,12 @@ function sqlConcurrent(meta) {
   });
 }
 
-if (process.argv[2] === '--child') {
+export { container, sqlArgs, prefix, sql, json, literal, hash, request, submit };
+
+const main = process.argv[1] && path.resolve(process.argv[1]) === script;
+if (main && process.argv[2] === '--child') {
   apply(process.argv[3], JSON.parse(process.argv[4]), process.argv[5]);
-} else {
+} else if (main) {
   assert.equal(spawnSync('docker', ['inspect', container, '--format', '{{index .Config.Labels "os.sync-safety"}}'],
     { encoding: 'utf8' }).stdout.trim(), 'throwaway', 'refuse a container without the scratch label');
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'os-sync-PROTOTYPE-hub-'));
