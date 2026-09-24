@@ -1,0 +1,8 @@
+{
+  "name": "@probe/auxiliary",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "drizzle-orm": "catalog:"
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "name": "os-stack-compatibility-probe",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "bun node_modules/@typescript/native/bin/tsc -p tsconfig.json",
+    "test:runtime": "bun test ./runtime",
+    "test:portable": "node node_modules/vitest/vitest.mjs run",
+    "generate": "bun --bun node_modules/drizzle-kit/bin.cjs generate --config=drizzle.config.ts",
+    "migrate": "bun migrate.ts",
+    "skills": "bun generate-skills.ts",
+    "build": "bun build cli.ts --target=bun --outdir dist && bun generate-skills.ts",
+    "test:external": "bun ../tooling/side-effect.ts"
+  },
+  "dependencies": {
+    "@crustjs/core": "catalog:",
+    "@crustjs/effect": "catalog:",
+    "@crustjs/extensions": "catalog:",
+    "@crustjs/skills": "catalog:",
+    "@effect/platform-bun": "catalog:",
+    "@effect/sql-pg": "catalog:",
+    "@os/api-client": "workspace:*",
+    "alchemy": "catalog:",
+    "drizzle-orm": "catalog:",
+    "effect": "catalog:",
+    "pg": "catalog:"
+  },
+  "devDependencies": {
+    "@effect/vitest": "catalog:",
+    "@types/bun": "catalog:",
+    "@types/pg": "catalog:",
+    "@typescript/native": "catalog:",
+    "drizzle-kit": "catalog:",
+    "vitest": "catalog:"
+  }
+}

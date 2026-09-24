@@ -1,0 +1,24 @@
+{
+  "$schema": "https://turborepo.dev/schema.json",
+  "globalDependencies": ["package.json", "bun.lock", ".oxfmtrc.json", ".oxlintrc.json"],
+  "globalEnv": ["PROBE_RELEASE"],
+  "tasks": {
+    "source": { "dependsOn": ["^source"] },
+    "build": { "dependsOn": ["source"], "outputs": ["dist/**", ".crust/artifacts/skills/**"] },
+    "typecheck": { "dependsOn": ["source"], "outputs": [] },
+    "kit3-official-adapter-bun-probe#build": {
+      "dependsOn": ["source", "check"],
+      "outputs": ["build/**", ".svelte-kit/**"]
+    },
+    "check": {
+      "dependsOn": ["source"],
+      "outputs": ["node_modules/$app/**", ".svelte-kit/types/**", ".svelte-kit/.svelte-check/**"]
+    },
+    "test:web": { "dependsOn": ["build"], "cache": false, "passThroughEnv": ["CHROMIUM_PATH"] },
+    "test:runtime": { "cache": false, "passThroughEnv": ["DATABASE_URL"] },
+    "generate": { "cache": false },
+    "migrate": { "cache": false, "passThroughEnv": ["DATABASE_URL"] },
+    "test:external": { "cache": false, "passThroughEnv": ["PROBE_EFFECT_LOG"] },
+    "dev": { "cache": false, "persistent": true }
+  }
+}

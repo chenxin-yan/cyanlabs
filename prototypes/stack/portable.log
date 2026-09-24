@@ -1,0 +1,10 @@
+$ node node_modules/vitest/vitest.mjs run
+
+ RUN  v5.0.1 /home/cyan/dev/github.com/chenxin-yan/os-prototypes/stack-compatibility/prototypes/stack
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  20:22:32
+   Duration  312ms (import 87%, transform 8%, tests 4%, worker 1%)
+

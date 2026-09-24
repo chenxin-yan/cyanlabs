@@ -1,0 +1,22 @@
+bun install v1.4.2 (744846f84)
+Resolving dependencies
+Resolved, downloaded and extracted [4]
+Saved lockfile
+
++ @effect/vitest@4.0.0-rc.117
++ @types/bun@1.4.2
++ @types/pg@8.23.1
++ drizzle-kit@1.0.0-rc.5-ab785fc
++ typescript@7.0.2
++ vitest@5.0.1
++ @crustjs/core@0.3.5
++ @crustjs/effect@0.1.1
++ @crustjs/skills@0.3.5
++ @effect/platform-bun@4.0.0-rc.117
++ @effect/sql-pg@4.0.0-rc.117
++ alchemy@2.0.0-beta.79
++ drizzle-orm@1.0.0-rc.5-ab785fc
++ effect@4.0.0-rc.117
++ pg@8.23.0
+
+259 packages installed [1335.00ms]

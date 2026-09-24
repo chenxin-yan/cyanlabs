@@ -1,0 +1,13 @@
+{
+  "name": "@os/api-client",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./contract": "./src/contract.ts"
+  },
+  "dependencies": {
+    "@probe/counter": "workspace:*",
+    "effect": "catalog:"
+  }
+}

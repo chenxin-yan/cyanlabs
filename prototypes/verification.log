@@ -1,0 +1,182 @@
+bun install v1.4.2 (744846f84)
+
+Checked 320 installs across 488 packages (no changes) [6.00ms]
+Checking formatting...
+
+All matched files use the correct format.
+Finished in 214ms on 47 files using 16 threads.
+{ "diagnostics": [],
+              "number_of_files": 35,
+              "number_of_rules": 60,
+              "threads_count": 16,
+              "start_time": 0.063669869
+            }
+            $ bun node_modules/@typescript/native/bin/tsc -p tsconfig.tooling.json
+bun test v1.4.2 (744846f84)
+
+tooling/architecture.test.ts:
+{"allowedFilesParsed":9,"forbiddenFixturesRejected":12}
+(pass) architecture gate parses and rejects each prohibited edge, including Svelte and types [33.17ms]
+
+tooling/format-lint.test.ts:
+OXFMT_SVELTE_RED_GREEN_OXLINT_TS_REJECTION_OK
+(pass) npm/Node Oxfmt handles enabled Svelte, Oxlint catches TS script errors [895.03ms]
+
+ 2 pass
+ 0 fail
+Ran 2 tests across 2 files. [1007.00ms]
+$ bun node_modules/@typescript/native/bin/tsc -p tsconfig.json
+bun test v1.4.2 (744846f84)
+
+runtime/cli.test.ts:
+CLI_HTTP_HELP_SKILLS_STREAMS_SIGINT_FINALIZERS_OK
+(pass) typed CLI over HttpApi, inert help/skills, streams and SIGINT finalizers [1114.16ms]
+
+runtime/identity.test.ts:
+{
+  "effectCopies": [
+    "/home/cyan/dev/github.com/chenxin-yan/os-prototypes/stack-compatibility/prototypes/node_modules/.bun/effect@4.0.0-rc.117/node_modules/effect/package.json"
+  ],
+  "consumers": [
+    "@alchemy.run/cloudflare-runtime",
+    "@alchemy.run/floci",
+    "@crustjs/effect",
+    "@distilled.cloud/aws",
+    "@distilled.cloud/axiom",
+    "@distilled.cloud/cloudflare",
+    "@distilled.cloud/core",
+    "@distilled.cloud/fly-io",
+    "@distilled.cloud/hetzner",
+    "@distilled.cloud/neon",
+    "@distilled.cloud/planetscale",
+    "@distilled.cloud/prisma",
+    "@distilled.cloud/railway",
+    "@distilled.cloud/stripe",
+    "@effect/platform-bun",
+    "@effect/platform-node-shared",
+    "@effect/sql-d1",
+    "@effect/sql-pg",
+    "@effect/sql-sqlite-do",
+    "@effect/vitest",
+    "@os/api-client",
+    "@probe/counter",
+    "alchemy",
+    "drizzle-orm",
+    "kit3-official-adapter-bun-probe",
+    "os-stack-compatibility-probe"
+  ]
+}
+(pass) every installed Effect consumer resolves the same runtime identity [82.91ms]
+(pass) published integration entries import on Bun [48.37ms]
+
+runtime/sql.test.ts:
+SQL_CODECS_ROLLBACK_MIGRATIONS_CANCELLATION_CLEANUP_OK
+(pass) native SQL codecs, rollback, migration history, cancellation and pool cleanup [359.76ms]
+
+ 4 pass
+ 0 fail
+Ran 4 tests across 3 files. [1.79s]
+$ node node_modules/vitest/vitest.mjs run
+
+ RUN  v5.0.1 /home/cyan/dev/github.com/chenxin-yan/os-prototypes/stack-compatibility/prototypes/stack
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  21:57:42
+   Duration  315ms (import 87%, transform 8%, tests 3%, worker 1%)
+
+POSTGRES_DUMP_RESTORE_ROWS_AND_MIGRATION_HISTORY_OK
+Reading config file '/home/cyan/dev/github.com/chenxin-yan/os-prototypes/stack-compatibility/prototypes/packages/db/drizzle.config.ts'
+No schema changes, nothing to migrate 😴
+Reading config file '/home/cyan/dev/github.com/chenxin-yan/os-prototypes/stack-compatibility/prototypes/packages/db/drizzle.config.ts'
+No schema changes, nothing to migrate 😴
+CREATE TABLE "collection_probe_counters" (
+CREATE TABLE "collection_probe_labels" (
+/home/cyan/dev/github.com/chenxin-yan/os-prototypes/stack-compatibility/prototypes/kit3-bun/src/type-error.ts:1:14
+Error: Type 'string' is not assignable to type 'number'. (ts)
+/home/cyan/dev/github.com/chenxin-yan/os-prototypes/stack-compatibility/prototypes/kit3-bun/src/DiagnosticProbe.svelte:1:25
+Error: Type 'string' is not assignable to type 'number'. (ts)
+https://svelte.dev/e/a11y_missing_attribute (svelte)
+/home/cyan/dev/github.com/chenxin-yan/os-prototypes/stack-compatibility/prototypes/kit3-bun/src/DiagnosticProbe.svelte:1:15
+/home/cyan/dev/github.com/chenxin-yan/os-prototypes/stack-compatibility/prototypes/kit3-bun/src/DiagnosticProbe.svelte:1:15
+$ svelte-kit sync && svelte-check --tsgo --incremental --tsconfig ./tsconfig.json --fail-on-warnings
+Loading svelte-check in workspace: /home/cyan/dev/github.com/chenxin-yan/os-prototypes/stack-compatibility/prototypes/kit3-bun
+Getting Svelte diagnostics...
+
+svelte-check found 0 errors and 0 warnings
+$ bun --bun run vite build
+vite v8.3.0 building ssr environment for production...
+transforming...
+✓ 193 modules transformed.
+rendering chunks...
+computing gzip size...
+.svelte-kit/output/server/.vite/manifest.json                     4.60 kB │ gzip:  0.70 kB
+.svelte-kit/output/server/chunks/server2.js                       0.22 kB │ gzip:  0.15 kB │ map:   0.64 kB
+.svelte-kit/output/server/entries/pages/other/_page.svelte.js     0.25 kB │ gzip:  0.20 kB │ map:   0.19 kB
+.svelte-kit/output/server/env.js                                  0.31 kB │ gzip:  0.19 kB │ map:   0.57 kB
+.svelte-kit/output/server/internal.js                             0.41 kB │ gzip:  0.20 kB
+.svelte-kit/output/server/entries/endpoints/slow/_server.ts.js    0.42 kB │ gzip:  0.27 kB │ map:   0.82 kB
+.svelte-kit/output/server/chunks/index-server.js                  0.43 kB │ gzip:  0.27 kB │ map:   1.66 kB
+.svelte-kit/output/server/entries/endpoints/echo/_server.ts.js    0.49 kB │ gzip:  0.33 kB │ map:   0.91 kB
+.svelte-kit/output/server/entries/hooks.server.js                 0.55 kB │ gzip:  0.37 kB │ map:   1.01 kB
+.svelte-kit/output/server/entries/pages/_page.server.ts.js        0.57 kB │ gzip:  0.35 kB │ map:   0.93 kB
+.svelte-kit/output/server/entries/pages/_layout.svelte.js         1.11 kB │ gzip:  0.46 kB │ map:   1.39 kB
+.svelte-kit/output/server/entries/fallbacks/error.svelte.js       1.20 kB │ gzip:  0.47 kB │ map:   2.98 kB
+.svelte-kit/output/server/chunks/context.js                       1.98 kB │ gzip:  0.84 kB │ map:   2.64 kB
+.svelte-kit/output/server/chunks/counter.js                       9.22 kB │ gzip:  3.03 kB │ map:  14.19 kB
+.svelte-kit/output/server/chunks/uneval.js                       19.42 kB │ gzip:  5.37 kB │ map:  40.88 kB
+.svelte-kit/output/server/entries/pages/_page.svelte.js          33.30 kB │ gzip:  8.97 kB │ map:  66.17 kB
+.svelte-kit/output/server/chunks/queryClient.js                  34.37 kB │ gzip:  8.13 kB │ map:  47.60 kB
+.svelte-kit/output/server/chunks/server3.js                      44.65 kB │ gzip: 12.28 kB │ map: 128.14 kB
+.svelte-kit/output/server/remote-entry.js                        54.70 kB │ gzip: 11.94 kB │ map:  90.75 kB
+.svelte-kit/output/server/chunks/mutation.js                     55.52 kB │ gzip: 14.15 kB │ map:  89.98 kB
+.svelte-kit/output/server/chunks/server.js                      102.64 kB │ gzip: 28.15 kB │ map: 212.93 kB
+.svelte-kit/output/server/index.js                              126.41 kB │ gzip: 33.94 kB │ map: 257.59 kB
+
+✓ built in 136ms
+Analysing routes
+Building app
+vite v8.3.0 building client environment for production...
+transforming...
+✓ 487 modules transformed.
+rendering chunks...
+computing gzip size...
+.svelte-kit/output/client/_app/version.json                           0.02 kB │ gzip:  0.04 kB
+.svelte-kit/output/client/.vite/manifest.json                         4.61 kB │ gzip:  0.68 kB
+.svelte-kit/output/client/probe-browser-modules.json                 54.69 kB │ gzip:  2.67 kB
+.svelte-kit/output/client/_app/immutable/entry/payload.DSmR2FwN.js    0.06 kB │ gzip:  0.07 kB
+.svelte-kit/output/client/_app/immutable/chunks/DYrviY11.js           0.08 kB │ gzip:  0.09 kB
+.svelte-kit/output/client/_app/immutable/nodes/3.nJpkaqH9.js          0.18 kB │ gzip:  0.17 kB
+.svelte-kit/output/client/_app/immutable/nodes/1.CaQYtc8V.js          0.32 kB │ gzip:  0.24 kB
+.svelte-kit/output/client/_app/immutable/entry/start.Bf4fsK5g.js      0.54 kB │ gzip:  0.32 kB
+.svelte-kit/output/client/_app/immutable/chunks/Bq9QSwnx.js           1.23 kB │ gzip:  0.69 kB
+.svelte-kit/output/client/_app/immutable/entry/app.OrjWxnSq.js        1.24 kB │ gzip:  0.59 kB
+.svelte-kit/output/client/_app/immutable/chunks/Bjy-W4x2.js           1.36 kB │ gzip:  0.65 kB
+.svelte-kit/output/client/_app/immutable/chunks/CcCPLUWl.js           3.83 kB │ gzip:  1.79 kB
+.svelte-kit/output/client/_app/immutable/nodes/0.CBXDT7YM.js          7.28 kB │ gzip:  2.34 kB
+.svelte-kit/output/client/_app/immutable/chunks/oSUcRO23.js          18.24 kB │ gzip:  5.80 kB
+.svelte-kit/output/client/_app/immutable/chunks/CAv62PVn.js          33.00 kB │ gzip: 12.82 kB
+.svelte-kit/output/client/_app/immutable/chunks/Bgy_14ZE.js          42.28 kB │ gzip: 15.59 kB
+.svelte-kit/output/client/_app/immutable/nodes/2.BA6Ic9IB.js        157.73 kB │ gzip: 51.86 kB
+
+✓ built in 363ms
+
+Run npm run preview to preview your production build locally.
+
+> Using @sveltejs/adapter-node
+Copying assets
+Compressing assets
+Building server
+✔ done
+
+Running 2 tests using 1 worker
+
+{"bun":"1.4.2","chromium":"153.0.8010.52","signal":"SIGINT","drained":true,"sharedApi":true,"duplicateHydrationReads":0}
+  ✓  1 browser.spec.ts:49:3 › production Bun SSR, hydration, navigation, POST and draining SIGINT (1.8s)
+{"bun":"1.4.2","chromium":"153.0.8010.52","signal":"SIGTERM","drained":true,"sharedApi":true,"duplicateHydrationReads":0}
+  ✓  2 browser.spec.ts:49:3 › production Bun SSR, hydration, navigation, POST and draining SIGTERM (1.8s)
+
+  2 passed (4.3s)
+TURBO_TRANSITIVE_EDIT_MISSES_ARTIFACT_RESTORE_UNCACHED_EFFECTS_PACKAGED_CLI_HELP_OK
+ALL_BOUNDED_STACK_GATES_PASSED

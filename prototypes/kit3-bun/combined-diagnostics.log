@@ -1,0 +1,20 @@
+/home/cyan/dev/github.com/chenxin-yan/os-prototypes/stack-compatibility/prototypes/kit3-bun/src/type-error.ts:1:14
+Error: Type 'string' is not assignable to type 'number'. (ts)
+/home/cyan/dev/github.com/chenxin-yan/os-prototypes/stack-compatibility/prototypes/kit3-bun/src/DiagnosticProbe.svelte:1:25
+Error: Type 'string' is not assignable to type 'number'. (ts)
+https://svelte.dev/e/a11y_missing_attribute (svelte)
+/home/cyan/dev/github.com/chenxin-yan/os-prototypes/stack-compatibility/prototypes/kit3-bun/src/DiagnosticProbe.svelte:1:15
+/home/cyan/dev/github.com/chenxin-yan/os-prototypes/stack-compatibility/prototypes/kit3-bun/.svelte-kit/.svelte-check/svelte/src/++DiagnosticProbe.svelte.ts:3:7
+$ svelte-kit sync && svelte-check --tsgo --tsconfig ./tsconfig.json --fail-on-warnings
+Loading svelte-check in workspace: /home/cyan/dev/github.com/chenxin-yan/os-prototypes/stack-compatibility/prototypes/kit3-bun
+Getting Svelte diagnostics...
+
+/home/cyan/dev/github.com/chenxin-yan/os-prototypes/stack-compatibility/prototypes/kit3-bun/.svelte-kit/.svelte-check/svelte/src/++DiagnosticProbe.svelte.ts:3:7
+Error: Type 'string' is not assignable to type 'number'. (ts)
+;function $$render() {
+const wrong: number = "intentional";;
+async () => { { svelteHTML.createElement("p", {});wrong; }
+
+====================================
+svelte-check found 1 error and 0 warnings in 1 file
+error: script "check" exited with code 1

@@ -1,0 +1,54 @@
+{
+  "name": "os-combined-stack-probe",
+  "private": true,
+  "workspaces": [
+    "stack",
+    "kit3-bun",
+    "packages/*"
+  ],
+  "type": "module",
+  "scripts": {
+    "typecheck:tooling": "bun node_modules/@typescript/native/bin/tsc -p tsconfig.tooling.json"
+  },
+  "devDependencies": {
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "oxc-parser": "catalog:",
+    "oxfmt": "catalog:",
+    "oxlint": "catalog:",
+    "svelte": "catalog:",
+    "turbo": "catalog:"
+  },
+  "packageManager": "bun@1.4.2",
+  "catalog": {
+    "@crustjs/core": "0.3.5",
+    "@crustjs/effect": "0.1.1",
+    "@crustjs/extensions": "0.3.5",
+    "@crustjs/skills": "0.3.5",
+    "@effect/platform-bun": "4.0.0-rc.117",
+    "@effect/sql-pg": "4.0.0-rc.117",
+    "@effect/vitest": "4.0.0-rc.117",
+    "@playwright/test": "1.63.0",
+    "@sveltejs/adapter-node": "6.0.0-next.12",
+    "@sveltejs/kit": "3.0.0-next.27",
+    "@sveltejs/vite-plugin-svelte": "7.3.0",
+    "@tanstack/svelte-query": "6.2.4",
+    "@types/bun": "1.4.2",
+    "@types/pg": "8.23.1",
+    "@typescript/native": "npm:typescript@7.0.2",
+    "alchemy": "2.0.0-beta.79",
+    "drizzle-kit": "1.0.0-rc.5-ab785fc",
+    "drizzle-orm": "1.0.0-rc.5-ab785fc",
+    "effect": "4.0.0-rc.117",
+    "pg": "8.23.0",
+    "oxc-parser": "0.151.0",
+    "oxfmt": "0.70.0",
+    "oxlint": "1.85.0",
+    "turbo": "2.11.3",
+    "svelte": "5.57.1",
+    "svelte-check": "4.7.6",
+    "typescript": "6.0.3",
+    "vite": "8.3.0",
+    "vitest": "5.0.1"
+  }
+}

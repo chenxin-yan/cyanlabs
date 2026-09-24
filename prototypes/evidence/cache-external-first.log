@@ -1,0 +1,14 @@
+
+   • Packages in scope: @os/api-client, @os/db, @probe/auxiliary, @probe/counter, kit3-official-adapter-bun-probe, os-stack-compatibility-probe
+   • Running test:external in 6 packages
+   • Remote caching disabled
+
+os-stack-compatibility-probe:test:external: cache bypass, force executing f57fe4264ee53ede
+os-stack-compatibility-probe:test:external: $ bun ../tooling/side-effect.ts
+
+  Tasks:    1 successful, 1 total
+ Cached:    0 cached, 1 total
+   Time:    224ms 
+Summary:    /home/cyan/dev/github.com/chenxin-yan/os-prototypes/stack-compatibility/prototypes/.turbo/runs/3JkpnY4Crq41SEjMB2PVuC3XYNS.json
+
+• turbo 2.11.3

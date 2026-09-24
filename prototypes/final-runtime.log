@@ -1,0 +1,62 @@
+$ bun node_modules/@typescript/native/bin/tsc -p tsconfig.json
+bun test v1.4.2 (744846f84)
+
+runtime/cli.test.ts:
+CLI_HTTP_HELP_SKILLS_STREAMS_SIGINT_FINALIZERS_OK
+(pass) typed CLI over HttpApi, inert help/skills, streams and SIGINT finalizers [1132.75ms]
+
+runtime/identity.test.ts:
+{
+  "effectCopies": [
+    "/home/cyan/dev/github.com/chenxin-yan/os-prototypes/stack-compatibility/prototypes/node_modules/.bun/effect@4.0.0-rc.117/node_modules/effect/package.json"
+  ],
+  "consumers": [
+    "@alchemy.run/cloudflare-runtime",
+    "@alchemy.run/floci",
+    "@crustjs/effect",
+    "@distilled.cloud/aws",
+    "@distilled.cloud/axiom",
+    "@distilled.cloud/cloudflare",
+    "@distilled.cloud/core",
+    "@distilled.cloud/fly-io",
+    "@distilled.cloud/hetzner",
+    "@distilled.cloud/neon",
+    "@distilled.cloud/planetscale",
+    "@distilled.cloud/prisma",
+    "@distilled.cloud/railway",
+    "@distilled.cloud/stripe",
+    "@effect/platform-bun",
+    "@effect/platform-node-shared",
+    "@effect/sql-d1",
+    "@effect/sql-pg",
+    "@effect/sql-sqlite-do",
+    "@effect/vitest",
+    "@os/api-client",
+    "@probe/counter",
+    "alchemy",
+    "drizzle-orm",
+    "kit3-official-adapter-bun-probe",
+    "os-stack-compatibility-probe"
+  ]
+}
+(pass) every installed Effect consumer resolves the same runtime identity [88.05ms]
+(pass) published integration entries import on Bun [48.38ms]
+
+runtime/sql.test.ts:
+SQL_CODECS_ROLLBACK_MIGRATIONS_CANCELLATION_CLEANUP_OK
+(pass) native SQL codecs, rollback, migration history, cancellation and pool cleanup [370.59ms]
+
+ 4 pass
+ 0 fail
+Ran 4 tests across 3 files. [1.82s]
+$ node node_modules/vitest/vitest.mjs run
+
+ RUN  v5.0.1 /home/cyan/dev/github.com/chenxin-yan/os-prototypes/stack-compatibility/prototypes/stack
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  21:50:28
+   Duration  320ms (import 85%, transform 8%, tests 4%, worker 3%)
+
+POSTGRES_DUMP_RESTORE_ROWS_AND_MIGRATION_HISTORY_OK

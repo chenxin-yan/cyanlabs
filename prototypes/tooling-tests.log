@@ -1,0 +1,13 @@
+bun test v1.4.2 (744846f84)
+
+tooling/architecture.test.ts:
+{"allowedFilesParsed":9,"forbiddenFixturesRejected":12}
+(pass) architecture gate parses and rejects each prohibited edge, including Svelte and types [45.18ms]
+
+tooling/format-lint.test.ts:
+OXFMT_SVELTE_RED_GREEN_OXLINT_TS_REJECTION_OK
+(pass) npm/Node Oxfmt handles enabled Svelte, Oxlint catches TS script errors [924.58ms]
+
+ 2 pass
+ 0 fail
+Ran 2 tests across 2 files. [1084.00ms]

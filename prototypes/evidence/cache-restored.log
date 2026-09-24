@@ -1,0 +1,92 @@
+
+   • Packages in scope: @os/api-client, @os/db, @probe/auxiliary, @probe/counter, kit3-official-adapter-bun-probe, os-stack-compatibility-probe
+   • Running build, typecheck, check in 6 packages
+   • Remote caching disabled
+
+os-stack-compatibility-probe:typecheck: cache hit, replaying logs 8011e6d92d3a248a
+os-stack-compatibility-probe:typecheck: $ bun node_modules/@typescript/native/bin/tsc -p tsconfig.json
+os-stack-compatibility-probe:build: cache hit, replaying logs 357f3becc431f743
+kit3-official-adapter-bun-probe:check: cache hit, replaying logs 04011d42b0afca72
+os-stack-compatibility-probe:build: $ bun build cli.ts --target=bun --outdir dist && bun generate-skills.ts
+os-stack-compatibility-probe:build: Bundled 282 modules in 53ms
+os-stack-compatibility-probe:build: 
+os-stack-compatibility-probe:build:   cli.js  0.50 MB  (entry point)
+os-stack-compatibility-probe:build: 
+os-stack-compatibility-probe:build: ["stack-probe/SKILL.md","stack-probe/commands/stack-probe.md","stack-probe/commands/get.md","stack-probe/commands/set.md","stack-probe/commands/wait.md"]
+kit3-official-adapter-bun-probe:check: $ svelte-kit sync && svelte-check --tsgo --incremental --tsconfig ./tsconfig.json --fail-on-warnings
+kit3-official-adapter-bun-probe:check: Loading svelte-check in workspace: /home/cyan/dev/github.com/chenxin-yan/os-prototypes/stack-compatibility/prototypes/kit3-bun
+kit3-official-adapter-bun-probe:check: Getting Svelte diagnostics...
+kit3-official-adapter-bun-probe:check: 
+kit3-official-adapter-bun-probe:check: svelte-check found 0 errors and 0 warnings
+kit3-official-adapter-bun-probe:build: cache hit, replaying logs 1fa8b36a04b32112
+kit3-official-adapter-bun-probe:build: $ bun --bun run vite build
+kit3-official-adapter-bun-probe:build: vite v8.3.0 building ssr environment for production...
+kit3-official-adapter-bun-probe:build: transforming...
+kit3-official-adapter-bun-probe:build: ✓ 193 modules transformed.
+kit3-official-adapter-bun-probe:build: rendering chunks...
+kit3-official-adapter-bun-probe:build: computing gzip size...
+kit3-official-adapter-bun-probe:build: .svelte-kit/output/server/.vite/manifest.json                     4.60 kB │ gzip:  0.70 kB
+kit3-official-adapter-bun-probe:build: .svelte-kit/output/server/chunks/server2.js                       0.22 kB │ gzip:  0.15 kB │ map:   0.64 kB
+kit3-official-adapter-bun-probe:build: .svelte-kit/output/server/entries/pages/other/_page.svelte.js     0.25 kB │ gzip:  0.20 kB │ map:   0.19 kB
+kit3-official-adapter-bun-probe:build: .svelte-kit/output/server/env.js                                  0.31 kB │ gzip:  0.19 kB │ map:   0.57 kB
+kit3-official-adapter-bun-probe:build: .svelte-kit/output/server/internal.js                             0.41 kB │ gzip:  0.20 kB
+kit3-official-adapter-bun-probe:build: .svelte-kit/output/server/entries/endpoints/slow/_server.ts.js    0.42 kB │ gzip:  0.27 kB │ map:   0.82 kB
+kit3-official-adapter-bun-probe:build: .svelte-kit/output/server/chunks/index-server.js                  0.43 kB │ gzip:  0.27 kB │ map:   1.66 kB
+kit3-official-adapter-bun-probe:build: .svelte-kit/output/server/entries/endpoints/echo/_server.ts.js    0.49 kB │ gzip:  0.33 kB │ map:   0.91 kB
+kit3-official-adapter-bun-probe:build: .svelte-kit/output/server/entries/hooks.server.js                 0.55 kB │ gzip:  0.37 kB │ map:   1.01 kB
+kit3-official-adapter-bun-probe:build: .svelte-kit/output/server/entries/pages/_page.server.ts.js        0.57 kB │ gzip:  0.35 kB │ map:   0.93 kB
+kit3-official-adapter-bun-probe:build: .svelte-kit/output/server/entries/pages/_layout.svelte.js         1.11 kB │ gzip:  0.46 kB │ map:   1.39 kB
+kit3-official-adapter-bun-probe:build: .svelte-kit/output/server/entries/fallbacks/error.svelte.js       1.20 kB │ gzip:  0.47 kB │ map:   2.98 kB
+kit3-official-adapter-bun-probe:build: .svelte-kit/output/server/chunks/context.js                       1.98 kB │ gzip:  0.84 kB │ map:   2.64 kB
+kit3-official-adapter-bun-probe:build: .svelte-kit/output/server/chunks/counter.js                       9.22 kB │ gzip:  3.03 kB │ map:  14.19 kB
+kit3-official-adapter-bun-probe:build: .svelte-kit/output/server/chunks/uneval.js                       19.42 kB │ gzip:  5.37 kB │ map:  40.88 kB
+kit3-official-adapter-bun-probe:build: .svelte-kit/output/server/entries/pages/_page.svelte.js          33.30 kB │ gzip:  8.97 kB │ map:  66.17 kB
+kit3-official-adapter-bun-probe:build: .svelte-kit/output/server/chunks/queryClient.js                  34.37 kB │ gzip:  8.13 kB │ map:  47.60 kB
+kit3-official-adapter-bun-probe:build: .svelte-kit/output/server/chunks/server3.js                      44.65 kB │ gzip: 12.28 kB │ map: 128.14 kB
+kit3-official-adapter-bun-probe:build: .svelte-kit/output/server/remote-entry.js                        54.70 kB │ gzip: 11.94 kB │ map:  90.75 kB
+kit3-official-adapter-bun-probe:build: .svelte-kit/output/server/chunks/mutation.js                     55.52 kB │ gzip: 14.15 kB │ map:  89.98 kB
+kit3-official-adapter-bun-probe:build: .svelte-kit/output/server/chunks/server.js                      102.64 kB │ gzip: 28.15 kB │ map: 212.93 kB
+kit3-official-adapter-bun-probe:build: .svelte-kit/output/server/index.js                              126.40 kB │ gzip: 33.93 kB │ map: 257.59 kB
+kit3-official-adapter-bun-probe:build: 
+kit3-official-adapter-bun-probe:build: ✓ built in 168ms
+kit3-official-adapter-bun-probe:build: Analysing routes
+kit3-official-adapter-bun-probe:build: Building app
+kit3-official-adapter-bun-probe:build: vite v8.3.0 building client environment for production...
+kit3-official-adapter-bun-probe:build: transforming...
+kit3-official-adapter-bun-probe:build: ✓ 487 modules transformed.
+kit3-official-adapter-bun-probe:build: rendering chunks...
+kit3-official-adapter-bun-probe:build: computing gzip size...
+kit3-official-adapter-bun-probe:build: .svelte-kit/output/client/_app/version.json                           0.02 kB │ gzip:  0.04 kB
+kit3-official-adapter-bun-probe:build: .svelte-kit/output/client/.vite/manifest.json                         4.61 kB │ gzip:  0.68 kB
+kit3-official-adapter-bun-probe:build: .svelte-kit/output/client/probe-browser-modules.json                 54.69 kB │ gzip:  2.67 kB
+kit3-official-adapter-bun-probe:build: .svelte-kit/output/client/_app/immutable/entry/payload.DSmR2FwN.js    0.06 kB │ gzip:  0.07 kB
+kit3-official-adapter-bun-probe:build: .svelte-kit/output/client/_app/immutable/chunks/DYrviY11.js           0.08 kB │ gzip:  0.09 kB
+kit3-official-adapter-bun-probe:build: .svelte-kit/output/client/_app/immutable/nodes/3.nJpkaqH9.js          0.18 kB │ gzip:  0.17 kB
+kit3-official-adapter-bun-probe:build: .svelte-kit/output/client/_app/immutable/nodes/1.CaQYtc8V.js          0.32 kB │ gzip:  0.24 kB
+kit3-official-adapter-bun-probe:build: .svelte-kit/output/client/_app/immutable/entry/start.Bf4fsK5g.js      0.54 kB │ gzip:  0.32 kB
+kit3-official-adapter-bun-probe:build: .svelte-kit/output/client/_app/immutable/chunks/Bq9QSwnx.js           1.23 kB │ gzip:  0.69 kB
+kit3-official-adapter-bun-probe:build: .svelte-kit/output/client/_app/immutable/entry/app.OrjWxnSq.js        1.24 kB │ gzip:  0.59 kB
+kit3-official-adapter-bun-probe:build: .svelte-kit/output/client/_app/immutable/chunks/Bjy-W4x2.js           1.36 kB │ gzip:  0.65 kB
+kit3-official-adapter-bun-probe:build: .svelte-kit/output/client/_app/immutable/chunks/CcCPLUWl.js           3.83 kB │ gzip:  1.79 kB
+kit3-official-adapter-bun-probe:build: .svelte-kit/output/client/_app/immutable/nodes/0.CBXDT7YM.js          7.28 kB │ gzip:  2.34 kB
+kit3-official-adapter-bun-probe:build: .svelte-kit/output/client/_app/immutable/chunks/oSUcRO23.js          18.24 kB │ gzip:  5.80 kB
+kit3-official-adapter-bun-probe:build: .svelte-kit/output/client/_app/immutable/chunks/CAv62PVn.js          33.00 kB │ gzip: 12.82 kB
+kit3-official-adapter-bun-probe:build: .svelte-kit/output/client/_app/immutable/chunks/Bgy_14ZE.js          42.28 kB │ gzip: 15.59 kB
+kit3-official-adapter-bun-probe:build: .svelte-kit/output/client/_app/immutable/nodes/2.BA6Ic9IB.js        157.73 kB │ gzip: 51.86 kB
+kit3-official-adapter-bun-probe:build: 
+kit3-official-adapter-bun-probe:build: ✓ built in 459ms
+kit3-official-adapter-bun-probe:build: 
+kit3-official-adapter-bun-probe:build: Run npm run preview to preview your production build locally.
+kit3-official-adapter-bun-probe:build: 
+kit3-official-adapter-bun-probe:build: > Using @sveltejs/adapter-node
+kit3-official-adapter-bun-probe:build: Copying assets
+kit3-official-adapter-bun-probe:build: Compressing assets
+kit3-official-adapter-bun-probe:build: Building server
+kit3-official-adapter-bun-probe:build: ✔ done
+
+  Tasks:    4 successful, 4 total
+ Cached:    4 cached, 4 total
+   Time:    216ms >>> FULL TURBO
+Summary:    /home/cyan/dev/github.com/chenxin-yan/os-prototypes/stack-compatibility/prototypes/.turbo/runs/3Jkpmu48hMnb3V1SBnJ0FpgONpO.json
+
+• turbo 2.11.3

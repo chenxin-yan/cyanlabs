@@ -1,0 +1,11 @@
+bun install v1.4.2 (744846f84)
+Resolving dependencies
+Resolved, downloaded and extracted [703]
+error: No version matching "@crustjs/effect" found for specifier "0.1.3" (blocked by minimum-release-age: 86400 seconds)
+
+error: No version matching "@crustjs/core" found for specifier "0.4.1" (blocked by minimum-release-age: 86400 seconds)
+
+error: No version matching "@crustjs/skills" found for specifier "0.4.1" (blocked by minimum-release-age: 86400 seconds)
+error: @crustjs/core@0.4.1 failed to resolve
+error: @crustjs/effect@0.1.3 failed to resolve
+error: @crustjs/skills@0.4.1 failed to resolve

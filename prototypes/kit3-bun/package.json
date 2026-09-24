@@ -1,0 +1,27 @@
+{
+  "name": "kit3-official-adapter-bun-probe",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "svelte-kit sync && svelte-check --tsgo --incremental --tsconfig ./tsconfig.json --fail-on-warnings",
+    "build": "bun --bun run vite build",
+    "test:web": "node node_modules/@playwright/test/cli.js test"
+  },
+  "dependencies": {
+    "@os/api-client": "workspace:*",
+    "@tanstack/svelte-query": "catalog:",
+    "effect": "catalog:"
+  },
+  "devDependencies": {
+    "@playwright/test": "catalog:",
+    "@sveltejs/adapter-node": "catalog:",
+    "@sveltejs/kit": "catalog:",
+    "@sveltejs/vite-plugin-svelte": "catalog:",
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "svelte": "catalog:",
+    "svelte-check": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:"
+  }
+}

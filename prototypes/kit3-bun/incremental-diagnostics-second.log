@@ -1,0 +1,12 @@
+/home/cyan/dev/github.com/chenxin-yan/os-prototypes/stack-compatibility/prototypes/kit3-bun/src/type-error.ts:1:14
+Error: Type 'string' is not assignable to type 'number'. (ts)
+/home/cyan/dev/github.com/chenxin-yan/os-prototypes/stack-compatibility/prototypes/kit3-bun/src/DiagnosticProbe.svelte:1:25
+Error: Type 'string' is not assignable to type 'number'. (ts)
+https://svelte.dev/e/a11y_missing_attribute (svelte)
+/home/cyan/dev/github.com/chenxin-yan/os-prototypes/stack-compatibility/prototypes/kit3-bun/src/DiagnosticProbe.svelte:1:15
+/home/cyan/dev/github.com/chenxin-yan/os-prototypes/stack-compatibility/prototypes/kit3-bun/src/DiagnosticProbe.svelte:1:15
+$ svelte-kit sync && svelte-check --tsgo --incremental --tsconfig ./tsconfig.json --fail-on-warnings
+Loading svelte-check in workspace: /home/cyan/dev/github.com/chenxin-yan/os-prototypes/stack-compatibility/prototypes/kit3-bun
+Getting Svelte diagnostics...
+
+svelte-check found 0 errors and 0 warnings

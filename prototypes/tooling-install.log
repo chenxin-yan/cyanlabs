@@ -1,0 +1,11 @@
+bun install v1.4.2 (744846f84)
+Resolving dependencies
+Resolved, downloaded and extracted [146]
+Saved lockfile
+
++ oxc-parser@0.151.0
++ oxfmt@0.70.0
++ oxlint@1.85.0
++ turbo@2.11.3
+
+13 packages installed [354.00ms]

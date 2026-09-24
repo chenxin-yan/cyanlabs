@@ -1,0 +1,9 @@
+bun test v1.4.2 (744846f84)
+
+tooling/architecture.test.ts:
+{"allowedFilesParsed":9,"forbiddenFixturesRejected":12}
+(pass) architecture gate parses and rejects each prohibited edge, including Svelte and types [44.29ms]
+
+ 1 pass
+ 0 fail
+Ran 1 test across 1 file. [163.00ms]

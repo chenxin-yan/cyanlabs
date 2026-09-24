@@ -1,0 +1,9 @@
+bun test v1.4.2 (744846f84)
+
+tooling/format-lint.test.ts:
+OXFMT_SVELTE_RED_GREEN_OXLINT_TS_REJECTION_OK
+(pass) npm/Node Oxfmt handles enabled Svelte, Oxlint catches TS script errors [911.82ms]
+
+ 1 pass
+ 0 fail
+Ran 1 test across 1 file. [917.00ms]

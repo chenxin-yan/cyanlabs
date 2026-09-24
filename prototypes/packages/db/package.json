@@ -1,0 +1,12 @@
+{
+  "name": "@os/db",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "generate": "cd ../.. && bun --bun packages/db/node_modules/drizzle-kit/bin.cjs generate --config=packages/db/drizzle.config.ts"
+  },
+  "devDependencies": {
+    "drizzle-kit": "catalog:",
+    "drizzle-orm": "catalog:"
+  }
+}

@@ -1,0 +1,9 @@
+bun test v1.4.2 (744846f84)
+
+runtime/cli.test.ts:
+CLI_HTTP_HELP_SKILLS_STREAMS_SIGINT_FINALIZERS_OK
+(pass) typed CLI over HttpApi, inert help/skills, streams and SIGINT finalizers [1147.72ms]
+
+ 1 pass
+ 0 fail
+Ran 1 test across 1 file. [1309.00ms]

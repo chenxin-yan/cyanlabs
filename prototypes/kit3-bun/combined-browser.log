@@ -1,0 +1,9 @@
+
+Running 2 tests using 1 worker
+
+{"bun":"1.4.2","chromium":"153.0.8010.52","signal":"SIGINT","drained":true,"sharedApi":true,"duplicateHydrationReads":0}
+  ✓  1 browser.spec.ts:31:3 › production Bun SSR, hydration, navigation, POST and draining SIGINT (1.8s)
+{"bun":"1.4.2","chromium":"153.0.8010.52","signal":"SIGTERM","drained":true,"sharedApi":true,"duplicateHydrationReads":0}
+  ✓  2 browser.spec.ts:31:3 › production Bun SSR, hydration, navigation, POST and draining SIGTERM (1.7s)
+
+  2 passed (4.3s)

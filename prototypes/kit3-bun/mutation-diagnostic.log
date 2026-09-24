@@ -1,0 +1,59 @@
+
+Running 1 test using 1 worker
+
+[DEBUG-query-mutation] Listening on http://127.0.0.1:43197
+ API_READY http://127.0.0.1:41837/
+
+[DEBUG-query-mutation] Kit 3 on Bun
+
+browser
+
+true
+
+browser
+
+0
+
+error
+
+Set API 42
+
+HttpClientError: Transport error (POST https://127.0.0.1:43197/api/value)
+
+Count 0 Send JSON
+
+not sent
+
+Other page
+  ✘  1 browser.spec.ts:31:3 › production Bun SSR, hydration, navigation, POST and draining SIGINT (5.6s)
+
+
+  1) browser.spec.ts:31:3 › production Bun SSR, hydration, navigation, POST and draining SIGINT ────
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  getByTestId('mutation-status')
+    Expected: "success"
+    Received: "error"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveText" getByTestId('mutation-status') with timeout 5000ms
+      - waiting for getByTestId('mutation-status')
+        14 × locator resolved to <p data-testid="mutation-status">error</p>
+           - unexpected value "error"
+
+
+      69 |       expect((await (await request.get(apiUrl + "/__probe/stats")).json()).reads).toEqual({ alpha: 1, beta: 1, browser: 1 });
+      70 |       await page.getByRole("button", { name: "Set API 42" }).click();
+    > 71 |       await expect(page.getByTestId("mutation-status")).toHaveText("success");
+         |                                                         ^
+      72 |       await expect(page.getByTestId("api-value")).toHaveText("42");
+      73 |       expect(browserReads).toHaveLength(1);
+      74 |       expect((await (await request.get(apiUrl + "/__probe/stats")).json()).reads.browser).toBe(2);
+        at /home/cyan/dev/github.com/chenxin-yan/os-prototypes/stack-compatibility/prototypes/kit3-bun/browser.spec.ts:71:57
+
+    Error Context: test-results/browser-production-Bun-SSR-da486-on-POST-and-draining-SIGINT/error-context.md
+
+  1 failed
+    browser.spec.ts:31:3 › production Bun SSR, hydration, navigation, POST and draining SIGINT ─────

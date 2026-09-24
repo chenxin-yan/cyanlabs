@@ -1,0 +1,12 @@
+{
+  "name": "@probe/counter",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./http": "./src/http.ts"
+  },
+  "dependencies": {
+    "drizzle-orm": "catalog:",
+    "effect": "catalog:"
+  }
+}

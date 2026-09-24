@@ -1,0 +1,33 @@
+
+Running 1 test using 1 worker
+
+  ✘  1 browser.spec.ts:28:3 › production Bun SSR, hydration, navigation, POST and draining SIGINT (5.3s)
+
+
+  1) browser.spec.ts:28:3 › production Bun SSR, hydration, navigation, POST and draining SIGINT ────
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: getByTestId('api-value')
+    Expected: "0"
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveText" getByTestId('api-value') with timeout 5000ms
+      - waiting for getByTestId('api-value')
+
+
+      47 |       await expect(page.getByTestId("owner")).toHaveText("browser");
+      48 |       await expect(page.getByTestId("hydrated")).toHaveText("true");
+    > 49 |       await expect(page.getByTestId("api-value")).toHaveText("0");
+         |                                                   ^
+      50 |       await page.getByRole("button", { name: "Count 0" }).click();
+      51 |       await expect(page.getByRole("button", { name: "Count 1" })).toBeVisible();
+      52 |       await page.getByRole("button", { name: "Send JSON" }).click();
+        at /home/cyan/dev/github.com/chenxin-yan/os-prototypes/stack-compatibility/prototypes/kit3-bun/browser.spec.ts:49:51
+
+    Error Context: test-results/browser-production-Bun-SSR-da486-on-POST-and-draining-SIGINT/error-context.md
+
+  1 failed
+    browser.spec.ts:28:3 › production Bun SSR, hydration, navigation, POST and draining SIGINT ─────

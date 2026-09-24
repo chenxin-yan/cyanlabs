@@ -1,0 +1,150 @@
+{
+  "id": "3JkpnXmNW94MZilewhn3LednhdL",
+  "version": "1",
+  "turboVersion": "2.11.3",
+  "monorepo": true,
+  "globalCacheInputs": {
+    "rootKey": "I can’t see ya, but I know you’re here",
+    "files": {
+      ".oxfmtrc.json": "ed795643ceae62d59c51e97cdf5f2af740dd3bf4",
+      ".oxlintrc.json": "d75ce737d66395828b5ac199f8d41f48cc2ec260",
+      "bun.lock": "7fc520bb945451595fa12294d9172d293cc970c1",
+      "package.json": "9c777e6b1cd2dedd2b6440c5a87bb93f9b2470f8"
+    },
+    "hashOfExternalDependencies": "ab6537fe8288b006",
+    "hashOfInternalDependencies": "",
+    "environmentVariables": {
+      "specified": {
+        "env": [
+          "PROBE_RELEASE"
+        ],
+        "passThroughEnv": null
+      },
+      "configured": [],
+      "inferred": [],
+      "passthrough": null
+    },
+    "engines": null
+  },
+  "execution": {
+    "command": "turbo run test:external",
+    "repoPath": "",
+    "success": 1,
+    "failed": 0,
+    "cached": 0,
+    "attempted": 1,
+    "startTime": 1790215087453,
+    "endTime": 1790215087677,
+    "exitCode": 0
+  },
+  "packages": [
+    "@os/api-client",
+    "@os/db",
+    "@probe/auxiliary",
+    "@probe/counter",
+    "kit3-official-adapter-bun-probe",
+    "os-stack-compatibility-probe"
+  ],
+  "envMode": "strict",
+  "frameworkInference": true,
+  "tasks": [
+    {
+      "taskId": "os-stack-compatibility-probe#test:external",
+      "task": "test:external",
+      "package": "os-stack-compatibility-probe",
+      "hash": "f57fe4264ee53ede",
+      "inputs": {
+        ".gitignore": "5f3647ddb5f2c7f539efc270cf5b3de43c9f67dd",
+        "README.md": "84f6975f59de4a250869c7f579aae81f30531604",
+        "api.ts": "cd1ade1186d9b894cafbbfea28094c3411b50d75",
+        "cli.log": "d69c1cf8a68372490c9f126c521dd0b269f1fe5d",
+        "cli.ts": "2617772b9ed306c8fa10eecb6d17ff750a26ea96",
+        "combined-portable.log": "3cdbc3fe01f09531f35ce01b77743b75735d4b19",
+        "combined-runtime.log": "0b4dbf436f68d975aeaa44f25a9460dba1c1db9c",
+        "combined-typecheck.log": "5c492f1ce87200901aa277a0d7a59cbeccc5b4f7",
+        "db.ts": "62a562bcbe6b8b20051d9283d397cdaceb54a3a8",
+        "drizzle.config.ts": "8c734f842ac2f04597349e51d354ccf6e58b0a19",
+        "frozen-install.log": "b48a46e3a1b85a148780f93a78262ba3afe8450a",
+        "generate-skills.ts": "60b511da7c85427c6fe7e0a232727735dfe88e14",
+        "generate.log": "b0a54c2504f76c95f28933a394a229dc996a5c50",
+        "imports.log": "c140474742ca659a3f6932a61fb5fd5210407912",
+        "install-candidates.log": "94cf82e725d05f9b95a24d6be6b2a853a9a2fe37",
+        "install-help.log": "c57c03c7cf23fc5a8811c53c8d7c62caefd25e4f",
+        "install.log": "56751043e4aa1ebd42bca0bd5d488631523ea2cc",
+        "migrate.ts": "6652c4ca361399377c92263d8395bc143cfb9808",
+        "migrations/20260924001306_magenta_stryfe/migration.sql": "9b8052e1a2f6bcae55c259d147bb53c1732ffe89",
+        "migrations/20260924001306_magenta_stryfe/snapshot.json": "e98dadc8cafe2243b54db8662fd3a71f3de9d761",
+        "package.json": "2bd66b717ec4fa62d3ddb3c4f242f517ecbae329",
+        "portable.log": "6f57e4fd0840dbaadb9e320073acd0cb3f745056",
+        "portable/clock.test.ts": "13da1e6e7ec562fb3833a49ad72d21d2b094f5a0",
+        "restore.log": "48215e8482328b2aa8f32efc555dcde308388ccb",
+        "restore.sh": "edf0db5c0dc7bd3a572cc05910cabf8e8553b892",
+        "runtime.log": "9f3e449938be9ae03edec367712ffcb3d4a53a4e",
+        "runtime/cli.test.ts": "a5bf2c9ae7e9566231ab0d0698b94c285f1e447f",
+        "runtime/identity.test.ts": "6e412bbed6d3d44c947229ce23aec10a6e2840af",
+        "runtime/sql.test.ts": "ff743f7e7d7cada2c6556ad3d6c81c48e2f5d5f4",
+        "schema.ts": "3b131bb60bd0ea4ae7af7e4fc0f2125bf5ddb5a1",
+        "serve.ts": "69ce498d06507b67395188cf7e1db70723753995",
+        "tsconfig.json": "f48d023c51772a18d257aa931be798d1fbe35684",
+        "typecheck.log": "90e0065455b14cd49dda71db57f3280bfb85e7fb",
+        "vitest.config.ts": "e430fcb927ba8ba65356e44b4089e535b43e875d"
+      },
+      "hashOfExternalDependencies": "632fed273fb5d637",
+      "cache": {
+        "local": false,
+        "remote": false,
+        "status": "MISS",
+        "timeSaved": 0
+      },
+      "command": "bun ../tooling/side-effect.ts",
+      "cliArguments": [],
+      "outputs": null,
+      "excludedOutputs": null,
+      "directory": "stack",
+      "dependencies": [],
+      "dependents": [],
+      "with": [],
+      "resolvedTaskDefinition": {
+        "outputs": [],
+        "cache": false,
+        "dependsOn": [],
+        "inputs": [],
+        "outputLogs": "full",
+        "persistent": false,
+        "interruptible": false,
+        "env": [],
+        "passThroughEnv": [
+          "PROBE_EFFECT_LOG"
+        ],
+        "interactive": false
+      },
+      "expandedOutputs": [],
+      "framework": "",
+      "envMode": "strict",
+      "environmentVariables": {
+        "specified": {
+          "env": [],
+          "passThroughEnv": [
+            "PROBE_EFFECT_LOG"
+          ]
+        },
+        "configured": [],
+        "inferred": [],
+        "passthrough": [
+          "PROBE_EFFECT_LOG=5216ed57e93d56082c79971ce0c50a93e1e0a899d72eaddd928975798e382254"
+        ]
+      },
+      "execution": {
+        "startTime": 1790215087665,
+        "endTime": 1790215087677,
+        "exitCode": 0
+      }
+    }
+  ],
+  "user": "",
+  "scm": {
+    "type": "git",
+    "sha": "d991812f633789667319c1b29e7841b1e218e973",
+    "branch": "probe/stack-compatibility"
+  }
+}

@@ -1,0 +1,45 @@
+bun test v1.4.2 (744846f84)
+
+runtime/cli.test.ts:
+CLI_HTTP_HELP_SKILLS_STREAMS_SIGINT_FINALIZERS_OK
+(pass) typed CLI over HttpApi, inert help/skills, streams and SIGINT finalizers [1127.24ms]
+
+runtime/identity.test.ts:
+{
+  "effectCopies": [
+    "/home/cyan/dev/github.com/chenxin-yan/os-prototypes/stack-compatibility/prototypes/node_modules/.bun/effect@4.0.0-rc.117/node_modules/effect/package.json"
+  ],
+  "consumers": [
+    "@alchemy.run/cloudflare-runtime",
+    "@alchemy.run/floci",
+    "@crustjs/effect",
+    "@distilled.cloud/aws",
+    "@distilled.cloud/axiom",
+    "@distilled.cloud/cloudflare",
+    "@distilled.cloud/core",
+    "@distilled.cloud/fly-io",
+    "@distilled.cloud/hetzner",
+    "@distilled.cloud/neon",
+    "@distilled.cloud/planetscale",
+    "@distilled.cloud/prisma",
+    "@distilled.cloud/railway",
+    "@distilled.cloud/stripe",
+    "@effect/platform-bun",
+    "@effect/platform-node-shared",
+    "@effect/sql-d1",
+    "@effect/sql-pg",
+    "@effect/sql-sqlite-do",
+    "@effect/vitest",
+    "@os/api-client",
+    "alchemy",
+    "drizzle-orm",
+    "kit3-official-adapter-bun-probe",
+    "os-stack-compatibility-probe"
+  ]
+}
+(pass) every installed Effect consumer resolves the same runtime identity [80.48ms]
+(pass) published integration entries import on Bun [46.69ms]
+
+ 3 pass
+ 0 fail
+Ran 3 tests across 2 files. [1462.00ms]
