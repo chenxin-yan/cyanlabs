@@ -64,7 +64,7 @@ An implementation Layer receives its dependencies. Package import must not read 
 
 - `@os/api-client/contract` assembles Module and Workflow HTTP descriptions. The package root exports the reusable typed client. Both are browser-safe; neither contains handlers, Stores or global mutable client state. Surfaces supply request-specific transport/configuration where required by SSR.
 - Workflows are plain stateless functions over Module interfaces, not new domain authorities. Their portable contracts/HTTP descriptions follow the same split; implementations do not import Module `/server` entries.
-- Web and ordinary CLI commands use HTTP, never Module implementation Layers. SvelteKit server loads are still Surface callers. Query, retry and uncertain-outcome behavior remains [ADR-0007](docs/adr/0007-headless-first-surfaces.md) and its runtime-contract follow-up.
+- Web and ordinary CLI commands use HTTP, never Module implementation Layers. SvelteKit server loads are still Surface callers. Surface scope remains [ADR-0007](docs/adr/0007-headless-first-surfaces.md); [ADR-0014](docs/adr/0014-surface-runtime.md) specifies request admission, query/draft lifecycle, content isolation and measurement fixtures.
 - The local replica uses Sync's own HTTP description, not `@os/api-client`. Otherwise the aggregate client depending on Sync contracts would create a package cycle back from Sync to the aggregate client. Modules never depend on aggregate assembly, Workflows or applications.
 
 ### Automated dependency gates
@@ -96,13 +96,64 @@ The executable name is provisionally `os`; these command meanings are agreed, no
 
 `up/down` means lifecycle, not upload/download: the replica reconciles both directions under hub authority. Only the local Sync runtime entry loads `@os/sync/replica`; command parsing/presentation does not implement reconciliation. Local lifecycle commands are the explicit exception to the ordinary CLI's remote-only rule. CLI help and skill generation must not start a replica. Replica bookkeeping works offline and never requires direct access to hosted Postgres.
 
-Use existing OS service managers, not a custom daemon supervisor. The primary integration is Home Manager on NixOS; macOS/non-Nix lifecycle and installation details belong to the desktop distribution decision. Do not silently infer that a successful service start means Atlas has finished syncing.
+The desktop contract below is owner-approved in [Desktop distribution and Sync lifecycle](https://github.com/chenxin-yan/os/issues/29), with rationale in [ADR-0015](docs/adr/0015-desktop-distribution-and-sync-lifecycle.md). It specifies requirements, not implemented or verified packaging/service behavior.
 
-### Nix and Alchemy
+### Desktop distribution and configuration
 
-Nix provides a CLI package, a reproducible development shell and a Home Manager integration. Home Manager owns user-specific configuration and persistent service enablement. CLI start/stop commands only change current running state; subsequent declarative activation/startup can restore the configured state. Behavior around absent services, duplicate foreground instances, login/logout and upgrades must be specified by the desktop lifecycle decision.
+Require Nix and Home Manager on every supported desktop: `x86_64-linux` with systemd (NixOS is primary) and `aarch64-darwin`. Other architectures, non-systemd Linux, non-Nix installers, system-wide/root Sync services and a custom supervisor are outside v1. The ordinary CLI may be installed without enabling a local replica.
 
-Nix configuration must not embed secrets in derivations, generated store files or committed expressions. Pass runtime secret-file references instead; configuration schemas and delivery details remain with their owning decisions. Nix packaging should invoke the same application build scripts, not maintain a second implementation of the build.
+Expose these planned flake outputs; consumers pin the OS source and flake inputs rather than installing a floating release:
+
+| Output | Contract |
+| --- | --- |
+| `packages.<system>.os` | CLI, matching generated skills and runtime closure for that target |
+| `apps.<system>.os` | Invoke the packaged CLI, not a development loader |
+| `devShells.<system>.default` | The pinned development toolchain; not a packaging proof |
+| `homeManagerModules.default` | Reusable desktop installation, configuration and Sync service integration |
+| `checks.<system>` | Explicit packaging and Home Manager evaluation fixtures; lifecycle checks also need real supervisors |
+
+Build with the same workspace catalog, frozen pnpm lockfile and application/skill scripts as other releases. The Nix package includes the pinned Node runtime, required production dependencies/native assets and generated skills under `share/os/skills`; it runs outside the source checkout and dev shell, without pnpm or network downloads at runtime. Skills are generated with the CLI, not copied from a separate version. Linking skills into an agent's configuration is an explicit Home Manager/owner choice, never an automatic build side effect. Use locked Nixpkgs pnpm helpers, with separately hash-locked dependency fetching and network-isolated builds; establish exact helper options against the selected pins.
+
+The Home Manager integration owns CLI installation/package selection, common non-secret settings and persistent Sync enablement. The service must use the same selected package as the installed CLI, not an independently versioned executable. Reuse one shared module in the owner's machine configuration and apply host-specific overrides there. Sharing a module does not distribute updates: each machine still pins and activates its generation explicitly.
+
+Generate runtime configuration from those declared non-secret settings. Core loads it and Modules validate their own schemas; do not hand-maintain duplicate Nix versions of the domain schemas. The per-Module configuration language, field names and defaults remain the map's deferred declarative-config decision, not a second desktop-specific format. Runtime secret-file references are allowed; secret bytes are not: do not read them into Nix expressions, derivations, generated store files or committed configuration. Referenced secret files must be private to the user and provisioned separately. Atlas, pending work, conflicts and replica bookkeeping remain mutable user data outside the Nix store and outside Home Manager's generated-file ownership. Changing a root setting is not a migration or permission to initialize over existing work.
+
+### Supervised lifecycle
+
+Use a systemd user service on Linux and a Home Manager LaunchAgent in the graphical-login domain on macOS. Both run the packaged foreground `os sync run` with explicit configuration and runtime paths, not an interactive shell profile. Do not change global Home Manager activation settings or the machine's lingering policy just to manage this service.
+
+Follow the native user-manager lifecycle. On Linux, existing lingering may start the user manager at boot and keep it after logout; without it, follow the manager's normal session teardown. macOS's agent belongs to the graphical-login session, not a system daemon or background user domain. Screen locking is not logout. There is no guarantee of pre-login operation, execution during sleep or immediate synchronization on wake; reconnect and reconcile when execution and connectivity resume. Remote-only macOS sessions are not a promised agent startup path.
+
+- `up` starts the already installed service; `down` stops/unloads it and waits for its termination. Already-running/stopped operations are idempotent. Neither command installs services, edits Nix, changes persistent enablement or deletes data. An absent service or unavailable user-manager session returns an actionable error, not a fallback daemon launch.
+- On Linux, use native user-service start/stop. On macOS, `down` must unload/boot out the agent so KeepAlive cannot immediately respawn it; `up` bootstraps the installed agent. Verify the exact command behavior at the selected platform versions. Do not use persistent launchd disablement as temporary `down`.
+- A later Home Manager activation or startup may restore declared enablement. Do not promise identical behavior for an unchanged stopped service across platforms or every same-generation activation. To keep Sync off, disable it declaratively and activate; leave Atlas and all replica state/pending/conflicted work intact.
+- Activation installs/replaces service definitions through Home Manager's native integration. A changed package/configuration must reach the running service after a safe stop/start, not leave an old executable silently running. Report activation/service failure rather than claiming synchronization succeeded. A stopped temporary state is not a persistent configuration override.
+- Tailscale is a separately enrolled host prerequisite, not something Sync logs into or provisions. No network-online startup gate: the replica can maintain local bookkeeping while disconnected. Network/API/Tailscale outages trigger bounded-backoff reconnects inside Sync, not repeated process exits. Configuration, permission, capacity and incompatible-state errors remain actionable and must not be treated as ordinary network outages.
+- Supervisors throttle unexpected-crash restarts using their native policies; no unbounded tight crash loop or custom daemon manager. Linux uses the user journal; macOS captures service diagnostics in user-private logs with bounded retention. Do not log secret values or document contents. Exact restart/stop bounds and the macOS log-retention mechanism must be demonstrated by the desktop verification task, not inferred from platform defaults.
+- `status` reports lifecycle (including absent/stopped/failed), connectivity/version compatibility, pending work and conflicts separately. Include actionable errors and distinguish unavailable or stale observations from zero pending work. A PID, successful start, or last known completed scan is not evidence that Atlas is currently caught up. Preserve the shared JSON/noninteractive CLI contract.
+
+### Local safety and release changes
+
+Service-manager uniqueness is insufficient: every `sync run`, including foreground invocations, must acquire exclusive ownership before reconciling the same canonical Atlas root or replica bookkeeping. Path aliases and overlapping roots must not admit independent writers. A competing process fails clearly without killing the incumbent, stealing its lock or modifying its state. Lock recovery and root identity checks must follow the Sync safety prototype; a PID file alone is not a portable exclusivity proof. `down` controls the configured service, not an unrelated foreground process; stop that process through its own foreground lifecycle.
+
+On interruption or service stop, stop admitting new work, finish or preserve recoverable local operations, close resources and release ownership only after writes have ceased. Graceful shutdown has a bounded supervisor deadline and must not wait for hub acceptance or network recovery. Forced termination after the deadline still requires safe recovery at next start; never claim it was a clean stop. [ADR-0004](docs/adr/0004-sync-semantics.md) governs missing roots/state, deletion inference and preservation; installation, configuration changes, restart and upgrades cannot bypass it. Initial enrollment is distinct from recovery and must not be silently repeated when state disappears.
+
+One OS release identity covers CLI/API/skills. The owner manually deploys the API and updates/activates each desktop's pinned package; no automatic updater or old-client compatibility window. Detect incompatible releases before remote domain operations. A disconnected or mismatched replica keeps local files editable and pending work preserved, pauses remote synchronization and reports why. Local lifecycle/status operations must remain usable without a matching reachable API.
+
+Keep previous Nix generations/closures while package rollback is needed; garbage-collected artifacts are not guaranteed to be available offline. Home Manager rollback changes executable/configuration, not Atlas or local state. Check local-state compatibility before modification: an older executable refuses incompatible newer state without automatic downgrade, deletion or re-enrollment. Reinstall the compatible release to resume. Any future state migration must preserve pending/conflicted work under Sync's recovery contract; package rollback is not data recovery or a substitute for independent backups.
+
+### Desktop verification boundary
+
+[Task: verify Nix desktop packaging and supervised Sync lifecycle](https://github.com/chenxin-yan/os/issues/35) depends on the Node-stack verification and Sync-safety prototype. It must record exact platform/toolchain pins and demonstrate:
+
+- Home Manager evaluation for both targets, common/per-host settings, CLI-only install, service enable/disable and external secret references. Generic flake output checks do not validate the reusable module by themselves.
+- Actual package builds and runtime smoke checks on both targets, with dependency prefetch separated from network-isolated builds, no ambient checkout/dev-shell/task-cache dependencies, all native assets present and matching generated skills. Repeat clean builds and report output differences; lockfiles alone do not establish reproducibility.
+- Real-supervisor startup/stop, absent services, same/changed-generation activation, disablement, throttled crash restart, bounded logs, native login/logout/lingering behavior, sleep/wake and offline recovery on disposable roots.
+- Competing foreground/service instances, aliases/overlapping roots, stop/forced termination with pending/conflicted work, update and compatible/incompatible rollback, and mismatched API releases. A supervisor stub cannot certify Sync durability; consume the actual recovery prototype's evidence.
+
+No flake, package, service implementation or real-machine verification is established by this specification. The follow-up must request missing test-host access and return failed assumptions to the owner, not silently weaken safety or introduce another installation/runtime path.
+
+### Hosted infrastructure
 
 Alchemy lives in `infra/` and owns hosted provisioning. Application code must not import infrastructure resources or depend on provider-specific identifiers. Nix desktop/dev tooling does not become a second hosted infrastructure authority. Alchemy's release/Effect compatibility, Railway provider coverage, state location, credentials and private networking must be verified in the existing stack/deployment decisions. No Railway support or alternative-host migration is assumed from choosing Alchemy.
 
@@ -155,7 +206,7 @@ This remains a planning contract, not a production scaffold. [ADR-0012](docs/adr
 
 - [Verify the Node and Vite+ stack and evaluate the Nub runner](https://github.com/chenxin-yan/os/issues/32) must establish the replacement catalog/lockfile and bounded runtime, SQL, browser, diagnostics, dependency-identity, runner and cache/artifact evidence. Reuse useful historical fixtures, not old certification. A failure returns to the owner rather than silently substituting tools or patching dependencies.
 - [Deployment contract](https://github.com/chenxin-yan/os/issues/22) owns Alchemy/Railway feasibility, state/credentials, process layout, private ingress and portable hosted artifacts.
-- [Desktop distribution and Sync lifecycle](https://github.com/chenxin-yan/os/issues/29) owns Nix packaging, Home Manager options, service installation/startup and macOS/non-Nix behavior.
+- [Desktop distribution and Sync lifecycle](https://github.com/chenxin-yan/os/issues/29) settles the Nix/Home Manager-only desktop contract above. [Verify Nix desktop packaging and supervised Sync lifecycle](https://github.com/chenxin-yan/os/issues/35) owns the remaining build and real-supervisor evidence.
 - Module operation details, declarative configuration schemas and the final Module build sequence remain with the architecture map. Headless domain capability must precede web implementation; Sync precedes Notes. This layout does not invent the remaining sequence.
 
 Decisions: [Monorepo layout and per-package contract](https://github.com/chenxin-yan/os/issues/16), recorded in [ADR-0008](docs/adr/0008-monorepo-contract.md), with runtime/tooling superseded by [Reconsider runtime and development tooling](https://github.com/chenxin-yan/os/issues/31) and [ADR-0012](docs/adr/0012-runtime-and-development-tooling.md).

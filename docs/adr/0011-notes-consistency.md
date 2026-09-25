@@ -22,7 +22,7 @@ The index is a rebuildable catalogue of accepted Atlas content and its interpret
 - Expose the processed position, the last observed hub position and whether the query index is ready, catching up, rebuilding or failed, with actionable diagnostics. A last-observed position is not proof of the hub's present state during disconnection. Report unknown freshness honestly; timestamps and a five-second poll interval are not completeness guarantees.
 - With no usable index, indexed queries report unavailable, not an empty successful result. Indexing status and per-file diagnostics are distinct: a caught-up index can contain notes whose metadata is malformed.
 - Callers may supply a minimum indexed position obtained from a save. Notes waits only within a bounded request deadline. Serve a result only when its checkpoint covers that position; otherwise report not ready/unavailable with status, never silently fall back to an older result. A later accepted edit or deletion may supersede the caller's change; coverage does not promise that the original value still appears.
-- Ordinary stale reads remain available without this requirement. No maximum indexing-lag guarantee is selected here. [Surface runtime contract: request safety, query lifecycle and benchmark fixtures](https://github.com/chenxin-yan/os/issues/28) owns concrete request deadlines, polling, cache ordering and measurements; all Surfaces consume the same Notes semantics.
+- Ordinary stale reads remain available without this requirement. No maximum indexing-lag guarantee is selected here. [ADR-0014](0014-surface-runtime.md) specifies concrete request deadlines, polling, cache ordering and measurements; all Surfaces consume the same Notes semantics.
 
 ## Updating and rebuilding
 
@@ -60,6 +60,6 @@ Future implementation checks must cover:
 5. Duplicate delivery, transaction failure and restart do not expose mixed rows/checkpoints or skip accepted changes; move/delete effects include affected relationships.
 6. Rebuilds preserve the old usable index, handle changes during snapshotting, switch atomically and recover explicitly from expired cursors/content.
 
-These are acceptance scenarios, not tests run by this decision. The bounded prototype established feasibility and exposed partial failure; it did not verify this production contract. Editor fidelity remains with [Prototype: rich-text Markdown fidelity and draft-safe autosave](https://github.com/chenxin-yan/os/issues/27). No new metadata schema, latency guarantee, production implementation or migration is selected here.
+These are acceptance scenarios, not tests run by this decision. The bounded prototype established feasibility and exposed partial failure; it did not verify this production contract. [ADR-0016](0016-notes-editor-fidelity.md) specifies editor fidelity and save scheduling against this contract; its synthetic prototype does not verify real Notes/Sync integration. No new metadata schema, latency guarantee, production implementation or migration is selected here.
 
 Decision: [Notes Module: index freshness, write acknowledgement and recovery](https://github.com/chenxin-yan/os/issues/24), confirmed by the owner in live discussion.

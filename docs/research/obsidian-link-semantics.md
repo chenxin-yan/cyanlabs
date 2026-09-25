@@ -1,6 +1,6 @@
 # Obsidian link semantics: documented baseline and verification gaps
 
-Evidence for [Notes Module: metadata schemas and link semantics](https://github.com/chenxin-yan/os/issues/25) and [ADR-0013](../adr/0013-notes-semantics.md). This is documentation research, not an Obsidian runtime test or a complete resolver specification. The initial researcher hit a Firecrawl rate limit; a replacement read its complete saved fetch log without further network requests. Failed fetches and forum/search snippets are not evidence for the claims below.
+Evidence for [Notes Module: metadata schemas and link semantics](https://github.com/chenxin-yan/os/issues/25) and [ADR-0013](../adr/0013-notes-semantics.md). The baseline below is the original documentation research, not a complete resolver specification. The later bounded runtime evidence is recorded at the end; the [selected Notes profile](../adr/0013-notes-semantics.md#selected-link-compatibility-profile) is normative. The initial researcher hit a Firecrawl rate limit; a replacement read its complete saved fetch log without further network requests. Failed fetches and forum/search snippets are not evidence for the claims below.
 
 ## Standards boundary
 
@@ -30,10 +30,16 @@ The fetched [official declarations](https://raw.githubusercontent.com/obsidianmd
 - `Vault.getAbstractFileByPath` explicitly takes a case-sensitive, vault-absolute path with extension. This is not the same operation as link resolution.
 - `FileManager.renameFile` covers rename/move with preference-controlled link updates; `Vault.rename` directs callers to FileManager to ensure updates. This distinction does not establish external-filesystem rename behavior.
 
-The original fetch used mutable `master`; its log also records [API repository commit cc1744324150c632416857c98964f87b1574a5fc](https://github.com/obsidianmd/obsidian-api/commit/cc1744324150c632416857c98964f87b1574a5fc). No installed Obsidian version or proprietary resolver implementation was tested, and the commit metadata is not a runtime compatibility pin.
+The original fetch used mutable `master`; its log also records [API repository commit cc1744324150c632416857c98964f87b1574a5fc](https://github.com/obsidianmd/obsidian-api/commit/cc1744324150c632416857c98964f87b1574a5fc). That initial research did not test an installed Obsidian version or its proprietary resolver; the commit metadata is not a runtime compatibility pin.
 
-## Bounded follow-up
+## Bounded runtime evidence, 2026-09-24
 
-[Prototype: Obsidian link resolution compatibility](https://github.com/chenxin-yan/os/issues/33) owns a disposable, version-recorded vault probe of ambiguous/relative/partial paths, case and normalization, alias-only destinations, heading/block edge cases, prospective targets and managed versus external moves. Observe both stored text and opened destinations. Record deliberate divergences with the owner rather than calling guessed behavior compatible.
+[Prototype: Obsidian link resolution compatibility](https://github.com/chenxin-yan/os/issues/33) exercised an isolated synthetic vault using **Obsidian/API 1.13.7**, Linux x86_64/ext4, Xvfb 21.1.24 and Nix-packaged Electron 43.6.0. Default settings were shortest generated wikilinks, automatic updates on, root new-note location and unsupported-file discovery on; variations are recorded. One throwaway plugin exposes the public API without replacing behavior. No real notes or existing user settings were touched.
 
-[Prototype: safe Notes move and link repair](https://github.com/chenxin-yan/os/issues/34) separately owns Sync-backed crash/concurrency safety. Documentation about Obsidian's rename feature cannot prove a safe OS multi-file repair protocol. No local notes, installed Obsidian configuration or production data were changed by this research.
+The observations, reproduction instructions, original fixtures, finite scripts and raw results are captured on local branch `prototype/obsidian-links`, commit `d92f7ba`, under `prototypes/obsidian-links/`. Read `FINDINGS.md` and `README.md` in worktree `../os-prototypes/obsidian-links`, or run `git show d92f7ba:prototypes/obsidian-links/FINDINGS.md`. **The branch is committed locally, not pushed**; the ticket carries the context pointer. Its starting-snapshot ADR files are not the updated specification.
+
+The decisive counterexample was an unchanged ambiguous link switching from `Zeta/Tie.md` to `Beta/Tie.md` after restart. Rendered clicks distinguish real parsing/navigation from raw API behavior, notably Unicode normalization and Markdown URL decoding. Move snapshots distinguish detected external changes from actual authored-text repair. Heading normalization and first-complete-chain fixtures supplement the baseline. Observed block-reference behavior remains historical evidence only: the owner excluded that feature from Notes.
+
+All saved JSON comes from completed runs. Node, shell and Python syntax checks, JSON completeness and assertions over six managed moves, five rendered clicks and the restart result passed. Setup/probe errors and corrections are documented in the report. The accepted Notes outcomes are the fixtures in ADR-0013; they are not claims that Obsidian produced those deliberately different results. No Notes resolver was implemented or tested.
+
+[Prototype: safe Notes move and link repair](https://github.com/chenxin-yan/os/issues/34) still owns Sync-backed completeness/crash/concurrency safety. This bounded Linux observation does not certify macOS/APFS, phone rendering, all assets, rich-text fidelity, timing, migration or a production repair protocol. The temporary desktop and debug listener were stopped.
