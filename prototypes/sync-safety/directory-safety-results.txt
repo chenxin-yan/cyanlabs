@@ -1,0 +1,20 @@
+{"node":"v24.20.0","platform":"linux","kernel":"6.18.36","postgres":"PostgreSQL 18.4 (Debian 18.4-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit"}
+PASS move first: explicit folder identity combines move and descendant edit without touching duplicate-content sibling
+PASS edit first: explicit folder identity combines move and descendant edit without touching duplicate-content sibling
+PASS file move/edit also commute using independent content and placement preconditions
+PASS delete vs descendant edit: stale whole-subtree plan fails after SQL CAS retry, not partial deletion
+PASS delete vs descendant create: stale whole-subtree plan fails after SQL CAS retry, not partial deletion
+PASS delete vs descendant move-out: stale whole-subtree plan fails after SQL CAS retry, not partial deletion
+PASS delete vs descendant move-in: stale whole-subtree plan fails after SQL CAS retry, not partial deletion
+PASS delete first tombstones the whole subtree; later edit/create cannot resurrect it and candidate/history bytes remain
+PASS competing moves conflict; lost-response retry keeps one accepted move and changed-input identity reuse fails
+PASS occupied/case-colliding destinations, cycles and unsupported fixture names stop; ASCII case-only move preserves identity
+PASS reviewed source/destination ancestry changes invalidate structural operations instead of silently retargeting paths
+PASS unrelated edit causes a metadata retry, not a false subtree conflict; original reviewed preconditions stay unchanged
+PASS SQL failure rolls back the entire subtree decision, log and receipt; same request can retry
+PASS duplicate-content observation has two possible identities; explicit-ID operations do not validate watcher rename inference
+PASS quiescent same-filesystem folder rename keeps .git directories/files with documents, including a Linux case-only rename
+PASS COUNTEREXAMPLE: check-then-rename replaces a concurrently created empty destination directory; it is not no-clobber
+PASS COUNTEREXAMPLE: scan-then-recursive-delete destroys a newly created excluded .git; metadata admission cannot authorize this installer
+PASS empty-directory-only removal stops on late .git instead of erasing it; this does not solve preceding file removals or operation recovery
+PASS bounded metadata and Linux filesystem evidence only; no safe native directory installer or complete Sync protocol
