@@ -1,0 +1,664 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OS · Today and Notes prototype</title>
+<style>
+/* Disposable comparison. Controls are styled through the data attributes Bits UI 2.x renders
+   (data-checkbox-root, data-toggle-group-item, data-dialog-content, data-popover-content,
+   data-collapsible-*), so the CSS approach carries over; the markup here is plain HTML. */
+/* A follows the Catppuccin style guide (palette 1.8.0; Latte light, Mocha dark): Base panes, Mantle secondary
+   panes, Surface 0 elements, Text / Subtext copy, Blue links, Yellow warnings, Base on accent, Lavender active
+   border/selection accent. Deviations are for legibility, which the guide puts first: Latte keeps Mantle for
+   element fills and Subtext 1 for muted copy, and darkens Yellow toward Text for warning text; muted/subtle text
+   uses Subtext 1 / Overlay 2 in Mocha. Pure Latte Subtext 0, Blue and Yellow are below 4.5:1 on Base. */
+body[data-variant=A][data-mode=light] {
+ --canvas:#e6e9ef; --surface:#eff1f5; --soft:#e6e9ef; --ink:#4c4f69; --muted:#5c5f77; --faint:#6c6f85; --line:#ccd0da;
+ --accent:#7287fd; --accent-ink:#eff1f5; --accent-soft:color-mix(in srgb,#7287fd 14%,#eff1f5);
+ --link:#1e66f5; --primary:#1e66f5; --selection:color-mix(in srgb,#7c7f93 22%,transparent);
+ --warn:color-mix(in srgb,#df8e1d 40%,#4c4f69); --warn-soft:color-mix(in srgb,#df8e1d 14%,#eff1f5); --dot:#df8e1d; --red:#d20f39; --green:#40a02b;
+}
+body[data-variant=A][data-mode=dark] {
+ color-scheme:dark;
+ --canvas:#181825; --surface:#1e1e2e; --soft:#313244; --ink:#cdd6f4; --muted:#bac2de; --faint:#9399b2; --line:#313244;
+ --accent:#b4befe; --accent-ink:#1e1e2e; --accent-soft:color-mix(in srgb,#b4befe 16%,#1e1e2e);
+ --link:#89b4fa; --primary:#89b4fa; --selection:color-mix(in srgb,#9399b2 25%,transparent);
+ --warn:#f9e2af; --warn-soft:color-mix(in srgb,#f9e2af 10%,#1e1e2e); --dot:#f9e2af; --red:#f38ba8; --green:#a6e3a1;
+}
+body[data-variant=A] {
+ --font:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; --display:var(--font); --doc:var(--font);
+ --base:14px; --r-lg:12px; --r:8px; --r-sm:6px; --control:34px; --nav:34px; --check:16px; --check-r:5px; --sidebar:232px;
+}
+body[data-variant=B] {
+ --canvas:#fff; --surface:#fff; --soft:#f6f8fa; --ink:#0f172a; --muted:#64748b; --faint:#94a3b8; --line:#e2e8f0;
+ --accent:#0e7c66; --accent-ink:#fff; --accent-soft:#e7f4f0; --link:#0e7c66; --warn:#b45309; --warn-soft:#fdf5e9;
+ --font:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; --display:var(--font); --doc:var(--font);
+ --base:13px; --r-lg:8px; --r:6px; --r-sm:5px; --control:30px; --nav:30px; --check:15px; --check-r:4px; --sidebar:216px;
+}
+body[data-variant=C] {
+ --canvas:#fff; --surface:#fff; --soft:#f4f5f7; --ink:#1d2330; --muted:#6b7180; --faint:#b3b7c0; --line:#eceef2;
+ --accent:#1d2330; --accent-ink:#fff; --accent-soft:#f4f5f7; --link:#3553b8; --warn:#a4541b; --warn-soft:#fbf4ec;
+ --font:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; --display:"Iowan Old Style",Charter,"Source Serif 4","Noto Serif","Palatino Linotype",Georgia,"DejaVu Serif",serif; --doc:var(--display);
+ --base:15px; --r-lg:18px; --r:12px; --r-sm:10px; --control:38px; --nav:38px; --check:20px; --check-r:50%; --sidebar:240px;
+}
+* { box-sizing:border-box; }
+html { color-scheme:light; }
+body { margin:0; font:var(--base)/1.55 var(--font); color:var(--ink); background:var(--canvas); -webkit-font-smoothing:antialiased; }
+button,input,select,textarea { font:inherit; color:inherit; }
+button { cursor:pointer; background:none; border:0; padding:0; }
+a { color:var(--link); text-underline-offset:3px; }
+h1,h2,h3,p { margin:0; }
+[hidden] { display:none !important; }
+:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+svg { width:16px; height:16px; flex:none; fill:none; stroke:currentColor; stroke-width:1.75; stroke-linecap:round; stroke-linejoin:round; }
+.skip { position:fixed; top:-100px; left:12px; z-index:20; padding:10px 14px; background:var(--surface); border-radius:var(--r); }
+.skip:focus { top:12px; }
+
+/* Buttons and inputs */
+.btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; height:var(--control); padding:0 12px; border-radius:var(--r-sm); font-size:13px; font-weight:500; white-space:nowrap; border:1px solid transparent; transition:background-color .12s,border-color .12s; }
+.btn:hover { background:var(--soft); }
+.btn-primary { background:var(--primary,var(--accent)); color:var(--accent-ink); }
+.btn-primary:hover { background:var(--primary,var(--accent)); filter:brightness(1.08); }
+.btn-outline { background:var(--surface); border-color:var(--line); }
+.btn-icon { width:var(--control); padding:0; color:var(--muted); }
+.btn-icon:hover { color:var(--ink); }
+.btn-link { height:auto; padding:4px 0; color:var(--muted); font-weight:450; }
+.btn-link:hover { background:none; color:var(--ink); }
+.input { height:var(--control); width:100%; padding:0 11px; border:1px solid var(--line); border-radius:var(--r-sm); background:var(--surface); font-size:13px; }
+textarea.input { height:auto; padding:10px 11px; resize:vertical; line-height:1.6; }
+.input:focus { outline:none; border-color:var(--faint); box-shadow:0 0 0 3px var(--accent-soft); }
+.search { position:relative; display:block; }
+.search svg { position:absolute; left:10px; top:50%; translate:0 -50%; width:14px; height:14px; color:var(--faint); }
+.search .input { padding-left:32px; background:var(--soft); border-color:transparent; }
+.search .input:focus { background:var(--surface); border-color:var(--line); }
+
+/* Bits UI-shaped primitives */
+[data-checkbox-root] { width:var(--check); height:var(--check); border:1.5px solid var(--faint); border-radius:var(--check-r); display:grid; place-items:center; flex:none; color:var(--accent-ink); transition:background-color .12s,border-color .12s; }
+[data-checkbox-root]:hover { border-color:var(--muted); }
+[data-checkbox-root] svg { width:calc(var(--check) - 5px); height:calc(var(--check) - 5px); stroke-width:3; opacity:0; }
+[data-checkbox-root][data-state=checked] { background:var(--accent); border-color:var(--accent); }
+[data-checkbox-root][data-state=checked] svg { opacity:1; }
+[data-toggle-group-root] { display:inline-flex; gap:2px; padding:3px; background:var(--soft); border-radius:var(--r); }
+[data-toggle-group-item] { height:calc(var(--control) - 8px); padding:0 10px; border-radius:calc(var(--r) - 3px); font-size:12px; font-weight:500; color:var(--muted); display:inline-flex; align-items:center; gap:6px; }
+[data-toggle-group-item]:hover { color:var(--ink); }
+[data-toggle-group-item][data-state=on] { background:var(--surface); color:var(--ink); box-shadow:0 1px 2px rgb(15 23 42 / .08),0 0 0 1px rgb(15 23 42 / .04); }
+[data-dialog-content] { border:1px solid var(--line); border-radius:var(--r-lg); padding:22px; width:min(460px,calc(100% - 28px)); max-height:85dvh; color:var(--ink); background:var(--surface); box-shadow:0 24px 64px -12px rgb(15 23 42 / .25); }
+[data-dialog-content][open] { animation:enter .16s ease-out; }
+[data-dialog-content]::backdrop { background:rgb(15 23 42 / .32); }
+body[data-variant=C] [data-dialog-content]::backdrop { background:rgb(29 35 48 / .2); backdrop-filter:blur(3px); }
+@keyframes enter { from { opacity:0; transform:translateY(4px) scale(.985); } }
+[data-dialog-content] header { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:-4px -6px 16px 0; }
+[data-dialog-title] { font:600 16px/1.3 var(--display); letter-spacing:-.01em; }
+body[data-variant=C] [data-dialog-title] { font-weight:500; font-size:20px; }
+[data-dialog-content] p { margin:10px 0; color:var(--muted); font-size:13px; }
+.field { display:block; margin:14px 0; font-size:12px; font-weight:500; color:var(--muted); }
+.field > .input,.field > .search { margin-top:6px; }
+.dialog-foot { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:18px; }
+.dialog-foot small { color:var(--muted); font-size:11px; }
+#feedback { min-height:0; margin:10px 0 0; color:var(--accent); font-size:12px; }
+body[data-variant=C] #feedback { color:var(--ink); }
+dialog.drawer { margin:0; height:100dvh; max-height:100dvh; width:min(300px,86vw); border-radius:0 var(--r-lg) var(--r-lg) 0; border-width:0 1px 0 0; padding:18px 14px; flex-direction:column; }
+dialog.drawer[open] { display:flex; }
+dialog.drawer[open] { animation:slide .18s ease-out; }
+@keyframes slide { from { transform:translateX(-16px); opacity:0; } }
+[data-popover-content] { position:fixed; inset:auto; margin:0; width:300px; max-width:calc(100vw - 16px); padding:14px; border:1px solid var(--line); border-radius:var(--r); background:var(--surface); color:var(--ink); box-shadow:0 12px 32px -8px rgb(15 23 42 / .2); font-size:12px; line-height:1.55; }
+[data-popover-content] strong { display:block; font-size:13px; margin-bottom:4px; }
+[data-popover-content] p { margin:6px 0 0; color:var(--muted); }
+@media (prefers-reduced-motion:reduce) { *,::backdrop { animation:none !important; transition:none !important; } }
+
+/* Shell: accepted sidebar with OS as home */
+.shell { display:grid; grid-template-columns:var(--sidebar) minmax(0,1fr); min-height:100dvh; }
+.sidebar { position:sticky; top:0; height:100dvh; display:flex; flex-direction:column; gap:4px; padding:16px 12px 100px; }
+.brand { display:inline-flex; align-items:center; gap:9px; height:36px; padding:0 8px; font:650 15px/1 var(--font); letter-spacing:-.01em; color:var(--ink); text-decoration:none; border-radius:var(--r-sm); }
+.brand-mark { width:22px; height:22px; border-radius:6px; background:var(--accent); display:grid; grid-template-columns:repeat(2,4px); gap:3px; place-content:center; }
+.brand-mark i { width:4px; height:4px; border-radius:1px; background:var(--accent-ink); }
+.sidebar > .brand { margin-bottom:14px; }
+.nav { display:flex; flex-direction:column; gap:2px; }
+.nav button { display:flex; align-items:center; gap:10px; height:var(--nav); padding:0 10px; border-radius:var(--r-sm); color:var(--muted); font-size:13px; font-weight:500; text-align:left; }
+.nav button:hover { color:var(--ink); background:color-mix(in srgb,var(--ink) 6%,transparent); }
+.nav button[aria-current=page] { color:var(--ink); }
+.nav button[aria-current=page] svg { color:var(--accent); }
+.count { margin-left:auto; min-width:18px; height:18px; padding:0 5px; display:grid; place-items:center; border-radius:5px; font-size:11px; font-weight:600; color:var(--warn); background:var(--warn-soft); }
+.sidebar-foot { margin-top:auto; display:flex; flex-direction:column; gap:8px; }
+.sidebar-capture { width:100%; justify-content:flex-start; }
+.sync-status { display:flex; align-items:center; gap:9px; width:100%; height:var(--nav); padding:0 10px; border-radius:var(--r-sm); color:var(--muted); font-size:12px; text-align:left; }
+.sync-status:hover { background:color-mix(in srgb,var(--ink) 6%,transparent); color:var(--ink); }
+.dot { width:7px; height:7px; border-radius:50%; background:var(--dot,#d9891f); box-shadow:0 0 0 3px var(--warn-soft); flex:none; }
+.workspace { min-width:0; display:flex; flex-direction:column; }
+.top { display:flex; align-items:center; gap:10px; height:52px; padding:0 20px 0 24px; border-bottom:1px solid var(--line); flex:none; }
+.top .brand,.menu { display:none; }
+.crumb { flex:1; min-width:0; display:flex; align-items:center; gap:8px; font-size:13px; color:var(--muted); }
+.crumb strong { color:var(--ink); font-weight:500; }
+.crumb svg { width:14px; height:14px; color:var(--faint); }
+.proto { font-size:11px; color:var(--faint); }
+.top-capture { display:none; }
+main { flex:1; min-width:0; padding-bottom:110px; outline:none; }
+
+/* Today */
+.page { max-width:1080px; margin:0 auto; padding:36px 40px 0; }
+.page-head { display:flex; align-items:flex-end; justify-content:space-between; gap:16px; margin-bottom:32px; }
+.page-head h1 { font:600 26px/1.2 var(--display); letter-spacing:-.025em; }
+.sub { margin-top:6px; color:var(--muted); font-size:13px; }
+.group + .group { margin-top:28px; }
+.group-head { display:flex; align-items:center; gap:8px; margin-bottom:6px; }
+.group-head h2 { font-size:13px; font-weight:600; }
+.group-head .n { font-size:12px; color:var(--faint); font-variant-numeric:tabular-nums; }
+.overdue .group-head h2 { color:var(--warn); }
+.task { display:flex; align-items:flex-start; gap:12px; padding:12px 0; }
+.task + .task { border-top:1px solid var(--line); }
+.task [data-checkbox-root] { margin-top:2px; }
+.task-main { flex:1; min-width:0; }
+.task-title { font-size:14px; }
+.task[data-done] .task-title { color:var(--faint); text-decoration:line-through; }
+.task-meta { display:flex; flex-wrap:wrap; gap:4px 12px; margin-top:3px; font-size:12px; color:var(--muted); }
+.date { display:inline-flex; align-items:center; gap:5px; }
+.date svg { width:12px; height:12px; }
+.date.deadline { color:var(--warn); }
+.task-home { font-size:12px; color:var(--faint); white-space:nowrap; padding-top:2px; }
+.today-links { display:flex; gap:20px; margin-top:28px; }
+.today-links svg { width:14px; height:14px; }
+.section-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
+.section-head h2 { font-size:13px; font-weight:600; }
+.agenda { position:relative; }
+.hours { display:none; }
+.agenda-item { display:grid; grid-template-columns:44px minmax(0,1fr); gap:12px; padding:9px 0; }
+.agenda-item time { font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; padding-top:1px; }
+.event { padding:8px 11px; border-radius:var(--r-sm); background:var(--soft); border-left:3px solid var(--faint); min-width:0; }
+.event p { font-size:13px; font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.event small { display:block; font-size:11px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.agenda-item.block .event { background:var(--accent-soft); border-left-color:var(--accent); }
+.now { display:flex; align-items:center; gap:8px; margin:2px 0; font-size:11px; font-weight:600; color:var(--red,#e5484d); font-variant-numeric:tabular-nums; }
+.now::after { content:''; flex:1; height:1.5px; background:var(--red,#e5484d); border-radius:1px; }
+.calendar-warning { display:flex; gap:9px; align-items:flex-start; margin-top:12px; padding:10px 12px; border-radius:var(--r-sm); background:var(--warn-soft); color:var(--warn); font-size:12px; }
+.calendar-warning svg { margin-top:1px; width:14px; height:14px; }
+.calendar-warning .btn-link { display:block; color:var(--warn); text-decoration:underline; font-size:11px; padding:2px 0 0; }
+[data-collapsible-trigger] { display:none; }
+
+/* Notes */
+.notes-bar { display:flex; align-items:center; gap:10px; height:52px; padding:0 20px; border-bottom:1px solid var(--line); }
+.path { flex:1; min-width:0; font-size:12px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.path strong { color:var(--ink); font-weight:500; }
+.notes-bar .search { width:240px; }
+.notes-grid { display:grid; grid-template-columns:272px minmax(0,1fr); min-height:calc(100dvh - 104px); }
+.tree { display:none; padding:16px 10px; border-right:1px solid var(--line); }
+.tree-head,.list-head { display:flex; align-items:center; justify-content:space-between; height:32px; padding:0 8px; margin-bottom:4px; font-size:12px; font-weight:600; color:var(--muted); }
+.folder-choices { display:flex; flex-direction:column; gap:1px; }
+.folder-choices button { display:flex; align-items:center; gap:8px; height:30px; padding:0 8px; border-radius:var(--r-sm); font-size:13px; color:var(--muted); text-align:left; }
+.folder-choices button:hover { background:var(--soft); color:var(--ink); }
+.folder-choices button svg { width:14px; height:14px; }
+.folder-choices .nested { margin-left:18px; }
+.folder-choices .active { background:var(--accent-soft); color:var(--ink); }
+.folder-choices .active svg { color:var(--accent); }
+.note-list { padding:12px 10px; border-right:1px solid var(--line); min-width:0; }
+.list-head h2 { font-size:12px; font-weight:600; }
+.file { display:flex; align-items:flex-start; gap:10px; width:100%; padding:10px; border-radius:var(--r-sm); text-align:left; }
+.file:hover { background:var(--soft); }
+.file[aria-current=true] { background:var(--soft); }
+.file svg { margin-top:2px; width:15px; height:15px; color:var(--faint); }
+.file-copy { min-width:0; }
+.file strong { display:block; font-size:13px; font-weight:500; }
+.file small { display:block; margin-top:1px; font-size:12px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.list-foot { display:flex; align-items:center; gap:4px; margin:12px 10px 0; font-size:11px; color:var(--faint); }
+.list-foot .btn-icon { width:24px; height:24px; }
+.list-foot .btn-icon svg { width:13px; height:13px; }
+.empty-note { padding:12px 10px; font-size:13px; color:var(--muted); }
+.editor { min-width:0; padding:16px 28px 40px; display:flex; flex-direction:column; }
+.editor-tools { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:var(--control); width:100%; max-width:680px; margin:0 auto; }
+main:has(.notes-grid) { padding-bottom:0; }
+.note-list,.editor { padding-bottom:110px !important; }
+.editor-back { display:none; }
+.doc { width:100%; max-width:680px; margin:28px auto 0; }
+.doc h1 { font:650 30px/1.25 var(--display); letter-spacing:-.025em; margin-bottom:22px; }
+.preview { font:16px/1.75 var(--doc); }
+.preview p { margin-bottom:18px; }
+.preview h3 { font:600 19px/1.4 var(--display); letter-spacing:-.01em; margin:28px 0 10px; }
+.preview ul { margin:0 0 18px; padding-left:22px; }
+.preview li { margin:6px 0; padding-left:2px; }
+.preview blockquote { margin:24px 0; padding:2px 0 2px 16px; border-left:2px solid var(--line); color:var(--muted); }
+.preview .internal-link { color:var(--link); text-decoration:underline; text-decoration-color:color-mix(in srgb,var(--link) 35%,transparent); text-underline-offset:3px; font:inherit; }
+.source-label { display:block; margin-bottom:8px; font-size:11px; color:var(--faint); }
+#draft { width:100%; min-height:360px; padding:14px 16px; border:1px solid var(--line); border-radius:var(--r); background:var(--soft); font:13px/1.8 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; resize:vertical; }
+#draft:focus { outline:none; background:var(--surface); box-shadow:0 0 0 3px var(--accent-soft); }
+.doc-foot { display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; max-width:680px; margin:32px auto 0; padding-top:14px; border-top:1px solid var(--line); }
+.save-label { display:inline-flex; align-items:center; gap:7px; height:28px; padding:0 8px; margin-left:-8px; border-radius:var(--r-sm); font-size:12px; color:var(--muted); }
+.save-label:hover { background:var(--soft); color:var(--ink); }
+.save-label svg { width:13px; height:13px; }
+.save-label[data-tone=ok] svg { color:var(--green,#2f9e6b); }
+.save-label[data-tone=warn] { color:var(--warn); }
+.export { font-size:12px; }
+.recovery { display:flex; gap:10px; align-items:flex-start; width:100%; max-width:680px; margin:20px auto 0; padding:12px 14px; border-radius:var(--r); background:var(--warn-soft); color:var(--warn); font-size:12px; }
+.recovery svg { margin-top:2px; width:15px; height:15px; }
+.recovery strong { display:block; font-size:13px; }
+.recovery p { margin-top:2px; color:color-mix(in srgb,var(--warn) 80%,var(--ink)); }
+.recovery .actions { display:flex; gap:14px; margin-top:6px; }
+.recovery .btn-link { color:var(--warn); text-decoration:underline; font-size:12px; }
+.empty-editor { flex:1; display:grid; place-content:center; justify-items:center; gap:8px; text-align:center; color:var(--muted); font-size:13px; }
+.empty-editor svg { width:22px; height:22px; color:var(--faint); }
+.empty-editor h2 { font-size:14px; font-weight:600; color:var(--ink); }
+
+/* Sync / stubs */
+.sync-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+.panel { padding:20px; border:1px solid var(--line); border-radius:var(--r-lg); }
+.panel h2 { font-size:14px; font-weight:600; margin-bottom:8px; }
+.panel p { margin:6px 0; color:var(--muted); font-size:13px; }
+.panel small { display:block; margin-top:12px; color:var(--faint); font-size:12px; }
+.panel.attention h2 { display:flex; align-items:center; gap:9px; }
+.stub p { margin:14px 0 20px; color:var(--muted); max-width:56ch; }
+
+/* ——— A / Focus: inset panel on a quiet canvas ——— */
+.A .sidebar { padding-right:4px; }
+.A .nav button[aria-current=page] { background:var(--surface); box-shadow:0 1px 2px rgb(17 17 27 / .08),0 0 0 1px color-mix(in srgb,var(--line) 70%,transparent); }
+.A .workspace { margin:8px 8px 8px 0; background:var(--surface); border:1px solid var(--line); border-radius:var(--r-lg); min-height:calc(100dvh - 16px); box-shadow:0 1px 2px rgb(17 17 27 / .06); }
+.A .btn-outline { background:var(--surface); }
+.A .file[aria-current=true] { background:var(--selection); }
+.A [data-toggle-group-item][data-state=on] { background:var(--surface); box-shadow:0 1px 2px rgb(17 17 27 / .12); }
+.A .today-grid { display:grid; grid-template-columns:minmax(0,1fr) 288px; gap:56px; }
+.A .calendar { padding-left:28px; border-left:1px solid var(--line); }
+
+/* ——— B / Workspace: full-bleed bordered panes, compact density ——— */
+.B .sidebar { background:var(--soft); border-right:1px solid var(--line); padding-top:12px; }
+.B .sidebar > .brand { margin-bottom:10px; }
+.B .brand-mark { background:var(--ink); border-radius:5px; }
+.B .nav button[aria-current=page] { background:var(--accent-soft); color:var(--accent); }
+.B .sidebar-capture { display:none; }
+.B .top { height:48px; padding:0 16px 0 20px; }
+.B .top-capture { display:inline-flex; }
+.B .notes-bar { height:44px; padding:0 16px; }
+.B .page { max-width:none; padding:22px 24px 0; }
+.B .page-head { margin-bottom:20px; }
+.B .page-head h1 { font-size:20px; letter-spacing:-.02em; }
+.B .sub { margin-top:2px; font-size:12px; }
+.B .calendar { border:1px solid var(--line); border-radius:var(--r-lg); padding:14px 16px 16px; margin-bottom:20px; }
+.B .section-head { margin-bottom:8px; }
+.B .hours { display:grid; grid-template-columns:repeat(5,1fr); font-size:10px; color:var(--faint); font-variant-numeric:tabular-nums; }
+.B .agenda { height:88px; margin-top:6px; border-radius:var(--r-sm); background:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px 10%) ,var(--soft); }
+.B .agenda-item { position:absolute; top:12px; bottom:12px; left:calc((var(--s) - 8) * 10%); width:calc((var(--e) - var(--s)) * 10%); display:block; padding:0 2px; }
+.B .event { min-width:150px; }
+.B .agenda-item time { display:none; }
+.B .event { height:100%; background:var(--surface); box-shadow:0 0 0 1px var(--line); border-left-width:3px; padding:8px 10px; }
+.B .agenda-item.block .event { background:var(--accent-soft); box-shadow:none; }
+.B .now { position:absolute; top:0; bottom:0; left:calc((var(--s) - 8) * 10%); width:0; margin:0; }
+.B .now span { position:absolute; top:-2px; left:4px; }
+.B .now::after { position:absolute; top:0; bottom:0; width:1.5px; height:auto; }
+.B .now span { top:auto; bottom:4px; left:4px; }
+.B .calendar-warning { margin-top:10px; padding:8px 10px; }
+.B .today-grid,.C .today-grid { display:flex; flex-direction:column; }
+.B .calendar,.C .calendar { order:-1; }
+.B .task-groups { display:grid; grid-template-columns:1fr 1fr; gap:16px; align-items:start; }
+.B .group { border:1px solid var(--line); border-radius:var(--r-lg); overflow:hidden; }
+.B .group + .group { margin-top:0; }
+.B .group-head { height:38px; margin:0; padding:0 14px; background:var(--soft); border-bottom:1px solid var(--line); }
+.B .overdue .group-head h2 { color:var(--ink); }
+.B .overdue .group-head::before { content:''; width:6px; height:6px; border-radius:50%; background:#d9891f; }
+.B .task { align-items:center; gap:10px; padding:9px 14px; }
+.B .task [data-checkbox-root] { margin-top:0; }
+.B .task-main { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.B .task-title { font-size:13px; }
+.B .task-meta { margin:0; gap:6px; }
+.B .date { height:20px; padding:0 6px; border-radius:4px; background:var(--soft); font-size:11px; }
+.B .date.deadline { background:var(--warn-soft); }
+.B .task-home { font-size:11px; padding:0; }
+.B .today-links { margin-top:16px; }
+.B .notes-grid { grid-template-columns:210px 272px minmax(0,1fr); min-height:calc(100dvh - 92px); }
+.B .tree { display:block; background:var(--surface); }
+.B .folder-button { display:none; }
+.B .note-list { background:var(--surface); }
+.B .file { padding:8px 10px; }
+.B .file[aria-current=true] { background:var(--accent-soft); }
+.B .file[aria-current=true] svg { color:var(--accent); }
+.B .editor { padding:0 0 40px; }
+.B .editor-tools { height:44px; max-width:none; padding:0 16px; border-bottom:1px solid var(--line); }
+.B .editor-tools .save-label { margin-left:0; }
+.B .doc { margin-top:32px; padding:0 28px; }
+.B .doc h1 { font-size:26px; }
+.B .preview { font-size:15px; }
+.B .recovery { width:auto; margin:16px 28px 0; max-width:none; }
+.B .panel { border-radius:var(--r-lg); }
+
+/* ——— C / Flow: one centred column, monochrome, serif display ——— */
+.C .sidebar { padding:24px 14px 100px; }
+.C .sidebar > .brand { order:-2; font:500 22px/1 var(--display); letter-spacing:-.02em; margin-bottom:22px; }
+.C .brand-mark { display:none; }
+.C .nav button { font-size:14px; font-weight:450; padding:0 12px; }
+.C .nav button[aria-current=page] { background:var(--soft); font-weight:550; }
+.C .nav button[aria-current=page] svg { color:var(--ink); }
+.C .sidebar-capture { order:-1; margin-bottom:10px; justify-content:flex-start; height:var(--nav); padding:0 12px; border-radius:var(--r-sm); color:var(--ink); font-size:14px; font-weight:450; }
+.C .sidebar-capture svg { width:17px; height:17px; }
+.C .sidebar-foot { display:contents; }
+.C .sync-status { margin-top:auto; }
+.C .top { display:none; }
+.C .page { max-width:720px; padding:72px 40px 0; }
+.C .page-head { margin-bottom:36px; }
+.C .page-head h1 { font:400 44px/1.1 var(--display); letter-spacing:-.02em; }
+.C .sub { margin-top:10px; font-size:14px; }
+.C [data-collapsible-trigger] { display:flex; align-items:center; gap:12px; width:100%; padding:14px 18px; border-radius:var(--r); background:var(--soft); text-align:left; font-size:14px; }
+.C [data-collapsible-trigger]:hover { background:#eef0f3; }
+.C [data-collapsible-trigger] .next { flex:1; min-width:0; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.C [data-collapsible-trigger] .next strong { color:var(--ink); font-weight:550; }
+.C [data-collapsible-trigger] .chev { transition:rotate .15s; color:var(--muted); }
+.C [data-collapsible-trigger][data-state=open] .chev { rotate:180deg; }
+.C [data-collapsible-trigger] .dot { box-shadow:none; }
+.C .calendar[data-state=closed] { display:none; }
+.C .calendar { padding:6px 18px 10px; margin-top:4px; }
+.C .calendar .section-head { display:none; }
+.C .event { background:none; border-left-width:2px; border-radius:0; padding:2px 0 2px 14px; }
+.C .agenda-item.block .event { background:none; }
+.C .agenda-item.block .event p::after { content:' · Block'; font-weight:400; color:var(--muted); }
+.C .calendar-warning { background:none; padding:6px 0 0; }
+.C .task-groups { margin-top:40px; }
+.C .group + .group { margin-top:36px; }
+.C .group-head { margin-bottom:4px; }
+.C .group-head h2 { font:500 13px/1 var(--font); color:var(--muted); }
+.C .overdue .group-head h2 { color:var(--warn); }
+.C .task { gap:14px; padding:13px 0; }
+.C .task + .task { border-top:0; }
+.C .task-title { font-size:15px; }
+.C .task-meta { font-size:12.5px; }
+.C .today-links { margin-top:40px; }
+.C .notes-bar { max-width:760px; margin:0 auto; padding:40px 40px 0; height:auto; border:0; }
+.C .notes-bar .search .input { border-radius:999px; }
+.C .notes-grid { display:block; max-width:760px; margin:0 auto; min-height:0; }
+.C .tree { display:none; }
+.C .note-list { border:0; padding:28px 40px; }
+.C .list-head { height:auto; padding:0; margin-bottom:18px; }
+.C .list-head h2 { font:400 36px/1.15 var(--display); letter-spacing:-.02em; color:var(--ink); }
+.C .file { padding:16px 0; border-radius:0; border-bottom:1px solid var(--line); gap:14px; }
+.C .file:hover { background:none; }
+.C .file:hover strong { text-decoration:underline; text-underline-offset:4px; text-decoration-color:var(--faint); }
+.C .file strong { font:500 17px/1.35 var(--display); }
+.C .file small { font-size:13px; margin-top:3px; }
+.C .list-foot { margin-left:0; }
+.C .notes-grid.has-note .note-list,.C .notes-grid:not(.has-note) .editor { display:none; }
+.C .editor { padding:20px 40px 40px; }
+.C .editor-back { display:inline-flex; }
+.C .doc h1 { font:400 42px/1.15 var(--display); letter-spacing:-.02em; margin-bottom:26px; }
+.C .preview { font-size:18px; line-height:1.8; }
+.C .preview h3 { font-weight:500; font-size:22px; }
+.C .panel { border:0; background:var(--soft); }
+.C .stub h1,.C .sync h1 { font-weight:400; }
+
+@media (max-width:1180px) and (min-width:761px) {
+ .B .notes-grid { grid-template-columns:250px minmax(0,1fr); }
+ .B .tree { display:none; }
+ .B .folder-button { display:inline-flex; }
+}
+@media (max-width:1100px) and (min-width:761px) {
+ body[data-variant] { --sidebar:200px; }
+ .page { padding-left:28px; padding-right:28px; }
+ .A .today-grid { grid-template-columns:minmax(0,1fr) 240px; gap:28px; }
+ .A .calendar { padding-left:20px; }
+ .A .task-home,.B .task-home { display:none; }
+ .notes-bar .search { width:190px; }
+ .notes-grid,.B .notes-grid { grid-template-columns:minmax(0,1fr); }
+ .notes-grid.has-note .note-list { display:none; }
+ .notes-grid:not(.has-note) .editor { display:none; }
+ .note-list { border-right:0; }
+ .editor-back { display:inline-flex; }
+}
+/* B's hour ruler needs width; narrower screens use the same entries as a list. */
+@media (max-width:1100px) {
+ .B .hours { display:none; }
+ .B .agenda { height:auto; background:none; margin:0; }
+ .B .agenda-item { position:static; width:auto; display:grid; padding:6px 0; }
+ .B .agenda-item time { display:block; }
+ .B .event { box-shadow:none; background:var(--soft); }
+ .B .event { min-width:0; }
+ .B .now { position:static; width:auto; margin:2px 0; }
+ .B .now span { position:static; }
+ .B .now::after { position:static; width:auto; height:1.5px; }
+}
+@media (max-width:900px) and (min-width:761px) {
+ .A .today-grid { grid-template-columns:1fr; }
+ .A .calendar { padding:24px 0 0; border-left:0; border-top:1px solid var(--line); }
+ .B .task-groups { grid-template-columns:1fr; }
+}
+@media (max-width:760px) {
+ body[data-variant] { --control:38px; --nav:40px; }
+ .btn-icon { width:40px; height:40px; }
+ .shell { display:block; }
+ .sidebar { display:none; }
+ .A .workspace { margin:0; border:0; border-radius:0; min-height:100dvh; box-shadow:none; }
+ .top,.B .top,.C .top { display:flex; height:56px; padding:0 10px 0 6px; gap:4px; position:sticky; top:0; z-index:2; background:color-mix(in srgb,var(--surface) 92%,transparent); backdrop-filter:blur(8px); }
+ .C .top { border-bottom-color:transparent; }
+ .menu { display:inline-flex; }
+ .top .brand { display:inline-flex; margin-right:auto; padding-left:2px; }
+ .C .top .brand { font:500 20px/1 var(--display); }
+ .crumb,.proto { display:none; }
+ .top-capture,.B .top-capture { display:inline-flex; }
+ .page,.B .page,.C .page { padding:26px 20px 0; }
+ .page-head,.B .page-head,.C .page-head { margin-bottom:24px; }
+ .C .page-head h1 { font-size:36px; }
+ .A .today-grid { display:flex; flex-direction:column; gap:32px; }
+ .A .calendar { padding:0; border:0; }
+ .task-home { display:none; }
+ .B .calendar { padding:12px 14px; }
+ .B .task-groups { display:flex; flex-direction:column; }
+ .B .task-main { display:block; }
+ .B .task-meta { margin-top:4px; }
+ .notes-bar,.B .notes-bar,.C .notes-bar { height:auto; flex-wrap:wrap; padding:10px 16px 12px; gap:6px; border-bottom:1px solid var(--line); }
+ .C .notes-bar { padding-top:16px; border:0; }
+ .notes-bar .search { width:100%; order:3; }
+ .folder-button,.B .folder-button { display:inline-flex; margin-left:-8px; }
+ .notes-grid,.B .notes-grid,.C .notes-grid { display:block; min-height:0; }
+ .tree,.B .tree { display:none; }
+ .note-list,.C .note-list { padding:10px 8px; border:0; }
+ .C .note-list { padding:12px 20px; }
+ .C .list-head h2 { font-size:30px; }
+ .notes-grid.has-note .note-list,.notes-grid:not(.has-note) .editor { display:none; }
+ .editor,.B .editor,.C .editor { padding:8px 20px 32px; }
+ .B .editor-tools { padding:0 0 8px; height:auto; flex-wrap:wrap; row-gap:4px; }
+ .B .editor-tools .save-label { order:3; flex-basis:100%; }
+ .B .doc,.B .recovery { padding:0; margin-left:0; margin-right:0; }
+ .B .recovery { padding:12px 14px; }
+ .editor-back { display:inline-flex; margin-left:-8px; }
+ .doc { margin-top:20px; }
+ .doc h1 { font-size:27px; }
+ .C .doc h1 { font-size:34px; }
+ .preview,.B .preview { font-size:16px; }
+ .C .preview { font-size:17px; }
+ .sync-grid { grid-template-columns:1fr; gap:12px; }
+ [data-dialog-content] { padding:18px; }
+}
+
+/* Prototype controls — deliberately not part of the evaluated design */
+.switcher { position:fixed; left:50%; bottom:16px; translate:-50% 0; z-index:5; display:flex; align-items:center; gap:2px; width:min(380px,calc(100% - 24px)); padding:4px; border-radius:12px; background:#111318; color:#fff; border:1px solid #3a3f4b; box-shadow:0 8px 28px rgb(0 0 0 / .22); font-family:ui-sans-serif,system-ui,sans-serif; }
+.switcher button { height:36px; min-width:36px; display:grid; place-items:center; border-radius:8px; color:#fff; font-size:12px; }
+.switcher button:hover { background:#262a33; }
+.switcher .label { flex:1; text-align:center; line-height:1.25; }
+.switcher .label strong { font-size:12px; font-weight:600; }
+.switcher .label small { display:block; font-size:10px; color:#a0a5b1; }
+.switcher .states { padding:0 12px; border-left:1px solid #2b2f38; border-radius:0 8px 8px 0; }
+</style>
+</head>
+<body data-variant="A" data-mode="light">
+<!-- Disposable comparison: three Today/Notes designs inside the accepted sidebar; ?variant=A|B|C. No production build. -->
+<a class="skip" href="#main">Skip to content</a>
+<div id="root"></div>
+<dialog id="dialog" data-dialog-content aria-labelledby="dialog-title"></dialog>
+<div id="popover" popover data-popover-content></div>
+<script>
+const variants = { A:'Focus', B:'Workspace', C:'Flow' };
+const modules = ['Tasks','Calendar','Mail','Notes','Sync'];
+const folders = ['+ inbox','Projects','Projects / Field study','Areas','Resources','Archive','Zettel'];
+const files = [
+ { name:'Field notes', folder:'Projects / Field study', detail:'Observations from the first visit', edited:'2h ago' },
+ { name:'Interview guide', folder:'Projects / Field study', detail:'Questions worth asking twice', edited:'Yesterday' },
+ { name:'Observation log', folder:'Projects / Field study', detail:'Wednesday, September 23', edited:'Sep 23' },
+ { name:'Reading list', folder:'Resources', detail:'References for the next study', edited:'Sep 18' },
+ { name:'A question for later', folder:'+ inbox', detail:'Unfiled thought', edited:'Sep 21' }
+];
+const tasks = {
+ overdue:[['invoice','Send the equipment invoice',{deadline:'Sep 23'},'Admin'],['library','Return library books',{planned:'Sep 22'},'Personal']],
+ today:[['outline','Finish the field study outline',{planned:'today',deadline:'Sep 25'},'Work'],['walk','Take a walk',{planned:'today',routine:true},'Personal'],['registration','Confirm workshop registration',{deadline:'today'},'Personal']]
+};
+const events = [
+ { time:'08:30', end:'09:00', title:'Studio check-in', cal:'Personal', s:8.5, e:9 },
+ { time:'11:00', end:'12:30', title:'Field study writing', cal:'Block', s:11, e:12.5, block:true },
+ { time:'16:00', end:'17:00', title:'Workshop', cal:'Personal', s:16, e:17 }
+];
+const paths = {
+ Tasks:'M3 17l2 2 4-4M3 7l2 2 4-4M13 6h8M13 12h8M13 18h8',
+ Calendar:'M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z',
+ Mail:'M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM22 7l-10 6L2 7',
+ Notes:'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M16 13H8M16 17H8M10 9H8',
+ Sync:'M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5',
+ plus:'M12 5v14M5 12h14', search:'M21 21l-4.3-4.3M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16',
+ folder:'M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.7-.9l-.8-1.2A2 2 0 0 0 7.9 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z',
+ file:'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6',
+ menu:'M4 6h16M4 12h16M4 18h16', left:'M15 18l-6-6 6-6', right:'M9 18l6-6-6-6', down:'M6 9l6 6 6-6', slash:'M9 18l6-12',
+ close:'M18 6L6 18M6 6l12 12', check:'M20 6L9 17l-5-5', info:'M12 16v-4M12 8h.01M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0',
+ alert:'M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z',
+ flag:'M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22v-7',
+ repeat:'M17 2l4 4-4 4M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v1a4 4 0 0 1-4 4H3',
+ cloud:'M17.5 19H9a7 7 0 1 1 6.7-9h1.8a4.5 4.5 0 1 1 0 9z', download:'M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3',
+ type:'M4 7V4h16v3M9 20h6M12 4v16'
+};
+const icon = name => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[name]}"/></svg>`;
+const esc = value => String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const btn = (text,action,attrs='') => `<button type="button" data-action="${action}" ${attrs}>${text}</button>`;
+const params = new URLSearchParams(location.search);
+const state = {
+ variant:Object.hasOwn(variants,params.get('variant'))?params.get('variant'):'A',
+ page:['Today',...modules].includes(params.get('page'))?params.get('page'):'Today',
+ note:files.some(f=>f.name===params.get('note'))?params.get('note'):null,
+ folder:'Projects / Field study', search:'', mode:'preview', scenario:'accepted', partial:false, schedule:false,
+ completed:new Set(), capture:'', captureType:'Task', drafts:new Map(), dirty:new Set(),
+ theme:['light','dark'].includes(params.get('theme'))?params.get('theme'):'system'
+};
+const systemDark = matchMedia('(prefers-color-scheme: dark)');
+const applyMode = () => { document.body.dataset.mode = state.theme==='system' ? (systemDark.matches?'dark':'light') : state.theme; };
+systemDark.addEventListener('change', applyMode);
+const fieldSource = '# Field notes\n\nThe useful question is not how much we collected, but what changed our understanding.\n\n## Next visit\n\n- Observe the morning handover\n- Ask which records people actually return to\n- Separate evidence from interpretation\n\n> Start with what people do, not what the process says they do.\n\nRelated: [[Interview guide]]\n';
+const draft = () => state.drafts.get(state.note) ?? (state.note==='Field notes'?fieldSource:`# ${state.note}\n\nA synthetic note for comparing the space around your writing.\n`);
+
+function home() { return `<a class="brand" href="?variant=${state.variant}&amp;page=Today" data-action="page" data-page="Today" aria-label="OS home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>OS</a>`; }
+function nav() { return `<nav class="nav" aria-label="Modules">${modules.map(name=>btn(`${icon(name)}${name}${name==='Sync'?'<span class="count" aria-label="1 conflict">1</span>':''}`,'page',`data-page="${name}" ${state.page===name?'aria-current="page"':''}`)).join('')}</nav>`; }
+const syncStatus = () => btn('<span class="dot" aria-hidden="true"></span>1 conflict needs review','page','data-page="Sync" class="sync-status"');
+const captureButton = cls => btn(icon('plus')+'Capture','capture',`class="btn ${cls}"`);
+
+function task([id,title,dates,homeName]) {
+ const done=state.completed.has(id);
+ const meta=[dates.planned&&`<span class="date">${icon('Calendar')}Planned ${dates.planned}</span>`, dates.deadline&&`<span class="date deadline">${icon('flag')}Deadline ${dates.deadline}</span>`, dates.routine&&`<span class="date">${icon('repeat')}Routine</span>`].filter(Boolean).join('');
+ return `<div class="task" ${done?'data-done':''}><button type="button" id="${id}" role="checkbox" aria-checked="${done}" aria-labelledby="${id}-title" data-checkbox-root data-state="${done?'checked':'unchecked'}" data-task="${id}">${icon('check')}</button><div class="task-main"><div class="task-title" id="${id}-title">${title}</div><div class="task-meta">${meta}</div></div><span class="task-home">${homeName}</span></div>`;
+}
+const group = (cls,title,list) => `<section class="group ${cls}"><div class="group-head"><h2>${title}</h2><span class="n">${list.length}</span></div>${list.map(task).join('')}</section>`;
+function calendar() {
+ const items=events.map(e=>`<div class="agenda-item ${e.block?'block':''}" style="--s:${e.s};--e:${e.e}"><time>${e.time}</time><div class="event"><p>${e.title}</p><small>${e.time}–${e.end} · ${e.cal}</small></div></div>`);
+ items.splice(1,0,'<div class="now" style="--s:10.2"><span>10:12</span></div>');
+ return `<section class="calendar" id="schedule" data-collapsible-content data-state="${state.schedule?'open':'closed'}" aria-label="Today's schedule"><div class="section-head"><h2>Schedule</h2>${btn(icon('right'),'page','data-page="Calendar" class="btn btn-icon" aria-label="Open Calendar"')}</div><div class="hours" aria-hidden="true"><span>8:00</span><span>10:00</span><span>12:00</span><span>14:00</span><span>16:00</span></div><div class="agenda">${items.join('')}</div>${state.partial?`<div class="calendar-warning" role="status">${icon('alert')}<div>Work calendar unavailable. This isn’t your complete day.${btn('Details','provider','class="btn btn-link"')}</div></div>`:''}</section>`;
+}
+function today() {
+ const trigger = btn(`${icon('Calendar')}<span class="next">${state.partial?'<strong>Schedule incomplete</strong> · work calendar unavailable':'Next · <strong>Field study writing</strong> at 11:00'}</span>${state.partial?'<span class="dot" aria-hidden="true"></span>':''}${icon('down').replace('<svg','<svg class="chev"')}`,'schedule',`data-collapsible-trigger data-state="${state.schedule?'open':'closed'}" aria-expanded="${state.schedule}" aria-controls="schedule" aria-label="${state.schedule?'Hide':'Show'} schedule"`);
+ return `<div class="page"><header class="page-head"><div><h1>Today</h1><p class="sub">Thursday, September 24</p></div></header>${trigger}<div class="today-grid"><div class="task-groups">${group('overdue','Overdue',tasks.overdue)}${group('','Today',tasks.today)}</div>${calendar()}</div><div class="today-links">${btn('All Tasks'+icon('right'),'page','data-page="Tasks" class="btn btn-link"')}${btn('Open Notes'+icon('right'),'page','data-page="Notes" class="btn btn-link"')}</div></div>`;
+}
+
+function folderButtons() { return `<div class="folder-choices">${folders.map(name=>btn(icon('folder')+esc(name.split(' / ').at(-1)),'folder',`data-folder="${esc(name)}" class="${name.includes('/')?'nested ':''}${name===state.folder&&!state.search?'active':''}"`)).join('')}</div>`; }
+function fileRows() {
+ const shown=files.filter(f=>state.search?`${f.name} ${f.folder}`.toLowerCase().includes(state.search.toLowerCase()):f.folder===state.folder);
+ return shown.length?shown.map(f=>btn(`${icon('file')}<span class="file-copy"><strong>${esc(f.name)}</strong><small>${esc(state.search?f.folder:f.detail)}</small></span>`,'note',`data-note="${esc(f.name)}" class="file" ${state.note===f.name?'aria-current="true"':''}`)).join(''):`<p class="empty-note">${state.search?'No notes match in the demo set.':'This folder is empty in the demo.'}</p>`;
+}
+function status() {
+ const states={ conflict:['Changed elsewhere','Autosave stopped. Your draft is kept separate from the newer accepted file. Review the current version before deliberately saving again.'], uncertain:['Save outcome unknown','Do not retry automatically. Your local text is preserved while the original save is reconciled; a lost response is not proof it failed.'], offline:['Offline · not saved','Loaded content may be stale. This draft is reviewed against current state after reconnecting; it is not a queued write.'], storage:['Draft recovery unavailable','This browser refused to store the draft, so autosave is paused. Export your text before leaving.'] };
+ if(states[state.scenario]) return [...states[state.scenario],'warn'];
+ if(state.dirty.has(state.note)) return ['Unsaved demo text','Held in this tab only. There is no save engine or durable storage; reloading loses this text.','muted'];
+ return ['Saved to Atlas · index pending','Simulated accepted revision 42. Search index at checkpoint 418 of hub position 421. A stale index never undoes an accepted save.','ok'];
+}
+function editor() {
+ if(!state.note) return `<section class="editor"><div class="empty-editor">${icon('file')}<h2>No note open</h2><p>Choose a note from the list.</p></div></section>`;
+ const [label,detail,tone]=status(); const source=state.mode==='source'||state.scenario==='fallback'||state.dirty.has(state.note);
+ const saveLabel=btn(`${icon(tone==='ok'?'check':tone==='warn'?'alert':'info')}<span>${esc(label)}</span>`,'status',`class="save-label" data-tone="${tone}" aria-haspopup="dialog"`);
+ const recovery=tone==='warn'?`<div class="recovery" role="status">${icon('alert')}<div><strong>${esc(label)}</strong><p>${esc(detail)}</p><div class="actions">${btn('Export text','export','class="btn btn-link"')}${btn('Review options','recovery','class="btn btn-link"')}</div></div></div>`:state.scenario==='fallback'?`<div class="recovery">${icon('info')}<div><strong>Showing source</strong><p>This note uses syntax without a rich preview. It is preserved exactly as written.</p></div></div>`:'';
+ const body=source?`<label class="source-label" for="draft">Markdown source · layout stand-in, memory only</label><textarea id="draft" spellcheck="false">${esc(draft())}</textarea>`:state.note==='Field notes'?`<article class="preview"><p>The useful question is not how much we collected, but what changed our understanding.</p><h3>Next visit</h3><ul><li>Observe the morning handover</li><li>Ask which records people actually return to</li><li>Separate evidence from interpretation</li></ul><blockquote>Start with what people do, not what the process says they do.</blockquote><p>Related: ${btn('Interview guide','note','data-note="Interview guide" class="internal-link"')}</p></article>`:'<article class="preview"><p>A synthetic note for comparing the space around your writing.</p></article>';
+ const modes=`<div data-toggle-group-root role="group" aria-label="Editor mode">${[['preview','Live preview'],['source','Source']].map(([m,name])=>btn(name,'mode',`data-mode="${m}" data-toggle-group-item data-state="${(m==='source')===source?'on':'off'}" aria-pressed="${(m==='source')===source}"`)).join('')}</div>`;
+ const b=state.variant==='B';
+ return `<section class="editor"><div class="editor-tools">${btn(icon('left')+'Notes','back','class="btn editor-back"')}${b?saveLabel:''}${modes}</div>${recovery}<div class="doc"><h1>${esc(state.note)}</h1>${body}</div>${b?'':`<div class="doc-foot">${saveLabel}${btn(icon('download')+'Export','export','class="btn btn-link export"')}</div>`}</section>`;
+}
+function notes() {
+ const listTitle=state.search?'Results':esc(state.folder.split(' / ').at(-1));
+ return `<div class="notes-bar">${btn(icon('folder'),'folders','class="btn btn-icon folder-button" aria-label="Browse Atlas folders"')}<div class="path">Atlas / <strong>${esc(state.folder)}</strong></div><label class="search">${icon('search')}<input type="search" class="input" id="notes-search" aria-label="Search Notes" placeholder="Search Notes" value="${esc(state.search)}"></label></div><div class="notes-grid ${state.note?'has-note':''}"><aside class="tree" aria-label="Atlas folders"><div class="tree-head">Atlas</div>${folderButtons()}</aside><section class="note-list"><div class="list-head"><h2>${listTitle}</h2>${btn(icon('plus'),'capture','class="btn btn-icon" aria-label="Capture"')}</div><div id="note-results">${fileRows()}</div><p class="list-foot">${state.search?'Indexed results · may be stale':'Accepted folder contents'}${btn(icon('info'),'index','class="btn btn-icon" aria-label="Notes freshness details"')}</p></section>${editor()}</div>`;
+}
+function sync() { return `<div class="page sync"><header class="page-head"><div><h1>Sync</h1><p class="sub">Simulated status, not a live device observation</p></div></header><div class="sync-grid"><section class="panel attention"><h2><span class="dot" aria-hidden="true"></span>1 conflict needs review</h2><p>Projects / Field study / Interview guide.md</p><p>Accepted text and the desktop alternative are preserved separately.</p></section><section class="panel"><h2>Desktop replica</h2><p>Last observed 4 minutes ago.</p><p>Pending work: unknown<br>Lifecycle: last seen running<br>Connection: last seen online</p><small>This browser is not a replica. An old observation is not “all caught up”.</small></section></div></div>`; }
+function stub() { return `<div class="page stub"><header class="page-head"><div><h1>${state.page}</h1></div></header><p>Navigation destination only. Detailed ${state.page} screens are outside this comparison.</p>${btn('Return to Today','page','data-page="Today" class="btn btn-outline"')}</div>`; }
+
+function render() {
+ const v=state.variant; document.body.dataset.variant=v; applyMode();
+ document.title=`${state.page} · ${variants[v]} · OS prototype`;
+ const crumb=`<div class="crumb">${state.page==='Today'?'<strong>Today</strong>':`${state.page==='Notes'?icon('Notes'):icon(state.page)}<strong>${state.page}</strong>`}</div>`;
+ document.getElementById('root').innerHTML=`<div class="shell ${v}"><aside class="sidebar">${home()}${nav()}<div class="sidebar-foot">${captureButton('btn-outline sidebar-capture')}${syncStatus()}</div></aside><div class="workspace"><header class="top">${btn(icon('menu'),'modules','class="btn btn-icon menu" aria-label="Open menu"')}${home()}${crumb}<span class="proto">Synthetic prototype</span>${captureButton('btn-primary top-capture')}</header><main id="main" tabindex="-1">${state.page==='Today'?today():state.page==='Notes'?notes():state.page==='Sync'?sync():stub()}</main></div></div><aside class="switcher" aria-label="Prototype variant switcher">${btn(icon('left'),'previous','aria-label="Previous variant"')}<div class="label"><strong>${v} · ${variants[v]}</strong><small>${state.page}${state.page==='Notes'&&state.note?' / editor · '+state.scenario:''}${v==='A'?` · ${state.theme}`:' · memory only'}</small></div>${btn(icon('right'),'next','aria-label="Next variant"')}${btn('States','states','class="states"')}</aside>`;
+ const url=new URL(location.href); url.searchParams.set('variant',v); url.searchParams.set('page',state.page);
+ for(const [key,value,fallback] of [['theme',state.theme,'system']]) value===fallback?url.searchParams.delete(key):url.searchParams.set(key,value); if(state.page==='Notes'&&state.note)url.searchParams.set('note',state.note); else url.searchParams.delete('note'); history.replaceState(null,'',url);
+}
+function modal(title,content,drawer=false) {
+ const dialog=document.getElementById('dialog'); dialog.classList.toggle('drawer',drawer);
+ dialog.innerHTML=drawer?`<h2 id="dialog-title" hidden>Menu</h2>${content}`:`<header><h2 id="dialog-title" data-dialog-title>${title}</h2>${btn(icon('close'),'close','class="btn btn-icon" data-dialog-close aria-label="Close"')}</header>${content}`;
+ if(!dialog.open) dialog.showModal();
+}
+const close = () => document.getElementById('dialog').close();
+function pop(anchor,html) {
+ const p=document.getElementById('popover'); if(p.matches(':popover-open')) p.hidePopover(); p.innerHTML=html; p.showPopover();
+ const r=anchor.getBoundingClientRect(), w=p.offsetWidth, h=p.offsetHeight;
+ const top=r.bottom+h+8>innerHeight?r.top-h-8:r.bottom+8;
+ p.style.top=`${Math.max(8,top)}px`; p.style.left=`${Math.min(Math.max(8,r.left),innerWidth-w-8)}px`;
+}
+function changeVariant(delta) { const keys=Object.keys(variants); state.variant=keys[(keys.indexOf(state.variant)+delta+keys.length)%keys.length]; render(); document.querySelector(`[data-action="${delta<0?'previous':'next'}"]`).focus({preventScroll:true}); }
+function capture() {
+ const isFile=state.captureType==='File';
+ const destinations=state.captureType==='Task'?['Tasks Inbox','Work','Personal','Admin']:folders.map(name=>'Atlas / '+name);
+ modal('Capture',`<div data-toggle-group-root role="group" aria-label="Capture as">${['Task','Note','File'].map(t=>btn(t,'capture-type',`data-capture-type="${t}" data-toggle-group-item data-state="${state.captureType===t?'on':'off'}" aria-pressed="${state.captureType===t}"`)).join('')}</div><label class="field">Destination<select class="input" id="capture-destination">${destinations.map(d=>`<option>${esc(d)}</option>`).join('')}</select></label>${isFile?'<label class="field">File<input class="input" type="file" id="capture-file"></label>':`<label class="field">${state.captureType==='Task'?'Task':'Note'}<textarea class="input" id="capture-text" rows="5" placeholder="${state.captureType==='Task'?'What needs doing?':'What’s on your mind?'}">${esc(state.capture)}</textarea></label>`}<div class="dialog-foot"><small>Simulation · nothing is created</small>${btn('Simulate Create','create','class="btn btn-primary"')}</div><p id="feedback" role="status"></p>`);
+}
+document.addEventListener('click',event=>{
+ const target=event.target.closest('[data-action]'); if(!target) return;
+ event.preventDefault();
+ switch(target.dataset.action) {
+ case 'page': state.page=target.dataset.page; close(); render(); document.getElementById('main').focus({preventScroll:true}); break;
+ case 'previous': changeVariant(-1); break;
+ case 'next': changeVariant(1); break;
+ case 'close': close(); break;
+ case 'modules': modal('',`${home()}<div style="height:12px"></div>${nav()}<div class="sidebar-foot" style="margin-top:auto">${captureButton('btn-outline sidebar-capture')}${syncStatus()}</div>`,true); break;
+ case 'capture': capture(); break;
+ case 'capture-type': state.captureType=target.dataset.captureType; capture(); break;
+ case 'create': document.getElementById('feedback').textContent='Simulation only. Nothing was created or uploaded.'; break;
+ case 'schedule': state.schedule=!state.schedule; render(); break;
+ case 'folders': modal('Atlas folders',folderButtons()); break;
+ case 'folder': state.folder=target.dataset.folder; state.note=null; state.search=''; close(); render(); break;
+ case 'note': state.note=target.dataset.note; state.folder=files.find(f=>f.name===state.note).folder; state.mode='preview'; state.search=''; render(); break;
+ case 'back': state.note=null; render(); break;
+ case 'mode': state.mode=target.dataset.mode; render(); break;
+ case 'index': pop(target,'<strong>Notes freshness</strong><p>Folder contents come straight from accepted Atlas files. Search uses the index at checkpoint 418 of hub position 421, so results may lag.</p><p>Saved text never waits for indexing. Simulated values.</p>'); break;
+ case 'status': { const [label,detail]=status(); pop(target,`<strong>${esc(label)}</strong><p>${esc(detail)}</p><p>Simulated. This stand-in is not CodeMirror and keeps nothing after reload.</p>`); break; }
+ case 'recovery': modal('Keep your draft',`<p>${esc(status()[1])}</p><p>Placement only: there is no real save to look up or current version to compare.</p><div class="dialog-foot"><span></span>${btn(icon('download')+'Export text','export','class="btn btn-primary"')}</div>`); break;
+ case 'provider': pop(target,'<strong>Calendar partly available</strong><p>Simulated: the work calendar failed to load. Personal events and your Block are shown, but the day is incomplete. No provider request is running.</p>'); break;
+ case 'states': modal('Prototype states',`<p>Synthetic states, not working integrations. Demo time: Thursday, September 24, 10:12.</p><label class="field">Calendar<select class="input" id="provider-state"><option value="complete" ${!state.partial?'selected':''}>Available</option><option value="partial" ${state.partial?'selected':''}>Work calendar unavailable</option></select></label><label class="field">Notes editor<select class="input" id="scenario">${[['accepted','Saved; index pending'],['conflict','Changed elsewhere'],['uncertain','Unknown save outcome'],['offline','Offline'],['storage','Draft storage refused'],['fallback','Unsupported syntax']].map(([value,label])=>`<option value="${value}" ${state.scenario===value?'selected':''}>${label}</option>`).join('')}</select></label><label class="field">Appearance (Focus)<select class="input" id="theme">${[['system','Follow system'],['light','Light · Latte'],['dark','Dark · Mocha']].map(([value,label])=>`<option value="${value}" ${state.theme===value?'selected':''}>${label}</option>`).join('')}</select></label><p>Open Notes → Field notes to see editor states. Appearance placement in the real app is a settings detail, not shown here.</p><div class="dialog-foot"><span></span>${btn('View selected state','close','class="btn btn-primary"')}</div>`); break;
+ case 'export': { const url=URL.createObjectURL(new Blob([draft()],{type:'text/plain;charset=utf-8'})); const a=document.createElement('a'); a.href=url; a.download=`prototype-${state.note||'note'}.md`; a.click(); setTimeout(()=>URL.revokeObjectURL(url),1000); break; }
+ }
+});
+document.addEventListener('click',event=>{
+ const box=event.target.closest('[data-task]'); if(!box) return;
+ const id=box.dataset.task, done=!state.completed.has(id);
+ done?state.completed.add(id):state.completed.delete(id);
+ box.dataset.state=done?'checked':'unchecked'; box.setAttribute('aria-checked',done);
+ box.closest('.task').toggleAttribute('data-done',done);
+});
+document.addEventListener('change',event=>{
+ if(event.target.id==='scenario'){ state.scenario=event.target.value; render(); }
+ if(event.target.id==='provider-state'){ state.partial=event.target.value==='partial'; render(); }
+ if(event.target.id==='theme'){ state.theme=event.target.value; render(); }
+});
+document.addEventListener('input',event=>{
+ if(event.target.id==='draft'){ state.drafts.set(state.note,event.target.value); state.dirty.add(state.note); const label=document.querySelector('.save-label'); if(label){ const [text,,tone]=status(); label.dataset.tone=tone; label.querySelector('span').textContent=text; } }
+ if(event.target.id==='capture-text') state.capture=event.target.value;
+ if(event.target.id==='notes-search'){
+  state.search=event.target.value; state.note=null;
+  const start=event.target.selectionStart, end=event.target.selectionEnd; render();
+  const input=document.getElementById('notes-search'); input.focus(); if(start!==null) input.setSelectionRange(start,end);
+ }
+});
+document.addEventListener('keydown',event=>{
+ if(document.getElementById('dialog').open||event.target.closest('input,textarea,select,[contenteditable]')||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey) return;
+ if(event.key==='ArrowLeft'||event.key==='ArrowRight'){ event.preventDefault(); changeVariant(event.key==='ArrowLeft'?-1:1); }
+});
+render();
+</script>
+</body>
+</html>

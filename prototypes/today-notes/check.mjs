@@ -1,0 +1,116 @@
+import assert from 'node:assert/strict';
+import { pathToFileURL } from 'node:url';
+
+if (!process.env.PLAYWRIGHT_MODULE) throw new Error('Set PLAYWRIGHT_MODULE to an existing playwright/index.mjs');
+const { chromium } = await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE));
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH, headless: true });
+console.log(`Chromium ${browser.version()}`);
+const errors = [];
+let cases = 0;
+try {
+  for (const width of [1440, 1000, 768, 390, 320]) {
+    for (const variant of ['A', 'B', 'C']) {
+      const page = await browser.newPage({ viewport: { width, height: 950 } });
+      page.on('pageerror', error => errors.push(error.message));
+      page.on('request', request => {
+        if (/^https?:/.test(request.url())) errors.push(`Unexpected external request: ${request.url()}`);
+      });
+      const goto = async (query = '') => page.goto(new URL(`./prototype.html?variant=${variant}${query}`, import.meta.url).href);
+      const noOverflow = async () => assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${variant}/${width}: horizontal overflow`);
+      const chooseScenario = async scenario => {
+        await page.getByRole('button', { name: 'States', exact: true }).click();
+        await page.locator('#scenario').selectOption(scenario);
+        await page.getByRole('button', { name: 'View selected state', exact: true }).click();
+      };
+      await goto();
+      assert.deepEqual(await page.locator('.sidebar .nav button').allTextContents(), ['Tasks', 'Calendar', 'Mail', 'Notes', 'Sync1']);
+      assert.equal(await page.locator('.sidebar [data-page="Today"]').count(), 1, 'Only OS, not a Today nav entry');
+      await noOverflow();
+      await page.screenshot({ path: `/tmp/os-today-notes-${variant}-${width}-today.png`, fullPage: true });
+      const agendaBefore = await page.locator('.agenda').textContent();
+      await page.locator('#outline').check();
+      assert.equal(await page.locator('#outline').getAttribute('data-state'), 'checked');
+      assert.equal(await page.locator('.agenda').textContent(), agendaBefore, 'Tasks do not complete Blocks');
+      await page.getByRole('button', { name: 'States', exact: true }).click();
+      await page.locator('#provider-state').selectOption('partial');
+      await page.getByRole('button', { name: 'View selected state', exact: true }).click();
+      if (variant === 'C') await page.locator('[data-action="schedule"]').click();
+      assert(await page.locator('.calendar-warning').isVisible());
+      assert.match(await page.locator('.calendar-warning').textContent(), /isn’t your complete day/);
+      await page.locator('[data-action="capture"]:visible').first().click();
+      assert.equal(await page.locator('#capture-destination').inputValue(), 'Tasks Inbox');
+      await page.locator('#capture-text').fill('Synthetic capture');
+      await page.locator('[data-capture-type="Note"]').click();
+      assert.equal(await page.locator('[data-capture-type="Note"]').getAttribute('data-state'), 'on');
+      assert.equal(await page.locator('#capture-text').inputValue(), 'Synthetic capture', 'Switching capture type keeps text');
+      assert.equal(await page.locator('#capture-destination').inputValue(), 'Atlas / + inbox');
+      await page.locator('#capture-destination').selectOption('Atlas / Projects / Field study');
+      await page.locator('#capture-text').press('ArrowRight');
+      assert.equal(new URL(page.url()).searchParams.get('variant'), variant);
+      await page.getByRole('button', { name: 'Simulate Create', exact: true }).click();
+      assert.match(await page.locator('#feedback').textContent(), /Nothing was created/);
+      await page.getByRole('button', { name: 'Close', exact: true }).click();
+      await page.getByRole('button', { name: 'Open Notes', exact: true }).click();
+      await noOverflow();
+      await page.locator('#notes-search').fill('Reading');
+      assert.equal(await page.locator('#note-results .file').count(), 1, 'Notes search spans demo folders');
+      assert.match(await page.locator('#note-results').textContent(), /Resources/);
+      await page.locator('#notes-search').fill('');
+      await page.locator('#note-results [data-note="Field notes"]').click();
+      await noOverflow();
+      assert.match(await page.locator('.save-label').textContent(), /Saved to Atlas.*index pending/);
+      assert(await page.locator('[data-action="capture"]:visible').count() > 0, `${variant}/${width}: capture remains available in the editor`);
+      await page.screenshot({ path: `/tmp/os-today-notes-${variant}-${width}-notes.png`, fullPage: true });
+      await page.getByRole('button', { name: 'Source', exact: true }).click();
+      await page.locator('#draft').fill('# My synthetic draft');
+      await page.locator('#draft').press('ArrowRight');
+      assert.equal(new URL(page.url()).searchParams.get('variant'), variant);
+      assert.match(await page.locator('.save-label').textContent(), /Unsaved demo text/);
+      for (const scenario of ['conflict', 'uncertain', 'offline', 'storage', 'fallback', 'accepted']) {
+        await chooseScenario(scenario);
+        assert.equal(await page.locator('#draft').inputValue(), '# My synthetic draft');
+        assert.doesNotMatch(await page.locator('.save-label').textContent(), /Saved to Atlas/);
+        if (scenario === 'uncertain') assert.match(await page.locator('.recovery').textContent(), /Do not retry automatically/);
+        await noOverflow();
+      }
+      await page.getByRole('button', { name: 'Next variant', exact: true }).click();
+      assert.notEqual(new URL(page.url()).searchParams.get('variant'), variant);
+      assert.equal(await page.locator('#draft').inputValue(), '# My synthetic draft');
+      await page.getByRole('button', { name: 'Previous variant', exact: true }).click();
+      await page.locator('a[aria-label="OS home"]:visible').click();
+      assert.equal(await page.locator('h1').textContent(), 'Today');
+      await page.getByRole('button', { name: 'Open Notes', exact: true }).click();
+      assert.equal(await page.locator('#draft').inputValue(), '# My synthetic draft');
+      if (width < 761) {
+        await page.getByRole('button', { name: 'Open menu', exact: true }).click();
+        assert.deepEqual(await page.locator('#dialog .nav button').allTextContents(), ['Tasks', 'Calendar', 'Mail', 'Notes', 'Sync1']);
+        await page.locator('#dialog .nav [data-page="Sync"]').click();
+      } else await page.locator('.sidebar .nav [data-page="Sync"]').click();
+      assert.match(await page.locator('main').textContent(), /Pending work: unknown/);
+      assert(await page.locator('[data-action="capture"]:visible').count() > 0, `${variant}/${width}: capture remains available on other routes`);
+      await noOverflow();
+      console.log(`PASS ${variant}/${width}: navigation, explicit capture, Notes search, draft placement, simulated safety states, no overflow`);
+      cases++;
+      await page.close();
+    }
+  }
+  for (const [colorScheme, query, mode, bg] of [['light', '', 'light', 'rgb(230, 233, 239)'], ['dark', '', 'dark', 'rgb(24, 24, 37)'], ['dark', '&theme=light', 'light', 'rgb(230, 233, 239)'], ['light', '&theme=dark', 'dark', 'rgb(24, 24, 37)']]) {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 950 }, colorScheme });
+    page.on('pageerror', error => errors.push(error.message));
+    await page.goto(new URL(`./prototype.html?variant=A${query}`, import.meta.url).href);
+    assert.equal(await page.evaluate(() => document.body.dataset.mode), mode, `system ${colorScheme}${query}`);
+    assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), bg, 'Catppuccin secondary pane: Mantle');
+    if (query) assert.equal(new URL(page.url()).searchParams.get('theme'), mode, 'override survives in the URL');
+    if (!query) {
+      await page.screenshot({ path: `/tmp/os-today-notes-A-${mode}-today.png` });
+      await page.goto(new URL('./prototype.html?variant=A&page=Notes&note=Field+notes', import.meta.url).href);
+      await page.screenshot({ path: `/tmp/os-today-notes-A-${mode}-notes.png` });
+    }
+    await page.close();
+  }
+  console.log('PASS A appearance: follows system light/dark; explicit Light/Dark override wins');
+  assert.deepEqual(errors, []);
+  console.log(`${cases} variant/viewport cases passed; no page errors or external HTTP requests`);
+} finally {
+  await browser.close();
+}
