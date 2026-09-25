@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 
 createServer((request, response) => {
   const path = new URL(request.url, 'http://localhost').pathname;
-  const font = path.match(/^\/fonts\/(Jost|JetBrainsMono)\.ttf$/);
+  const font = path.match(/^\/fonts\/(Jost|JetBrainsMono|Figtree)\.ttf$/);
   if (font) {
     response.writeHead(200, { 'Content-Type': 'font/ttf', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
     response.end(readFileSync(new URL(`./fonts/${font[1]}.ttf`, import.meta.url)));

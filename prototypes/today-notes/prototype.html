@@ -7,6 +7,7 @@
 <style>
 /* Bundled OFL-1.1 fonts (see fonts/OFL-*.txt), served same-origin: no remote font loads. */
 @font-face { font-family:"JetBrains Mono"; src:url("fonts/JetBrainsMono.ttf") format("truetype"); font-weight:100 800; font-display:swap; }
+@font-face { font-family:Figtree; src:url("fonts/Figtree.ttf") format("truetype"); font-weight:300 900; font-display:swap; }
 @font-face { font-family:Jost; src:url("fonts/Jost.ttf") format("truetype"); font-weight:100 900; font-display:swap; }
 /* Disposable comparison. Controls are styled through the data attributes Bits UI 2.x renders
    (data-checkbox-root, data-toggle-group-item, data-dialog-content, data-popover-content,
@@ -120,6 +121,14 @@ body[data-hybrid] .event p,body[data-hybrid] .file strong { font-size:14px; }
 body[data-hybrid] .page-head h1,body[data-hybrid] .doc h1 { font-weight:500; letter-spacing:-.02em; }
 body[data-hybrid] .preview { font-size:17px; line-height:1.7; }
 body[data-hybrid] .preview h3 { font-weight:500; font-size:21px; }
+/* F and G compare where the mono/sans line falls, both with Figtree. Note bodies are mono in both,
+   including their Markdown headings; the note title stays a sans heading. */
+body[data-variant=A][data-type=writing] { --font:Figtree,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; --display:var(--font); --doc:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; --base:14px; }
+body[data-type=writing] :is(.task-meta,.agenda-item time,.event small,.now,.group-head .n,.count,.sub,.path,.list-foot,.save-label,#draft,#capture-text) { font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
+body[data-variant=A][data-type=ui] { --font:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; --display:Figtree,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; --doc:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; --base:14px; }
+body[data-type=ui] :is(.task-title,.event p,.file strong,.panel h2,.empty-editor h2) { font-family:var(--display); }
+body[data-type] .preview { font-size:15px; line-height:1.75; }
+body[data-type] .preview h3 { font-family:var(--doc); font-size:17px; }
 @media (prefers-reduced-motion:reduce) { *,::backdrop { animation:none !important; transition:none !important; } }
 
 /* Shell: accepted sidebar with OS as home */
@@ -493,9 +502,9 @@ main:has(.notes-grid) { padding-bottom:0; }
 <dialog id="dialog" data-dialog-content aria-labelledby="dialog-title"></dialog>
 <div id="popover" popover data-popover-content></div>
 <script>
-const variants = { A:'Focus', B:'Workspace', C:'Flow', D:'Focus Mono', E:'Focus Hybrid' };
+const variants = { A:'Focus', B:'Workspace', C:'Flow', D:'Focus Mono', E:'Focus Hybrid', F:'Figtree · mono writing', G:'Figtree · mono UI' };
 // D is A with every UI and document face set in monospace; it reuses A's layout and Catppuccin tokens.
-const look = v => 'DE'.includes(v)?'A':v;
+const look = v => 'DEFG'.includes(v)?'A':v;
 const modules = ['Tasks','Calendar','Mail','Notes','Sync'];
 const folders = ['+ inbox','Projects','Projects / Field study','Areas','Resources','Archive','Zettel'];
 const files = [
@@ -599,7 +608,7 @@ function sync() { return `<div class="page sync"><header class="page-head"><div>
 function stub() { return `<div class="page stub"><header class="page-head"><div><h1>${state.page}</h1></div></header><p>Navigation destination only. Detailed ${state.page} screens are outside this comparison.</p>${btn('Return to Today','page','data-page="Today" class="btn btn-outline"')}</div>`; }
 
 function render() {
- const v=state.variant; document.body.dataset.variant=look(v); document.body.toggleAttribute('data-mono',v==='D'); document.body.toggleAttribute('data-hybrid',v==='E'); applyMode();
+ const v=state.variant; document.body.dataset.variant=look(v); document.body.toggleAttribute('data-mono',v==='D'); document.body.toggleAttribute('data-hybrid',v==='E'); if(v==='F'||v==='G') document.body.dataset.type=v==='F'?'writing':'ui'; else delete document.body.dataset.type; applyMode();
  document.title=`${state.page} · ${variants[v]} · OS prototype`;
  const crumb=`<div class="crumb">${state.page==='Today'?'<strong>Today</strong>':`${state.page==='Notes'?icon('Notes'):icon(state.page)}<strong>${state.page}</strong>`}</div>`;
  document.getElementById('root').innerHTML=`<div class="shell ${look(v)}"><aside class="sidebar">${home()}${nav()}<div class="sidebar-foot">${captureButton('btn-outline sidebar-capture')}${syncStatus()}</div></aside><div class="workspace"><header class="top">${btn(icon('menu'),'modules','class="btn btn-icon menu" aria-label="Open menu"')}${home()}${crumb}<span class="proto">Synthetic prototype</span>${captureButton('btn-primary top-capture')}</header><main id="main" tabindex="-1">${state.page==='Today'?today():state.page==='Notes'?notes():state.page==='Sync'?sync():stub()}</main></div></div><aside class="switcher" aria-label="Prototype variant switcher">${btn(icon('left'),'previous','aria-label="Previous variant"')}<div class="label"><strong>${v} · ${variants[v]}</strong><small>${state.page}${state.page==='Notes'&&state.note?' / editor · '+state.scenario:''}${look(v)==='A'?` · ${state.theme}`:' · memory only'}</small></div>${btn(icon('right'),'next','aria-label="Next variant"')}${btn('States','states','class="states"')}</aside>`;

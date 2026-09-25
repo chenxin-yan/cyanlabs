@@ -12,7 +12,7 @@ const errors = [];
 let cases = 0;
 try {
   for (const width of [1440, 1000, 768, 390, 320]) {
-    for (const variant of ['A', 'B', 'C', 'D', 'E']) {
+    for (const variant of ['A', 'B', 'C', 'D', 'E', 'F', 'G']) {
       const page = await browser.newPage({ viewport: { width, height: 950 } });
       page.on('pageerror', error => errors.push(error.message));
       page.on('request', request => {
@@ -136,6 +136,24 @@ try {
     assert.match(await family('.file strong'), /^Jost/);
     await page.close();
   }
+  for (const [variant, sans, mono] of [
+    ['F', ['.nav button', 'h1', '.task-title', '.event p', '.crumb'], ['.task-meta', '.agenda-item time', '.sub']],
+    ['G', ['h1', '.task-title', '.event p'], ['.nav button', '.task-meta', '.agenda-item time', '.crumb']],
+  ]) {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 950 } });
+    page.on('pageerror', error => errors.push(error.message));
+    const family = selector => page.evaluate(s => getComputedStyle(document.querySelector(s)).fontFamily, selector);
+    await page.goto(at(`variant=${variant}`));
+    await page.evaluate(() => document.fonts.ready);
+    assert(await page.evaluate(() => document.fonts.check('14px Figtree') && document.fonts.check('14px "JetBrains Mono"')), `${variant}: bundled fonts loaded`);
+    for (const s of sans) assert.match(await family(s), /^Figtree/, `${variant} sans: ${s}`);
+    for (const s of mono) assert.match(await family(s), /^"JetBrains Mono"/, `${variant} mono: ${s}`);
+    await page.goto(at(`variant=${variant}&page=Notes&note=Field+notes`));
+    assert.match(await family('.doc h1'), /^Figtree/, `${variant}: note title is a sans heading`);
+    for (const s of ['.preview', '.preview h3']) assert.match(await family(s), /^"JetBrains Mono"/, `${variant}: note body mono: ${s}`);
+    await page.close();
+  }
+  console.log('PASS F/G typography: Figtree/JetBrains Mono role split; note bodies mono, titles sans');
   console.log('PASS D/E typography: D all mono at 14px; E mono chrome with Jost titles/prose; bundled OFL fonts load same-origin');
   console.log('PASS A appearance: follows system light/dark; explicit Light/Dark override wins');
   assert.deepEqual(errors, []);

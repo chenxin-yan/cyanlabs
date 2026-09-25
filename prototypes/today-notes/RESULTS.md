@@ -53,3 +53,13 @@ Owner asked to try everything in monospace. D reuses A's layout and Catppuccin t
 Owner likes JetBrains Mono at 14px and Futura, and requires open-source fonts. Futura is a commercial typeface, so **Jost** (Owen Earl / indestructible type*, inspired by 1920s German geometric sans-serifs; OFL-1.1) stands in for it. Research (`docs/research/monospace-vs-hybrid-ui-typography.md` in the main worktree, uncommitted) favoured proportional reading text over all-mono; E applies the mono-chrome hybrid: JetBrains Mono for nav, labels, meta, times and controls; Jost for page/note titles, Task and event titles, file names and Notes prose (15–17px, since Jost's x-height is smaller).
 
 Both fonts are now bundled in `fonts/` with their OFL texts (Jost[wght].ttf, JetBrainsMono[wght].ttf from `google/fonts` main, `ofl/` directories; METADATA license `OFL`) and served same-origin; the server CSP now allows `font-src 'self'`. D uses the bundled JetBrains Mono too, so viewers no longer need it installed. The check now runs against the served page (`PROTOTYPE_URL`, default `http://127.0.0.1:4337/`) so `@font-face` loads as a viewer's would, and ran **without** the temporary fontconfig: all 25 cases (A–E × 5 widths) passed, `document.fonts` loaded exactly JetBrains Mono and Jost, E's chrome/title/prose computed families asserted, no page errors or cross-origin requests; the tunnel serves byte-identical HTML and both font files.
+
+### F / G: Figtree role split (mono Notes)
+
+Owner wants mono note bodies, mainly for possible future Vim editing. Checked `@replit/codemirror-vim` 6.4.0 source: its block cursor measures the actual character under it (`coordsAtPos`/`coordsForChar`), and only its command panel sets `fontFamily: "monospace"`, so Vim keybindings in CodeMirror 6 do not require a mono document font. Mono remains a preference, not a Vim prerequisite.
+
+Figtree (Erik Kennedy, OFL-1.1, `google/fonts` `ofl/figtree`) bundled with its licence. Both variants: Notes body and Markdown headings in JetBrains Mono, note title a Figtree heading.
+- F ("mono writing"): Figtree for sidebar, headings, titles, buttons; JetBrains Mono for meta, dates, times, counts, path, save status, source and capture text.
+- G ("mono UI"): like E but Figtree for titles; JetBrains Mono for sidebar, labels, buttons, meta.
+
+Check extended to F/G (35 layout cases) plus per-role computed-family assertions; exit 0, bundled fonts loaded, no page errors or cross-origin requests; tunnel HTML and Figtree bytes match.
