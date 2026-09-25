@@ -9,7 +9,7 @@ const errors = [];
 let cases = 0;
 try {
   for (const width of [1440, 1000, 768, 390, 320]) {
-    for (const variant of ['A', 'B', 'C']) {
+    for (const variant of ['A', 'B', 'C', 'D']) {
       const page = await browser.newPage({ viewport: { width, height: 950 } });
       page.on('pageerror', error => errors.push(error.message));
       page.on('request', request => {
@@ -106,6 +106,15 @@ try {
       await page.goto(new URL('./prototype.html?variant=A&page=Notes&note=Field+notes', import.meta.url).href);
       await page.screenshot({ path: `/tmp/os-today-notes-A-${mode}-notes.png` });
     }
+    await page.close();
+  }
+  {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 950 } });
+    await page.goto(new URL('./prototype.html?variant=D', import.meta.url).href);
+    const fonts = await page.evaluate(() => ['body', 'h1', '.nav button', '.task-title'].map(s => getComputedStyle(document.querySelector(s)).fontFamily));
+    for (const font of fonts) assert.match(font, /^"JetBrains Mono"/, `D uses monospace everywhere: ${font}`);
+    await page.goto(new URL('./prototype.html?variant=D&page=Notes&note=Field+notes', import.meta.url).href);
+    assert.match(await page.evaluate(() => getComputedStyle(document.querySelector('.preview')).fontFamily), /^"JetBrains Mono"/);
     await page.close();
   }
   console.log('PASS A appearance: follows system light/dark; explicit Light/Dark override wins');

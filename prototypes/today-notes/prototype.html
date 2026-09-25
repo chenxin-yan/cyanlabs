@@ -105,6 +105,9 @@ dialog.drawer[open] { animation:slide .18s ease-out; }
 [data-popover-content] { position:fixed; inset:auto; margin:0; width:300px; max-width:calc(100vw - 16px); padding:14px; border:1px solid var(--line); border-radius:var(--r); background:var(--surface); color:var(--ink); box-shadow:0 12px 32px -8px rgb(15 23 42 / .2); font-size:12px; line-height:1.55; }
 [data-popover-content] strong { display:block; font-size:13px; margin-bottom:4px; }
 [data-popover-content] p { margin:6px 0 0; color:var(--muted); }
+body[data-variant=A][data-mono] { --font:"JetBrains Mono","JetBrainsMono Nerd Font",ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"DejaVu Sans Mono",monospace; --display:var(--font); --doc:var(--font); --base:13px; }
+body[data-mono] h1,body[data-mono] h3,body[data-mono] [data-dialog-title] { letter-spacing:-.01em !important; }
+body[data-mono] .preview { font-size:14.5px; line-height:1.75; }
 @media (prefers-reduced-motion:reduce) { *,::backdrop { animation:none !important; transition:none !important; } }
 
 /* Shell: accepted sidebar with OS as home */
@@ -478,7 +481,9 @@ main:has(.notes-grid) { padding-bottom:0; }
 <dialog id="dialog" data-dialog-content aria-labelledby="dialog-title"></dialog>
 <div id="popover" popover data-popover-content></div>
 <script>
-const variants = { A:'Focus', B:'Workspace', C:'Flow' };
+const variants = { A:'Focus', B:'Workspace', C:'Flow', D:'Focus Mono' };
+// D is A with every UI and document face set in monospace; it reuses A's layout and Catppuccin tokens.
+const look = v => v==='D'?'A':v;
 const modules = ['Tasks','Calendar','Mail','Notes','Sync'];
 const folders = ['+ inbox','Projects','Projects / Field study','Areas','Resources','Archive','Zettel'];
 const files = [
@@ -582,10 +587,10 @@ function sync() { return `<div class="page sync"><header class="page-head"><div>
 function stub() { return `<div class="page stub"><header class="page-head"><div><h1>${state.page}</h1></div></header><p>Navigation destination only. Detailed ${state.page} screens are outside this comparison.</p>${btn('Return to Today','page','data-page="Today" class="btn btn-outline"')}</div>`; }
 
 function render() {
- const v=state.variant; document.body.dataset.variant=v; applyMode();
+ const v=state.variant; document.body.dataset.variant=look(v); document.body.toggleAttribute('data-mono',v==='D'); applyMode();
  document.title=`${state.page} · ${variants[v]} · OS prototype`;
  const crumb=`<div class="crumb">${state.page==='Today'?'<strong>Today</strong>':`${state.page==='Notes'?icon('Notes'):icon(state.page)}<strong>${state.page}</strong>`}</div>`;
- document.getElementById('root').innerHTML=`<div class="shell ${v}"><aside class="sidebar">${home()}${nav()}<div class="sidebar-foot">${captureButton('btn-outline sidebar-capture')}${syncStatus()}</div></aside><div class="workspace"><header class="top">${btn(icon('menu'),'modules','class="btn btn-icon menu" aria-label="Open menu"')}${home()}${crumb}<span class="proto">Synthetic prototype</span>${captureButton('btn-primary top-capture')}</header><main id="main" tabindex="-1">${state.page==='Today'?today():state.page==='Notes'?notes():state.page==='Sync'?sync():stub()}</main></div></div><aside class="switcher" aria-label="Prototype variant switcher">${btn(icon('left'),'previous','aria-label="Previous variant"')}<div class="label"><strong>${v} · ${variants[v]}</strong><small>${state.page}${state.page==='Notes'&&state.note?' / editor · '+state.scenario:''}${v==='A'?` · ${state.theme}`:' · memory only'}</small></div>${btn(icon('right'),'next','aria-label="Next variant"')}${btn('States','states','class="states"')}</aside>`;
+ document.getElementById('root').innerHTML=`<div class="shell ${look(v)}"><aside class="sidebar">${home()}${nav()}<div class="sidebar-foot">${captureButton('btn-outline sidebar-capture')}${syncStatus()}</div></aside><div class="workspace"><header class="top">${btn(icon('menu'),'modules','class="btn btn-icon menu" aria-label="Open menu"')}${home()}${crumb}<span class="proto">Synthetic prototype</span>${captureButton('btn-primary top-capture')}</header><main id="main" tabindex="-1">${state.page==='Today'?today():state.page==='Notes'?notes():state.page==='Sync'?sync():stub()}</main></div></div><aside class="switcher" aria-label="Prototype variant switcher">${btn(icon('left'),'previous','aria-label="Previous variant"')}<div class="label"><strong>${v} · ${variants[v]}</strong><small>${state.page}${state.page==='Notes'&&state.note?' / editor · '+state.scenario:''}${look(v)==='A'?` · ${state.theme}`:' · memory only'}</small></div>${btn(icon('right'),'next','aria-label="Next variant"')}${btn('States','states','class="states"')}</aside>`;
  const url=new URL(location.href); url.searchParams.set('variant',v); url.searchParams.set('page',state.page);
  for(const [key,value,fallback] of [['theme',state.theme,'system']]) value===fallback?url.searchParams.delete(key):url.searchParams.set(key,value); if(state.page==='Notes'&&state.note)url.searchParams.set('note',state.note); else url.searchParams.delete('note'); history.replaceState(null,'',url);
 }
