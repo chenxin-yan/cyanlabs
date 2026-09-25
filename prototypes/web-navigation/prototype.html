@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OS navigation prototype</title>
+<style>
+:root { color-scheme: light; --paper:#fff; --canvas:#eef2f6; --ink:#243444; --muted:#546679; --line:#ccd6df; --accent:#254f9c; --tint:#e5edfb; --warning:#7d4310; --warn-bg:#fff2dc; font:16px/1.5 "Avenir Next", "Segoe UI", sans-serif; color:var(--ink); background:var(--canvas); }
+* { box-sizing:border-box; }
+body { margin:0; }
+button,input,select,textarea { font:inherit; color:inherit; }
+button,a,input,select,textarea { -webkit-tap-highlight-color:transparent; }
+button { cursor:pointer; border:1px solid var(--line); border-radius:7px; padding:9px 13px; background:var(--paper); min-height:44px; }
+button:hover { background:var(--tint); }
+button.primary { background:var(--accent); color:white; border-color:var(--accent); }
+button:disabled { cursor:default; opacity:.65; }
+:focus-visible { outline:3px solid var(--accent); outline-offset:3px; }
+a { color:var(--accent); }
+input,select,textarea { border:1px solid var(--line); background:white; border-radius:5px; padding:10px; max-width:100%; }
+input[type=search] { width:100%; }
+h1 { font-size:30px; line-height:1.2; margin:0 0 8px; font-weight:650; letter-spacing:-.7px; }
+h2 { font-size:19px; margin:0 0 16px; font-weight:650; }
+h3 { font-size:16px; margin:0 0 8px; }
+p { margin:8px 0 16px; }
+small,.muted { color:var(--muted); }
+small { font-size:13px; }
+[hidden] { display:none !important; }
+.skip { position:absolute; left:8px; top:-80px; z-index:10; background:white; padding:12px; }
+.skip:focus { top:8px; }
+.notice { background:#dce5ef; padding:8px 20px; font-size:13px; display:flex; gap:16px; justify-content:space-between; flex-wrap:wrap; }
+.notice a { font-weight:600; }
+.shell { min-height:calc(100dvh - 40px); padding-bottom:128px; }
+.nav { display:flex; gap:5px; }
+.nav button { border-color:transparent; background:transparent; text-align:left; white-space:nowrap; }
+.nav button[aria-current=page] { color:var(--accent); background:var(--tint); font-weight:650; }
+.brand { font-size:25px; font-weight:750; letter-spacing:-1px; }
+.global { padding:22px 18px; position:sticky; top:0; align-self:start; height:100dvh; }
+.global .brand { padding:0 12px 25px; }
+.home-link { display:block; color:var(--ink); text-decoration:none; }
+.top .home-link { display:none; }
+.global .nav { flex-direction:column; }
+.global .capture { margin:24px 0 12px; width:100%; }
+.status { color:var(--warning); font-size:14px; }
+.global .status { width:100%; text-align:left; background:var(--warn-bg); }
+.top { display:flex; align-items:center; gap:16px; padding:18px 28px; border-bottom:1px solid var(--line); background:white; position:sticky; top:0; z-index:1; }
+.top .title { flex:1; font-weight:650; }
+.top .brand { margin-right:20px; }
+.workspace { min-width:0; }
+.page { padding:32px; max-width:1250px; margin:auto; }
+.page-heading { display:flex; align-items:start; justify-content:space-between; gap:20px; margin-bottom:32px; }
+.today-grid { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); gap:38px; }
+.task-section { margin-bottom:28px; }
+.task-section.overdue h2 { color:var(--warning); }
+.task { display:flex; align-items:start; gap:12px; padding:15px 0; border-top:1px solid var(--line); }
+.task input { width:20px; height:20px; margin-top:3px; flex-shrink:0; accent-color:var(--accent); }
+.task label { cursor:pointer; flex:1; }
+.task label small { display:block; margin-top:3px; }
+.task.done label { text-decoration:line-through; color:var(--muted); }
+.tag { display:inline-block; font-size:12px; padding:3px 8px; border-radius:4px; background:var(--tint); color:var(--accent); white-space:nowrap; }
+.warn { padding:12px 15px; background:var(--warn-bg); color:var(--warning); border-left:3px solid #b07528; margin:16px 0; font-size:14px; }
+.agenda-item { display:grid; grid-template-columns:55px minmax(0,1fr); gap:15px; padding:18px 0; border-top:1px solid var(--line); }
+.agenda-item time { font-size:14px; color:var(--muted); }
+.agenda-item .event { border-left:3px solid #6788be; padding-left:15px; }
+.agenda-item p { margin:0; }
+.agenda-item small { display:block; }
+.today-footer { border-top:1px solid var(--line); padding-top:20px; display:flex; gap:10px; flex-wrap:wrap; }
+.notes-layout { display:grid; grid-template-columns:225px minmax(0,1fr); min-height:650px; }
+.folders { background:#f5f7fa; padding:24px 18px; border-right:1px solid var(--line); }
+.folders button { display:block; width:100%; text-align:left; margin-top:6px; border-color:transparent; background:transparent; }
+.folders button.active { background:var(--tint); color:var(--accent); }
+.folders .nested { padding-left:30px; }
+.note-list { padding:28px; min-width:0; }
+.note-row { padding:18px 0; border-bottom:1px solid var(--line); display:flex; gap:16px; align-items:center; justify-content:space-between; }
+.note-row button { text-align:left; border:0; padding-left:0; background:none; font-weight:600; }
+.note-row small { display:block; }
+.breadcrumbs { display:flex; align-items:center; gap:6px; flex-wrap:wrap; font-size:14px; color:var(--muted); margin-bottom:20px; }
+.breadcrumbs button { padding:4px 8px; min-height:36px; font-size:14px; }
+.editor { padding:28px; min-width:0; max-width:100%; background:white; }
+.editor-toolbar { display:flex; gap:10px; align-items:center; justify-content:space-between; flex-wrap:wrap; margin-bottom:18px; }
+.editor-toolbar .modes { display:flex; gap:6px; }
+.editor-toolbar button[aria-pressed=true] { background:var(--tint); color:var(--accent); }
+.editor-copy { max-width:70ch; }
+.editor textarea { width:100%; min-height:350px; font-family:ui-monospace,monospace; font-size:15px; line-height:1.7; resize:vertical; }
+.preview { padding:22px 0; min-height:350px; max-width:68ch; }
+.preview h2 { font-size:25px; }
+.preview p { line-height:1.8; }
+.preview li { margin:10px 0; }
+.editor-state { padding:12px 0; border-top:1px solid var(--line); font-size:13px; }
+.editor-state strong { display:block; font-size:14px; }
+.browse { display:none; }
+.mobile-menu,.mobile-nav { display:none; }
+/* A keeps destinations and Atlas context in view; B spends that width on the page. */
+.A.shell { display:grid; grid-template-columns:195px minmax(0,1fr); background:white; }
+.A .global { border-right:1px solid var(--line); background:#f3f6fa; }
+.A .top { padding:16px 28px; }
+.B.shell { background:white; }
+.B .global { display:none; }
+.B .top { padding:12px 28px; }
+.B .top .nav { flex:1; }
+.B .page { max-width:1060px; padding-top:44px; }
+.B .today-grid { grid-template-columns:1fr; }
+.B .agenda { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px; }
+.B .agenda .warn { grid-column:1/-1; }
+.B .agenda-item { border-top:0; padding:12px 0; }
+.B .calendar-section { grid-row:1; padding-bottom:24px; border-bottom:1px solid var(--line); }
+.B .task-columns { display:grid; grid-template-columns:1fr 1fr; gap:32px; }
+.B .notes-layout { grid-template-columns:1fr; max-width:1000px; margin:auto; }
+.B .folders { display:none; }
+.B .browse { display:inline-block; }
+.B .editor { max-width:820px; margin:auto; width:100%; padding-top:40px; }
+.C.shell { display:grid; grid-template-columns:84px minmax(0,1fr); background:#f6f8fb; }
+.C .global { background:#e1e8f1; padding:20px 7px; }
+.C .global .brand { text-align:center; padding:0 0 22px; }
+.C .global .nav button { display:flex; flex-direction:column; align-items:center; padding:8px 2px; font-size:12px; }
+.C .glyph { font-size:22px; line-height:1.2; }
+.C .global .capture { padding:9px 0; font-size:12px; }
+.C .global .status { padding:9px 2px; font-size:12px; text-align:center; }
+.C .top { background:#f6f8fb; }
+.C .page { padding:30px 38px; }
+.C .today-grid { grid-template-columns:minmax(0,1fr) 290px; gap:48px; }
+.C .calendar-section { background:white; padding:22px; border-radius:12px; align-self:start; }
+.C .notes-layout { grid-template-columns:1fr; max-width:980px; margin:auto; padding:24px; }
+.C .folders { display:none; }
+.C .browse { display:inline-block; }
+.C .editor { border:1px solid var(--line); border-radius:10px; padding:28px 40px; }
+.C .note-list { background:white; border:1px solid var(--line); border-radius:10px; }
+.C .note-row { display:grid; grid-template-columns:1fr auto; }
+.sync-grid { display:grid; grid-template-columns:1fr 1fr; gap:30px; }
+.empty { padding:24px; border:1px dashed var(--line); }
+dialog { border:1px solid var(--line); border-radius:12px; width:min(530px,calc(100% - 24px)); max-height:85dvh; padding:24px; color:var(--ink); }
+dialog::backdrop { background:rgba(31,49,69,.4); }
+dialog header { display:flex; justify-content:space-between; align-items:center; gap:20px; margin-bottom:16px; }
+dialog h2 { margin:0; }
+dialog label { display:block; margin:12px 0; }
+dialog input,dialog textarea,dialog select { width:100%; margin-top:6px; }
+dialog textarea { min-height:130px; }
+dialog .nav { display:grid; grid-template-columns:1fr 1fr; }
+dialog.navigation { margin:0; height:100dvh; max-height:100dvh; width:min(300px,90vw); border-radius:0; }
+dialog.navigation .nav { display:flex; flex-direction:column; margin-top:20px; }
+dialog .folder-choices { display:grid; gap:8px; }
+#feedback { min-height:24px; font-size:14px; color:var(--accent); }
+.switcher { position:fixed; z-index:3; bottom:16px; left:50%; transform:translateX(-50%); background:#243444; color:white; border-radius:12px; box-shadow:0 4px 22px #24344433; padding:8px; width:min(510px,calc(100% - 24px)); }
+.switch-row { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.switcher button { background:#3f5368; color:white; border:0; min-width:44px; }
+.switcher strong { font-size:14px; }
+.switcher .detail { font-size:12px; color:#d5e0ee; text-align:center; padding-top:5px; }
+.switcher:focus-within { outline:2px solid #84b7ff; }
+@media(min-width:761px) { .A .top > .status,.A .top > .primary,.C .top > .status,.C .top > .primary { display:none; } }
+@media(min-width:761px) and (max-width:1100px) { .B .top { flex-wrap:wrap; } .B .top .nav { order:2; flex-basis:100%; } .C .today-grid { grid-template-columns:1fr; } .A .notes-layout { grid-template-columns:185px minmax(0,1fr); } }
+@media(max-width:760px) {
+ h1 { font-size:26px; }
+ .notice { padding:6px 14px; font-size:11px; gap:4px; }
+ .notice .desktop-hint { display:none; }
+ .A.shell,.C.shell { display:block; }
+ .global { display:none; }
+ .top,.A .top,.B .top,.C .top { padding:10px 14px; gap:8px; flex-wrap:wrap; }
+ .top .nav,.top .brand { display:none; }
+ .top .status { font-size:12px; padding:8px; }
+ .top .title { display:none; }
+ .top { justify-content:space-between; }
+ .mobile-menu { display:block; }
+ .A .top .home-link { display:block; margin:0; font-size:22px; }
+ .page,.B .page,.C .page { padding:24px 18px; }
+ .page-heading { margin-bottom:26px; }
+ .today-grid,.C .today-grid { grid-template-columns:1fr; gap:26px; }
+ .B .task-columns { grid-template-columns:1fr; gap:0; }
+ .B .agenda { display:block; }
+ .B .calendar-section { grid-row:auto; }
+ .C .calendar-section { padding:18px; }
+ .task { gap:9px; }
+ .task .tag { white-space:normal; max-width:90px; text-align:center; }
+ .notes-layout,.A .notes-layout,.B .notes-layout,.C .notes-layout { display:block; min-height:0; padding:0; }
+ .folders { display:none; }
+ .browse { display:inline-block; }
+ .note-list,.editor,.B .editor,.C .editor { padding:22px 18px; border:0; border-radius:0; }
+ .C .note-list { border:0; border-radius:0; }
+ .editor textarea { min-height:330px; }
+ .sync-grid { grid-template-columns:1fr; }
+ .B .mobile-nav { display:flex; position:fixed; bottom:0; left:0; right:0; background:white; border-top:1px solid var(--line); padding:6px 10px max(6px,env(safe-area-inset-bottom)); justify-content:space-around; z-index:2; }
+ .B .mobile-nav button { border:0; font-size:13px; }
+ .B .switcher { bottom:76px; }
+ .B.shell { padding-bottom:190px; }
+ .B .mobile-menu { display:none; }
+ .C .mobile-menu { max-width:140px; }
+ .switcher { bottom:12px; }
+}
+</style>
+</head>
+<body>
+<!-- Three throwaway shell/Today/Notes variants on one route, selected by ?variant=A|B|C. No production build exists. -->
+<a class="skip" href="#main">Skip to content</a>
+<div class="notice"><span>Disposable prototype · synthetic data · nothing is saved</span><span class="desktop-hint">Compare structure, not production editor behavior</span></div>
+<div id="root"></div>
+<dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+<script>
+const variants = { A:'Sidebar + OS home', B:'Tabs + focused pages', C:'Rail + on-demand navigator' };
+const destinations = ['Today','Tasks','Calendar','Mail','Notes','Sync'];
+const glyphs = ['◷','☑','▦','✉','▤','⇄'];
+const params = new URLSearchParams(location.search);
+const state = {
+ variant:Object.hasOwn(variants,params.get('variant')) ? params.get('variant') : 'A',
+ page:destinations.includes(params.get('page')) ? params.get('page') : 'Today',
+ note:params.get('note') === 'Field notes', folder:'Projects / Field study', mode:'preview', scenario:'accepted',
+ draft:'# Field notes\n\nThe useful question is not how much we collected, but what changed our understanding.\n\n## Next visit\n\n- Observe the morning handover\n- Ask which records people actually return to\n- Separate evidence from interpretation\n\nRelated: [[Interview guide]]\n',
+ dirty:false, completed:new Set(), capture:'', captureType:'Task', search:''
+};
+const escape = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const button = (text,action,extra='') => `<button data-action="${action}" ${extra}>${text}</button>`;
+function homeLink() { return `<a class="brand home-link" href="?variant=A&amp;page=Today" data-action="page" data-page="Today" aria-label="OS home" ${state.page==='Today'?'aria-current="page"':''}>OS</a>`; }
+function nav() { return `<nav class="nav" aria-label="${state.variant==='A'?'Modules':'Modules and home'}">${destinations.map((name,i)=>state.variant==='A'&&name==='Today'?'':button(`${state.variant==='C'?`<span class="glyph" aria-hidden="true">${glyphs[i]}</span>`:''}${name}`,'page',`data-page="${name}" ${state.page===name?'aria-current="page"':''}`)).join('')}</nav>`; }
+function syncButton() { return button('Sync: 1 conflict','page','data-page="Sync" class="status"'); }
+function task(id,title,meta,tag) { return `<div class="task ${state.completed.has(id)?'done':''}"><input type="checkbox" id="${id}" data-task="${id}" ${state.completed.has(id)?'checked':''}><label for="${id}">${title}<small>${meta}</small></label>${tag?`<span class="tag">${tag}</span>`:''}</div>`; }
+function today() { return `<div class="page"><div class="page-heading"><div><h1>Today</h1><p class="muted">Thursday, 24 September 2026</p></div><span class="tag">Demo day</span></div><div class="today-grid"><div class="task-columns"><section class="task-section overdue"><h2>Overdue</h2>${task('invoice','Send the equipment invoice','Deadline 23 Sep · Admin','Deadline')}${task('library','Return library books','Planned 22 Sep · Personal','Planned')}</section><section class="task-section"><h2>For today</h2>${task('outline','Finish the field study outline','Planned today · Deadline 25 Sep · Work','This Week')}${task('walk','Take a walk','Planned today · Routine occurrence','')}${task('registration','Confirm workshop registration','Deadline today · Personal','Deadline')}</section></div><section class="calendar-section"><h2>Calendar</h2><div class="agenda"><div class="agenda-item"><time>09:30</time><div class="event"><p>Studio check-in</p><small>30 min · Personal calendar</small></div></div><div class="agenda-item"><time>11:00</time><div class="event"><p>Field study writing</p><small>90 min · Block</small></div></div><div class="agenda-item"><time>16:00</time><div class="event"><p>Workshop</p><small>1 hour · Personal calendar</small></div></div><p class="warn">Work calendar unavailable (simulated). Personal events are shown; this is not your complete day.</p></div>${button('Open Calendar','page','data-page="Calendar"')}</section></div><div class="today-footer">${button('All Tasks','page','data-page="Tasks"')}${button('Open Notes','page','data-page="Notes"')}<small>Task completion never completes a Calendar Block.</small></div></div>`; }
+function folders() { return `<aside class="folders" aria-label="Atlas folders"><h2>Atlas</h2>${['+ inbox','Projects','Projects / Field study','Areas','Resources','Archive','Zettel'].map(name=>button(escape(name==='Projects / Field study'?'Field study':name),'folder',`data-folder="${escape(name)}" class="${name.includes('/')?'nested ':''}${name===state.folder?'active':''}"`)).join('')}<p><small>Projects are folders, not a separate Module.</small></p></aside>`; }
+function crumbs() { return `<div class="breadcrumbs">${button('Atlas','folders','class="browse"')}<span>Atlas / ${escape(state.folder)}</span>${state.note?'<span>/ Field notes.md</span>':''}</div>`; }
+function notes() { return `<div class="notes-layout">${folders()}${state.note?editor():noteList()}</div>`; }
+function noteList() {
+ const files = state.folder==='Projects / Field study' ? ['Field notes.md','Interview guide.md','Observation log.md'] : [];
+ return `<section class="note-list">${crumbs()}<div class="page-heading"><div><h1>${escape(state.folder.split(' / ').at(-1))}</h1><p class="muted">${files.length} files in this folder · accepted Atlas state (simulated)</p></div>${button('+ Capture','capture')}</div><label for="notes-search">Search Notes</label><input id="notes-search" type="search" value="${escape(state.search)}" placeholder="Search Notes, not other Modules" data-search><p><small>Indexed search: checkpoint 418; last observed hub 421. Results may be stale (simulated).</small></p><div id="note-results">${fileRows(files)}</div></section>`;
+}
+function fileRows(files) { const visible=files.filter(name=>name.toLowerCase().includes(state.search.toLowerCase())); return visible.length?visible.map((name,i)=>`<div class="note-row"><div>${button(escape(name),'note',`data-name="${escape(name)}"`)}<small>${i===0?'Observations and next visit':'Synthetic file · layout stub'}</small></div><small>Markdown</small></div>`).join(''):'<p class="empty">No matching files in this synthetic folder. Open Projects / Field study to try the editor.</p>'; }
+function editorStatus() {
+ if(state.scenario==='conflict') return ['Review required','Accepted file changed elsewhere. Autosave stopped; keep/export your draft before reviewing the current version.'];
+ if(state.scenario==='uncertain') return ['Save outcome unknown','No automatic retry. Original-operation reconciliation is required; your local text stays separate.'];
+ if(state.scenario==='offline') return ['Disconnected','Loaded content is stale. Text here is memory-only; production must retain and review drafts before submission.'];
+ if(state.scenario==='storage') return ['Local draft retention failed','Autosave paused. Export your text before leaving; recovery cannot be promised.'];
+ if(state.dirty) return ['Unsaved demonstration text','This layout has no save engine or durable drafts. Switching pages keeps text in memory; reloading loses it.'];
+ return ['Saved to Atlas · indexing pending (simulated)','Accepted file revision 42; Notes index checkpoint 418 / last observed hub 421. A stale index does not undo a save.'];
+}
+function editor() { const [label,detail]=editorStatus(); const source=state.mode==='source'||state.scenario==='fallback'||state.dirty; return `<section class="editor">${crumbs()}<div class="editor-toolbar">${button('Back to folder','back')}<div class="modes">${button('Live preview','mode','data-mode="preview" aria-pressed="'+(!source)+'"')}${button('Source','mode','data-mode="source" aria-pressed="'+source+'"')}</div></div><h1>Field notes</h1><p><small>Editor layout stand-in, not the accepted CodeMirror prototype. Text stays in this tab only.</small></p>${state.scenario==='fallback'?'<p class="warn">Unsupported syntax scenario: whole-note source fallback; valid text remains editable.</p>':''}${source?`<label for="draft" class="muted">Markdown source</label><textarea id="draft" spellcheck="false">${escape(state.draft)}</textarea>`:`<article class="preview"><p>The useful question is not how much we collected, but what changed our understanding.</p><h2>Next visit</h2><ul><li>Observe the morning handover</li><li>Ask which records people actually return to</li><li>Separate evidence from interpretation</li></ul><p>Related: <a href="#" data-action="related">Interview guide</a></p>${button('Edit source text','mode','data-mode="source"')}</article>`}<div class="editor-state" role="status"><strong>${escape(label)}</strong><span>${escape(detail)}</span></div><div class="editor-toolbar"><label>Simulated state <select id="scenario">${[['accepted','Saved; index pending'],['conflict','Changed elsewhere'],['uncertain','Unknown save outcome'],['offline','Disconnected'],['storage','Draft storage refused'],['fallback','Unsupported syntax']].map(([value,name])=>`<option value="${value}" ${state.scenario===value?'selected':''}>${name}</option>`).join('')}</select></label>${button('Export local text','export')}</div></section>`; }
+function sync() { return `<div class="page"><div class="page-heading"><div><h1>Sync</h1><p class="muted">Synthetic status, not a real device observation</p></div></div><div class="sync-grid"><section><h2>Atlas hub</h2><p>Reachable · accepted position 421</p><div class="warn"><strong>1 unresolved conflict</strong><p>Projects / Field study / Interview guide.md</p><small>Accepted text and the desktop alternative are preserved separately. Conflict resolution UI belongs to the Sync decision.</small></div></section><section><h2>Desktop replica</h2><p>Last observed 4 minutes ago</p><p>Pending work: unknown<br>Lifecycle: last seen running<br>Connectivity: last seen connected</p><small>An old observation is not “all caught up”. This browser is not a local replica.</small></section></div></div>`; }
+function stub() { return `<div class="page"><h1>${state.page}</h1><p class="muted">Navigation destination only. Detailed ${state.page} screens are outside this comparison.</p><label for="module-search">Search ${state.page}</label><input id="module-search" type="search" placeholder="Only ${state.page}; no global search"><p class="empty">Synthetic layout stub. Use Today and Notes to evaluate composition.</p>${button('Back to Today','page','data-page="Today"')}</div>`; }
+function render() {
+ const v=state.variant;
+ document.title=`${state.page} — ${v} · OS prototype`;
+ const heading=v==='C'?button(`${state.page} ▾`,'modules','class="mobile-menu" aria-label="Choose Module"'):button('Menu','modules','class="mobile-menu"');
+ document.getElementById('root').innerHTML=`<div class="shell ${v}"><aside class="global">${v==='A'?homeLink():'<div class="brand">os</div>'}${nav()}${button('+ Capture','capture','class="capture primary"')}${syncButton()}</aside><div class="workspace"><header class="top">${heading}${v==='A'?homeLink():''}${v==='B'?'<span class="brand">os</span>'+nav():`<span class="title">${state.page==='Notes'?'Notes / Atlas':state.page}</span>`}${syncButton()}${button('+ Capture','capture','class="primary"')}</header><main id="main" tabindex="-1">${state.page==='Today'?today():state.page==='Notes'?notes():state.page==='Sync'?sync():stub()}</main></div><nav class="mobile-nav" aria-label="Phone navigation">${['Today','Tasks','Notes'].map(name=>button(name,'page',`data-page="${name}" ${state.page===name?'aria-current="page"':''}`)).join('')}${button('More','modules')}</nav><aside class="switcher" aria-label="Prototype variant switcher"><div class="switch-row">${button('←','previous','aria-label="Previous variant"')}<strong>${v} — ${variants[v]}</strong>${button('→','next','aria-label="Next variant"')}</div><div class="detail">${state.page}${state.page==='Notes'?(state.note?' / editor':' / folder'):''} · ${state.page==='Notes'&&state.note?state.scenario:'synthetic data'} · No persistence</div></aside></div>`;
+ const url=new URL(location.href); url.searchParams.set('variant',v); url.searchParams.set('page',state.page); if(state.note&&state.page==='Notes')url.searchParams.set('note','Field notes'); else url.searchParams.delete('note'); history.replaceState(null,'',url);
+}
+function modal(title,content) { const dialog=document.getElementById('dialog'); dialog.classList.toggle('navigation',title==='Modules'&&state.variant==='A'); dialog.innerHTML=`<header><h2 id="dialog-title">${title}</h2>${button('Close','close')}</header>${content}`; dialog.showModal(); }
+function close() { document.getElementById('dialog').close(); }
+function changeVariant(delta) { const keys=Object.keys(variants); state.variant=keys[(keys.indexOf(state.variant)+delta+keys.length)%keys.length]; render(); document.querySelector(`[data-action="${delta<0?'previous':'next'}"]`).focus({preventScroll:true}); }
+document.addEventListener('click',event=>{
+ const target=event.target.closest('[data-action]'); if(!target)return;
+ event.preventDefault();
+ switch(target.dataset.action) {
+ case 'page': state.page=target.dataset.page; close(); render(); document.getElementById('main').focus(); break;
+ case 'previous': changeVariant(-1); break;
+ case 'next': changeVariant(1); break;
+ case 'close': close(); break;
+ case 'modules': modal('Modules',(state.variant==='A'?homeLink():'')+nav()); break;
+ case 'folders': modal('Atlas folders',`<div class="folder-choices">${['+ inbox','Projects','Projects / Field study','Areas','Resources','Archive','Zettel'].map(name=>button(escape(name),'folder',`data-folder="${name}"`)).join('')}</div>`); break;
+ case 'folder': state.folder=target.dataset.folder; state.note=false; state.search=''; close(); render(); break;
+ case 'note': if(target.dataset.name==='Field notes.md'){state.note=true;render();}else modal(target.dataset.name,'<p>This file is a layout stub. Open Field notes.md for the representative editor.</p>'); break;
+ case 'back': state.note=false;render();break;
+ case 'mode': state.mode=target.dataset.mode;render();break;
+ case 'related': modal('Interview guide','<p>Document navigation placeholder. Link resolution is already decided separately.</p>'); break;
+ case 'capture': modal('Quick capture',`<p><small>Memory-only simulation. No Tasks or files will be created.</small></p><label>Capture as<select id="capture-type">${['Task','Note','File'].map(name=>`<option ${state.captureType===name?'selected':''}>${name}</option>`).join('')}</select></label><p id="capture-destination"></p><label id="capture-label">Text<textarea id="capture-text">${escape(state.capture)}</textarea></label><label id="file-label" hidden>File<input type="file" id="capture-file"></label><p><small>To pick another known destination, open that Module. Phone share-sheet entry is a separate decision.</small></p>${button('Simulate Create','create','class="primary"')}<p id="feedback" role="status"></p>`); updateCapture(); break;
+ case 'create': document.getElementById('feedback').textContent=state.captureType==='File'?'Simulation only: upload would need confirmation; bytes are not retained.':'Simulation only: no accepted change. Your text remains in this tab.';break;
+ case 'export': {const url=URL.createObjectURL(new Blob([state.draft],{type:'text/plain;charset=utf-8'})); const a=document.createElement('a');a.href=url;a.download='prototype-field-notes.md';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);break;}
+ }
+});
+function updateCapture() { document.getElementById('capture-destination').textContent=state.captureType==='Task'?'Destination: Tasks Inbox':'Destination: Atlas / + inbox'; document.getElementById('capture-label').hidden=state.captureType==='File';document.getElementById('file-label').hidden=state.captureType!=='File'; }
+document.addEventListener('change',event=>{
+ if(event.target.dataset.task){ const id=event.target.dataset.task;event.target.checked?state.completed.add(id):state.completed.delete(id);event.target.closest('.task').classList.toggle('done',event.target.checked); }
+ if(event.target.id==='scenario'){state.scenario=event.target.value;render();}
+ if(event.target.id==='capture-type'){state.captureType=event.target.value;updateCapture();}
+});
+document.addEventListener('input',event=>{
+ if(event.target.id==='draft'){state.draft=event.target.value;state.dirty=true;const [label,detail]=editorStatus();const box=document.querySelector('.editor-state');box.innerHTML=`<strong>${escape(label)}</strong><span>${escape(detail)}</span>`;}
+ if(event.target.id==='capture-text')state.capture=event.target.value;
+ if(event.target.hasAttribute('data-search')){state.search=event.target.value;document.getElementById('note-results').innerHTML=fileRows(state.folder==='Projects / Field study'?['Field notes.md','Interview guide.md','Observation log.md']:[]);}
+});
+document.addEventListener('keydown',event=>{
+ if(document.getElementById('dialog').open||event.target.closest('input,textarea,select,[contenteditable]')||event.altKey||event.ctrlKey||event.metaKey)return;
+ if(event.key==='ArrowLeft'||event.key==='ArrowRight'){event.preventDefault();changeVariant(event.key==='ArrowLeft'?-1:1);}
+});
+render();
+</script>
+</body>
+</html>
