@@ -112,6 +112,7 @@ try {
     const page = await browser.newPage({ viewport: { width: 1440, height: 950 } });
     await page.goto(new URL('./prototype.html?variant=D', import.meta.url).href);
     const fonts = await page.evaluate(() => ['body', 'h1', '.nav button', '.task-title'].map(s => getComputedStyle(document.querySelector(s)).fontFamily));
+    assert.equal(await page.evaluate(() => getComputedStyle(document.body).fontSize), '14px', 'D body is 14px');
     for (const font of fonts) assert.match(font, /^"JetBrains Mono"/, `D uses monospace everywhere: ${font}`);
     await page.goto(new URL('./prototype.html?variant=D&page=Notes&note=Field+notes', import.meta.url).href);
     assert.match(await page.evaluate(() => getComputedStyle(document.querySelector('.preview')).fontFamily), /^"JetBrains Mono"/);
