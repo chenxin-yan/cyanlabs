@@ -1,0 +1,16 @@
+{"node":"v24.20.0","platform":"linux","kernel":"6.18.36","postgres":"PostgreSQL 18.4 (Debian 18.4-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit"}
+PASS unchanged offline A after hub deletion and byte expiry is not uploaded or destroyed; pull remains unimplemented
+PASS changed offline C becomes one preserved conflict against the tombstone, without needing expired base bytes
+PASS a healthy offline deletion against a newer edit preserves deletion intent and accepted B
+PASS complete scan with a trusted unchanged base can submit a conditional deletion
+PASS frozen pending request survives process restart before submission and retries once
+PASS baseline loss leaves the separate outbox retryable; frozen C and newer working D both survive
+PASS lost acknowledgement after later deletion/byte expiry returns the old receipt, not resurrection or a rewritten request; newer local C survives
+PASS lost bookkeeping with old, edited or absent local content never infers upload/deletion against a hub tombstone
+PASS missing baseline requires review even when the hub has content or the bytes match; equality does not recreate lost provenance
+PASS missing/replaced roots, incomplete scans, wrong hub, regressive revisions and malformed state stop reconciliation
+PASS remote change after capture cannot rebase the local proposal silently; original expected revision still gates commit
+PASS explicit state-lost recovery proposal is conditional on the reviewed revision, not force-upload permission
+PASS trusted baseline with byte-identical local/hub outcomes needs no new mutation
+PASS negative control: pruning a retry receipt changes an accepted outcome into a new conflict; byte retention must not govern receipts
+PASS bounded offline decision checks only; no automatic reset/install, native safety, GC or metadata-expiry certification
