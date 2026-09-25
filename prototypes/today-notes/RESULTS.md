@@ -63,3 +63,9 @@ Figtree (Erik Kennedy, OFL-1.1, `google/fonts` `ofl/figtree`) bundled with its l
 - G ("mono UI"): like E but Figtree for titles; JetBrains Mono for sidebar, labels, buttons, meta.
 
 Check extended to F/G (35 layout cases) plus per-role computed-family assertions; exit 0, bundled fonts loaded, no page errors or cross-origin requests; tunnel HTML and Figtree bytes match.
+
+### F refinement: mono only for written Markdown; heavier Figtree
+
+Owner chose F and asked that dates like Planned/Deadline also be Figtree, with mono only in limited best-practice cases, and that text be slightly heavier. Checked Linear's shipped CSS (linear.app, all first-party stylesheets fetched): `--font-regular: "Inter Variable", …`; `--font-monospace: "Berkeley Mono", ui-monospace, …`, used for `pre`/`code`, code columns/editable code, branch names and chips. `tabular-nums` (7 rules) aligns numbers in the sans face. Weight tokens: normal 400, medium 510, semibold 590, bold 680.
+
+F now: Figtree for all interface text, including meta/dates/times/counts/path/save status, with `tabular-nums` for digits; JetBrains Mono only for the note body, source editor, Note capture text and code. Weights: body 450, titles/nav/buttons 520, page and note headings 650, note body 420. Because no Today text uses mono any more, browsers fetch JetBrains Mono only on Notes; the check's first run failed on its old both-fonts-on-Today assertion (exit 1), updated to require Figtree on Today and JetBrains Mono on the note. Final run exit 0: 35 layout cases, F per-role family, tabular-nums, weight and Task-vs-Note capture font asserted; tunnel HTML matches.

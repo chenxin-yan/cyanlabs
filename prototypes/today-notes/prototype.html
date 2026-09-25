@@ -124,7 +124,15 @@ body[data-hybrid] .preview h3 { font-weight:500; font-size:21px; }
 /* F and G compare where the mono/sans line falls, both with Figtree. Note bodies are mono in both,
    including their Markdown headings; the note title stays a sans heading. */
 body[data-variant=A][data-type=writing] { --font:Figtree,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; --display:var(--font); --doc:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; --base:14px; }
-body[data-type=writing] :is(.task-meta,.agenda-item time,.event small,.now,.group-head .n,.count,.sub,.path,.list-foot,.save-label,#draft,#capture-text) { font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
+/* F follows Linear/Primer/Geist: sans for all interface text, digits aligned with tabular-nums;
+   mono only where text is written as Markdown (note body, source, note capture) or is code. */
+body[data-type=writing] :is(#draft,code,pre,#capture-text[data-kind=Note]) { font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
+body[data-type=writing] :is(.task-meta,.event small,.now,.group-head .n,.count,.sub) { font-variant-numeric:tabular-nums; }
+/* Figtree's regular reads thin at 14px on Latte; Linear likewise sets most UI text medium (510). */
+body[data-type=writing] { font-weight:450; }
+body[data-type=writing] :is(.task-title,.event p,.file strong,.nav button,.btn) { font-weight:520; }
+body[data-type=writing] :is(.page-head h1,.doc h1) { font-weight:650; }
+body[data-type=writing] .preview { font-weight:420; }
 body[data-variant=A][data-type=ui] { --font:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; --display:Figtree,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; --doc:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; --base:14px; }
 body[data-type=ui] :is(.task-title,.event p,.file strong,.panel h2,.empty-editor h2) { font-family:var(--display); }
 body[data-type] .preview { font-size:15px; line-height:1.75; }
@@ -631,7 +639,7 @@ function changeVariant(delta) { const keys=Object.keys(variants); state.variant=
 function capture() {
  const isFile=state.captureType==='File';
  const destinations=state.captureType==='Task'?['Tasks Inbox','Work','Personal','Admin']:folders.map(name=>'Atlas / '+name);
- modal('Capture',`<div data-toggle-group-root role="group" aria-label="Capture as">${['Task','Note','File'].map(t=>btn(t,'capture-type',`data-capture-type="${t}" data-toggle-group-item data-state="${state.captureType===t?'on':'off'}" aria-pressed="${state.captureType===t}"`)).join('')}</div><label class="field">Destination<select class="input" id="capture-destination">${destinations.map(d=>`<option>${esc(d)}</option>`).join('')}</select></label>${isFile?'<label class="field">File<input class="input" type="file" id="capture-file"></label>':`<label class="field">${state.captureType==='Task'?'Task':'Note'}<textarea class="input" id="capture-text" rows="5" placeholder="${state.captureType==='Task'?'What needs doing?':'What’s on your mind?'}">${esc(state.capture)}</textarea></label>`}<div class="dialog-foot"><small>Simulation · nothing is created</small>${btn('Simulate Create','create','class="btn btn-primary"')}</div><p id="feedback" role="status"></p>`);
+ modal('Capture',`<div data-toggle-group-root role="group" aria-label="Capture as">${['Task','Note','File'].map(t=>btn(t,'capture-type',`data-capture-type="${t}" data-toggle-group-item data-state="${state.captureType===t?'on':'off'}" aria-pressed="${state.captureType===t}"`)).join('')}</div><label class="field">Destination<select class="input" id="capture-destination">${destinations.map(d=>`<option>${esc(d)}</option>`).join('')}</select></label>${isFile?'<label class="field">File<input class="input" type="file" id="capture-file"></label>':`<label class="field">${state.captureType==='Task'?'Task':'Note'}<textarea class="input" id="capture-text" data-kind="${state.captureType}" rows="5" placeholder="${state.captureType==='Task'?'What needs doing?':'What’s on your mind?'}">${esc(state.capture)}</textarea></label>`}<div class="dialog-foot"><small>Simulation · nothing is created</small>${btn('Simulate Create','create','class="btn btn-primary"')}</div><p id="feedback" role="status"></p>`);
 }
 document.addEventListener('click',event=>{
  const target=event.target.closest('[data-action]'); if(!target) return;

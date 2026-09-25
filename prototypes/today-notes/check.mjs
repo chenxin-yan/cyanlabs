@@ -137,7 +137,7 @@ try {
     await page.close();
   }
   for (const [variant, sans, mono] of [
-    ['F', ['.nav button', 'h1', '.task-title', '.event p', '.crumb'], ['.task-meta', '.agenda-item time', '.sub']],
+    ['F', ['.nav button', 'h1', '.task-title', '.event p', '.crumb', '.task-meta', '.agenda-item time', '.sub', '.count'], []],
     ['G', ['h1', '.task-title', '.event p'], ['.nav button', '.task-meta', '.agenda-item time', '.crumb']],
   ]) {
     const page = await browser.newPage({ viewport: { width: 1440, height: 950 } });
@@ -145,10 +145,23 @@ try {
     const family = selector => page.evaluate(s => getComputedStyle(document.querySelector(s)).fontFamily, selector);
     await page.goto(at(`variant=${variant}`));
     await page.evaluate(() => document.fonts.ready);
-    assert(await page.evaluate(() => document.fonts.check('14px Figtree') && document.fonts.check('14px "JetBrains Mono"')), `${variant}: bundled fonts loaded`);
+    // Browsers fetch a face only when text uses it, so F loads JetBrains Mono only on Notes.
+    assert(await page.evaluate(v => document.fonts.check('14px Figtree') && (v === 'F' || document.fonts.check('14px "JetBrains Mono"')), variant), `${variant}: bundled fonts loaded`);
     for (const s of sans) assert.match(await family(s), /^Figtree/, `${variant} sans: ${s}`);
     for (const s of mono) assert.match(await family(s), /^"JetBrains Mono"/, `${variant} mono: ${s}`);
+    if (variant === 'F') {
+      assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.task-meta')).fontVariantNumeric), 'tabular-nums');
+      assert(Number(await page.evaluate(() => getComputedStyle(document.body).fontWeight)) >= 450, 'F body weight raised');
+      await page.locator('[data-action="capture"]:visible').first().click();
+      assert.match(await family('#capture-text'), /^Figtree/, 'F: Task capture is sans');
+      await page.locator('[data-capture-type="Note"]').click();
+      assert.match(await family('#capture-text'), /^"JetBrains Mono"/, 'F: Note capture is mono');
+      await page.keyboard.press('Escape');
+    }
     await page.goto(at(`variant=${variant}&page=Notes&note=Field+notes`));
+    if (variant === 'F') for (const s of ['.path', '.save-label', '.file strong']) assert.match(await family(s), /^Figtree/, `F sans: ${s}`);
+    await page.evaluate(() => document.fonts.ready);
+    assert(await page.evaluate(() => document.fonts.check('14px "JetBrains Mono"')), `${variant}: JetBrains Mono loaded for the note body`);
     assert.match(await family('.doc h1'), /^Figtree/, `${variant}: note title is a sans heading`);
     for (const s of ['.preview', '.preview h3']) assert.match(await family(s), /^"JetBrains Mono"/, `${variant}: note body mono: ${s}`);
     await page.close();
