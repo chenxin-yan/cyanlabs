@@ -40,7 +40,9 @@ Sync's internal entry identity is distinct from a public note address or Core's 
 
 Paths preserve spelling, with consistent Unicode normalization and case-insensitive sibling uniqueness across macOS/Linux. Reject collisions rather than choosing a winner or automatically changing filenames. The working draft's lowercase naming convention is not a Sync content-rewriting rule. Reject traversal, paths outside Atlas and unsupported names; never follow a symlink encountered while applying an operation. Report an unrepresentable path instead of silently omitting it.
 
-A folder operation must not claim success after a partial application. Source, destination and affected descendants need appropriate preconditions; excluded local material must remain safe. Crash behavior and how to establish identity from ordinary-editor observations require the bounded protocol prototype described below, rather than assuming filesystem rename alone solves them.
+For explicit known-ID operations, content edits check content independently of placement so a nonconflicting file/folder move does not reject an edit solely because its path changed. Structural operations bind the reviewed source/destination placement and ancestor paths; if those change, require fresh review rather than silently retargeting the command. Folder deletion validates the complete reviewed subtree, including membership, descendant content and placement. Revalidation after an unrelated edit may proceed only with the original reviewed preconditions, not silently refreshed ones.
+
+A folder operation must not claim success after a partial application; excluded local material must remain safe. These are owner-accepted metadata rules supported by bounded Postgres checks, not a selected production schema or directory installer. Linux probes show that check-then-rename can replace a newly occupied empty directory and scan-then-recursive-delete can erase late excluded contents. Crash recovery, macOS behavior and identity from ordinary-editor observations remain unverified; filesystem rename alone does not establish the contract.
 
 ## Manual conflict review
 
