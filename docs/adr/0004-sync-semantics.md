@@ -6,6 +6,8 @@ status: accepted
 
 Build Sync for ordinary Atlas documents, with one hosted commit authority, offline desktop replicas and manual conflict resolution. Preserve conflicting work rather than guessing intent or making modification times authoritative. This extends [ADR-0001](0001-module-boundaries.md) under the hosting and structured Store choices in [ADR-0002](0002-hosting-and-access.md) and [ADR-0003](0003-tech-stack.md).
 
+Build the engine ourselves with free, open-source dependencies; existing engines are references, not adopted replacements. Use ordinary-folder replicas through the desktop CLI. Do not pursue File Provider, Apple signing, FUSE or NFS mediation for v1. The owner accepts the bounded external-writer contract below rather than requiring universal preservation through filesystem mediation.
+
 ## Authority and access
 
 - The hub runs on Railway but its protocol, data and configuration must remain portable. One logical writer orders accepted operations; no peer-to-peer authority or automatic replica promotion at v1. Hub outages allow local desktop work, not new authoritative commits.
@@ -72,7 +74,17 @@ Retries identify the same logical request and return its existing outcome, not a
 
 These offline-recovery rules are an owner-accepted direction from the bounded [Prototype: Sync commit recovery and ordinary-editor safety](https://github.com/chenxin-yan/os/issues/26), not a completed reset or installation protocol. One-file checks cover historical-byte expiry, baseline loss with a surviving outbox and conditional recovery proposals; live-editor capture, safe installation and full-tree reconciliation remain unverified.
 
-No watcher can promise to capture every intermediate keystroke or a file version overwritten before it was observed. History covers accepted revisions and preserved conflict candidates, not an unobserved sequence of editor saves. Simultaneous external-editor writes during replica installation are a concrete safety risk that must be tested before promising safe live use.
+## Ordinary-editor safety boundary
+
+Protect acknowledged hub revisions and durably captured pending/conflicting candidates. Capture means candidate bytes and their operation record are durably staged, not merely that a watcher event or metadata change was observed. Do not knowingly install over detected local divergence: defer or preserve it and expose a conflict. Stage and verify incoming content, revalidate local state before application, and retain recovery evidence for interrupted operations.
+
+The owner accepts that uncaptured ordinary-editor changes may be missed or lost when racing with capture, installation, deletion or finite reclamation, including late writes through displaced open descriptors or writable mappings. This can affect a completed external-editor save, not just unsaved keystrokes. History and backup cannot recover bytes they never captured. This limitation does not authorize skipping safeguards, guessing identities, destroying excluded contents or discarding captured work; no failure-frequency claim is established.
+
+Automatic pulls and cleanup remain the goal without requiring all editors to close for routine sync. The owner selects snapshot-based retirement with a configurable **7-day default grace**, starting at durably recorded installation completion and resetting when changed content is observed and durably captured; unchanged scans do not reset it. Retire an original only after the grace elapses, its current observed bytes have a verified durable snapshot, and no active recovery operation needs that original. Revalidate before unlinking; defer detected changes or capture/integrity failures. An unresolved pending/conflict snapshot remains protected even when its mutable original is retired; unresolved status alone need not retain that original forever.
+
+Persist retirement intent before unlinking and keep the installation receipt after retirement so retry cannot reinstall over newer work. Receipt replay must not depend on historical-byte availability. On recovery, recheck a surviving original rather than treating retirement intent as permission to discard newer observed content. A quiet interval or open-file listing is not proof that all writers have released their handles. Seven days is an owner-selected starting recovery window, not a safety threshold or measured optimum; it is separate from 90-day revision history. Bounded process-crash/descriptor/mapping checks support this direction, not a complete cleanup protocol or an elapsed seven-day workload/capacity trial.
+
+Target ordinary document saves and convergence once changes settle, not application-consistent snapshots of live databases, VM images or multi-file application transactions. Test representative atomic and in-place saves on both platforms; keep strict-invariant checks separate from demonstrations of the accepted limitation. The [practical safety evaluation](../research/sync-practical-safety.md) records the evidence and trade-off, not a verified installer.
 
 ## Interface to Notes and other callers
 
@@ -95,12 +107,12 @@ These are accepted requirements, not implemented or verified guarantees. The ear
 
 1. Two stale-base edits, a lost response with retry, and a stale manual resolution: no silent overwrite or duplicate commit.
 2. Interruptions between content, log, tree materialization and acknowledgement; restart, hash mismatch and disk-full: one recoverable accepted outcome, never a falsely successful partial one.
-3. Ordinary-editor atomic saves and in-place edits racing with pulls; rename/edit, case-only rename, destination collision, duplicate-content files and directory moves containing excluded `.git`: no guessed identity or lost local work.
+3. Ordinary-editor atomic saves and in-place edits racing with pulls; rename/edit, case-only rename, destination collision, duplicate-content files and directory moves containing excluded `.git`: no guessed identity, loss of durably captured work or destruction of excluded contents. Validate safeguards and finite retirement against the ordinary-editor boundary above; report uncaptured-write limitations separately, not as preservation successes.
 4. Delete/edit, new descendants under deleted directories, missing/unreadable roots, incomplete scans and bulk deletion: no accidental delete propagation or resurrected stale tree.
 5. Offline/state-lost replicas returning after content expiry, unresolved-conflict retention and exclusion changes: preserved pending content and explicit reconciliation.
 6. Notes snapshot/feed restart, duplicate delivery and expired cursors/content: no missed accepted change or falsely fresh index.
 
-If these cannot satisfy ordinary-editor safety, return to the owner for a contract decision; do not silently require edits through the OS or weaken preservation. Protocol design and a runnable proof are the next decision, not production implementation hidden inside this ADR.
+If these cannot satisfy the bounded ordinary-editor contract above, return to the owner for a further decision; do not silently broaden its exception, require edits through the OS or weaken protection of captured work. Protocol design and a runnable proof are the next decision, not production implementation hidden inside this ADR.
 
 [ADR-0011](0011-notes-consistency.md) owns Notes freshness; existing decisions retain ownership of backup destination/consistency and deployment/capacity. Backup must cover hub files, Sync metadata/history/conflicts, configuration and excluded designated-computer Git history. Deployment must size current content plus configurable retention and pinned conflicts against the existing budget; selecting 90 days does not prove affordability. No independent backup or restore has been verified here.
 
