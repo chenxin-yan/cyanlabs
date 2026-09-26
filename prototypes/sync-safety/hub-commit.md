@@ -26,7 +26,7 @@ docker run --rm --pull=never --name os-sync-commit-prototype \
   docker.io/library/postgres@sha256:4aabea78cf39b90e834caf3af7d602a18565f6fe2508705c8d01aa63245c2e20
 ```
 
-The image must already be present; otherwise explicitly pull that digest first. After final database startup, from the worktree root:
+The image must already be present; otherwise explicitly pull that digest first. This hub harness also accepts `SYNC_PROTOTYPE_CONTAINER_CLI=podman` with an existing Podman setup; use `podman` for the run/stop commands in that case. The default command remains `docker`. After final database startup, from the worktree root:
 
 ```sh
 node --check prototypes/sync-safety/hub-commit.mjs
@@ -55,6 +55,8 @@ This is a synthetic trusted-input harness with one fixed regular file, not a net
 ## Recorded verification
 
 [Captured output](hub-commit-results.txt): Node **24.20.0**, PostgreSQL **18.4**, Linux **6.18.36**. `node --check prototypes/sync-safety/hub-commit.mjs` and `node prototypes/sync-safety/hub-commit.mjs` exited **0**. The final harness passed 23 scenario groups, including 14 child-SIGKILL boundaries. A preceding run also passed before adding the later-head retry and postcommit capacity checks.
+
+Later [macOS integration and Linux CLI reruns](lifecycle.md#macos-integration-and-container-cli-rerun) also passed these 23 groups with the unchanged hub protocol; that note records the existing Podman VM and cached image used on Mac.
 
 Assertions were written alongside the probe, not as a prior failing suite. Two temporary mutated copies then exited **1** for the intended reasons: disabling the expected-revision comparison accepted a stale edit instead of retaining a conflict; moving SQL commit before byte staging violated the precommit-crash state assertion. The unchanged implementation remained the passing artifact. No mutant flag or alternate protocol is shipped. These negative controls check sensitivity to those two mistakes, not completeness of coverage.
 

@@ -10,6 +10,8 @@ import { fileURLToPath } from 'node:url';
 
 const script = fileURLToPath(import.meta.url);
 const container = 'os-sync-commit-prototype';
+const containerCli = process.env.SYNC_PROTOTYPE_CONTAINER_CLI ?? 'docker';
+assert(['docker', 'podman'].includes(containerCli));
 const sqlArgs = ['exec', '-i', container, 'psql', '-X', '-qAt', '-v', 'ON_ERROR_STOP=1',
   '--single-transaction', '-U', 'postgres', '-d', 'sync_prototype', '-f', '-'];
 const prefix = 'SET LOCAL search_path = probe; SET LOCAL synchronous_commit = on;\n';
@@ -17,7 +19,7 @@ const hash = (bytes) => createHash('sha256').update(bytes).digest('hex');
 const read = (file) => fs.readFileSync(file, 'utf8');
 const literal = (value) => `'${JSON.stringify(value).replaceAll("'", "''")}'::jsonb`;
 function sql(statement) {
-  const result = spawnSync('docker', sqlArgs, { input: prefix + statement, encoding: 'utf8' });
+  const result = spawnSync(containerCli, sqlArgs, { input: prefix + statement, encoding: 'utf8' });
   assert.equal(result.status, 0, result.error?.message ?? result.stderr);
   return result.stdout.trim();
 }
@@ -110,7 +112,7 @@ function submit(root, input) {
 }
 function sqlConcurrent(meta) {
   return new Promise((resolve, reject) => {
-    const child = spawn('docker', sqlArgs);
+    const child = spawn(containerCli, sqlArgs);
     let stdout = '', stderr = '';
     child.stdout.on('data', (bytes) => { stdout += bytes; });
     child.stderr.on('data', (bytes) => { stderr += bytes; });
@@ -123,13 +125,13 @@ function sqlConcurrent(meta) {
   });
 }
 
-export { container, sqlArgs, prefix, sql, json, literal, hash, request, submit };
+export { container, containerCli, sqlArgs, prefix, sql, json, literal, hash, request, submit };
 
 const main = process.argv[1] && path.resolve(process.argv[1]) === script;
 if (main && process.argv[2] === '--child') {
   apply(process.argv[3], JSON.parse(process.argv[4]), process.argv[5]);
 } else if (main) {
-  assert.equal(spawnSync('docker', ['inspect', container, '--format', '{{index .Config.Labels "os.sync-safety"}}'],
+  assert.equal(spawnSync(containerCli, ['inspect', container, '--format', '{{index .Config.Labels "os.sync-safety"}}'],
     { encoding: 'utf8' }).stdout.trim(), 'throwaway', 'refuse a container without the scratch label');
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'os-sync-PROTOTYPE-hub-'));
   let ownsSchema = false;

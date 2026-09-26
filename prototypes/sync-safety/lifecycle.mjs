@@ -5,7 +5,7 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { container, sql, json, hash, request, submit } from './hub-commit.mjs';
+import { container, containerCli, sql, json, hash, request, submit } from './hub-commit.mjs';
 import { install, sweep } from './retirement.mjs';
 
 const script = fileURLToPath(import.meta.url);
@@ -159,7 +159,7 @@ if (process.argv[2] === '--worker') {
   console.log(action === 'capture' ? capture(root, fault) : action === 'recover' ? recover(root, hub, fault)
     : action === 'pull' ? pull(root, hub, fault) : retire(root, Number(now), fault));
 } else {
-  assert.equal(spawnSync('docker', ['inspect', container, '--format', '{{index .Config.Labels "os.sync-safety"}}'],
+  assert.equal(spawnSync(containerCli, ['inspect', container, '--format', '{{index .Config.Labels "os.sync-safety"}}'],
     { encoding: 'utf8' }).stdout.trim(), 'throwaway');
   const root = fs.mkdtempSync(at(os.tmpdir(), 'os-sync-PROTOTYPE-lifecycle-'));
   const replica = at(root, 'replica');
@@ -192,7 +192,7 @@ if (process.argv[2] === '--worker') {
   }
   try {
     console.log(JSON.stringify({ node: process.version, platform: process.platform, kernel: os.release(),
-      postgres: sql('SELECT version();'), clock: '10 injected units, not elapsed seven days' }));
+      postgres: sql('SELECT version();'), containerCli, clock: '10 injected units, not elapsed seven days' }));
     reset();
     crash('capture', 'capture-written');
     assert.deepEqual(entries(), []);
@@ -318,7 +318,7 @@ if (process.argv[2] === '--worker') {
       assert.equal(read(at(replica, `captures/${hash('edit')}`)), 'edit');
       pass(`${fault}: snapshot/outbox handoff replays once with original causality; real hub conflicts survive unlink`);
     }
-    console.log('PASS bounded Linux lifecycle only; no real editors, full-tree protocol, network transport, production GC or power-loss proof');
+    console.log('PASS bounded one-file lifecycle only; no real editors, full-tree protocol, network transport, production GC or power-loss proof');
   } finally {
     if (ownsSchema) sql('DROP SCHEMA probe CASCADE;');
     fs.rmSync(root, { recursive: true, force: true });

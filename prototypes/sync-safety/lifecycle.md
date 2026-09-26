@@ -19,7 +19,7 @@ Use the existing real-files/Postgres hub and the existing fixed `base` → `hub!
 
 ## Run
 
-Requires the scratch Postgres container from [hub-commit.md](hub-commit.md#run), Node 24 LTS and Docker/Podman. No packages or exposed ports. From the worktree root, with no other probe using the scratch schema:
+Requires the scratch Postgres container from [hub-commit.md](hub-commit.md#run), Node 24 LTS and Docker/Podman. Set `SYNC_PROTOTYPE_CONTAINER_CLI=podman` when using the Podman command; the default remains `docker`. Only these two commands are accepted. No packages or exposed ports. From the worktree root, with no other probe using the scratch schema:
 
 ```sh
 node --check prototypes/sync-safety/lifecycle.mjs
@@ -51,4 +51,10 @@ Two temporary negative controls each exited **1** at the intended assertion, and
 
 The controls ran before the last assertion-only additions; protocol code was unchanged afterward. Mutants were removed. Linux regression commands also exited **0**: `node prototypes/sync-safety/hub-commit.mjs` (23 groups), `node prototypes/sync-safety/retained-install.ts` (5 groups), and `node prototypes/sync-safety/retirement.mjs` (18 groups, plus three separately labelled limitation demonstrations). Importing retirement produced no harness output. Syntax checks for both changed/new `.mjs` files passed; Markdown local-link/whitespace and Git diff checks passed. No configured application typecheck/lint/format gate applies to these standalone probes. Offline/Notes/directory suites and independent review were not rerun.
 
-The scratch schema, synthetic files and container were removed after verification. Linux integration is the scope of this slice; prior macOS component evidence is not a macOS integrated-lifecycle run. Real-editor trials and full directory/exclusion integration remain subsequent gates. No main-branch decision is changed by this evidence; owner review is still required.
+The owner subsequently accepted the bounded coordination direction; main's ADR-0004 records it, not a complete protocol. Full directory/exclusion integration remains open.
+
+### macOS integration and container-CLI rerun
+
+The [macOS output](lifecycle-macos.txt) contains **19 lifecycle groups and 23 hub regression groups**, both exit **0**, on macOS **14.7.1 / Darwin 23.6.0**, Node **24.20.0**, PostgreSQL **18.4**. Node and the hub/replica ordinary files run natively on the Mac; Postgres runs in its **existing Linux aarch64 Podman VM**, with temporary in-memory storage. This is not a native macOS Postgres or power-loss test. The cached image digest was `sha256:8ff36f3c66371cba71d20ceedccfc3de9669a68737607888c4ef0af93abe8e39`; no pull, machine initialization or configuration change was needed.
+
+The only harness portability change is an explicit `SYNC_PROTOTYPE_CONTAINER_CLI=podman` selector, also used by the scratch-label check; it defaults to `docker` on Linux. The same source SHA-256 digests were verified across hosts. Linux reruns with the default selector passed the same **19 + 23** groups; its lifecycle output replaces the earlier captured log. No protocol logic changed for the Mac run. Temporary files/schema/container were cleaned after the follow-on [real-editor probe](editor-saves.md), which reuses this lifecycle rather than replacing it.

@@ -1,0 +1,10 @@
+{"node":"v24.20.0","platform":"linux","kernel":"6.18.36","editor":"NVIM v0.12.5","postgres":"PostgreSQL 18.4 (Debian 18.4-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit","containerCli":"docker","settings":"clean config; backupcopy=yes/no; writebackup; backupskip cleared; no final-newline repair"}
+PASS backupcopy=yes: actual save before pull becomes a frozen conflict; observed save identity matches the selected mode
+PASS backupcopy=yes: two real saves across lost acknowledgement retain separate requests and one revision each
+PASS backupcopy=yes: editor stays open through pull, explicit reload, new save, upload and original retirement
+LIMIT backupcopy=yes: forced stale-buffer save across BufWritePre pull overwrites delivered working bytes; accepted hub! remains in history, but Sync cannot infer buffer ancestry
+PASS backupcopy=no: actual save before pull becomes a frozen conflict; observed save identity matches the selected mode
+PASS backupcopy=no: two real saves across lost acknowledgement retain separate requests and one revision each
+PASS backupcopy=no: editor stays open through pull, explicit reload, new save, upload and original retirement
+LIMIT backupcopy=no: forced stale-buffer save across BufWritePre pull overwrites delivered working bytes; accepted hub! remains in history, but Sync cannot infer buffer ancestry
+PASS bounded headless Neovim save evidence only; forced hooks/settings, no GUI/default-profile, frequency, multi-file or power-loss claim
