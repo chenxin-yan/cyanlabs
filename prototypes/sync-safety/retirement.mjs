@@ -134,11 +134,14 @@ function sweep(root, now, fault, hooks = {}) {
   return 'retired';
 }
 
-if (process.argv[2] === '--worker') {
+export { install, sweep };
+
+const main = process.argv[1] && path.resolve(process.argv[1]) === script;
+if (main && process.argv[2] === '--worker') {
   const [action, root, clock, fault] = process.argv.slice(3);
   assert(path.basename(path.dirname(root)).startsWith('os-sync-PROTOTYPE-retirement-'));
   console.log(action === 'install' ? install(root, Number(clock), 10) : sweep(root, Number(clock), fault));
-} else {
+} else if (main) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'os-sync-PROTOTYPE-retirement-'));
   const pass = (name) => console.log(`PASS ${name}`);
   const make = (name, completed = true) => {

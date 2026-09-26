@@ -1,0 +1,21 @@
+{"node":"v24.20.0","platform":"linux","kernel":"6.18.36","postgres":"PostgreSQL 18.4 (Debian 18.4-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit","clock":"10 injected units, not elapsed seven days"}
+PASS interrupted unpublished capture has no acknowledged record; restart captures current bytes
+PASS capture-recorded: restart finishes the frozen proposal once, then captures the newer save separately
+PASS hub-commit: restart finishes the frozen proposal once, then captures the newer save separately
+PASS response: restart finishes the frozen proposal once, then captures the newer save separately
+PASS outcome-recorded: restart finishes the frozen proposal once, then captures the newer save separately
+PASS baseline-recorded: restart finishes the frozen proposal once, then captures the newer save separately
+PASS lost reply after later hub revision and historical-byte expiry does not resurrect or overwrite newer work
+PASS outcome recovery survives baseline loss without reconstructing provenance or uploading newer bytes
+PASS pull-planned: recovery fences retirement, records the delivered revision and never replays installation over a later save
+PASS installer-displaced: recovery fences retirement, records the delivered revision and never replays installation over a later save
+PASS installer-published: recovery fences retirement, records the delivered revision and never replays installation over a later save
+PASS installed: recovery fences retirement, records the delivered revision and never replays installation over a later save
+PASS pull-baseline: recovery fences retirement, records the delivered revision and never replays installation over a later save
+PASS pull-recorded: recovery fences retirement, records the delivered revision and never replays installation over a later save
+PASS occupied destination leaves installation incomplete and its original pinned
+PASS capture-recorded: snapshot/outbox handoff replays once with original causality; real hub conflicts survive unlink
+PASS capture-handoff: snapshot/outbox handoff replays once with original causality; real hub conflicts survive unlink
+PASS outbox-handoff: snapshot/outbox handoff replays once with original causality; real hub conflicts survive unlink
+PASS unlinked: snapshot/outbox handoff replays once with original causality; real hub conflicts survive unlink
+PASS bounded Linux lifecycle only; no real editors, full-tree protocol, network transport, production GC or power-loss proof
