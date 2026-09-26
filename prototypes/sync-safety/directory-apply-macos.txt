@@ -1,0 +1,38 @@
+{"python": "3.13.15", "platform": "darwin", "kernel": "23.6.0", "git": "git version 2.55.0", "native": "renameatx_np"}
+PASS move to Moved, prepared: SIGKILL/restart preserves Git bytes/status and receipt replay leaves later saves alone
+PASS move to Moved, displaced: SIGKILL/restart preserves Git bytes/status and receipt replay leaves later saves alone
+PASS move to Moved, held: SIGKILL/restart preserves Git bytes/status and receipt replay leaves later saves alone
+PASS move to Moved, applied: SIGKILL/restart preserves Git bytes/status and receipt replay leaves later saves alone
+PASS move to Moved, baseline: SIGKILL/restart preserves Git bytes/status and receipt replay leaves later saves alone
+PASS move to Moved, complete: SIGKILL/restart preserves Git bytes/status and receipt replay leaves later saves alone
+PASS move to project, prepared: SIGKILL/restart preserves Git bytes/status and receipt replay leaves later saves alone
+PASS move to project, displaced: SIGKILL/restart preserves Git bytes/status and receipt replay leaves later saves alone
+PASS move to project, held: SIGKILL/restart preserves Git bytes/status and receipt replay leaves later saves alone
+PASS move to project, applied: SIGKILL/restart preserves Git bytes/status and receipt replay leaves later saves alone
+PASS move to project, baseline: SIGKILL/restart preserves Git bytes/status and receipt replay leaves later saves alone
+PASS move to project, complete: SIGKILL/restart preserves Git bytes/status and receipt replay leaves later saves alone
+PASS empty delete, prepared: restart finishes once; recreated source is not deleted by receipt replay
+PASS empty delete, displaced: restart finishes once; recreated source is not deleted by receipt replay
+PASS empty delete, held: restart finishes once; recreated source is not deleted by receipt replay
+PASS empty delete, remove-intent: restart finishes once; recreated source is not deleted by receipt replay
+PASS empty delete, applied: restart finishes once; recreated source is not deleted by receipt replay
+PASS empty delete, baseline: restart finishes once; recreated source is not deleted by receipt replay
+PASS empty delete, complete: restart finishes once; recreated source is not deleted by receipt replay
+PASS already occupied destination stops before displacing the source
+PASS destination appears after last check: native exclusive rename stops without replacing its directory
+PASS late .git at rmdir survives; restart remains incomplete and baseline does not advance
+PASS nonempty deletion (documents) stops before displacement; no recursive deletion is attempted
+PASS nonempty deletion (git) stops before displacement; no recursive deletion is attempted
+PASS root: refuse rather than infer identity, follow links or reconstruct missing state
+PASS source: refuse rather than infer identity, follow links or reconstruct missing state
+PASS baseline: refuse rather than infer identity, follow links or reconstruct missing state
+PASS pin: refuse rather than infer identity, follow links or reconstruct missing state
+PASS symlink: refuse rather than infer identity, follow links or reconstruct missing state
+PASS descendant: refuse rather than infer identity, follow links or reconstruct missing state
+PASS gitfile: refuse rather than infer identity, follow links or reconstruct missing state
+PASS source recreation during move to Moved: new occupant survives; case-fold alias blocks publication
+PASS source recreation during move to project: new occupant survives; case-fold alias blocks publication
+PASS late descriptor edit pins moved tree; losing the baseline afterward does not reconstruct or discard it
+PASS persisted removal intent does not authorize deleting content later created through an open directory descriptor
+COUNTEREXAMPLE Git worktree: raw directory move preserves metadata bytes but breaks the linked checkout; guarded move stopped
+PASS bounded directory primitive/journal checks only; nonempty delete, general Git topology and full Sync integration remain open

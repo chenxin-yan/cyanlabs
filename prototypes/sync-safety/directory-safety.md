@@ -28,7 +28,7 @@ These are real filesystem calls in one private temporary directory on Linux, wit
 | Scan an included folder, another writer adds `.git`, then recursive remove | The excluded local Git metadata is deleted. | A clean scan does not authorize recursive removal from an independently writable replica. |
 | Observe an empty directory, another writer adds `.git`, then empty-directory-only remove | `rmdir` fails with `ENOTEMPTY`; `.git` remains readable. | A useful native safe stop for this step only. It does not make preceding file removals safe or establish atomic/recoverable folder application. |
 
-The first two counterexamples reproduce unsafe algorithms; they are **not installer implementations to adopt**. A successful metadata transaction must not be reported as successful replica installation. Whole-folder publication/recovery, safe capture of local pending work, open descriptor lifetimes and automatic reclamation remain the unresolved native gate. No new native helper, driver, signing route or security change was attempted.
+The first two counterexamples reproduce unsafe algorithms; they are **not installer implementations to adopt**. A later [native directory journal experiment](directory-apply.md) checks restricted move/empty-delete recovery on both hosts and real Git behavior; it does not extend this SQL probe into a full installer. A successful metadata transaction must not be reported as successful replica installation. Whole-folder publication/recovery, safe capture of local pending work, open descriptor lifetimes and automatic reclamation remain the unresolved native gate. No new native helper, driver, signing route or security change was attempted.
 
 ## Runnable checks
 
