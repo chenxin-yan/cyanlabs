@@ -1,6 +1,6 @@
 # Sync ordinary-editor safety — partial, throwaway evidence
 
-**Unresolved decision:** [Prototype: Sync commit recovery and ordinary-editor safety](https://github.com/chenxin-yan/os/issues/26). This is not production Sync, an accepted protocol, or a completed ticket. The owner explicitly retained automatic-pull safety with ordinary editors open after reviewing the first counterexamples.
+**Unresolved decision:** [Prototype: Sync commit recovery and ordinary-editor safety](https://github.com/chenxin-yan/os/issues/26). This is not production Sync, an accepted protocol, or a completed ticket. The owner now accepts a bounded external-writer contract for the self-built ordinary-folder engine, recorded in main's ADR-0004. Older investigations retain their original evidence and scope; they do not reinstate universal late-writer preservation as the current requirement.
 
 ## Run
 
@@ -23,14 +23,15 @@ Each script creates and removes only its own synthetic temporary directory. No A
 6. The [Notes snapshot/feed experiment](notes-feed.md) extends that one-file hub with revision-bound snapshot reads, ordered replay, transactional projection/checkpoints, replacement generations, and explicit simulated cursor/content expiry. It does not establish multi-file snapshots, production Notes behavior or retention safety.
 7. The [offline-recovery experiment](offline-recovery.md) checks stale proposals after historical-byte expiry, a separately retained pending outbox, and review-only behavior after losing the comparison baseline. It leaves working files untouched: full reset/installation, native safety and automatic retention remain unverified.
 8. The [directory experiment](directory-safety.md) checks explicit-ID moves, reviewed-subtree deletion and metadata admission against concurrent changes. Linux directory probes preserve `.git` in a quiescent move but reproduce unsafe replacement/deletion races; only empty-directory removal supplies a bounded safe stop, not a complete installer.
+9. The [retirement experiment](retirement.md) captures late observed writes into frozen snapshots, retires originals under a clock-injected grace policy, respects recovery pins, and preserves retry receipts after unlink/history expiry. Linux and macOS runs separately demonstrate the accepted losses from uncaptured descriptor/mapping writes; these are not preservation successes.
 
 ## Candidate, not selected protocol
 
 Prepare incoming bytes and intent before moving anything. Retain the displaced inode itself. Publish without replacing an occupied destination. Recover the same operation, rather than displacing a second file on retry. Retained files must remain discoverable as potentially changing local work, not be treated as immutable archived bytes. The probe reads them directly; a production pending/conflict collector is not implemented.
 
-The owner subsequently required automatic cleanup during normal use and declined writer-free maintenance cleanup. [Reclamation research](reclamation-research.md) records the resulting platform gate; no acceptable reclamation protocol is established. The owner-requested [Syncthing/Unison source comparison](established-engines.md) found check-to-replacement races, not a reusable mechanism meeting the stronger guarantee. The subsequent [mediation feasibility note](mediation-feasibility.md) identifies File Provider/FUSE candidates with explicit native-integration and local-access trade-offs; no architecture exception is approved.
+[Reclamation research](reclamation-research.md), the [Syncthing/Unison comparison](established-engines.md) and [mediation feasibility](mediation-feasibility.md) investigated the earlier universal guarantee. The owner subsequently rejected the Apple signing route and accepted bounded external-writer protection, without abandoning automatic pulls/cleanup or adopting another engine. File Provider/FUSE/NFS mediation is not the v1 route. The retirement experiment supports snapshot-based eligibility, not proof that every writer has closed.
 
-**Unresolved cost:** the bounded installer never reclaims retained inodes. A completed installation or finite quiet interval does not establish that an ordinary editor has released its old descriptor. Automatic safe reclamation needs additional evidence/mechanisms; alternatively the owner could approve cleanup only during an explicit writer-free maintenance window. Unlimited retention is not a hidden production default. Storage exhaustion must stop affected installation, not discard protected work.
+**Unresolved cost:** the retirement probe removes mutable originals, but retains all capture objects and receipt metadata. Production snapshot/history GC, scheduler behavior and workload/capacity costs remain unverified. Storage exhaustion must stop affected work rather than discard protected candidates.
 
 ## Evidence boundary
 
@@ -41,4 +42,4 @@ The owner subsequently required automatic cleanup during normal use and declined
 - No general filesystem identity tracking claim. The inode comparison only recognizes the live hard link created from this operation's retained incoming file.
 - No full selected-stack integration claim: this intentionally uses Node built-ins without an Effect/Drizzle application scaffold. The separate stack verification ticket owns the replacement dependency bundle.
 
-The owner accepted partial offline-recovery and directory metadata rules, recorded in main's ADR-0004. No complete replica installer, native architecture or relaxation of the preservation contract has been accepted.
+The owner accepted partial offline/directory rules, the bounded external-writer contract and snapshot-based retirement policy, recorded in main's ADR-0004. No complete replica protocol or native mediated-filesystem architecture has been accepted.
