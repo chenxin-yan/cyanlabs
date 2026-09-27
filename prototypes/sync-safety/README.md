@@ -30,6 +30,8 @@ Each script creates and removes only its own synthetic temporary directory. No A
 13. The [nonempty deletion coordinator](directory-delete.md) retains two reviewed leaves, removes directories only when empty, and joins completion-fenced per-file retirement to a frozen local outbox. Late exclusions block partial delivery without releasing originals; captured late edits retain pre-delete causality. Its standalone fixture is not integrated hub admission or a general reconciliation engine.
 14. The [subtree lifecycle integration](subtree-lifecycle.md) joins real Postgres subtree admission, durable hub objects, replica deletion/retirement and descendant conflict outcomes. Delivery uses the recorded accepted generation; late captures use original per-entry content versions. It leaves manual resolution, reset/reconciliation and production ownership/collection unresolved.
 
+15. The [external-move observation probe](move-observations.md) records which physical observations survive ordinary moves and replacement saves across scanner downtime on both hosts. It distinguishes automatic tree convergence from entry-history continuity; conditional creation/removal as an ambiguity fallback is proposed for owner review, not accepted or implemented.
+
 ## Candidate, not selected protocol
 
 Prepare incoming bytes and intent before moving anything. Retain the displaced inode itself. Publish without replacing an occupied destination. Recover the same operation, rather than displacing a second file on retry. Retained files must remain discoverable as potentially changing local work, not be treated as immutable archived bytes. The probe reads them directly; a production pending/conflict collector is not implemented.

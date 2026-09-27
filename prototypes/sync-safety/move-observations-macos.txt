@@ -1,0 +1,10 @@
+{"node":"v24.20.0","platform":"darwin","kernel":"23.6.0","scope":"quiescent synthetic snapshots with scanner downtime; no hub or reconciliation decisions"}
+OBSERVED ordinary same-filesystem mv retains physical identity across scanner processes
+OBSERVED move plus in-place edit retains physical identity even though content changes
+OBSERVED duplicate bytes do not identify which file moved; physical observations distinguish this fixture
+OBSERVED case-only mv retains identity and scanned spelling
+OBSERVED folder move retains parent identity while replacement save changes child identity
+OBSERVED replacement-save then move during downtime leaves neither old physical identity nor old bytes
+OBSERVED copy/delete retains bytes but not physical identity; it is not demonstrated to be a rename
+OBSERVED two live hard-link paths share physical identity; a one-to-one matcher must not guess
+PASS 8 observation groups; automatic reconciliation remains unimplemented
