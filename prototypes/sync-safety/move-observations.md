@@ -4,7 +4,7 @@ Question: what evidence survives ordinary file-manager/shell moves while the sca
 
 ## Owner requirement
 
-Ordinary external changes are the normal usage path. Requiring OS-issued moves or routine manual pairing is not an acceptable replacement for automatic Sync. Main's ADR-0004 records that clarification and the separately accepted reviewed enrollment of nonempty folders. Genuine ambiguity still requires review under the current ADR; the fallback below is **proposed, not accepted**.
+Ordinary external changes are the normal usage path. Requiring OS-issued moves or routine manual pairing is not an acceptable replacement for automatic Sync. Main's ADR-0004 records that clarification and the separately accepted reviewed enrollment of nonempty folders. After reviewing this evidence, the owner [accepted the guarded fallback without joined move history](https://github.com/chenxin-yan/os/issues/26#issuecomment-5854479331). Main's ADR-0004 is the canonical policy; admission/recovery remains unverified.
 
 ## Runtime observations
 
@@ -44,17 +44,15 @@ Read-only local checkouts were clean:
 
 A scout traced the reference engines; the parent checked the cited matching logic/manual and corrected the ambiguity example above. No independent protocol review or reference-engine runtime trial was performed. A web search failed at configured Firecrawl credential resolution; direct primary-source fetches succeeded, so no search-result claims are used.
 
-## Proposed decision for owner review
+## Owner-accepted direction; protocol still unverified
 
 Separate **automatic convergence of the observed tree** from **continuity of a logical entry's history**:
 
 - Use proven identity evidence to retain move identity and combine compatible move/edit operations.
-- Where identity cannot be established, consider automatically reproducing a healthy, baseline-backed scan as conditional creations/removals, without claiming those operations are a rename. Old history remains associated with the old entry; the new path has a new entry history.
+- Where identity cannot be established, automatically reproducing a healthy, baseline-backed scan as conditional creations/removals is permitted, without claiming those operations are a rename. Old history remains associated with the old entry; the new path has a new entry history.
 - This fallback may proceed only after candidate content is durably preserved and original preconditions still hold. Competing hub edits, occupied destinations, unhealthy scans, missing baseline, exclusions and bulk-deletion protection must stop unsafe application rather than silently discarding work. Reviewed first enrollment is unchanged.
 
-This would change the current rule that ambiguous move observations always require review. It is not authorized by the earlier practical uncaptured-writer limitation. Owner acceptance is needed before prototyping it; then a bounded admission/recovery check must show no half-applied accepted scan, stale deletion or lost candidate. It does **not** establish a general batching schema, performance target, identity-binding mechanism or Notes link repair behavior.
-
-If uninterrupted history across every ordinary move is required instead, the remaining work is a stronger platform-specific identity investigation, not routine manual pairing disguised as automatic Sync.
+The owner selected this over requiring history continuity before automatic reconciliation can proceed. It changes the earlier rule that ambiguous move identity always requires review; it is a separate decision, not an expansion of the practical uncaptured-writer exception. A bounded admission/recovery check must still show no half-applied accepted scan, stale deletion or lost candidate. This acceptance does **not** establish a general batching schema, performance target, identity-binding mechanism or Notes link repair behavior.
 
 ## Verification and limits
 
