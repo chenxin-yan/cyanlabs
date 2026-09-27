@@ -126,14 +126,17 @@ function recoverCandidates(replica, hub, fault) {
   return 'settled';
 }
 
-if (process.argv[2] === '--hub') {
+export { repair };
+
+const main = process.argv[1] && path.resolve(process.argv[1]) === script;
+if (main && process.argv[2] === '--hub') {
   const [hub, request, bytes, fault] = process.argv.slice(3);
   console.log(JSON.stringify(hubApply(hub, JSON.parse(request), bytes, fault)));
-} else if (process.argv[2] === '--worker') {
+} else if (main && process.argv[2] === '--worker') {
   const [action, replica, hub, fault] = process.argv.slice(3);
   assert(path.basename(replica).startsWith('os-sync-PROTOTYPE-tree-delete-'));
   console.log(action === 'deliver' ? deliver(replica, hub, fault) : recoverCandidates(replica, hub, fault));
-} else {
+} else if (main) {
   assert.equal(spawnSync(containerCli, ['inspect', container, '--format', '{{index .Config.Labels "os.sync-safety"}}'],
     { encoding: 'utf8' }).stdout.trim(), 'throwaway');
   const root = fs.mkdtempSync(at(os.tmpdir(), 'os-sync-PROTOTYPE-subtree-'));

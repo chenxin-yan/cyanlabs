@@ -30,7 +30,9 @@ Each script creates and removes only its own synthetic temporary directory. No A
 13. The [nonempty deletion coordinator](directory-delete.md) retains two reviewed leaves, removes directories only when empty, and joins completion-fenced per-file retirement to a frozen local outbox. Late exclusions block partial delivery without releasing originals; captured late edits retain pre-delete causality. Its standalone fixture is not integrated hub admission or a general reconciliation engine.
 14. The [subtree lifecycle integration](subtree-lifecycle.md) joins real Postgres subtree admission, durable hub objects, replica deletion/retirement and descendant conflict outcomes. Delivery uses the recorded accepted generation; late captures use original per-entry content versions. It leaves manual resolution, reset/reconciliation and production ownership/collection unresolved.
 
-15. The [external-move observation probe](move-observations.md) records which physical observations survive ordinary moves and replacement saves across scanner downtime on both hosts. It distinguishes automatic tree convergence from entry-history continuity; the owner accepted guarded conditional creation/removal without joined history as an ambiguity fallback. The fallback protocol is not implemented or verified.
+15. The [external-move observation probe](move-observations.md) records which physical observations survive ordinary moves and replacement saves across scanner downtime on both hosts. It distinguishes automatic tree convergence from entry-history continuity; the owner accepted guarded conditional creation/removal without joined history as an ambiguity fallback. That observation probe does not implement reconciliation; the bounded admission/recovery follow-up is below.
+
+16. The [guarded scan-fallback experiment](scan-fallback.md) joins a flat scan's frozen candidates and original conditional changes to one Postgres batch outcome and baseline settlement. It reuses the subtree materializer; repeated-scan liveness, outbox retirement and replica-pull integration remain outside this one-batch fixture.
 
 ## Candidate, not selected protocol
 
