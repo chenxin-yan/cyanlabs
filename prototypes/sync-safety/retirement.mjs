@@ -48,7 +48,7 @@ function store(root, bytes, fault) {
 function load(root) {
   const state = journal(root);
   assert.equal(state.version, 1);
-  assert.equal(state.outcome, 'installed');
+  assert(['installed', 'deleted'].includes(state.outcome));
   assert(['held', 'retiring', 'retired'].includes(state.phase));
   assert(Number.isSafeInteger(state.grace) && state.grace > 0);
   assert(Number.isSafeInteger(state.changedAt) && state.changedAt >= 0);
@@ -64,13 +64,24 @@ function install(root, now, grace) {
   const result = spawnSync(process.execPath, [installer, '--child', root], { encoding: 'utf8' });
   assert.equal(result.status, 0, result.stderr);
   if (result.stdout.trim() !== 'installed') return result.stdout.trim();
-  fs.mkdirSync(at(root, 'captures'), { recursive: true });
   const { base } = JSON.parse(read(at(root, 'intent.json')));
-  const baseHash = store(root, Buffer.from(base));
-  save(root, { version: 1, outcome: 'installed', phase: 'held', grace, changedAt: now,
+  return retain(root, now, grace, Buffer.from(base), 'installed');
+}
+function retain(root, now, grace, base, outcome) {
+  assert(['installed', 'deleted'].includes(outcome));
+  assert(Number.isSafeInteger(now) && now >= 0 && Number.isSafeInteger(grace) && grace > 0);
+  if (fs.existsSync(at(root, 'retirement.json'))) {
+    const state = load(root);
+    assert.equal(state.outcome, outcome);
+    assert.equal(state.baseHash, hash(base));
+    return outcome;
+  }
+  fs.mkdirSync(at(root, 'captures'), { recursive: true });
+  const baseHash = store(root, base);
+  save(root, { version: 1, outcome, phase: 'held', grace, changedAt: now,
     identity: identity(fs.statSync(at(root, 'held'), { bigint: true })), baseHash, observedHash: baseHash,
     pins: [], captures: [{ id: 'capture-0', hash: baseHash, kind: 'baseline' }] });
-  return 'installed';
+  return outcome;
 }
 function observe(root, expected, hook) {
   const file = at(root, 'held');
@@ -134,7 +145,7 @@ function sweep(root, now, fault, hooks = {}) {
   return 'retired';
 }
 
-export { install, sweep };
+export { install, retain, sweep };
 
 const main = process.argv[1] && path.resolve(process.argv[1]) === script;
 if (main && process.argv[2] === '--worker') {

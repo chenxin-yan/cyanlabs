@@ -1,0 +1,95 @@
+{"python": "3.13.15", "platform": "darwin", "kernel": "23.6.0", "node": "v24.20.0", "grace": "10 injected units"}
+PASS prepared: restart, completion-fenced grace, frozen originals and non-destructive replay
+PASS leaf-intent: restart, completion-fenced grace, frozen originals and non-destructive replay
+PASS leaf-displaced: restart, completion-fenced grace, frozen originals and non-destructive replay
+PASS leaf-recorded: restart, completion-fenced grace, frozen originals and non-destructive replay
+PASS directory-intent: restart, completion-fenced grace, frozen originals and non-destructive replay
+PASS directory-removed: restart, completion-fenced grace, frozen originals and non-destructive replay
+PASS baseline: restart, completion-fenced grace, frozen originals and non-destructive replay
+PASS complete: restart, completion-fenced grace, frozen originals and non-destructive replay
+PASS known .git: stop before displacement
+PASS known .DS_Store: stop before displacement
+PASS known ._resource: stop before displacement
+PASS late Git after the last check: empty-only removal stops, partial delivery stays pinned
+PASS late-git: partial application preserves the remainder and cannot complete or retire
+PASS late-child: partial application preserves the remainder and cannot complete or retire
+PASS late-dirty: partial application preserves the remainder and cannot complete or retire
+PASS dirty: refuse before mutation rather than infer deletion or discard work
+PASS new-child: refuse before mutation rather than infer deletion or discard work
+PASS symlink: refuse before mutation rather than infer deletion or discard work
+PASS pending: refuse before mutation rather than infer deletion or discard work
+PASS baseline: refuse before mutation rather than infer deletion or discard work
+PASS advanced-baseline: refuse before mutation rather than infer deletion or discard work
+PASS root: refuse before mutation rather than infer deletion or discard work
+PASS pin: refuse before mutation rather than infer deletion or discard work
+PASS recreated leaf after displacement is never taken as a retry's original
+PASS snapshot-handoff: late descriptor edit, frozen old-base candidate and exactly-once handoff survive restart
+PASS outbox-handoff: late descriptor edit, frozen old-base candidate and exactly-once handoff survive restart
+PASS capture-recorded: late descriptor edit, frozen old-base candidate and exactly-once handoff survive restart
+PASS retirement-intent: late descriptor edit, frozen old-base candidate and exactly-once handoff survive restart
+PASS unlinked: late descriptor edit, frozen old-base candidate and exactly-once handoff survive restart
+PASS two leaves have separate stable capture IDs; binary bytes survive and only changed originals reset grace
+PASS baseline loss during partial deletion preserves originals and never reconstructs comparison state
+PASS capture capacity and recorded-candidate corruption block reclamation without losing originals
+PASS bounded nonempty deletion only; hub admission, arbitrary trees, live Git and power loss remain open
+{"node":"v24.20.0","platform":"darwin","kernel":"23.6.0","grace":"10 injected clock units; NOT a production duration"}
+PASS unchanged originals expire at the configured boundary; repeated scans do not postpone cleanup
+PASS late observed writes get distinct frozen candidates and reset grace; pending/conflict snapshots survive original retirement
+PASS active recovery pins override age; explicit release restores ordinary eligibility
+PASS capture-bytes: SIGKILL/restart retains captures and recovers one retirement
+PASS capture-recorded: SIGKILL/restart retains captures and recovers one retirement
+PASS retirement-intent: SIGKILL/restart retains captures and recovers one retirement
+PASS unlinked: SIGKILL/restart retains captures and recovers one retirement
+PASS retired: SIGKILL/restart retains captures and recovers one retirement
+PASS recovery rechecks a surviving original; a retirement intent is not permission to discard newer observed bytes
+PASS capture-capacity: injected failure preserves original and previous durable ledger for retry
+PASS journal-capacity: injected failure preserves original and previous durable ledger for retry
+PASS corrupt recorded candidate blocks retirement rather than discarding the surviving original
+PASS incomplete installation or unexpectedly missing original cannot be inferred completed by age
+PASS occupied publication remains incomplete; cleanup does not erase its retained original
+PASS invalid clock or time before last recorded content change cannot authorize retirement
+PASS changes during capture or before the final read defer unlink and are captured on retry
+PASS completion receipt outlives retired inode and expired history bytes; retry does not reinstall over a newer working save
+LIMIT after-final-read: completed descriptor write exists only in unlinked inode; closing its last handle loses it
+LIMIT after-retirement: completed descriptor write exists only in unlinked inode; closing its last handle loses it
+PASS shared mmap write is captured before expiry and its immutable pending snapshot survives retirement
+LIMIT mapping-after-retirement: later mapped bytes are not in the captured snapshot and disappear when the mapping closes
+PASS bounded retirement evidence only; injected clock, not an elapsed retention trial, history GC, multi-file or power-loss certification
+{"python": "3.13.15", "platform": "darwin", "kernel": "23.6.0", "git": "git version 2.55.0", "native": "renameatx_np"}
+PASS move to Moved, prepared: SIGKILL/restart preserves Git bytes/status and receipt replay leaves later saves alone
+PASS move to Moved, displaced: SIGKILL/restart preserves Git bytes/status and receipt replay leaves later saves alone
+PASS move to Moved, held: SIGKILL/restart preserves Git bytes/status and receipt replay leaves later saves alone
+PASS move to Moved, applied: SIGKILL/restart preserves Git bytes/status and receipt replay leaves later saves alone
+PASS move to Moved, baseline: SIGKILL/restart preserves Git bytes/status and receipt replay leaves later saves alone
+PASS move to Moved, complete: SIGKILL/restart preserves Git bytes/status and receipt replay leaves later saves alone
+PASS move to project, prepared: SIGKILL/restart preserves Git bytes/status and receipt replay leaves later saves alone
+PASS move to project, displaced: SIGKILL/restart preserves Git bytes/status and receipt replay leaves later saves alone
+PASS move to project, held: SIGKILL/restart preserves Git bytes/status and receipt replay leaves later saves alone
+PASS move to project, applied: SIGKILL/restart preserves Git bytes/status and receipt replay leaves later saves alone
+PASS move to project, baseline: SIGKILL/restart preserves Git bytes/status and receipt replay leaves later saves alone
+PASS move to project, complete: SIGKILL/restart preserves Git bytes/status and receipt replay leaves later saves alone
+PASS empty delete, prepared: restart finishes once; recreated source is not deleted by receipt replay
+PASS empty delete, displaced: restart finishes once; recreated source is not deleted by receipt replay
+PASS empty delete, held: restart finishes once; recreated source is not deleted by receipt replay
+PASS empty delete, remove-intent: restart finishes once; recreated source is not deleted by receipt replay
+PASS empty delete, applied: restart finishes once; recreated source is not deleted by receipt replay
+PASS empty delete, baseline: restart finishes once; recreated source is not deleted by receipt replay
+PASS empty delete, complete: restart finishes once; recreated source is not deleted by receipt replay
+PASS already occupied destination stops before displacing the source
+PASS destination appears after last check: native exclusive rename stops without replacing its directory
+PASS late .git at rmdir survives; restart remains incomplete and baseline does not advance
+PASS nonempty deletion (documents) stops before displacement; no recursive deletion is attempted
+PASS nonempty deletion (git) stops before displacement; no recursive deletion is attempted
+PASS root: refuse rather than infer identity, follow links or reconstruct missing state
+PASS source: refuse rather than infer identity, follow links or reconstruct missing state
+PASS baseline: refuse rather than infer identity, follow links or reconstruct missing state
+PASS pin: refuse rather than infer identity, follow links or reconstruct missing state
+PASS symlink: refuse rather than infer identity, follow links or reconstruct missing state
+PASS descendant: refuse rather than infer identity, follow links or reconstruct missing state
+PASS gitfile: refuse rather than infer identity, follow links or reconstruct missing state
+PASS source recreation during move to Moved: new occupant survives; case-fold alias blocks publication
+PASS source recreation during move to project: new occupant survives; case-fold alias blocks publication
+PASS late descriptor edit pins moved tree; losing the baseline afterward does not reconstruct or discard it
+PASS persisted removal intent does not authorize deleting content later created through an open directory descriptor
+COUNTEREXAMPLE Git worktree: raw directory move preserves metadata bytes but breaks the linked checkout; guarded move stopped
+PASS bounded directory primitive/journal checks only; nonempty delete, general Git topology and full Sync integration remain open

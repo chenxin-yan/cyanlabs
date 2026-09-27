@@ -4,6 +4,8 @@ Question: after a replica installation, can an old mutable original expire autom
 
 **Owner decision after reviewing the results:** accept snapshot-based retirement with a configurable **7-day initial grace**, reset on an observed and durably captured content change. This is a chosen recovery window, not a proven safety threshold or measured optimum. Main's ADR-0004 is the canonical policy. The runnable fixture uses **10 injected clock units**, not a seven-day wait. The [Sync safety ticket](https://github.com/chenxin-yan/os/issues/26) remains open.
 
+The later [nonempty-directory deletion probe](directory-delete.md) extracts the same snapshot initializer as `retain` and reuses this collector for two deleted leaves, gated by whole-operation completion. Its evidence includes rerunning this standalone harness on both hosts; it does not turn the original one-file experiment below into a complete multi-file protocol.
+
 ## Candidate eligibility and recovery
 
 The [probe](retirement.mjs) wraps the existing installer, using one private directory per synthetic installation:

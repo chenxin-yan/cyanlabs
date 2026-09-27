@@ -68,9 +68,11 @@ def checkpoint(point, fault):
         os.kill(os.getpid(), signal.SIGKILL)
 
 
-def inventory(fd, prefix=""):
+def inventory(fd, prefix="", stop_at_exclusions=False):
     result = {}
     for name in sorted(os.listdir(fd)):
+        if stop_at_exclusions and (name.lower() in [".git", ".ds_store"] or name.startswith("._")):
+            raise Stop("excluded-review")
         s = os.stat(name, dir_fd=fd, follow_symlinks=False)
         rel = prefix + name
         if stat.S_ISDIR(s.st_mode):
@@ -79,7 +81,7 @@ def inventory(fd, prefix=""):
                 if identity(os.fstat(child)) != identity(s):
                     raise Stop("changed-identity")
                 result[rel] = ["dir", identity(s)]
-                result.update(inventory(child, rel + "/"))
+                result.update(inventory(child, rel + "/", stop_at_exclusions))
             finally:
                 os.close(child)
         elif stat.S_ISREG(s.st_mode):
