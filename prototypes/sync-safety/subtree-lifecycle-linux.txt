@@ -1,0 +1,131 @@
+{"node":"v24.20.0","platform":"linux","kernel":"6.18.36","containerCli":"docker","postgres":"PostgreSQL 18.4 (Debian 18.4-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit","fsync":"on","synchronous_commit":"on"}
+PASS real accepted subtree deletion plus two durable SQL conflicts: original content versions, binary bytes, stable replay and no resurrection
+PASS concurrent descendant edit rejects the original subtree request before replica displacement
+PASS concurrent descendant create rejects the original subtree request before replica displacement
+PASS unrelated hub commit preserves reviewed subtree validity; delivery uses its actual accepted generation and leaves unrelated local bytes alone
+PASS hub-bytes: fresh-process recovery keeps one accepted subtree operation and completes the same delivery
+PASS hub-commit: fresh-process recovery keeps one accepted subtree operation and completes the same delivery
+PASS hub-staged: fresh-process recovery keeps one accepted subtree operation and completes the same delivery
+PASS hub-displaced: fresh-process recovery keeps one accepted subtree operation and completes the same delivery
+PASS hub-published: fresh-process recovery keeps one accepted subtree operation and completes the same delivery
+PASS response: fresh-process recovery keeps one accepted subtree operation and completes the same delivery
+PASS admission-recorded: fresh-process recovery keeps one accepted subtree operation and completes the same delivery
+PASS delivery-recorded: fresh-process recovery keeps one accepted subtree operation and completes the same delivery
+PASS replica-leaf-displaced: fresh-process recovery keeps one accepted subtree operation and completes the same delivery
+PASS replica-baseline: fresh-process recovery keeps one accepted subtree operation and completes the same delivery
+PASS replica-complete: fresh-process recovery keeps one accepted subtree operation and completes the same delivery
+PASS lost deletion reply after a newer head and old-byte expiry recovers its original receipt, not a refreshed operation
+PASS candidate hub-bytes: uncertain first outcome and newer save remain separate frozen conflicts across restart and retirement
+PASS candidate hub-commit: uncertain first outcome and newer save remain separate frozen conflicts across restart and retirement
+PASS candidate response: uncertain first outcome and newer save remain separate frozen conflicts across restart and retirement
+PASS candidate outcome-recorded: uncertain first outcome and newer save remain separate frozen conflicts across restart and retirement
+PASS candidate settled: uncertain first outcome and newer save remain separate frozen conflicts across restart and retirement
+PASS a real recovered accepted receipt never reconstructs a lost replica baseline
+PASS accepted hub deletion is not successful replica delivery when a late exclusion blocks partial application
+PASS baseline-lost pending work recovers its conflict without reconstruction; changed-input identity reuse cannot replace it
+PASS capacity: real candidate staging/SQL failure leaves no outcome; exact retry succeeds
+PASS corrupt-transfer: real candidate staging/SQL failure leaves no outcome; exact retry succeeds
+PASS rollback: real candidate staging/SQL failure leaves no outcome; exact retry succeeds
+PASS postcommit publication failure is an accepted-but-unavailable operation; recovery precedes acknowledgement
+PASS corrupt committed bytes fence whole-tree publication and acknowledgement until repaired; no second revision
+PASS bounded subtree integration; no manual resolution, general reconciliation, concurrency, GC or power-loss certification
+{"node":"v24.20.0","platform":"linux","kernel":"6.18.36","postgres":"PostgreSQL 18.4 (Debian 18.4-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit","fsync":"on","synchronous_commit":"on"}
+PASS stale edits and stale/closed reviews preserve candidates; duplicate conflict retries and changed-input rejection
+PASS two concurrent SQL submissions with the same base produce one accepted edit and one retained conflict
+PASS concurrent same-request retries create one revision and one receipt
+PASS edit: SIGKILL at bytes, recovery and lost-response retry yield one outcome
+PASS edit: SIGKILL at commit, recovery and lost-response retry yield one outcome
+PASS edit: SIGKILL at tree-staged, recovery and lost-response retry yield one outcome
+PASS edit: SIGKILL at tree, recovery and lost-response retry yield one outcome
+PASS edit: SIGKILL at ack, recovery and lost-response retry yield one outcome
+PASS delete: SIGKILL at bytes, recovery and lost-response retry yield one outcome
+PASS delete: SIGKILL at commit, recovery and lost-response retry yield one outcome
+PASS delete: SIGKILL at tree, recovery and lost-response retry yield one outcome
+PASS delete: SIGKILL at ack, recovery and lost-response retry yield one outcome
+PASS conflict: SIGKILL at bytes, recovery and lost-response retry yield one outcome
+PASS conflict: SIGKILL at commit, recovery and lost-response retry yield one outcome
+PASS conflict: SIGKILL at tree-staged, recovery and lost-response retry yield one outcome
+PASS conflict: SIGKILL at tree, recovery and lost-response retry yield one outcome
+PASS conflict: SIGKILL at ack, recovery and lost-response retry yield one outcome
+PASS capacity: no receipt, revision or acknowledgement; same request succeeds after repair
+PASS corrupt-transfer: no receipt, revision or acknowledgement; same request succeeds after repair
+PASS rollback: no receipt, revision or acknowledgement; same request succeeds after repair
+PASS postcommit tree failure is not rejection: recover the existing revision before acknowledging
+PASS damaged committed bytes block recovery/acknowledgement; restored bytes recover the existing outcome
+PASS delete/edit in either order preserves the accepted state and competing edit/deletion intent
+PASS bounded hub checks only; no power-loss, replica, automatic-GC or snapshot/feed certification
+{"node":"v24.20.0","platform":"linux","kernel":"6.18.36","postgres":"PostgreSQL 18.4 (Debian 18.4-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit"}
+PASS move first: explicit folder identity combines move and descendant edit without touching duplicate-content sibling
+PASS edit first: explicit folder identity combines move and descendant edit without touching duplicate-content sibling
+PASS file move/edit also commute using independent content and placement preconditions
+PASS delete vs descendant edit: stale whole-subtree plan fails after SQL CAS retry, not partial deletion
+PASS delete vs descendant create: stale whole-subtree plan fails after SQL CAS retry, not partial deletion
+PASS delete vs descendant move-out: stale whole-subtree plan fails after SQL CAS retry, not partial deletion
+PASS delete vs descendant move-in: stale whole-subtree plan fails after SQL CAS retry, not partial deletion
+PASS delete first tombstones the whole subtree; later edit/create cannot resurrect it and candidate/history bytes remain
+PASS competing moves conflict; lost-response retry keeps one accepted move and changed-input identity reuse fails
+PASS occupied/case-colliding destinations, cycles and unsupported fixture names stop; ASCII case-only move preserves identity
+PASS reviewed source/destination ancestry changes invalidate structural operations instead of silently retargeting paths
+PASS unrelated edit causes a metadata retry, not a false subtree conflict; original reviewed preconditions stay unchanged
+PASS SQL failure rolls back the entire subtree decision, log and receipt; same request can retry
+PASS duplicate-content observation has two possible identities; explicit-ID operations do not validate watcher rename inference
+PASS quiescent same-filesystem folder rename keeps .git directories/files with documents, including an ASCII case-only rename
+PASS COUNTEREXAMPLE: check-then-rename replaces a concurrently created empty destination directory; it is not no-clobber
+PASS COUNTEREXAMPLE: scan-then-recursive-delete destroys a newly created excluded .git; metadata admission cannot authorize this installer
+PASS empty-directory-only removal stops on late .git instead of erasing it; this does not solve preceding file removals or operation recovery
+PASS bounded metadata and filesystem evidence only; no safe native directory installer or complete Sync protocol
+{"python": "3.13.15", "platform": "linux", "kernel": "6.18.36", "node": "v24.20.0", "grace": "10 injected units"}
+PASS prepared: restart, completion-fenced grace, frozen originals and non-destructive replay
+PASS leaf-intent: restart, completion-fenced grace, frozen originals and non-destructive replay
+PASS leaf-displaced: restart, completion-fenced grace, frozen originals and non-destructive replay
+PASS leaf-recorded: restart, completion-fenced grace, frozen originals and non-destructive replay
+PASS directory-intent: restart, completion-fenced grace, frozen originals and non-destructive replay
+PASS directory-removed: restart, completion-fenced grace, frozen originals and non-destructive replay
+PASS baseline: restart, completion-fenced grace, frozen originals and non-destructive replay
+PASS complete: restart, completion-fenced grace, frozen originals and non-destructive replay
+PASS known .git: stop before displacement
+PASS known .DS_Store: stop before displacement
+PASS known ._resource: stop before displacement
+PASS late Git after the last check: empty-only removal stops, partial delivery stays pinned
+PASS late-git: partial application preserves the remainder and cannot complete or retire
+PASS late-child: partial application preserves the remainder and cannot complete or retire
+PASS late-dirty: partial application preserves the remainder and cannot complete or retire
+PASS dirty: refuse before mutation rather than infer deletion or discard work
+PASS new-child: refuse before mutation rather than infer deletion or discard work
+PASS symlink: refuse before mutation rather than infer deletion or discard work
+PASS pending: refuse before mutation rather than infer deletion or discard work
+PASS baseline: refuse before mutation rather than infer deletion or discard work
+PASS advanced-baseline: refuse before mutation rather than infer deletion or discard work
+PASS root: refuse before mutation rather than infer deletion or discard work
+PASS pin: refuse before mutation rather than infer deletion or discard work
+PASS recreated leaf after displacement is never taken as a retry's original
+PASS snapshot-handoff: late descriptor edit, frozen old-base candidate and exactly-once handoff survive restart
+PASS outbox-handoff: late descriptor edit, frozen old-base candidate and exactly-once handoff survive restart
+PASS capture-recorded: late descriptor edit, frozen old-base candidate and exactly-once handoff survive restart
+PASS retirement-intent: late descriptor edit, frozen old-base candidate and exactly-once handoff survive restart
+PASS unlinked: late descriptor edit, frozen old-base candidate and exactly-once handoff survive restart
+PASS two leaves have separate stable capture IDs; binary bytes survive and only changed originals reset grace
+PASS baseline loss during partial deletion preserves originals and never reconstructs comparison state
+PASS capture capacity and recorded-candidate corruption block reclamation without losing originals
+PASS bounded nonempty deletion only; hub admission, arbitrary trees, live Git and power loss remain open
+{"node":"v24.20.0","platform":"linux","kernel":"6.18.36","postgres":"PostgreSQL 18.4 (Debian 18.4-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit","containerCli":"docker","clock":"10 injected units, not elapsed seven days"}
+PASS interrupted unpublished capture has no acknowledged record; restart captures current bytes
+PASS capture-recorded: restart finishes the frozen proposal once, then captures the newer save separately
+PASS hub-commit: restart finishes the frozen proposal once, then captures the newer save separately
+PASS response: restart finishes the frozen proposal once, then captures the newer save separately
+PASS outcome-recorded: restart finishes the frozen proposal once, then captures the newer save separately
+PASS baseline-recorded: restart finishes the frozen proposal once, then captures the newer save separately
+PASS lost reply after later hub revision and historical-byte expiry does not resurrect or overwrite newer work
+PASS outcome recovery survives baseline loss without reconstructing provenance or uploading newer bytes
+PASS pull-planned: recovery fences retirement, records the delivered revision and never replays installation over a later save
+PASS installer-displaced: recovery fences retirement, records the delivered revision and never replays installation over a later save
+PASS installer-published: recovery fences retirement, records the delivered revision and never replays installation over a later save
+PASS installed: recovery fences retirement, records the delivered revision and never replays installation over a later save
+PASS pull-baseline: recovery fences retirement, records the delivered revision and never replays installation over a later save
+PASS pull-recorded: recovery fences retirement, records the delivered revision and never replays installation over a later save
+PASS occupied destination leaves installation incomplete and its original pinned
+PASS capture-recorded: snapshot/outbox handoff replays once with original causality; real hub conflicts survive unlink
+PASS capture-handoff: snapshot/outbox handoff replays once with original causality; real hub conflicts survive unlink
+PASS outbox-handoff: snapshot/outbox handoff replays once with original causality; real hub conflicts survive unlink
+PASS unlinked: snapshot/outbox handoff replays once with original causality; real hub conflicts survive unlink
+PASS bounded one-file lifecycle only; no real editors, full-tree protocol, network transport, production GC or power-loss proof

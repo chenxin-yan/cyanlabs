@@ -27,7 +27,17 @@ console.log(sweep(root, Number(now), fault));
 
 
 def scan(fd):
-    return native.inventory(fd, stop_at_exclusions=True)
+    current = info(fd, "Project")
+    if current is None:
+        return {}
+    child = os.open("Project", FLAGS, dir_fd=fd)
+    try:
+        if identity(os.fstat(child)) != identity(current):
+            raise Stop("changed-identity")
+        return {"Project": ["dir", identity(current)],
+                **native.inventory(child, "Project/", stop_at_exclusions=True)}
+    finally:
+        os.close(child)
 
 
 @contextmanager
@@ -93,8 +103,8 @@ def collect(base, state, plan, now, fault):
                 continue
             data = (slot / "captures" / capture["hash"]).read_bytes()
             assert hashlib.sha256(data).hexdigest() == capture["hash"], "candidate hash mismatch"
-            candidate = {"id": f'tree-delete:{entry["id"]}:{capture["id"]}', "path": entry["path"],
-                         "expected": plan["before"]["revision"], "body": base64.b64encode(data).decode()}
+            candidate = {"id": f'{plan["operation"]}:{entry["id"]}:{capture["id"]}', "path": entry["path"],
+                         "entry": entry["entry"], "expected": entry["expected"], "body": base64.b64encode(data).decode()}
             prior = next((item for item in box if item["id"] == candidate["id"]), None)
             if prior is None:
                 box.append(candidate)
@@ -127,18 +137,25 @@ def apply(base, action="apply", now=0, fault=""):
             review = load(state, "reviewed.json")
             if baseline != review["before"]:
                 return "baseline-review"
+            if info(state, "delivery.json") is None:
+                return "admission-pending"
+            delivery = load(state, "delivery.json")
+            if delivery["id"] != review["operation"] or delivery["generation"] <= baseline["revision"]:
+                return "admission-review"
             reviewed = review["tree"]
             if scan(root) != reviewed:
                 return "changed-tree"
             # ponytail: inline bytes for two tiny leaves; use bounded object staging for real trees.
-            files = [{"id": f"file-{index}", "path": name, "body": body(root, name, reviewed), "phase": "planned"}
+            files = [{"id": f"file-{index}", "path": name, "body": body(root, name, reviewed), "phase": "planned",
+                      **review["entries"][name]}
                      for index, name in enumerate(name for name, item in reviewed.items() if item[0] == "file")]
             plan = {"before": baseline, "tree": reviewed, "files": files,
+                    "operation": review["operation"], "generation": delivery["generation"],
                     "directories": {name: "planned" for name, item in reviewed.items() if item[0] == "dir"},
                     "phase": "prepared"}
             save(state, "intent.json", plan)
         plan = load(state, "intent.json")
-        after = {**plan["before"], "revision": plan["before"]["revision"] + 1, "path": None}
+        after = {**plan["before"], "revision": plan["generation"], "path": None}
         if (baseline not in [plan["before"], after] or
             (baseline == after and plan["phase"] not in ["applied", "complete"])):
             return "baseline-review"
@@ -240,7 +257,10 @@ def fixture():
     try:
         baseline = {"root": identity(os.fstat(root)), "revision": 7, "path": "Project"}
         save(state, "baseline.json", baseline)
-        save(state, "reviewed.json", {"before": baseline, "tree": scan(root)})
+        save(state, "reviewed.json", {"before": baseline, "tree": scan(root), "operation": "tree-delete",
+             "entries": {"Project/a.md": {"entry": "note", "expected": 7},
+                         "Project/nested/b.md": {"entry": "duplicate", "expected": 7}}})
+        save(state, "delivery.json", {"id": "tree-delete", "generation": 8})
         save(state, "outbox.json", [])
     finally:
         os.close(root)

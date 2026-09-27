@@ -2,6 +2,8 @@
 
 Question: can a one-file hub preserve accepted bytes and competing candidates, recover an interrupted publication, and recognize the same request after a lost response? This narrows [Sync commit recovery and ordinary-editor safety](https://github.com/chenxin-yan/os/issues/26); it does not resolve it or adopt a production protocol.
 
+The later [subtree lifecycle integration](subtree-lifecycle.md) reuses this probe's extracted durable object writer with the separate directory admission transaction. It supplies its own private whole-tree recovery gate; the one-file publisher below is not silently reused as a directory installer.
+
 ## Candidate ordering
 
 1. Validate the synthetic request. Its stable identity binds the fixed path, expected revision, content digest (or deletion), and optional conflict being resolved. Neither device clocks nor human/agent identity chooses a winner.

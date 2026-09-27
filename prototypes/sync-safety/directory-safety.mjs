@@ -1,10 +1,11 @@
-// THROWAWAY: explicit-ID metadata admission + Linux directory counterexamples, not a replica installer.
+// THROWAWAY: explicit-ID metadata admission + directory counterexamples, not a replica installer.
 import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { container, sql, json, literal, hash } from './hub-commit.mjs';
+import { fileURLToPath } from 'node:url';
+import { container, containerCli, sql, json, literal, hash } from './hub-commit.mjs';
 
 const read = (file) => fs.readFileSync(file, 'utf8');
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -97,7 +98,10 @@ function submit(request, interleave) {
   throw new Error('metadata contention: no outcome committed for this request');
 }
 
-assert.equal(spawnSync('docker', ['inspect', container, '--format', '{{index .Config.Labels "os.sync-safety"}}'],
+export { location, subtree, decide, capture, publish, submit };
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+assert.equal(spawnSync(containerCli, ['inspect', container, '--format', '{{index .Config.Labels "os.sync-safety"}}'],
   { encoding: 'utf8' }).stdout.trim(), 'throwaway', 'refuse a container without the scratch label');
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'os-sync-PROTOTYPE-directory-'));
 let ownsSchema = false;
@@ -236,7 +240,7 @@ try {
   assert.equal(read(path.join(folder, 'project', '.git', 'config')), 'local git directory');
   assert.equal(read(path.join(folder, 'project', 'nested', '.git')), 'gitdir: external-metadata');
   assert.equal(read(path.join(folder, 'project', 'note.md')), 'A');
-  pass('quiescent same-filesystem folder rename keeps .git directories/files with documents, including a Linux case-only rename');
+  pass('quiescent same-filesystem folder rename keeps .git directories/files with documents, including an ASCII case-only rename');
 
   const source = path.join(folder, 'project');
   const destination = path.join(folder, 'Destination');
@@ -266,8 +270,9 @@ try {
   assert.throws(() => fs.rmdirSync(doomed), { code: 'ENOTEMPTY' });
   assert.equal(read(path.join(doomed, '.git', 'config')), 'preserved local work');
   pass('empty-directory-only removal stops on late .git instead of erasing it; this does not solve preceding file removals or operation recovery');
-  console.log('PASS bounded metadata and Linux filesystem evidence only; no safe native directory installer or complete Sync protocol');
+  console.log('PASS bounded metadata and filesystem evidence only; no safe native directory installer or complete Sync protocol');
 } finally {
   if (ownsSchema) sql('DROP SCHEMA probe CASCADE;');
   fs.rmSync(root, { recursive: true, force: true });
+}
 }

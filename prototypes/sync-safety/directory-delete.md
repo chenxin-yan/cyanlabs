@@ -4,6 +4,8 @@ Question: can a reviewed nonempty folder deletion preserve originals and late ca
 
 [This Python coordinator](directory-delete.py) joins the [native directory primitives](directory-apply.md) to the existing [snapshot retirement implementation](retirement.md). It uses two included files, one nested directory, private same-filesystem state and serialized fresh workers. **It is not hub admission, a complete subtree installer, or an owner-approved production protocol.**
 
+The later [subtree lifecycle integration](subtree-lifecycle.md) supplies real hub admission and descendant conflict outcomes to this coordinator. The standalone experiment below remains a stand-in: its fixture now writes an explicit admitted generation and per-leaf content versions, while the worker refuses missing admission and limits scanning to `Project` so unrelated Atlas entries are untouched.
+
 ## Candidate ordering
 
 1. Require the original reviewed baseline and complete identity/content manifest. Reject observed local divergence, extra children, unsupported kinds, missing/replaced root/state, pending work and recovery pins. The fixture's baseline is generation **7** and its deletion result is **8**; these are local stand-ins, not real acknowledged hub revisions.
@@ -12,9 +14,9 @@ Question: can a reviewed nonempty folder deletion preserve originals and late ca
 4. Persist directory-removal intent and call **only `rmdir`**, deepest first. Recover a missing directory only when its removal intent exists. No worker uses recursive removal, and no absent-path inference constructs a new deletion proposal.
 5. After all reviewed entries are applied, durably apply the comparison baseline and record local completion/time. Collector calls remain fenced through both steps, including the crash window after the baseline write. Grace starts at the durable whole-operation completion time, not the first leaf's displacement.
 6. Reuse `retirement.mjs` to seed each original's baseline snapshot, observe/capture later bytes, reset that leaf's grace on a changed durable capture, and revalidate before unlink. Its small extracted `retain` initializer now accepts completed installation or deletion; the existing `install` path calls it too. No placeholder incoming file or fake installation is manufactured.
-7. Import changed snapshots into a separate frozen local outbox, keyed by operation + leaf + capture ID, with the **pre-delete** baseline. A crash before outbox handoff leaves the snapshot ledger and outer intent sufficient to retry the same candidate; neither a newer capture nor the deletion baseline rewrites an earlier proposal.
+7. Import changed snapshots into a separate frozen local outbox, keyed by operation + leaf + capture ID, with the **pre-delete entry content version** (the standalone fixture uses the same number as its initial baseline). A crash before outbox handoff leaves the snapshot ledger and outer intent sufficient to retry the same candidate; neither a newer capture nor the deletion baseline rewrites an earlier proposal.
 
-The outbox is a local stand-in. No network submission, real hub conflict, accepted folder tombstone, resolution, descendant revision allocation or Notes feed is exercised. The prior [one-file lifecycle](lifecycle.md) supplied real hub integration; extending it to this complete reviewed subtree remains necessary.
+The outbox is a local stand-in. This standalone harness exercises no network submission, real hub conflict, accepted folder tombstone, resolution, descendant revision allocation or Notes feed. The later subtree integration covers real subtree admission and conflict receipts, not every remaining protocol gate.
 
 ## Exclusions and partial application
 
@@ -56,7 +58,7 @@ Assertions were written alongside the probe, not first observed failing before i
 
 Each harness also prints a final scope marker, which is not an extra scenario. The retirement harness's three **LIMIT** demonstrations and the native directory harness's linked-worktree **COUNTEREXAMPLE** remain separate, not preservation successes. All three Linux mutants failed their intended assertion, exit **1**; the validating driver exited **0**.
 
-Both hosts used Python **3.13.15** and Node **24.20.0**; Git regression fixtures used **2.55.0**. Linux was **6.18.36**, Mac **14.7.1 / Darwin 23.6.0**. All five transferred source files matched; the changed runtime hashes were:
+The original standalone run at prototype commit `1e805d1` used Python **3.13.15** and Node **24.20.0** on both hosts; Git regression fixtures used **2.55.0**. Linux was **6.18.36**, Mac **14.7.1 / Darwin 23.6.0**. All five transferred source files matched; the changed runtime hashes were:
 
 | Source | SHA-256 |
 | --- | --- |

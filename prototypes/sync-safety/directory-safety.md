@@ -17,6 +17,8 @@ The [Node probe](directory-safety.mjs) and [scratch SQL](directory-state.sql) us
 
 The generation gate is not a permanent global precondition imposed on callers. The fixture uses whole-tree JSON and full log snapshots because the tree has six initial entries; production needs bounded storage and subtree validation. Ten failed admission attempts stop with contention, not an endless loop or guessed success. No remote caller may supply a trusted replacement tree: the SQL helper is internal to this synthetic harness, not an API.
 
+The later [subtree lifecycle integration](subtree-lifecycle.md) imports this admission code and orders durable candidate objects before its SQL transaction, then joins accepted receipts to replica delivery and late descendant conflicts. That integration adds separate whole-tree hub recovery; it does not make this standalone metadata harness a production publisher.
+
 ## What the filesystem checks show
 
 These are real filesystem calls in one private temporary directory on Linux, with deterministic intervening actions, not timing-dependent stress tests or actual editor applications.
@@ -48,7 +50,7 @@ The checks exercise folder and file move/edit in both orders; deletion versus de
 - **Metadata only:** the hub does not materialize a multi-file tree, publish a Notes feed or execute a crash-safe directory journal. The candidate bytes A/B/C are ordinary temporary files and remain present for the entire experiment. Their staging is not flushed/ordered into a directory durability protocol; the earlier one-file protocol cannot be assumed to extend automatically.
 - **Scripted SQL interleavings:** a hook commits another request between capture and admission. This exercises the real generation gate/revalidation, not parallel process load, deadlock behavior, database-server crash or power loss. Database storage is temporary memory-backed storage.
 - **Explicit identity only:** IDs come from this synthetic hub. No watcher/inode-to-entry mapper, ordinary-editor rename detection, exclusion enrollment or inferred bulk deletion is implemented. Equal bytes demonstrate ambiguity, not a resolver.
-- **Narrow names/platform:** ASCII fixture components only, no production Unicode normalization/case folding, unsupported-name matrix, symlink containment, macOS case-insensitive filesystem, cross-device move, permission failure or network filesystem coverage. No macOS run: portability remains unverified.
+- **Narrow names/platform:** ASCII fixture components only, no production Unicode normalization/case folding, unsupported-name matrix, symlink containment, macOS case-insensitive filesystem, cross-device move, permission failure or network filesystem coverage. The original record below is Linux-only; subsequent macOS regression evidence is recorded with the subtree lifecycle integration.
 - **No reclamation/reset:** tombstones, receipts, log snapshots and fixture content remain retained. No history expiry, automatic garbage collection, outbox migration, pending-conflict review UI or state-lost full-tree reset is tested here.
 - **No complete protocol adoption:** full-tree JSON is throwaway. The owner accepted the metadata direction, not the entire Sync protocol; the architecture ticket remains open pending the remaining evidence.
 

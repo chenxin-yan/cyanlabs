@@ -51,25 +51,28 @@ function flush(file) {
 function boundary(stage, fault) {
   if (stage === fault) process.kill(process.pid, 'SIGKILL');
 }
+function store(root, bytes, fault) {
+  const digest = hash(bytes);
+  // ponytail: retain every object in this bounded run; production needs recovery/conflict-aware GC.
+  const folder = path.join(root, 'objects');
+  const target = path.join(folder, digest);
+  if (!fs.existsSync(target)) {
+    const temporary = path.join(folder, 'staging');
+    fs.writeFileSync(temporary, bytes);
+    if (fault === 'capacity') throw Object.assign(new Error('injected ENOSPC before content flush'), { code: 'ENOSPC' });
+    if (fault === 'corrupt-transfer') fs.appendFileSync(temporary, '!');
+    assert.equal(hash(fs.readFileSync(temporary)), digest, 'transfer hash mismatch');
+    flush(temporary);
+    fs.renameSync(temporary, target);
+  }
+  assert.equal(hash(fs.readFileSync(target)), digest, 'stored content hash mismatch');
+  flush(target);
+  flush(folder);
+  return digest;
+}
 function stage(root, input, fault) {
   const meta = metadata(input);
-  if (meta.hash !== null) {
-    // ponytail: retain every object in this bounded run; production needs recovery/conflict-aware GC.
-    const folder = path.join(root, 'objects');
-    const target = path.join(folder, meta.hash);
-    if (!fs.existsSync(target)) {
-      const temporary = path.join(folder, 'staging');
-      fs.writeFileSync(temporary, input.body);
-      if (fault === 'capacity') throw Object.assign(new Error('injected ENOSPC before content flush'), { code: 'ENOSPC' });
-      if (fault === 'corrupt-transfer') fs.appendFileSync(temporary, '!');
-      assert.equal(hash(fs.readFileSync(temporary)), meta.hash, 'transfer hash mismatch');
-      flush(temporary);
-      fs.renameSync(temporary, target);
-    }
-    assert.equal(hash(fs.readFileSync(target)), meta.hash, 'stored content hash mismatch');
-    flush(target);
-    flush(folder);
-  }
+  if (meta.hash !== null) store(root, input.body, fault);
   boundary('bytes', fault);
   return meta;
 }
@@ -125,7 +128,7 @@ function sqlConcurrent(meta) {
   });
 }
 
-export { container, containerCli, sqlArgs, prefix, sql, json, literal, hash, request, submit };
+export { container, containerCli, sqlArgs, prefix, sql, json, literal, hash, request, submit, store, flush };
 
 const main = process.argv[1] && path.resolve(process.argv[1]) === script;
 if (main && process.argv[2] === '--child') {
