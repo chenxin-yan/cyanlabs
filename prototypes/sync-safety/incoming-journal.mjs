@@ -202,7 +202,10 @@ if (main && ['--send', '--collect'].includes(process.argv[2])) {
         () => move('bin', 'project', 'bin.dat'), () => create('fresh', 'project', 'Fresh'), () => create('leaf', 'fresh', 'leaf.md', 'leaf'),
         () => remove('empty'), () => create('void', 'root', 'Void'));
       assert.equal(capture().tree.fresh.kind, 'dir');
-      assert.deepEqual(ok(r), { alpha: 'completed', 'bin.dat,project': 'completed', 'new.bin': 'completed', 'top.md': 'completed', void: 'completed' });
+      const alphaInode = fs.statSync(at(r, 'atlas/Alpha')).ino, subInode = fs.statSync(at(r, 'atlas/Alpha/Sub')).ino;
+      assert.deepEqual(ok(r), { 'Alpha/a.md': 'completed', 'bin.dat,project': 'completed', 'new.bin': 'completed', 'top.md': 'completed', void: 'completed' });
+      assert.deepEqual([fs.statSync(at(r, 'atlas/Alpha')).ino, fs.statSync(at(r, 'atlas/Alpha/Sub')).ino], [alphaInode, subInode],
+        'a stationary content edit replaces only its file');
       converged(r);
       assert.deepEqual(fs.readFileSync(at(r, 'atlas/Project/bin.dat')), Buffer.from([0, 255, 1]));
       assert.deepEqual(fs.readdirSync(at(r, 'atlas/Void')), []);
@@ -211,7 +214,7 @@ if (main && ['--send', '--collect'].includes(process.argv[2])) {
       const before = counts();
       assert.deepEqual(ok(r), {});
       assert.equal(counts(), before);
-      pass('dir-kind create admits a descendant; one head delivers file/binary create/delete/move, nested and empty dirs as five components; originals held');
+      pass('dir-kind create admits a descendant; one head delivers file/binary create/delete/move, nested and empty dirs as five components, a stationary edit as one file; originals held');
     }
     {
       const r = reset();
@@ -253,7 +256,7 @@ if (main && ['--send', '--collect'].includes(process.argv[2])) {
       fs.writeFileSync(at(r, 'atlas/Alpha/Sub/again.md'), 'recreated');
       assert.deepEqual(ok(r), {});
       remote(() => edit('g', 'gamma-2'));
-      assert.deepEqual(ok(r), { gamma: 'completed' });
+      assert.deepEqual(ok(r), { 'Gamma/g.md': 'completed' });
       assert.equal(read(r, 'atlas/Beta/Sub/deep.md'), 'later-local');
       assert.equal(read(r, 'atlas/Alpha/Sub/again.md'), 'recreated');
       assert.equal(journals(r).filter((j) => j.phase === 'complete').length, 2);
@@ -266,7 +269,7 @@ if (main && ['--send', '--collect'].includes(process.argv[2])) {
       fs.mkdirSync(at(r, 'atlas/Alpha'));
       fs.writeFileSync(at(r, 'atlas/Alpha/new.md'), 'new occupant');
       remote(() => edit('g', 'gamma-2'));
-      assert.deepEqual(ok(r), { 'alpha,beta': 'changed-tree', gamma: 'completed' });
+      assert.deepEqual(ok(r), { 'alpha,beta': 'changed-tree', 'Gamma/g.md': 'completed' });
       assert.deepEqual(ok(r), { 'alpha,beta': 'changed-tree' });
       assert.equal(read(r, 'atlas/Alpha/new.md'), 'new occupant');
       assert.equal(read(r, 'atlas/Beta/b.md'), 'beta-b');
@@ -293,7 +296,7 @@ if (main && ['--send', '--collect'].includes(process.argv[2])) {
       assert.deepEqual(ok(r, 'occupy-at-publish'), { 'alpha,beta': 'occupied' });
       assert.deepEqual(fs.readdirSync(at(r, 'atlas/Alpha')), []);
       remote(() => edit('g', 'gamma-2'));
-      assert.deepEqual(ok(r), { 'alpha,beta': 'occupied', gamma: 'completed' });
+      assert.deepEqual(ok(r), { 'alpha,beta': 'occupied', 'Gamma/g.md': 'completed' });
       assert.equal(read(held(r, 'alpha,beta'), 'Alpha/a.md'), 'alpha-a');
       fs.rmdirSync(at(r, 'atlas/Alpha'));
       assert.deepEqual(ok(r), { 'alpha,beta': 'completed' });
@@ -335,16 +338,17 @@ if (main && ['--send', '--collect'].includes(process.argv[2])) {
     }
     for (const change of ['dirty', 'new', 'missing']) {
       const r = reset();
-      remote(() => edit('deep', 'deep-remote'), () => edit('g', 'gamma-2'));
+      // Explicit structural component: the Alpha create routes Alpha through the conservative whole-owner journal.
+      remote(() => edit('deep', 'deep-remote'), () => create('fresh', 'alpha', 'fresh.md', 'fresh'), () => edit('g', 'gamma-2'));
       if (change === 'dirty') fs.writeFileSync(at(r, 'atlas/Alpha/a.md'), 'local-edit');
       if (change === 'new') fs.writeFileSync(at(r, 'atlas/Alpha/Sub/new.md'), 'local-new');
       if (change === 'missing') fs.unlinkSync(at(r, 'atlas/Alpha/Sub/deep.md'));
       const local = listing(at(r, 'atlas/Alpha'));
-      assert.deepEqual(ok(r), { alpha: 'pending-local', gamma: 'completed' });
+      assert.deepEqual(ok(r), { alpha: 'pending-local', 'Gamma/g.md': 'completed' });
       assert.deepEqual(listing(at(r, 'atlas/Alpha')), local);
       assert.equal(read(r, 'atlas/Gamma/g.md'), 'gamma-2');
       assert.deepEqual(journals(r).map((j) => j.keys.join(',')), ['gamma']);
-      pass(`${change} local descendant stops only its component before displacement; disjoint gamma installs`);
+      pass(`${change} local descendant stops only its structural component before displacement; disjoint gamma file installs`);
     }
     {
       const r = reset();
@@ -354,18 +358,19 @@ if (main && ['--send', '--collect'].includes(process.argv[2])) {
       fs.writeFileSync(at(r, 'atlas/Beta/.git/sentinel'), 'unrelated git');
       fs.writeFileSync(at(r, 'atlas/.DS_Store'), 'junk');
       remote(() => edit('g', 'gamma-2'), () => move('gamma', 'root', 'Delta'), () => edit('deep', 'deep-2'));
-      assert.deepEqual(ok(r), { 'delta,gamma': 'excluded-review', alpha: 'completed' });
+      assert.deepEqual(ok(r), { 'delta,gamma': 'excluded-review', 'Alpha/Sub/deep.md': 'completed' });
       assert.equal(read(r, 'atlas/Gamma/.git/config'), 'local git');
       assert.equal(read(r, 'atlas/Gamma/g.md'), 'gamma');
       assert(!exists(r, 'atlas/Delta'));
       assert.equal(read(r, 'atlas/Beta/.git/sentinel'), 'unrelated git');
       assert.equal(read(r, 'atlas/.DS_Store'), 'junk');
       assert.equal(read(r, 'atlas/Alpha/Sub/deep.md'), 'deep-2');
-      pass('existing .git blocks a folder move before displacement; unrelated excluded material survives another delivery');
+      pass('existing .git blocks a folder move before displacement; unrelated excluded material survives a stationary file delivery');
     }
     for (const fault of ['git-before-hold', 'git-in-held']) {
       const r = reset();
-      remote(() => edit('g', 'gamma-2'));
+      // Explicit structural component: a stationary-only edit never displaces its folder, so these faults need a create.
+      remote(() => edit('g', 'gamma-2'), () => create('fresh', 'gamma', 'fresh.md', 'fresh'));
       assert.deepEqual(ok(r, fault), { gamma: 'excluded-review' });
       assert.equal(journals(r)[0].phase, fault === 'git-before-hold' ? 'cancelled' : 'held');
       const git = fault === 'git-before-hold' ? at(r, 'atlas/Gamma/.git') : at(held(r, 'gamma'), 'Gamma/.git');
@@ -386,12 +391,17 @@ if (main && ['--send', '--collect'].includes(process.argv[2])) {
       if (problem === 'corrupt') fs.writeFileSync(at(hub, `objects/${hash('gamma-2')}`), 'damaged');
       if (problem === 'name') mutate = (t) => ({ ...t, g: { ...t.g, name: '..' } });
       if (problem === 'collision') mutate = (t) => ({ ...t, g2: { ...t.g, name: 'G.MD' } });
-      if (problem === 'symlink') fs.symlinkSync(state(r), at(r, 'atlas/Gamma/link'));
+      if (problem === 'symlink') {
+        // The stationary target itself is a symlink; an untouched symlink sibling is covered in stationary-files.mjs.
+        fs.renameSync(at(r, 'atlas/Gamma/g.md'), at(r, 'outside-g.md'));
+        fs.symlinkSync(at(r, 'outside-g.md'), at(r, 'atlas/Gamma/g.md'));
+      }
       const expected = { root: { '*': 'root-review' }, config: { '*': 'config-review' }, baseline: { '*': 'baseline-review' },
-        corrupt: { gamma: 'incoming-hash-review' }, name: { gamma: 'unsupported-name' }, collision: { gamma: 'collision-review' },
-        symlink: { gamma: 'unsupported-kind' } }[problem];
+        corrupt: { 'Gamma/g.md': 'incoming-hash-review' }, name: { gamma: 'unsupported-name' }, collision: { gamma: 'collision-review' },
+        symlink: { 'Gamma/g.md': 'unsupported-kind' } }[problem];
       assert.deepEqual(ok(r, '', mutate), expected);
       assert.equal(read(r, problem === 'root' ? 'displaced/Gamma/g.md' : 'atlas/Gamma/g.md'), 'gamma');
+      if (problem === 'symlink') assert(fs.lstatSync(at(r, 'atlas/Gamma/g.md')).isSymbolicLink());
       assert.equal(journals(r).length, 0);
       pass(`${problem}: incoming delivery halts before a journal or displacement`);
     }
@@ -401,11 +411,13 @@ if (main && ['--send', '--collect'].includes(process.argv[2])) {
       remote(() => edit('b', 'remote-b'));
       assert.deepEqual(done('--send', r), { 'batch-conflict': 'conflict-review' });
       assert.equal(receipt(box.request).reason, 'stale-content');
-      remote(() => edit('deep', 'deep-2'), () => edit('g', 'gamma-2'));
-      assert.deepEqual(ok(r), { alpha: 'fenced', beta: 'fenced', gamma: 'completed' });
+      remote(() => edit('a', 'remote-a'), () => edit('deep', 'deep-2'), () => edit('g', 'gamma-2'));
+      const alphaInode = fs.statSync(at(r, 'atlas/Alpha')).ino;
+      assert.deepEqual(ok(r), { 'Alpha/a.md': 'fenced', 'Alpha/Sub/deep.md': 'completed', 'Beta/b.md': 'fenced', 'Gamma/g.md': 'completed' });
+      assert.equal(fs.statSync(at(r, 'atlas/Alpha')).ino, alphaInode);
       fs.writeFileSync(at(r, 'atlas/Alpha/a.md'), 'newer-live');
       remote(() => edit('g', 'gamma-3'));
-      assert.deepEqual(ok(r), { alpha: 'fenced', beta: 'fenced', gamma: 'completed' });
+      assert.deepEqual(ok(r), { 'Alpha/a.md': 'fenced', 'Beta/b.md': 'fenced', 'Gamma/g.md': 'completed' });
       const before = counts();
       assert.deepEqual(done('--send', r), { 'batch-conflict': 'conflict-review' });
       assert.equal(counts(), before);
@@ -414,9 +426,10 @@ if (main && ['--send', '--collect'].includes(process.argv[2])) {
       assert.equal(read(r, `state/objects/${hash('local-b')}`), 'local-b');
       assert.equal(read(r, 'atlas/Alpha/a.md'), 'newer-live');
       assert.equal(read(r, 'atlas/Beta/b.md'), 'local-b');
+      assert.equal(read(r, 'atlas/Alpha/Sub/deep.md'), 'deep-2');
       assert.equal(read(r, 'atlas/Gamma/g.md'), 'gamma-3');
       assert.deepEqual([baseline(r).a.content, baseline(r).b.content], [0, 0]);
-      pass('conflicted two-owner batch fences both owners without splitting its intent; disjoint gamma advances over two heads');
+      pass('conflicted two-owner edit batch protects both explicit targets without splitting its intent; a same-owner sibling and gamma advance over two heads');
     }
     {
       const r = reset();
@@ -424,7 +437,7 @@ if (main && ['--send', '--collect'].includes(process.argv[2])) {
       remote(() => edit('a', 'remote-a'));
       assert.deepEqual(done('--send', r), { 'alpha-conflict': 'conflict-review' });
       remote(() => move('sub', 'beta', 'Sub'), () => edit('g', 'gamma-2'));
-      assert.deepEqual(ok(r), { 'alpha,beta': 'fenced', gamma: 'completed' });
+      assert.deepEqual(ok(r), { 'alpha,beta': 'fenced', 'Gamma/g.md': 'completed' });
       assert.equal(read(r, 'atlas/Alpha/Sub/deep.md'), 'deep');
       assert(!exists(r, 'atlas/Beta/Sub'));
       assert.equal(baseline(r).sub.parent, 'alpha');
@@ -462,7 +475,8 @@ if (main && ['--send', '--collect'].includes(process.argv[2])) {
     {
       const r = reset();
       const box = freeze(r, 'batch-uncertain', [['a', 'Alpha/a.md', 'local-a']]);
-      remote(() => edit('deep', 'deep-2'));
+      // Structural remote change in the same owner: an edit-only request still fences whole-owner delivery.
+      remote(() => create('fresh', 'alpha', 'fresh.md', 'fresh'));
       killed('--send', r, 'hub-commit');
       assert.equal(receipt(box.request).generation, 12);
       assert.deepEqual(ok(r), { alpha: 'fenced' });
@@ -470,11 +484,11 @@ if (main && ['--send', '--collect'].includes(process.argv[2])) {
       assert(!exists(state(r), 'outbox', 'batch-uncertain.json'));
       assert.equal(records(r, 'sent')[0].outcome.generation, capture().generation);
       assert.equal(baseline(r).a.hash, hash('local-a'));
-      assert.notEqual(baseline(r).deep.hash, capture().tree.deep.hash, 'equal receipt/head generation is not delivery');
+      assert(!baseline(r).fresh, 'equal receipt/head generation is not delivery');
       assert.deepEqual(ok(r), { alpha: 'completed' });
       converged(r);
       remote(() => edit('g', 'gamma-2'));
-      assert.deepEqual(ok(r), { gamma: 'completed' });
+      assert.deepEqual(ok(r), { 'Gamma/g.md': 'completed' });
       pass('uncertain outgoing outcome fences its owner until receipt recovery; settled head generation still leaves remote entries to deliver');
     }
     for (const fault of ['', 'held-commit']) {
@@ -482,7 +496,7 @@ if (main && ['--send', '--collect'].includes(process.argv[2])) {
       const fd = fs.openSync(at(r, 'atlas/Alpha/a.md'), 'r+');
       try {
         remote(() => edit('a', 'alpha-remote'));
-        assert.deepEqual(ok(r), { alpha: 'completed' });
+        assert.deepEqual(ok(r), { 'Alpha/a.md': 'completed' });
         fs.ftruncateSync(fd, 0); fs.writeSync(fd, 'late', 0, 'utf8'); fs.fsyncSync(fd);
         if (fault) killed('--collect', r, fault);
         done('--collect', r);
@@ -495,7 +509,7 @@ if (main && ['--send', '--collect'].includes(process.argv[2])) {
         assert.equal(read(hub, `objects/${hash('late')}`), 'late');
         assert.equal(read(r, 'atlas/Alpha/a.md'), 'alpha-remote');
         assert.equal(capture().tree.a.hash, hash('alpha-remote'));
-        assert.equal(read(held(r, 'alpha'), 'Alpha/a.md'), 'late');
+        assert.equal(read(held(r, 'alpha'), 'a.md'), 'late', 'the file journal holds only the original file');
         const before = counts();
         done('--collect', r);
         assert.equal(counts(), before);
@@ -507,7 +521,8 @@ if (main && ['--send', '--collect'].includes(process.argv[2])) {
       const r = reset();
       const fd = fs.openSync(at(r, 'atlas/Alpha/Sub/deep.md'), 'r+');
       try {
-        remote(() => edit('a', 'alpha-remote'));
+        // Explicit structural component: only whole-owner replacement sweeps up an unchanged descendant.
+        remote(() => edit('a', 'alpha-remote'), () => create('fresh', 'alpha', 'fresh.md', 'fresh'));
         assert.deepEqual(ok(r), { alpha: 'completed' });
         fs.ftruncateSync(fd, 0); fs.writeSync(fd, 'late-deep', 0, 'utf8'); fs.fsyncSync(fd);
         done('--collect', r);
@@ -516,9 +531,9 @@ if (main && ['--send', '--collect'].includes(process.argv[2])) {
         assert.equal(records(r, 'held-outcomes')[0].kind, 'accepted');
         assert.equal(read(hub, 'atlas/Alpha/Sub/deep.md'), 'late-deep', 'accepted capture reported only after hub tree repair');
         assert.equal(read(r, 'atlas/Alpha/Sub/deep.md'), 'deep');
-        assert.deepEqual(ok(r), { alpha: 'completed' });
+        assert.deepEqual(ok(r), { 'Alpha/Sub/deep.md': 'completed' });
         converged(r);
-        pass('late write to an unchanged descendant held by whole-subtree replacement is still current: accepted, materialized, then delivered');
+        pass('late write to an unchanged descendant held by structural whole-subtree replacement is still current: accepted, materialized, then delivered as a file');
       } finally { fs.closeSync(fd); }
     }
     {
@@ -526,14 +541,14 @@ if (main && ['--send', '--collect'].includes(process.argv[2])) {
       const fd = fs.openSync(at(r, 'atlas/Alpha/a.md'), 'r+');
       try {
         remote(() => edit('a', 'alpha-remote'));
-        assert.deepEqual(ok(r), { alpha: 'completed' });
+        assert.deepEqual(ok(r), { 'Alpha/a.md': 'completed' });
         fs.ftruncateSync(fd, 0); fs.writeSync(fd, 'late', 0, 'utf8'); fs.fsyncSync(fd);
         fs.writeFileSync(at(state(r), `captures/${hash('late')}`), 'damaged');
         const before = counts();
         assert.deepEqual(Object.values(done('--collect', r)), ['capture-corrupt-review']);
         assert.equal(records(r, 'held-requests').length, 0);
         assert.equal(read(r, `state/captures/${hash('late')}`), 'damaged');
-        assert.equal(read(held(r, 'alpha'), 'Alpha/a.md'), 'late');
+        assert.equal(read(held(r, 'alpha'), 'a.md'), 'late');
         assert.equal(counts(), before);
         pass('a damaged existing capture object stops capture without a request or overwriting the evidence');
       } finally { fs.closeSync(fd); }
@@ -557,7 +572,8 @@ if (main && ['--send', '--collect'].includes(process.argv[2])) {
       const r = reset();
       const fd = fs.openSync(at(r, 'atlas/Alpha/a.md'), 'r+');
       try {
-        remote(() => edit('deep', 'deep-2'));
+        // Explicit structural component so the whole owner, including a.md, is held; the file variant is in stationary-files.mjs.
+        remote(() => edit('deep', 'deep-2'), () => create('fresh', 'alpha', 'fresh.md', 'fresh'));
         crash(r, 'held');
         fs.writeSync(fd, 'L', 0, 'utf8'); fs.fsyncSync(fd);
         assert.deepEqual(ok(r), { alpha: 'changed-held-review' });
@@ -567,7 +583,7 @@ if (main && ['--send', '--collect'].includes(process.argv[2])) {
         pass('held original changed before publication pins the operation and its bytes instead of publishing over them');
       } finally { fs.closeSync(fd); }
     }
-    console.log(`PASS ${groups} bounded incoming-journal groups; conservative whole-owner fencing, no tree GC, Unicode, concurrency or power-loss proof`);
+    console.log(`PASS ${groups} bounded incoming-journal groups; stationary files alone, structural owners whole, no tree GC, Unicode, concurrency or power-loss proof`);
   } finally {
     if (ownsSchema) sql('DROP SCHEMA probe CASCADE;');
     for (const r of replicas) fs.rmSync(r, { recursive: true, force: true });

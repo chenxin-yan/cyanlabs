@@ -70,12 +70,15 @@ function derive(tree, scan, key) {
     if (!error.review) throw error;
     return { reason: error.review };
   }
-  // Stable observation identity: this owner's baseline context plus its observed paths/kinds/digests, not fresh entry UUIDs.
+  // Stable observation identity: the differing paths' baseline context plus their observed kinds/digests, not fresh
+  // entry UUIDs. Paths matching the baseline are omitted, so a stationary-file delivery to a sibling in the same owner
+  // does not make unchanged conflicted work look new.
   const byPath = (a, b) => (a[0] < b[0] ? -1 : 1);
-  const signature = hash(JSON.stringify([[...known].sort(byPath).map(([rel, id]) => {
+  const differs = (rel) => !kept(rel) || (tree[known.get(rel)].kind === 'file' && scan.get(rel)[1] !== tree[known.get(rel)].hash);
+  const signature = hash(JSON.stringify([[...known].filter(([rel]) => differs(rel)).sort(byPath).map(([rel, id]) => {
     const e = tree[id];
     return [rel, id, e.parent, e.name, e.kind, e.content, e.place, e.hash];
-  }), [...scan].sort(byPath)]));
+  }), [...scan].filter(([rel]) => !known.has(rel) || differs(rel)).sort(byPath)]));
   return { operations, structure, removed, signature };
 }
 function freeze(replica, approval = '', fault = '') {
@@ -206,6 +209,8 @@ if (main && process.argv[2] === '--worker') {
     const tree = capture().tree;
     return { id: randomUUID(), op: 'move', entry, parent, name, from: location(tree, entry), to: location(tree, parent) };
   };
+  const create = (entry, parent, name, body) => ({ id: randomUUID(), op: 'create', entry, parent, name, hash: store(hub, body),
+    to: location(capture().tree, parent) });
   function remote(...requests) {
     for (const make of requests) assert.equal(submit(make()).kind, 'accepted');
     repair(hub);
@@ -317,19 +322,19 @@ if (main && process.argv[2] === '--worker') {
       assert.equal(first.freeze.frozen.length, 2, 'later alpha candidate plus disjoint gamma edit');
       assert.deepEqual(first.send, { [id]: 'conflict-review', [later]: 'conflict-review',
         [first.freeze.frozen.find((f) => f !== later)]: 'accepted' });
-      assert.deepEqual(first.pull, { alpha: 'fenced', beta: 'completed' });
+      assert.deepEqual(first.pull, { 'Alpha/a.md': 'fenced', 'Alpha/Sub/deep.md': 'completed', 'Beta/b.md': 'completed' });
       const prior = counts();
-      assert.deepEqual(tick(r), { freeze: idle, send: { [id]: 'conflict-review', [later]: 'conflict-review' }, pull: { alpha: 'fenced' } });
+      assert.deepEqual(tick(r), { freeze: idle, send: { [id]: 'conflict-review', [later]: 'conflict-review' }, pull: { 'Alpha/a.md': 'fenced' } });
       assert.equal(counts(), prior, 'an unchanged later observation is deduplicated, not resubmitted every tick');
       assert(queued(r).some((b) => same(b, box)), 'the original conflicted request is unchanged');
       assert.equal(read(r, `state/objects/${hash('local-a')}`), 'local-a');
       assert.equal(read(r, `state/objects/${hash('newer-local')}`), 'newer-local');
       assert.equal(read(r, 'atlas/Alpha/a.md'), 'newer-local');
-      assert.equal(read(r, 'atlas/Alpha/Sub/deep.md'), 'deep');
+      assert.equal(read(r, 'atlas/Alpha/Sub/deep.md'), 'remote-deep', 'an independent file in the conflicted owner installs');
       assert.equal(read(r, 'atlas/Beta/b.md'), 'remote-b');
       assert.equal(capture().tree.g.hash, hash('local-g'));
       assert.equal(capture().tree.a.hash, hash('remote-a'));
-      pass('known conflict stays intact; a later save is retained once as a separate candidate while disjoint owners progress');
+      pass('known conflict stays intact; a later save is retained once as a separate candidate while a same-owner sibling and disjoint owners progress');
     }
     {
       const r = reset();
@@ -405,7 +410,7 @@ if (main && process.argv[2] === '--worker') {
       const first = tick(r);
       assert.equal(first.freeze.frozen.length, 2, 'queued structure already frozen does not block a disjoint creation');
       assert.deepEqual(Object.values(first.send).sort(), ['accepted', 'accepted', 'conflict-review']);
-      assert.deepEqual(first.pull, { beta: 'fenced', gamma: 'fenced', project: 'completed' });
+      assert.deepEqual(first.pull, { beta: 'fenced', gamma: 'fenced', 'Project/note.md': 'completed' });
       assert.equal(read(r, 'atlas/Project/note.md'), 'remote-note');
       const prior = counts();
       assert.deepEqual(tick(r).freeze, idle, 'unchanged conflicted structure with fresh UUIDs is not re-frozen');
@@ -484,7 +489,8 @@ if (main && process.argv[2] === '--worker') {
     }
     {
       const r = reset();
-      remote(() => edit('deep', 'deep-remote'));
+      // Explicit structural component: a stationary-only deep edit would not hold a.md at all.
+      remote(() => edit('deep', 'deep-remote'), () => create('fresh', 'alpha', 'fresh.md', 'fresh'));
       killed('pull', r, 'planned');
       write(r, 'Alpha/a.md', 'dirty');
       assert.deepEqual(ok('freeze', r), { frozen: [], stopped: { alpha: 'journal-reserved' } });
@@ -496,7 +502,7 @@ if (main && process.argv[2] === '--worker') {
       assert.deepEqual(ok('pull', r), { alpha: 'completed' });
       assert.deepEqual([read(r, 'atlas/Alpha/a.md'), read(r, 'atlas/Alpha/Sub/deep.md')], ['dirty', 'deep-remote']);
       converged(r);
-      pass('dirty pre-displacement cancellation releases the owner durably; the next scan captures it and the fresh pull delivers');
+      pass('dirty pre-displacement cancellation of a structural journal releases the owner durably; the next scan captures it and the fresh pull delivers');
     }
     {
       const r = reset();
@@ -519,7 +525,7 @@ if (main && process.argv[2] === '--worker') {
       const fd = fs.openSync(at(r, 'atlas/Alpha/a.md'), 'r+');
       try {
         remote(() => edit('a', 'alpha-remote'));
-        assert.deepEqual(ok('pull', r), { alpha: 'completed' });
+        assert.deepEqual(ok('pull', r), { 'Alpha/a.md': 'completed' });
         fs.ftruncateSync(fd, 0); fs.writeSync(fd, 'late', 0, 'utf8'); fs.fsyncSync(fd);
         assert.deepEqual(ok('freeze', r), idle, 'a held late write is not current-baseline scan content');
         ok('collect', r);
@@ -544,7 +550,7 @@ if (main && process.argv[2] === '--worker') {
       write(r, '__proto__/new.md', 'proto-2');
       remote(() => edit(id('c.md'), 'ctor-remote'));
       const t = tick(r);
-      assert.deepEqual([Object.values(t.send), t.pull], [['accepted'], { constructor: 'completed' }]);
+      assert.deepEqual([Object.values(t.send), t.pull], [['accepted'], { 'constructor/c.md': 'completed' }]);
       fs.unlinkSync(at(r, 'atlas/toString'));
       assert.equal(ok('freeze', r).frozen.length, 1);
       assert.deepEqual(Object.values(ok('send', r)), ['accepted']);

@@ -1,0 +1,122 @@
+# Before implementation (5110506), identity: expected exit 1
+{"alpha": "completed"}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: stationary edit must not replace parent directory
++ actual - expected
+
++ 60874655
+- 59955465
+
+    at file:///tmp/os-stationary-red.mjs:32:10 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 60874655,
+  expected: 59955465,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.20.0
+
+# Before implementation (5110506), dirty: expected exit 1
+{"alpha": "pending-local"}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: independent stationary sibling must be delivered
+
+'B' !== 'incoming-B'
+
+    at file:///tmp/os-stationary-red.mjs:31:10 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 'B',
+  expected: 'incoming-B',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.20.0
+
+# Before implementation (5110506), conflict: expected exit 1
+{"alpha": "fenced"}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: independent stationary sibling must be delivered
+
+'B' !== 'incoming-B'
+
+    at file:///tmp/os-stationary-red.mjs:31:10 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 'B',
+  expected: 'incoming-B',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.20.0
+
+# Review regression before shared ancestor guard fix: expected exit 1
+PASS nested binary, empty top-level and sibling-of-symlink updates replace only their files; ancestors, siblings and .git keep inodes
+PASS dirty and missing targets stop themselves before a journal; a healthy sibling beside dirty/untracked files installs
+PASS unknown edit-only request protects its target; an independent sibling in the same owner installs
+PASS conflict edit-only request protects its target; an independent sibling in the same owner installs
+PASS accepted edit-only request protects its target; an independent sibling in the same owner installs
+PASS multi-entry edit request protects every explicit target across owners while other files progress
+PASS a structural queued request fences its full owner; an edit-only request still fences whole-owner incoming structure
+PASS staged: fresh-process SIGKILL recovery finishes one file journal; replay leaves a newer save and recreated target alone
+PASS planned: fresh-process SIGKILL recovery finishes one file journal; replay leaves a newer save and recreated target alone
+PASS held-one: fresh-process SIGKILL recovery finishes one file journal; replay leaves a newer save and recreated target alone
+PASS held: fresh-process SIGKILL recovery finishes one file journal; replay leaves a newer save and recreated target alone
+PASS published-one: fresh-process SIGKILL recovery finishes one file journal; replay leaves a newer save and recreated target alone
+PASS published: fresh-process SIGKILL recovery finishes one file journal; replay leaves a newer save and recreated target alone
+PASS baseline: fresh-process SIGKILL recovery finishes one file journal; replay leaves a newer save and recreated target alone
+PASS complete: fresh-process SIGKILL recovery finishes one file journal; replay leaves a newer save and recreated target alone
+PASS dirty-before-hold: target change before displacement durably cancels the plan; nothing moves
+PASS dirty-after-planned: target change before displacement durably cancels the plan; nothing moves and a sibling owner advances
+PASS late occupant is refused by native exclusive rename and a case-fold alias stops publication; the pinned journal resumes once clear
+PASS ancestor replaced before displacement: identity pin cancels the plan; replacement and original are both untouched
+PASS held: ancestor replaced after displacement stops without publishing or acknowledging; restoring the pinned ancestor resumes
+PASS published-one: ancestor replaced after displacement stops without publishing or acknowledging; restoring the pinned ancestor resumes
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
+  {
++   'Alpha/Sub/deep.md': 'completed'
+-   'Alpha/Sub/deep.md': 'ancestor-review'
+  }
+
+    at file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/sync-safety/prototypes/sync-safety/stationary-files.mjs:235:14 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: { 'Alpha/Sub/deep.md': 'completed' },
+  expected: { 'Alpha/Sub/deep.md': 'ancestor-review' },
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.20.0
+
+# Unchanged independent probes after correction
+# identity: exit 0
+{"Alpha/b.md": "completed"}
+PASS identity
+
+# dirty: exit 0
+{"Alpha/b.md": "completed"}
+PASS dirty
+
+# conflict: exit 0
+{"Alpha/b.md": "completed"}
+PASS conflict

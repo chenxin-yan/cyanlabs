@@ -5,7 +5,8 @@ Question: can a replica take incoming creates, deletes and moves of files and fo
 ## Candidate mechanism
 
 - **Delivery components.** Each top-level entry of the synthetic Atlas owns its whole subtree. Its key is its ASCII-lowercased name. For every entry that differs between the local per-entry baseline and the hub snapshot, the worker connects the entry's old owner and new owner. A cross-branch move therefore joins source and destination into one component. Names that match after case folding are the same owner. A cross-branch operation cannot be declared delivered until source removal and destination publication both finish; these filesystem steps are not atomic. There is no global generation or coverage cursor, and the baseline stores no generation.
-- **Fences come from real footprints.** A component is skipped (`fenced`) if it touches any of these: an owner of an unfinished journal, or an owner persisted with any record in the multi-request outbox `state/outbox/<id>.json` (formerly a single `outbox.json`; see [scan-incoming](scan-incoming.md)). That covers batches whose outcome is unknown, conflicted or not yet settled. The whole batch fences all of its owners, so its intent is never split. Other components still proceed.
+- **Stationary files take a narrower path.** A component whose changed entries are all content-only updates of existing regular files installs each file alone through a per-file journal; ancestors and siblings keep their inodes. The mechanism is documented separately in [stationary-files](stationary-files.md). Everything below describes the whole-owner path, which every structural or mixed component still takes.
+- **Fences come from real footprints.** A whole-owner component is skipped (`fenced`) if it touches any of these: an owner of an unfinished journal (whole-owner or file), or an owner persisted with any record in the multi-request outbox `state/outbox/<id>.json` (formerly a single `outbox.json`; see [scan-incoming](scan-incoming.md)). That covers batches whose outcome is unknown, conflicted or not yet settled. The whole batch fences all of its owners, so its intent is never split. Other components still proceed. For stationary-file components, an edit-only record protects only the entries it touches, while structural or ambiguous records still fence their full owners.
 - **Local guards before displacement.** The worker opens the root without following links and checks its identity and the configuration digest. A missing baseline stops everything. Local names in the component's owners must match the baseline exactly. A descriptor-relative inventory of those subtrees must match the baseline's paths, kinds and digests. Otherwise the component returns `pending-local`, `excluded-review` (`.git`/`.DS_Store`/`._*`) or `unsupported-kind`. Nothing else is blocked, and there is no dirty check over the whole replica. The worker validates incoming names, kinds, parents and case-fold sibling collisions (ASCII only). Hub bytes must match their digests before any journal exists.
 - **Journal.** `staged` → `planned` → `held` → `published` → baseline merge → `complete`. Payloads/directories are flushed; journal records use flush + atomic replace. A crash before `planned` leaves only private staging, not an acknowledged operation.
   - **Staging and planning:** the worker stages the complete new subtrees privately and records their inode identities.
@@ -25,8 +26,8 @@ Question: can a replica take incoming creates, deletes and moves of files and fo
 
 ## Deliberate ceilings
 
-- **Fencing is conservative.** It covers whole top-level owners, not individual paths. A stuck descendant blocks its whole top-level branch, and a cross-root move joins two branches. This does not demonstrate the finest possible per-path progress.
-- **Delivery replaces whole subtrees.** Unchanged descendants are re-copied. Between hold and publish the owner is missing from Atlas, and if the operation is pinned it stays missing. That cost and visibility gap is intentional in this small proof.
+- **Structural fencing is conservative.** It covers whole top-level owners, not individual paths. A stuck descendant blocks its whole top-level branch, and a cross-root move joins two branches. This does not demonstrate the finest possible per-path progress.
+- **Structural delivery replaces whole subtrees.** Unchanged descendants are re-copied. Between hold and publish the owner is missing from Atlas, and if the operation is pinned it stays missing. That cost and visibility gap is intentional in this small proof. Content-only components avoid it through the [stationary-file path](stationary-files.md), which has only a single-file visibility gap.
 - `ponytail:` held originals, staged leftovers and completed/cancelled journals are kept **forever**. There is no tree GC and no seven-day directory retirement. The existing-file retirement policy is not applied to held trees.
 - Outgoing work in this harness is frozen explicitly (edits only). It does not scan, infer local deletions or apply a bulk threshold; [scan-incoming](scan-incoming.md) adds real scans that skip journal-reserved owners. Incoming deletions are hub-admitted using the full reviewed subtree check.
 - On Linux the native flag reserves only the exact final name. The case-fold check is observational, not atomic. There is no Unicode, no case-insensitive filesystem claim and no general live Git relocation: any `.git` in an affected subtree stops the component.
@@ -43,6 +44,16 @@ node prototypes/sync-safety/incoming-journal.mjs
 ```
 
 Regressions for the changed helper: `directory-safety.mjs`, `subtree-lifecycle.mjs`, `scan-fallback.mjs`, `scan-cycles.mjs`.
+
+## Stationary-file changes to historical groups
+
+The [stationary-file path](stationary-files.md) changes which pulls use whole-owner delivery, so these assertions changed. The group count stays **41**; the parent's Linux Postgres rerun passed, exit **0** ([evidence](stationary-files.md#verification)). Mac remains deferred.
+
+- Result labels for content-only components are now file paths (for example `Gamma/g.md`), not owner keys. The first group also asserts that the `Alpha` and `Alpha/Sub` inodes survive the `a.md` edit.
+- Groups that intentionally exercised whole-owner displacement now add an explicit structural change (an incoming create in the owner), rather than weakening assertions: dirty/new/missing descendant, `git-before-hold`/`git-in-held`, the late write to an unchanged descendant, the held original changed before publication, and the uncertain-outcome fence.
+- The `symlink` guard now replaces the stationary target itself. The case with an untouched symlink sibling moved to the database-free harness.
+- In the conflicted two-owner edit batch, both explicit targets (`a` after an added remote edit, `b`) stay `fenced`, while the same-owner sibling `deep` and `gamma` install. The batch, its objects and the local bytes remain unchanged.
+- Late held-file captures read `held/a.md`, because the file journal retains only the original file.
 
 ## Verification
 

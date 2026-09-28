@@ -1,4 +1,5 @@
-# THROWAWAY: dependency-scoped whole-subtree incoming journal; tiny ASCII fixtures, one serialized worker.
+# THROWAWAY: dependency-scoped whole-subtree incoming journal plus a stationary-file fast path; tiny ASCII fixtures,
+# one serialized worker.
 import base64
 import errno
 import hashlib
@@ -90,18 +91,27 @@ def scan(fd, names):
 
 
 def components(baseline, snapshot):
+    """(owner keys, changed entry ids) per dependency-connected component."""
     groups = []
     for i in set(baseline) | set(snapshot):
         if i == "root" or baseline.get(i) == snapshot.get(i):
             continue
         # Connect an entry's old and new top-level owner; equal case-folded names are the same owner.
-        merged = {key(tree, i) for tree in (baseline, snapshot) if live(tree, i)}
-        for group in [g for g in groups if g & merged]:
-            merged |= group
+        merged, ids = {key(tree, i) for tree in (baseline, snapshot) if live(tree, i)}, {i}
+        for group in [g for g in groups if g[0] & merged]:
+            merged |= group[0]
+            ids |= group[1]
             groups.remove(group)
         if merged:
-            groups.append(merged)
-    return sorted(groups, key=sorted)
+            groups.append((merged, ids))
+    return sorted(groups, key=lambda g: sorted(g[0]))
+
+
+def stationary(before, after):
+    """An existing regular file whose only change is content: same identity, parent, name, placement and liveness."""
+    fixed = [k for k in (before or {}) if k not in ["content", "hash"]]
+    return (before is not None and after is not None and before["kind"] == "file" and not before["deleted"]
+            and set(before) == set(after) and all(before[k] == after[k] for k in fixed))
 
 
 def validate(snapshot, ids):
@@ -118,6 +128,17 @@ def validate(snapshot, ids):
         if (entry["parent"], name.lower()) in siblings:
             raise Stop("collision-review")
         siblings.add((entry["parent"], name.lower()))
+
+
+def stage(target, objects, digest):
+    """Verified hub bytes, flushed at a private new path; a corrupt transfer stops before any journal exists."""
+    data = (Path(objects) / digest).read_bytes()
+    if sha(data) != digest:
+        raise Stop("incoming-hash-review")
+    with open(target, "xb") as stream:
+        stream.write(data)
+        stream.flush()
+        os.fsync(stream.fileno())
 
 
 def plan(base, state, root, baseline, snapshot, objects, keys, fault):
@@ -142,13 +163,7 @@ def plan(base, state, root, baseline, snapshot, objects, keys, fault):
         if snapshot[i]["kind"] == "dir":
             target.mkdir()
             continue
-        data = (Path(objects) / snapshot[i]["hash"]).read_bytes()
-        if sha(data) != snapshot[i]["hash"]:
-            raise Stop("incoming-hash-review")
-        with open(target, "xb") as stream:
-            stream.write(data)
-            stream.flush()
-            os.fsync(stream.fileno())
+        stage(target, objects, snapshot[i]["hash"])
     for directory in sorted(folder.rglob("*"), key=lambda p: -len(p.parts)) + [folder / "staged", folder, folder.parent]:
         if directory.is_dir():
             flushed = os.open(directory, FLAGS)
@@ -182,13 +197,7 @@ def advance(base, state, root, journal, fault):
     folder = base / "state" / "ops" / journal["id"]
     op, held, staged = os.open(folder, FLAGS), os.open(folder / "held", FLAGS), os.open(folder / "staged", FLAGS)
     try:
-        # Touched baseline entries must still be this operation's before values; only its own merge may leave after values.
-        baseline = load(state, "baseline.json")
-        touched = journal["after"]
-        current = {i: baseline["tree"].get(i) for i in touched}
-        if current != {i: journal["before"].get(i) for i in touched} and not (
-                journal["phase"] == "published" and current == touched):
-            raise Stop("baseline-review")
+        baseline, current = touched_baseline(state, journal)
         if journal["phase"] == "planned":
             for name in journal["old_roots"]:
                 h = info(held, name)
@@ -226,8 +235,8 @@ def advance(base, state, root, journal, fault):
             if scan(held, journal["old_roots"]) != journal["old"]:
                 raise Stop("changed-held-review")
             for name in journal["new_roots"]:
-                current = info(root, name)
-                if current is not None and identity(current) == journal["new"][name][1]:
+                occupant = info(root, name)
+                if occupant is not None and identity(occupant) == journal["new"][name][1]:
                     continue  # This operation's own earlier publication.
                 s = info(staged, name)
                 if s is None or identity(s) != journal["new"][name][1]:
@@ -242,8 +251,8 @@ def advance(base, state, root, journal, fault):
                 native.exclusive(staged, name, root, name)
                 checkpoint("published-one", fault)
             for name in journal["new_roots"]:
-                current = info(root, name)
-                if current is None or identity(current) != journal["new"][name][1]:
+                occupant = info(root, name)
+                if occupant is None or identity(occupant) != journal["new"][name][1]:
                     raise Stop("destination-review")
                 if any(n != name and n.lower() == name.lower() for n in os.listdir(root)):
                     raise Stop("occupied")
@@ -252,25 +261,198 @@ def advance(base, state, root, journal, fault):
             journal["phase"] = "published"
             save(op, "journal.json", journal)
             checkpoint("published", fault)
-        if journal["phase"] == "published":
-            if current != touched:
-                tree = dict(baseline["tree"])
-                for i, entry in touched.items():
-                    if entry is None:
-                        tree.pop(i, None)
-                    else:
-                        tree[i] = entry
-                save(state, "baseline.json", {**baseline, "tree": tree})
-            checkpoint("baseline", fault)
-            journal["phase"] = "complete"
-            save(op, "journal.json", journal)
-            checkpoint("complete", fault)
-        if journal["phase"] != "complete":
-            raise Stop("phase-review")
-        return "completed"
+        return finish(state, op, journal, baseline, current, fault)
     finally:
         for fd in [staged, held, op]:
             os.close(fd)
+
+
+def touched_baseline(state, journal):
+    """Touched baseline entries must still be this operation's before values; only its own merge may leave after values."""
+    baseline = load(state, "baseline.json")
+    touched = journal["after"]
+    current = {i: baseline["tree"].get(i) for i in touched}
+    if current != {i: journal["before"].get(i) for i in touched} and not (
+            journal["phase"] == "published" and current == touched):
+        raise Stop("baseline-review")
+    return baseline, current
+
+
+def finish(state, op, journal, baseline, current, fault):
+    """Merge only the touched entries, then record local completion; a replay never rewrites working files."""
+    touched = journal["after"]
+    if journal["phase"] == "published":
+        if current != touched:
+            tree = dict(baseline["tree"])
+            for i, entry in touched.items():
+                if entry is None:
+                    tree.pop(i, None)
+                else:
+                    tree[i] = entry
+            save(state, "baseline.json", {**baseline, "tree": tree})
+        checkpoint("baseline", fault)
+        journal["phase"] = "complete"
+        save(op, "journal.json", journal)
+        checkpoint("complete", fault)
+    if journal["phase"] != "complete":
+        raise Stop("phase-review")
+    return "completed"
+
+
+def walk(root, rel):
+    """No-follow descent to rel's parent by exact listed names; returns that descriptor and every ancestor's identity."""
+    fd, pins, parts = os.dup(root), {}, rel.split("/")
+    try:
+        for n, part in enumerate(parts[:-1]):
+            if [n for n in os.listdir(fd) if n.lower() == part.lower()] != [part]:
+                raise Stop("ancestor-review")  # Missing, aliased, or coexisting case-fold spellings.
+            child = os.open(part, FLAGS, dir_fd=fd)
+            os.close(fd)
+            fd = child
+            pins["/".join(parts[:n + 1])] = ["dir", identity(os.fstat(fd))]
+    except (OSError, Stop):
+        os.close(fd)
+        raise Stop("ancestor-review")  # Replaced by a file, symlink or unreadable directory.
+    return fd, pins
+
+
+def pinned(root, journal):
+    fd, pins = walk(root, journal["path"])
+    if pins != journal["pins"]:
+        os.close(fd)
+        raise Stop("ancestor-review")
+    return fd
+
+
+def target(parent, name):
+    """The exact no-follow target, with no case-fold alias beside it; symlinks/dirs/missing are not this file."""
+    if [n for n in os.listdir(parent) if n.lower() == name.lower()] != [name]:
+        raise Stop("changed-tree")
+    return subtree(parent, name)
+
+
+def plan_file(base, state, root, baseline, snapshot, objects, i, fault):
+    """Stage one stationary file; only it (never an ancestor or sibling) is displaced into held/ and replaced."""
+    tree = baseline["tree"]
+    if not stationary(tree.get(i), snapshot.get(i)) or path(snapshot, i) != path(tree, i):
+        raise Stop("unsupported-tree")
+    validate(snapshot, [i])
+    rel = path(tree, i)
+    name = rel.split("/")[-1]
+    parent, pins = walk(root, rel)
+    try:
+        try:
+            old = target(parent, name)
+        except Stop as error:
+            raise Stop("pending-local" if str(error) == "changed-tree" else str(error))
+        if strip(old) != {name: ["file", tree[i]["hash"]]}:
+            raise Stop("pending-local")  # The dirty target stops itself; siblings are not inspected.
+    finally:
+        os.close(parent)
+    op = uuid.uuid4().hex
+    folder = base / "state" / "ops" / op
+    (folder / "staged").mkdir(parents=True)
+    (folder / "held").mkdir()
+    stage(folder / "staged" / name, objects, snapshot[i]["hash"])
+    for directory in [folder / "held", folder / "staged", folder, folder.parent]:
+        flushed = os.open(directory, FLAGS)
+        os.fsync(flushed)
+        os.close(flushed)
+    staged = os.open(folder / "staged", FLAGS)
+    try:
+        new = subtree(staged, name)
+    finally:
+        os.close(staged)
+    if strip(new) != {name: ["file", snapshot[i]["hash"]]}:
+        raise Stop("staged-review")
+    checkpoint("staged", fault)
+    journal = {"id": op, "file": i, "path": rel, "pins": pins, "keys": [key(tree, i)], "before": {i: tree[i]},
+               "after": {i: snapshot[i]}, "old": old, "new": new, "old_roots": [name], "new_roots": [name],
+               "phase": "planned"}
+    fd = os.open(folder, FLAGS)
+    try:
+        save(fd, "journal.json", journal)
+    finally:
+        os.close(fd)
+    checkpoint("planned", fault)
+    return advance_file(base, state, root, journal, fault)
+
+
+def advance_file(base, state, root, journal, fault):
+    folder = base / "state" / "ops" / journal["id"]
+    name = journal["old_roots"][0]
+    op, held, staged = os.open(folder, FLAGS), os.open(folder / "held", FLAGS), os.open(folder / "staged", FLAGS)
+    parent = None
+    try:
+        baseline, current = touched_baseline(state, journal)
+        if journal["phase"] in ["planned", "held"]:
+            displaced = info(held, name)
+            if displaced is not None and identity(displaced) != journal["old"][name][1]:
+                raise Stop("held-identity-review")
+            try:
+                parent = pinned(root, journal)
+                if journal["phase"] == "planned" and displaced is None:
+                    if fault == "dirty-before-hold":
+                        with open(os.open(name, os.O_WRONLY | os.O_APPEND | os.O_NOFOLLOW, dir_fd=parent), "ab") as stream:
+                            stream.write(b"!")
+                    if target(parent, name) != journal["old"]:
+                        raise Stop("changed-tree")
+            except Stop:
+                if journal["phase"] == "planned" and displaced is None:
+                    # Nothing displaced yet: archive the abandoned plan so it cannot fence or install later.
+                    journal["phase"] = "cancelled"
+                    save(op, "journal.json", journal)
+                raise
+        if journal["phase"] == "planned":
+            if info(held, name) is None:
+                native.exclusive(parent, name, held, name)
+                checkpoint("held-one", fault)
+            # A recovered displacement may have died inside exclusive() before its parent flushes.
+            os.fsync(parent)
+            os.fsync(held)
+            journal["phase"] = "held"
+            save(op, "journal.json", journal)
+            checkpoint("held", fault)
+        if journal["phase"] == "held":
+            if scan(held, [name]) != journal["old"]:
+                raise Stop("changed-held-review")  # A late write before publication pins its bytes in held/.
+            occupant = info(parent, name)
+            if occupant is None or identity(occupant) != journal["new"][name][1]:
+                s = info(staged, name)
+                if s is None or identity(s) != journal["new"][name][1]:
+                    raise Stop("missing-staged-review")
+                # Observed ASCII aliases stop; only the exact final name is reserved by the native flag.
+                if any(n.lower() == name.lower() for n in os.listdir(parent)):
+                    raise Stop("occupied")
+                if scan(staged, [name]) != journal["new"]:
+                    raise Stop("staged-review")
+                if fault == "occupy-at-publish":
+                    with open(os.open(name, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o644, dir_fd=parent), "wb") as stream:
+                        stream.write(b"occupant")
+                native.exclusive(staged, name, parent, name)
+                checkpoint("published-one", fault)
+            os.close(parent)
+            parent = None
+            # The pinned ancestry must still resolve to exactly this operation's file before delivery is recorded.
+            parent = pinned(root, journal)
+            occupant = info(parent, name)
+            if occupant is None or identity(occupant) != journal["new"][name][1]:
+                raise Stop("destination-review")
+            if [n for n in os.listdir(parent) if n.lower() == name.lower()] != [name]:
+                raise Stop("occupied")
+            os.fsync(parent)
+            os.fsync(staged)
+            journal["phase"] = "published"
+            save(op, "journal.json", journal)
+            checkpoint("published", fault)
+        return finish(state, op, journal, baseline, current, fault)
+    finally:
+        for fd in [staged, held, op] + ([parent] if parent is not None else []):
+            os.close(fd)
+
+
+def resume(base, state, root, journal, fault):
+    return (advance_file if "file" in journal else advance)(base, state, root, journal, fault)
 
 
 def journals(base):
@@ -353,25 +535,49 @@ def opened(base, fn):
 
 def pull(base, snapshot, objects, fault=""):
     def run(state, root, baseline):
-        results, fenced = {}, set()
+        # fenced: owners closed to all delivery; guarded: owners closed to whole-owner delivery only;
+        # pinned: entries closed to stationary-file delivery.
+        results, fenced, guarded, pinned_entries = {}, set(), set(), set()
         for journal in journals(base):
             if journal["phase"] in ["complete", "cancelled"]:
                 continue
-            status = outcome(lambda: advance(base, state, root, journal, fault))
-            results[",".join(journal["keys"])] = status
-            if status != "completed":
+            status = outcome(lambda: resume(base, state, root, journal, fault))
+            results[journal.get("path") or ",".join(journal["keys"])] = status
+            if status != "completed" and "file" in journal:
+                guarded |= set(journal["keys"])
+                pinned_entries.add(journal["file"])
+            elif status != "completed":
                 fenced |= set(journal["keys"])
         baseline = load(state, "baseline.json")
         for record in pending(base):
-            # A frozen request fences every owner it touches, whether its outcome is unknown, conflicted or unsettled.
-            fenced |= set(record["owners"])
-        groups = outcome(lambda: components(baseline["tree"], snapshot))
+            # A frozen request is protected whether its outcome is unknown, conflicted or accepted-but-unsettled.
+            operations = record["request"]["operations"]
+            if record["structure"] or any(o["op"] != "edit" for o in operations):
+                fenced |= set(record["owners"])  # Structural or ambiguous: its full connected owners.
+            else:
+                guarded |= set(record["owners"])
+                pinned_entries |= {o["entry"] for o in operations} | set(record["before"]) | set(record["after"])
+        tree = baseline["tree"]
+        groups = outcome(lambda: components(tree, snapshot))
         if isinstance(groups, str):
             return {**results, "*": groups}
-        for keys in groups:
+        for keys, ids in groups:
             label = ",".join(sorted(keys))
             if keys & fenced:
                 results.setdefault(label, "fenced")  # Keep an active journal's own stop reason for the same owners.
+                continue
+            if all(stationary(tree.get(i), snapshot.get(i)) for i in ids):
+                # Content-only component: each file installs alone; a mixed component never reaches this split.
+                for i in sorted(ids, key=lambda i: path(tree, i)):
+                    rel = path(tree, i)
+                    if i in pinned_entries:
+                        results.setdefault(rel, "fenced")
+                        continue
+                    results[rel] = outcome(lambda: plan_file(base, state, root, load(state, "baseline.json"), snapshot,
+                                                             objects, i, fault))
+                continue
+            if keys & guarded:
+                results.setdefault(label, "fenced")
                 continue
             results[label] = outcome(lambda: plan(base, state, root, load(state, "baseline.json"), snapshot, objects, keys, fault))
         return results
@@ -396,7 +602,8 @@ def collect(base):
 def capture(base, held, journal):
     """Capture changed held files as stable edits bound to the pre-install content version."""
     current = scan(held, journal["old_roots"])
-    paths = {path(journal["before"], i): i for i in journal["before"]}
+    paths = ({journal["old_roots"][0]: journal["file"]} if "file" in journal
+             else {path(journal["before"], i): i for i in journal["before"]})
     found = []
     for name in sorted(set(current) | set(journal["old"])):
         old, now = journal["old"].get(name), current.get(name)
