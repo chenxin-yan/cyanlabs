@@ -38,6 +38,8 @@ Each script creates and removes only its own synthetic temporary directory. No A
 
 18. The [dependency-scoped incoming journal](incoming-journal.md) delivers file/folder creation, deletion and moves with connected-subtree recovery fences while disjoint branches progress. It preserves undelivered placement when settling a local edit, retains actual originals and captures late observed work at its pre-install revision. Whole-subtree replacement, temporary visibility gaps and indefinite retained-tree storage are explicit prototype limits—not a selected production installer or tree-retirement policy.
 
+19. The [scan/incoming coordination](scan-incoming.md) derives outgoing requests from real stable scans into a multi-request outbox. Unfinished incoming journals and uncertain outcomes reserve their scope. After a known conflict, each distinct later observation is kept as its own deduplicated candidate. Structural changes stay coupled and halt under incomplete coverage, and the bulk guard counts the whole candidate set before partitioning. An initial Linux run passed before review found two P1 gaps, now corrected. Final runtime results are **pending**.
+
 ## Candidate, not selected protocol
 
 Prepare incoming bytes and intent before moving anything. Retain the displaced inode itself. Publish without replacing an occupied destination. Recover the same operation, rather than displacing a second file on retry. Retained files must remain discoverable as potentially changing local work, not be treated as immutable archived bytes. The probe reads them directly; a production pending/conflict collector is not implemented.

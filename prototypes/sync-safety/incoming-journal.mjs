@@ -24,43 +24,48 @@ function python(action, replica, input = null, fault = '') {
   return spawnSync('python3', ['-B', worker, action, replica, fault],
     { input: input === null ? '' : JSON.stringify(input), encoding: 'utf8', timeout: 120000 });
 }
-function send(replica, hub, fault) {
-  // Harness-frozen outgoing batch: recover by identity, settle only its own entries, never rebase its preconditions.
-  const state = at(replica, 'state'), box = load(state, 'outbox.json');
-  repair(hub);
-  let outcome = exists(state, 'outbox-outcome.json') ? load(state, 'outbox-outcome.json') : receipt(box.request);
-  if (!outcome) {
-    for (const op of box.request.operations.filter((o) => o.hash)) {
-      assert.equal(store(hub, fs.readFileSync(at(state, `objects/${op.hash}`))), op.hash, 'frozen candidate hash mismatch');
-    }
-    outcome = admit(box.request);
-  }
-  boundary('hub-commit', fault);
-  repair(hub);
-  save(state, 'outbox-outcome.json', outcome);
-  if (outcome.kind !== 'accepted') return 'conflict-review';
-  const ids = Object.keys(box.before);
-  // Settle only the frozen edits; the accepted hub revision may also contain an undelivered move.
-  let after = box.before;
-  for (const operation of box.request.operations) {
-    assert.equal(operation.op, 'edit', 'outgoing harness freezes edits only');
-    const decision = decide(after, operation);
-    assert(decision.tree, 'accepted edit must apply to its captured baseline');
-    after = decision.tree;
-  }
-  // A known outcome never rebuilds a lost baseline or settles into a replaced root/changed configuration.
-  const baseline = load(state, 'baseline.json'), current = pick(baseline.tree, ids);
+function guard(replica, baseline) {
+  // A known outcome never settles into, and a fresh request never leaves from, a replaced root or changed configuration.
   const s = fs.lstatSync(at(replica, 'atlas'), { bigint: true });
   assert(s.isDirectory() && same([Number(s.dev), Number(s.ino)], baseline.root), 'root identity changed');
-  assert.equal(hash(fs.readFileSync(at(state, 'config.json'))), baseline.policy, 'configuration changed: review required');
-  assert(same(current, box.before) || same(current, after), 'baseline changed: review required');
-  save(state, 'baseline.json', { ...baseline, tree: { ...baseline.tree, ...after } });
-  boundary('settled', fault);
-  save(at(state, 'sent'), `${box.request.id}.json`, { box, outcome });
-  fs.unlinkSync(at(state, 'outbox-outcome.json'));
-  fs.unlinkSync(at(state, 'outbox.json'));
-  flush(state);
-  return 'accepted';
+  assert.equal(hash(fs.readFileSync(at(replica, 'state', 'config.json'))), baseline.policy, 'configuration changed: review required');
+}
+function send(replica, hub, fault) {
+  // Each durable outbox request recovers by its own identity and settles only its frozen before/after entries.
+  const state = at(replica, 'state'), outbox = at(state, 'outbox'), results = {};
+  for (const name of fs.readdirSync(outbox).filter((n) => n.endsWith('.json')).sort()) {
+    const box = load(outbox, name), ids = Object.keys(box.before);
+    repair(hub);
+    let outcome = exists(state, 'outcomes', name) ? load(at(state, 'outcomes'), name) : receipt(box.request);
+    if (!outcome) {
+      const baseline = load(state, 'baseline.json');
+      guard(replica, baseline);
+      assert(same(pick(baseline.tree, ids), box.before), 'baseline changed: review required');
+      for (const op of box.request.operations.filter((o) => o.hash)) {
+        assert.equal(store(hub, fs.readFileSync(at(state, `objects/${op.hash}`))), op.hash, 'frozen candidate hash mismatch');
+      }
+      outcome = admit(box.request);
+    }
+    boundary('hub-commit', fault);
+    repair(hub);
+    save(at(state, 'outcomes'), name, outcome);
+    boundary('outcome-recorded', fault);
+    if (outcome.kind !== 'accepted') { results[box.request.id] = 'conflict-review'; continue; }
+    // Merge only the frozen changes against their original baseline; the accepted hub revision may hold undelivered moves.
+    const baseline = load(state, 'baseline.json'), current = pick(baseline.tree, ids);
+    guard(replica, baseline);
+    assert(same(current, box.before) || same(current, box.after), 'baseline changed: review required');
+    save(state, 'baseline.json', { ...baseline, tree: { ...baseline.tree, ...box.after } });
+    boundary('settled', fault);
+    if (exists(state, 'sent', name)) assert.deepEqual(load(at(state, 'sent'), name), { box, outcome }, 'archive identity reused');
+    else save(at(state, 'sent'), name, { box, outcome });
+    boundary('archived', fault);
+    fs.unlinkSync(at(state, 'outcomes', name));
+    fs.unlinkSync(at(outbox, name));
+    flush(outbox);
+    results[box.request.id] = 'accepted';
+  }
+  return results;
 }
 function collect(replica, hub, fault) {
   const child = python('collect', replica);
@@ -82,6 +87,8 @@ function collect(replica, hub, fault) {
   }
   return JSON.parse(child.stdout);
 }
+
+export { python, send, collect, guard };
 
 const main = process.argv[1] && path.resolve(process.argv[1]) === script;
 if (main && ['--send', '--collect'].includes(process.argv[2])) {
@@ -105,7 +112,7 @@ if (main && ['--send', '--collect'].includes(process.argv[2])) {
   const records = (r, folder) => fs.readdirSync(at(state(r), folder)).filter((n) => n.endsWith('.json')).sort()
     .map((n) => load(at(state(r), folder), n));
   function listing(dir, prefix = '') {
-    const out = {};
+    const out = Object.create(null); // Names like __proto__ must stay own keys.
     for (const name of fs.readdirSync(dir).sort()) {
       const full = at(dir, name);
       if (fs.lstatSync(full).isDirectory()) { out[prefix + name] = 'dir'; Object.assign(out, listing(full, `${prefix}${name}/`)); }
@@ -137,14 +144,20 @@ if (main && ['--send', '--collect'].includes(process.argv[2])) {
     for (const make of requests) assert.equal(submit(make()).kind, 'accepted');
     repair(hub);
   }
+  const outbox = (r, id) => load(at(state(r), 'outbox'), `${id}.json`);
   function freeze(r, id, changes) {
-    const tree = baseline(r);
+    // Harness-built multi-owner edit batch in the shared outbox format; scan-incoming.mjs derives real scans.
+    const tree = baseline(r), ids = changes.map(([entry]) => entry);
+    let next = tree;
     const operations = changes.map(([entry, rel, body]) => {
       fs.writeFileSync(at(r, 'atlas', rel), body);
-      return { op: 'edit', entry, expected: tree[entry].content, hash: store(state(r), body) };
+      const operation = { op: 'edit', entry, expected: tree[entry].content, hash: store(state(r), body) };
+      next = decide(next, operation).tree;
+      return operation;
     });
-    save(state(r), 'outbox.json', { request: { id, operations }, before: pick(tree, changes.map(([entry]) => entry)) });
-    return load(state(r), 'outbox.json');
+    const owners = [...new Set(changes.map(([, rel]) => rel.split('/')[0].toLowerCase()))];
+    save(at(state(r), 'outbox'), `${id}.json`, { request: { id, operations }, owners, before: pick(tree, ids), after: pick(next, ids), structure: [] });
+    return outbox(r, id);
   }
   function reset() {
     if (ownsSchema) sql('DROP SCHEMA probe CASCADE;');
@@ -166,7 +179,7 @@ if (main && ['--send', '--collect'].includes(process.argv[2])) {
     const r = fs.mkdtempSync(at(os.tmpdir(), 'os-sync-PROTOTYPE-incoming-'));
     replicas.push(r);
     fs.cpSync(at(hub, 'atlas'), at(r, 'atlas'), { recursive: true });
-    for (const folder of ['ops', 'objects', 'captures', 'held-requests', 'held-outcomes', 'sent']) fs.mkdirSync(at(state(r), folder), { recursive: true });
+    for (const folder of ['ops', 'objects', 'captures', 'held-requests', 'held-outcomes', 'outbox', 'outcomes', 'sent']) fs.mkdirSync(at(state(r), folder), { recursive: true });
     const config = JSON.stringify({ threshold: 10 });
     fs.writeFileSync(at(state(r), 'config.json'), config); flush(at(state(r), 'config.json'));
     const s = fs.statSync(at(r, 'atlas'), { bigint: true }), rootIdentity = [Number(s.dev), Number(s.ino)];
@@ -204,7 +217,7 @@ if (main && ['--send', '--collect'].includes(process.argv[2])) {
       const r = reset();
       const box = freeze(r, 'edit-before-move', [['a', 'Alpha/a.md', 'local-a']]);
       remote(() => move('a', 'beta', 'moved.md'));
-      assert.equal(done('--send', r), 'accepted');
+      assert.deepEqual(done('--send', r), { 'edit-before-move': 'accepted' });
       assert.equal(baseline(r).a.parent, 'alpha', 'edit settlement cannot acknowledge an undelivered move');
       assert.equal(baseline(r).a.name, 'a.md');
       assert.equal(baseline(r).a.place, box.before.a.place);
@@ -386,7 +399,7 @@ if (main && ['--send', '--collect'].includes(process.argv[2])) {
       const r = reset();
       const box = freeze(r, 'batch-conflict', [['a', 'Alpha/a.md', 'local-a'], ['b', 'Beta/b.md', 'local-b']]);
       remote(() => edit('b', 'remote-b'));
-      assert.equal(done('--send', r), 'conflict-review');
+      assert.deepEqual(done('--send', r), { 'batch-conflict': 'conflict-review' });
       assert.equal(receipt(box.request).reason, 'stale-content');
       remote(() => edit('deep', 'deep-2'), () => edit('g', 'gamma-2'));
       assert.deepEqual(ok(r), { alpha: 'fenced', beta: 'fenced', gamma: 'completed' });
@@ -394,9 +407,9 @@ if (main && ['--send', '--collect'].includes(process.argv[2])) {
       remote(() => edit('g', 'gamma-3'));
       assert.deepEqual(ok(r), { alpha: 'fenced', beta: 'fenced', gamma: 'completed' });
       const before = counts();
-      assert.equal(done('--send', r), 'conflict-review');
+      assert.deepEqual(done('--send', r), { 'batch-conflict': 'conflict-review' });
       assert.equal(counts(), before);
-      assert.deepEqual(load(state(r), 'outbox.json'), box);
+      assert.deepEqual(outbox(r, 'batch-conflict'), box);
       assert.equal(read(r, `state/objects/${hash('local-a')}`), 'local-a');
       assert.equal(read(r, `state/objects/${hash('local-b')}`), 'local-b');
       assert.equal(read(r, 'atlas/Alpha/a.md'), 'newer-live');
@@ -409,13 +422,13 @@ if (main && ['--send', '--collect'].includes(process.argv[2])) {
       const r = reset();
       const box = freeze(r, 'alpha-conflict', [['a', 'Alpha/a.md', 'local-a']]);
       remote(() => edit('a', 'remote-a'));
-      assert.equal(done('--send', r), 'conflict-review');
+      assert.deepEqual(done('--send', r), { 'alpha-conflict': 'conflict-review' });
       remote(() => move('sub', 'beta', 'Sub'), () => edit('g', 'gamma-2'));
       assert.deepEqual(ok(r), { 'alpha,beta': 'fenced', gamma: 'completed' });
       assert.equal(read(r, 'atlas/Alpha/Sub/deep.md'), 'deep');
       assert(!exists(r, 'atlas/Beta/Sub'));
       assert.equal(baseline(r).sub.parent, 'alpha');
-      assert.deepEqual(load(state(r), 'outbox.json'), box);
+      assert.deepEqual(outbox(r, 'alpha-conflict'), box);
       assert.equal(read(r, `state/objects/${hash('local-a')}`), 'local-a');
       assert.equal(read(r, 'atlas/Alpha/a.md'), 'local-a');
       assert.equal(read(r, 'atlas/Gamma/g.md'), 'gamma-2');
@@ -453,8 +466,8 @@ if (main && ['--send', '--collect'].includes(process.argv[2])) {
       killed('--send', r, 'hub-commit');
       assert.equal(receipt(box.request).generation, 12);
       assert.deepEqual(ok(r), { alpha: 'fenced' });
-      assert.equal(done('--send', r), 'accepted');
-      assert(!exists(state(r), 'outbox.json'));
+      assert.deepEqual(done('--send', r), { 'batch-uncertain': 'accepted' });
+      assert(!exists(state(r), 'outbox', 'batch-uncertain.json'));
       assert.equal(records(r, 'sent')[0].outcome.generation, capture().generation);
       assert.equal(baseline(r).a.hash, hash('local-a'));
       assert.notEqual(baseline(r).deep.hash, capture().tree.deep.hash, 'equal receipt/head generation is not delivery');
@@ -534,8 +547,8 @@ if (main && ['--send', '--collect'].includes(process.argv[2])) {
       const c = node('--send', r);
       assert.notEqual(c.status, 0);
       assert.match(c.stderr, problem === 'root' ? /root identity changed/ : /configuration changed/);
-      assert.equal(load(state(r), 'outbox-outcome.json').kind, 'accepted');
-      assert.deepEqual(load(state(r), 'outbox.json'), box);
+      assert.equal(load(at(state(r), 'outcomes'), 'batch-guard.json').kind, 'accepted');
+      assert.deepEqual(outbox(r, 'batch-guard'), box);
       assert.equal(read(r, `state/objects/${hash('local-a')}`), 'local-a');
       assert.equal(baseline(r).a.hash, hash('alpha-a'));
       pass(`${problem} change: a recovered accepted outgoing outcome is recorded but not settled into the baseline`);

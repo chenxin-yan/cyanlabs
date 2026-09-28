@@ -1,0 +1,95 @@
+# old worker; Node24.20.0; exit 1
+pull 0 {"gamma": "completed"}
+observe 1  ValueError: unsupported action
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: queued outbox owner must fence incoming delivery
++ actual - expected
+
++ 'completed'
+- 'fenced'
+
+    at file:///tmp/os-scan-incoming-red/red.mjs:27:10 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 'completed',
+  expected: 'fenced',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.20.0
+
+# new worker; Node24.20.0; exit 0
+pull 0 {"gamma": "fenced"}
+observe 0 {"owners": {"alpha": {"scan": {"Alpha": ["dir"], "Alpha/a.md": ["file", "df9ec583f6f2b725b6ce8ed7f4ff20280896391d6ebdfe3b80657de75b5eedb1"]}}, "gamma": {"scan": {"Gamma": ["dir"], "Gamma/g.md": ["file
+PASS queued owner fenced; observe available
+
+# Review regression later-candidate: intended failure, exit 1
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: stable later save after a known conflict must be retained separately
+
+0 !== 1
+
+    at file:///tmp/os-coordination-review-red.mjs:28:12 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 0,
+  expected: 1,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.20.0
+
+# Review regression unsafe-owner: intended failure, exit 1
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: an unhealthy __proto__ owner must stop structural publication
++ actual - expected
+
++ undefined
+- 'incomplete-coverage'
+
+    at file:///tmp/os-coordination-review-red.mjs:36:12 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: undefined,
+  expected: 'incomplete-coverage',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.20.0
+
+# Review regression healthy-owner: intended failure, exit 1
+file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/sync-safety/prototypes/sync-safety/scan-incoming.mjs:39
+  const kept = (rel) => rel === '' || (known[rel] !== undefined && scan[rel]?.[0] === tree[known[rel]].kind);
+                                                                                                       ^
+
+TypeError: Cannot read properties of undefined (reading 'kind')
+    at kept (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/sync-safety/prototypes/sync-safety/scan-incoming.mjs:39:104)
+    at file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/sync-safety/prototypes/sync-safety/scan-incoming.mjs:61:56
+    at Array.filter (<anonymous>)
+    at derive (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/sync-safety/prototypes/sync-safety/scan-incoming.mjs:61:41)
+    at freeze (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/sync-safety/prototypes/sync-safety/scan-incoming.mjs:85:57)
+    at file:///tmp/os-coordination-review-red.mjs:43:18
+
+Node.js v24.20.0
+
+# Same targeted cases after correction
+# later-candidate: exit 0
+PASS later-candidate
+
+# unsafe-owner: exit 0
+PASS unsafe-owner
+
+# healthy-owner: exit 0
+PASS healthy-owner

@@ -104,16 +104,6 @@ def components(baseline, snapshot):
     return sorted(groups, key=sorted)
 
 
-def footprint(tree, request):
-    keys = set()
-    for op in request["operations"]:
-        if live(tree, op["entry"]):
-            keys.add(key(tree, op["entry"]))
-        if op["op"] in ["create", "move"]:
-            keys.add(op["name"].lower() if op["parent"] == "root" else key(tree, op["parent"]))
-    return keys
-
-
 def validate(snapshot, ids):
     siblings = set()
     for i in ids:
@@ -290,6 +280,43 @@ def journals(base):
             for name in sorted(os.listdir(ops)) if (ops / name / "journal.json").exists()]
 
 
+def pending(base):
+    """Every durable outbox request (unknown, conflicted or unsettled) with the owners persisted at freeze."""
+    outbox = base / "state" / "outbox"
+    return [json.loads((outbox / name).read_text()) for name in sorted(os.listdir(outbox)) if name.endswith(".json")]
+
+
+def waiting(base):
+    """Owners of requests whose outcome is unknown or accepted-but-unsettled; a recorded conflict no longer waits."""
+    outcomes, owners = base / "state" / "outcomes", set()
+    for record in pending(base):
+        known = outcomes / (record["request"]["id"] + ".json")
+        if not (known.exists() and json.loads(known.read_text())["kind"] == "conflict"):
+            owners |= set(record["owners"])
+    return owners
+
+
+def busy(base):
+    return {k for journal in journals(base) if journal["phase"] not in ["complete", "cancelled"] for k in journal["keys"]}
+
+
+def keep(folder, data):
+    """Flush exact bytes as folder/<sha256>; a differing existing object is kept as evidence and stops."""
+    blob = folder / sha(data)
+    if blob.exists():
+        if blob.read_bytes() != data:
+            raise Stop("capture-corrupt-review")
+        return
+    with open(blob.with_suffix(".next"), "wb") as stream:
+        stream.write(data)
+        stream.flush()
+        os.fsync(stream.fileno())
+    os.replace(blob.with_suffix(".next"), blob)
+    flushed = os.open(folder, FLAGS)
+    os.fsync(flushed)
+    os.close(flushed)
+
+
 def outcome(action):
     try:
         return action()
@@ -335,9 +362,9 @@ def pull(base, snapshot, objects, fault=""):
             if status != "completed":
                 fenced |= set(journal["keys"])
         baseline = load(state, "baseline.json")
-        if info(state, "outbox.json") is not None:
-            # A frozen batch fences every owner it touches, whether its outcome is unknown, conflicted or unsettled.
-            fenced |= footprint(baseline["tree"], load(state, "outbox.json")["request"])
+        for record in pending(base):
+            # A frozen request fences every owner it touches, whether its outcome is unknown, conflicted or unsettled.
+            fenced |= set(record["owners"])
         groups = outcome(lambda: components(baseline["tree"], snapshot))
         if isinstance(groups, str):
             return {**results, "*": groups}
@@ -380,19 +407,7 @@ def capture(base, held, journal):
             continue
         data = base64.b64decode(delete.body(held, name, current))
         digest = sha(data)
-        blob = base / "state" / "captures" / digest
-        if blob.exists():
-            if blob.read_bytes() != data:
-                raise Stop("capture-corrupt-review")  # Keep the damaged evidence; never overwrite it.
-        else:
-            with open(blob.with_suffix(".next"), "wb") as stream:
-                stream.write(data)
-                stream.flush()
-                os.fsync(stream.fileno())
-            os.replace(blob.with_suffix(".next"), blob)
-            captures = os.open(blob.parent, FLAGS)
-            os.fsync(captures)
-            os.close(captures)
+        keep(base / "state" / "captures", data)
         entry = paths[name]
         request = {"id": f'{journal["id"]}:{entry}:{digest[:16]}', "operations": [
             {"op": "edit", "entry": entry, "expected": journal["before"][entry]["content"], "hash": digest}]}
@@ -409,11 +424,57 @@ def capture(base, held, journal):
     return ",".join(found) or "unchanged"
 
 
+def observe(base, fault=""):
+    """Two stable no-follow inventories per top-level owner; changed file bytes are flushed before any request exists."""
+    def run(state, root, baseline):
+        tree = baseline["tree"]
+        known = shape(tree, [i for i in tree if i != "root" and live(tree, i)])
+        reserved, queued = busy(base), waiting(base)
+        recorded = {k for record in pending(base) for k in record["owners"]}
+        names = sorted(n for n in os.listdir(root) if not excluded(n))  # Top-level exclusions are not owners.
+        owners = {}
+        for k in sorted({n.lower() for n in names} | {p.split("/")[0].lower() for p in known} | reserved | recorded):
+            local = [n for n in names if n.lower() == k]
+            if k in reserved:
+                owners[k] = {"stop": "journal-reserved"}  # Held/staged absence during a pull is not a local deletion.
+                continue
+            if len(local) > 1:
+                owners[k] = {"stop": "collision-review"}
+                continue
+            first = "incomplete-scan" if fault == "incomplete-scan" and owners else outcome(lambda: scan(root, local))
+            if fault == "changing-scan" and not owners and isinstance(first, dict) and any(i[0] == "file" for i in first.values()):
+                with open(base / "atlas" / next(r for r, i in first.items() if i[0] == "file"), "ab") as stream:
+                    stream.write(b"!")
+            second = first if isinstance(first, str) else outcome(lambda: scan(root, local))
+            if isinstance(second, str) or first != second:
+                owners[k] = {"stop": second if isinstance(second, str) else "changing-scan"}
+                continue
+            if k not in queued:
+                # Waiting owners are observed only for structural coverage; their newer bytes wait for recovery.
+                changed = [r for r, i in sorted(first.items()) if i[0] == "file" and known.get(r) != ["file", i[2]]]
+                for r in changed:
+                    status = outcome(lambda: keep(base / "state" / "objects", base64.b64decode(delete.body(root, r, first))))
+                    if status is not None:
+                        owners[k] = {"stop": status}
+                        break
+                    checkpoint("captured-one", fault)
+                if k in owners:
+                    continue
+            owners[k] = {"scan": strip(first)}
+        if sorted(n for n in os.listdir(root) if not excluded(n)) != names:
+            return {"*": "changing-scan"}
+        return {"owners": owners}
+    return opened(base, run)
+
+
 if __name__ == "__main__":
     action, base = sys.argv[1], Path(sys.argv[2])
+    fault = sys.argv[3] if len(sys.argv) > 3 else ""
     if action == "pull":
         message = json.load(sys.stdin)
-        print(json.dumps(pull(base, message["tree"], message["objects"], sys.argv[3] if len(sys.argv) > 3 else "")))
+        print(json.dumps(pull(base, message["tree"], message["objects"], fault)))
+    elif action == "observe":
+        print(json.dumps(observe(base, fault)))
     elif action == "collect":
         print(json.dumps(collect(base)))
     else:
