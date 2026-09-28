@@ -1,0 +1,34 @@
+## Minimal exec reproduction
+PASS 100 sequential exec calls
+PASS 200 sequential exec calls
+PASS 300 sequential exec calls
+PASS 400 sequential exec calls
+PASS 500 sequential exec calls
+PASS 600 sequential exec calls
+PASS 700 sequential exec calls
+PASS 800 sequential exec calls
+PASS 900 sequential exec calls
+PASS 1000 sequential exec calls
+FAIL exec 1071 exit 125 elapsed 274.61
+stdout: '' stderr: Error: container create failed (no logs from conmon): conmon bytes "": readObjectStart: expect { or n, but found \u0000, error found in #0 byte of ...||..., bigger context ...||...
+
+## Conmon scope at failure
+/sys/fs/cgroup/user.slice/user-501.slice/user@501.service/user.slice/libpod-conmon-4279a01671c930bb48709b3212fdc73111cf0103ab4fb61f5924f096b377ecee.scope events=max 1 current=2142 max=2142
+[(('conmon', 'S', '1118'), 1071), (('systemd-nsresou', 'S', '795'), 5), (('psimon', 'S', '2'), 4), (('sshd-session', 'S', '991'), 3)]
+
+## Controls
+scope f614e36d0f94fe86b03e3342360b3ab7ccf75732de8dcfed468061636c048897 initial tasks 1
+Mac client interactive True 20 calls tasks 1 -> 41
+Mac client interactive False 20 calls tasks 41 -> 81
+Guest matching client exit 0
+Guest matching client 20 calls tasks 81 -> 121
+
+## Parent and child wait states
+parent do_wait
+child hrtimer_nanosleep
+/sys/fs/cgroup/user.slice/user-501.slice/user@501.service/user.slice/libpod-conmon-f614e36d0f94fe86b03e3342360b3ab7ccf75732de8dcfed468061636c048897.scope max 0 121
+
+## Original guest journal failures
+Sep 28 04:25:46 localhost.localdomain conmon[49993]: conmon 33f22f29cd8a276326d4 <error>: Failed to fork the create command Resource temporarily unavailable
+Sep 28 04:17:13 localhost.localdomain conmon[18136]: conmon 710020cc66be3197ad10 <error>: Failed to fork the create command Resource temporarily unavailable
+Sep 28 04:17:12 localhost.localdomain conmon[18126]: conmon 710020cc66be3197ad10 <error>: Failed to fork the create command Resource temporarily unavailable
