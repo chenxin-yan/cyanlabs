@@ -36,6 +36,8 @@ Each script creates and removes only its own synthetic temporary directory. No A
 
 17. The [repeated-scan and incoming-handoff experiment](scan-cycles.md) follows accepted batches with fresh scan identities and successive stationary-file pulls. It tests request archival, cancellation, retained-original causality and per-installation grace; it is not recursive incoming reconciliation or a complete feed cursor.
 
+18. The [dependency-scoped incoming journal](incoming-journal.md) delivers file/folder creation, deletion and moves with connected-subtree recovery fences while disjoint branches progress. It preserves undelivered placement when settling a local edit, retains actual originals and captures late observed work at its pre-install revision. Whole-subtree replacement, temporary visibility gaps and indefinite retained-tree storage are explicit prototype limits—not a selected production installer or tree-retirement policy.
+
 ## Candidate, not selected protocol
 
 Prepare incoming bytes and intent before moving anything. Retain the displaced inode itself. Publish without replacing an occupied destination. Recover the same operation, rather than displacing a second file on retry. Retained files must remain discoverable as potentially changing local work, not be treated as immutable archived bytes. The probe reads them directly; a production pending/conflict collector is not implemented.

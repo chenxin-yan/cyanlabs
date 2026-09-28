@@ -69,7 +69,12 @@ function decide(before, request) {
       e.parent === request.parent && e.name.toLowerCase() === request.name.toLowerCase());
     if (occupied) return conflict('occupied-destination');
     if (request.op === 'create') {
-      tree[request.entry] = { parent: request.parent, name: request.name, kind: 'file',
+      // Omitted kind keeps earlier file-create requests unchanged; a directory carries no content digest.
+      const kind = request.kind ?? 'file';
+      if (kind === 'dir' ? request.hash !== null : kind !== 'file' || typeof request.hash !== 'string') {
+        return conflict('unsupported-kind');
+      }
+      tree[request.entry] = { parent: request.parent, name: request.name, kind,
         content: 0, place: 0, hash: request.hash, deleted: false };
     } else {
       entry.parent = request.parent;
