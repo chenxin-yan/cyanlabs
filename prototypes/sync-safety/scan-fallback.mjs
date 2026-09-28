@@ -150,11 +150,14 @@ function recover(replica, hub, fault) {
   return outcome;
 }
 
-if (process.argv[2] === '--worker') {
+export { freeze, recover, inventory, rootCheck, save, load, admit, receipt };
+
+const main = process.argv[1] && path.resolve(process.argv[1]) === script;
+if (main && process.argv[2] === '--worker') {
   const [action, replica, hub, fault = '', approval = ''] = process.argv.slice(3);
   assert(path.basename(replica).startsWith('os-sync-PROTOTYPE-scan-'));
   console.log(JSON.stringify(action === 'freeze' ? freeze(replica, 'scan', approval, fault) : recover(replica, hub, fault)));
-} else {
+} else if (main) {
   assert.equal(spawnSync(containerCli, ['inspect', container, '--format', '{{index .Config.Labels "os.sync-safety"}}'],
     { encoding: 'utf8' }).stdout.trim(), 'throwaway');
   const root = fs.mkdtempSync(at(os.tmpdir(), 'os-sync-PROTOTYPE-scan-harness-'));

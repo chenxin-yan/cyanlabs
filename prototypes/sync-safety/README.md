@@ -34,6 +34,8 @@ Each script creates and removes only its own synthetic temporary directory. No A
 
 16. The [guarded scan-fallback experiment](scan-fallback.md) joins a flat scan's frozen candidates and original conditional changes to one Postgres batch outcome and baseline settlement. It reuses the subtree materializer; repeated-scan liveness, outbox retirement and replica-pull integration remain outside this one-batch fixture.
 
+17. The [repeated-scan and incoming-handoff experiment](scan-cycles.md) follows accepted batches with fresh scan identities and successive stationary-file pulls. It tests request archival, cancellation, retained-original causality and per-installation grace; it is not recursive incoming reconciliation or a complete feed cursor.
+
 ## Candidate, not selected protocol
 
 Prepare incoming bytes and intent before moving anything. Retain the displaced inode itself. Publish without replacing an occupied destination. Recover the same operation, rather than displacing a second file on retry. Retained files must remain discoverable as potentially changing local work, not be treated as immutable archived bytes. The probe reads them directly; a production pending/conflict collector is not implemented.

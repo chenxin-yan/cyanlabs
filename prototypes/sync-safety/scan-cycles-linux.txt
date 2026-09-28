@@ -1,0 +1,137 @@
+{"node":"v24.20.0","platform":"linux","kernel":"6.18.36","containerCli":"docker","postgres":"PostgreSQL 18.4 (Debian 18.4-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit","fsync":"on","synchronous_commit":"on"}
+PASS outbox: recover then retire one request, capture newer bytes under a fresh identity with the original next precondition
+PASS hub-commit: recover then retire one request, capture newer bytes under a fresh identity with the original next precondition
+PASS baseline-recorded: recover then retire one request, capture newer bytes under a fresh identity with the original next precondition
+PASS scan-archived: recover then retire one request, capture newer bytes under a fresh identity with the original next precondition
+PASS outbox-retired: recover then retire one request, capture newer bytes under a fresh identity with the original next precondition
+PASS equal receipt/head generation cannot hide an undelivered entry; two pulls and a later local scan converge separately
+PASS pull-planned: resume the pinned installation, archive its receipt, then admit a later save without replaying displacement
+PASS installer-displaced: resume the pinned installation, archive its receipt, then admit a later save without replaying displacement
+PASS installer-published: resume the pinned installation, archive its receipt, then admit a later save without replaying displacement
+PASS original-retained: resume the pinned installation, archive its receipt, then admit a later save without replaying displacement
+PASS pull-installed: resume the pinned installation, archive its receipt, then admit a later save without replaying displacement
+PASS pull-baseline: resume the pinned installation, archive its receipt, then admit a later save without replaying displacement
+PASS grace-timed: resume the pinned installation, archive its receipt, then admit a later save without replaying displacement
+PASS pull-completed: resume the pinned installation, archive its receipt, then admit a later save without replaying displacement
+PASS pull-archived: resume the pinned installation, archive its receipt, then admit a later save without replaying displacement
+PASS incoming-retired: resume the pinned installation, archive its receipt, then admit a later save without replaying displacement
+PASS pull-retired: resume the pinned installation, archive its receipt, then admit a later save without replaying displacement
+PASS successive installations after clock advancement each get a full grace from their own durable completion
+PASS pull-baseline: delayed local completion starts grace conservatively; recorded completion replays without resetting its clock
+PASS grace-timed: delayed local completion starts grace conservatively; recorded completion replays without resetting its clock
+PASS pull-completed: delayed local completion starts grace conservatively; recorded completion replays without resetting its clock
+PASS in-place save after durable installer receipt remains a new local edit, not reinstallable remote bytes
+PASS replacement save after durable installer receipt remains a new local edit, not reinstallable remote bytes
+PASS capture-handoff: retained-original capture keeps pre-install causality and one conflict across handoff, retirement and restart
+PASS held-recorded: retained-original capture keeps pre-install causality and one conflict across handoff, retirement and restart
+PASS held-commit: retained-original capture keeps pre-install causality and one conflict across handoff, retirement and restart
+PASS unlinked: retained-original capture keeps pre-install causality and one conflict across handoff, retirement and restart
+PASS newly occupied target stops publication and keeps original/plan pinned
+PASS detected divergence before displacement cancels the pull, then captures the newer bytes with their old precondition
+PASS cancelled-before-displacement receipt survives restart even if working bytes return to baseline; a later pull gets fresh intent
+PASS successive pulls release prior staging aliases; the second retained original retires with its own pre-install version
+PASS conflicted whole-scan batch stays active with frozen candidates and newer working bytes; no automatic conflict resolution
+PASS outbox: archived or known outcome cannot reconstruct a lost baseline or release the active recovery fence
+PASS scan-archived: archived or known outcome cannot reconstruct a lost baseline or release the active recovery fence
+PASS pull-installed: archived or known outcome cannot reconstruct a lost baseline or release the active recovery fence
+PASS root: incoming recovery retains its fence and original baseline instead of claiming delivery
+PASS exclusion: incoming recovery retains its fence and original baseline instead of claiming delivery
+PASS configuration: incoming recovery retains its fence and original baseline instead of claiming delivery
+PASS corruption: incoming recovery retains its fence and original baseline instead of claiming delivery
+PASS 39 bounded scan-cycle groups; no recursive incoming create/delete/move, parallel workers, complete feed cursor or power-loss proof
+{"node":"v24.20.0","platform":"linux","kernel":"6.18.36","containerCli":"docker","postgres":"PostgreSQL 18.4 (Debian 18.4-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit","fsync":"on","synchronous_commit":"on"}
+PASS one batch, fresh destination identities, separate retained old history, binary bytes and stable replay
+PASS capture-0: interrupted local capture never admits partial work; retry freezes or recovers one request
+PASS capture-1: interrupted local capture never admits partial work; retry freezes or recovers one request
+PASS outbox: interrupted local capture never admits partial work; retry freezes or recovers one request
+PASS hub-bytes-0: fresh-process replay settles original bytes/baseline once and leaves newer working files untouched
+PASS hub-bytes-1: fresh-process replay settles original bytes/baseline once and leaves newer working files untouched
+PASS hub-commit: fresh-process replay settles original bytes/baseline once and leaves newer working files untouched
+PASS hub-staged: fresh-process replay settles original bytes/baseline once and leaves newer working files untouched
+PASS hub-displaced: fresh-process replay settles original bytes/baseline once and leaves newer working files untouched
+PASS hub-published: fresh-process replay settles original bytes/baseline once and leaves newer working files untouched
+PASS response: fresh-process replay settles original bytes/baseline once and leaves newer working files untouched
+PASS outcome-recorded: fresh-process replay settles original bytes/baseline once and leaves newer working files untouched
+PASS baseline-recorded: fresh-process replay settles original bytes/baseline once and leaves newer working files untouched
+PASS settled: fresh-process replay settles original bytes/baseline once and leaves newer working files untouched
+PASS competing edit of a: no removal or creation commits; all candidate bytes and original intent survive
+PASS competing edit of b: no removal or creation commits; all candidate bytes and original intent survive
+PASS last destination collision rejects the entire batch, including earlier planned deletions/creation
+PASS CAS retry after a edit retains original conditions and does not adopt unrelated state into the local baseline
+PASS CAS retry after other edit retains original conditions and does not adopt unrelated state into the local baseline
+PASS capacity: precommit failure has no receipt or partial revision; exact retry succeeds
+PASS corrupt-transfer: precommit failure has no receipt or partial revision; exact retry succeeds
+PASS second-capacity: precommit failure has no receipt or partial revision; exact retry succeeds
+PASS rollback: precommit failure has no receipt or partial revision; exact retry succeeds
+PASS postcommit publication failure remains accepted-but-unavailable, never reported as rejected
+PASS incomplete-scan: no frozen deletion proposal from an incomplete or detectably changing scan
+PASS changed-scan: no frozen deletion proposal from an incomplete or detectably changing scan
+PASS missing-baseline: enrollment/health/exclusion uncertainty cannot infer remote deletion
+PASS root-replaced: enrollment/health/exclusion uncertainty cannot infer remote deletion
+PASS root-missing: enrollment/health/exclusion uncertainty cannot infer remote deletion
+PASS exclusion: enrollment/health/exclusion uncertainty cannot infer remote deletion
+PASS symlink: enrollment/health/exclusion uncertainty cannot infer remote deletion
+PASS configuration: enrollment/health/exclusion uncertainty cannot infer remote deletion
+PASS whole-scan deletion threshold requires exact-plan approval; changed candidates invalidate approval before freezing
+PASS root-replaced after capture: frozen work survives, but fresh hub admission stops
+PASS exclusion after capture: frozen work survives, but fresh hub admission stops
+PASS configuration after capture: frozen work survives, but fresh hub admission stops
+PASS baseline lost before commit: recover known outcome only, never reconstruct state or admit fresh deletion
+PASS baseline lost after commit: recover known outcome only, never reconstruct state or admit fresh deletion
+PASS old-history expiry/new head cannot alter receipt generation; changed-input reuse is rejected
+PASS corrupt frozen/committed objects stop submission/recovery rather than inventing a successful result
+PASS 40 bounded scan-fallback groups; no general scanner, replica pull installer, GC or power-loss certification
+{"node":"v24.20.0","platform":"linux","kernel":"6.18.36","postgres":"PostgreSQL 18.4 (Debian 18.4-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit","containerCli":"docker","clock":"10 injected units, not elapsed seven days"}
+PASS interrupted unpublished capture has no acknowledged record; restart captures current bytes
+PASS capture-recorded: restart finishes the frozen proposal once, then captures the newer save separately
+PASS hub-commit: restart finishes the frozen proposal once, then captures the newer save separately
+PASS response: restart finishes the frozen proposal once, then captures the newer save separately
+PASS outcome-recorded: restart finishes the frozen proposal once, then captures the newer save separately
+PASS baseline-recorded: restart finishes the frozen proposal once, then captures the newer save separately
+PASS lost reply after later hub revision and historical-byte expiry does not resurrect or overwrite newer work
+PASS outcome recovery survives baseline loss without reconstructing provenance or uploading newer bytes
+PASS pull-planned: recovery fences retirement, records the delivered revision and never replays installation over a later save
+PASS installer-displaced: recovery fences retirement, records the delivered revision and never replays installation over a later save
+PASS installer-published: recovery fences retirement, records the delivered revision and never replays installation over a later save
+PASS installed: recovery fences retirement, records the delivered revision and never replays installation over a later save
+PASS pull-baseline: recovery fences retirement, records the delivered revision and never replays installation over a later save
+PASS pull-recorded: recovery fences retirement, records the delivered revision and never replays installation over a later save
+PASS occupied destination leaves installation incomplete and its original pinned
+PASS capture-recorded: snapshot/outbox handoff replays once with original causality; real hub conflicts survive unlink
+PASS capture-handoff: snapshot/outbox handoff replays once with original causality; real hub conflicts survive unlink
+PASS outbox-handoff: snapshot/outbox handoff replays once with original causality; real hub conflicts survive unlink
+PASS unlinked: snapshot/outbox handoff replays once with original causality; real hub conflicts survive unlink
+PASS bounded one-file lifecycle only; no real editors, full-tree protocol, network transport, production GC or power-loss proof
+{"platform":"linux","release":"6.18.36","node":"v24.20.0"}
+PASS prepared: SIGKILL/restart preserves editor work, including late descriptor writes
+PASS displaced: SIGKILL/restart preserves editor work, including late descriptor writes
+PASS published: SIGKILL/restart preserves editor work, including late descriptor writes
+PASS completed: SIGKILL/restart preserves editor work, including late descriptor writes
+PASS occupied destination: stop, preserve editor/base/incoming, do not replace
+PASS bounded installer checks; retained-inode reclamation and full protocol remain UNPROVEN
+{"node":"v24.20.0","platform":"linux","kernel":"6.18.36","grace":"10 injected clock units; NOT a production duration"}
+PASS unchanged originals expire at the configured boundary; repeated scans do not postpone cleanup
+PASS late observed writes get distinct frozen candidates and reset grace; pending/conflict snapshots survive original retirement
+PASS active recovery pins override age; explicit release restores ordinary eligibility
+PASS capture-bytes: SIGKILL/restart retains captures and recovers one retirement
+PASS capture-recorded: SIGKILL/restart retains captures and recovers one retirement
+PASS retirement-intent: SIGKILL/restart retains captures and recovers one retirement
+PASS unlinked: SIGKILL/restart retains captures and recovers one retirement
+PASS retired: SIGKILL/restart retains captures and recovers one retirement
+PASS recovery rechecks a surviving original; a retirement intent is not permission to discard newer observed bytes
+PASS capture-capacity: injected failure preserves original and previous durable ledger for retry
+PASS journal-capacity: injected failure preserves original and previous durable ledger for retry
+PASS corrupt recorded candidate blocks retirement rather than discarding the surviving original
+PASS incomplete installation or unexpectedly missing original cannot be inferred completed by age
+PASS occupied publication remains incomplete; cleanup does not erase its retained original
+PASS invalid clock or time before last recorded content change cannot authorize retirement
+PASS changes during capture or before the final read defer unlink and are captured on retry
+PASS completion receipt outlives retired inode and expired history bytes; retry does not reinstall over a newer working save
+LIMIT after-final-read: completed descriptor write exists only in unlinked inode; closing its last handle loses it
+LIMIT after-retirement: completed descriptor write exists only in unlinked inode; closing its last handle loses it
+PASS shared mmap write is captured before expiry and its immutable pending snapshot survives retirement
+LIMIT mapping-after-retirement: later mapped bytes are not in the captured snapshot and disappear when the mapping closes
+PASS bounded retirement evidence only; injected clock, not an elapsed retention trial, history GC, multi-file or power-loss certification
+PASS mutant generation-is-coverage failed the intended assertion (exit 1)
+PASS mutant rebase-retained failed the intended assertion (exit 1)
+PASS mutant keep-staging-alias failed the intended assertion (exit 1)

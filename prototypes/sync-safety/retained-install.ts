@@ -23,8 +23,8 @@ function sameFile(a: string, b: string) {
   const bb = fs.statSync(b, { bigint: true });
   return aa.dev === bb.dev && aa.ino === bb.ino;
 }
-function install(root: string, killAt?: string) {
-  const live = p(root, 'note.md');
+function install(root: string, killAt?: string, live = p(root, 'note.md'), expected = { base, remote }) {
+  const { base, remote } = expected;
   const incoming = p(root, 'incoming');
   const held = p(root, 'held');
   const intent = p(root, 'intent.json');
@@ -34,18 +34,19 @@ function install(root: string, killAt?: string) {
   if (!fs.existsSync(intent)) {
     assert.equal(read(incoming), remote);
     flush(incoming);
-    fs.writeFileSync(intent, JSON.stringify({ base, remote }), { flag: 'wx' });
+    fs.writeFileSync(intent, JSON.stringify({ base, remote, live }), { flag: 'wx' });
     flush(intent);
     flush(root);
   }
   // The same intent and retained inode survive process restart; no second displacement.
-  assert.deepEqual(JSON.parse(read(intent)), { base, remote });
+  assert.deepEqual(JSON.parse(read(intent)), { base, remote, live });
   step('prepared');
   if (!fs.existsSync(held)) {
     // Observed dirty paths are left alone. A later race must be preserved by displacement.
     if (read(live) !== base) return 'pending-local';
     fs.renameSync(live, held);
     flush(root);
+    flush(path.dirname(live));
   }
   step('displaced');
   if (!fs.existsSync(live)) {
@@ -54,6 +55,7 @@ function install(root: string, killAt?: string) {
       if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error;
     }
     flush(root);
+    flush(path.dirname(live));
   }
   step('published');
   // Same inode is publication evidence here, not an inference from equal content.
@@ -63,9 +65,12 @@ function install(root: string, killAt?: string) {
   return outcome;
 }
 
-if (process.argv[2] === '--child') {
+export { install };
+
+const main = process.argv[1] && path.resolve(process.argv[1]) === script;
+if (main && process.argv[2] === '--child') {
   console.log(install(process.argv[3], process.argv[4]));
-} else {
+} else if (main) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'os-sync-PROTOTYPE-held-'));
   const make = (name: string) => {
     const dir = p(root, name);

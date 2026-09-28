@@ -1,0 +1,30 @@
+{"platform":"darwin","release":"23.6.0","node":"v24.20.0"}
+PASS prepared: SIGKILL/restart preserves editor work, including late descriptor writes
+PASS displaced: SIGKILL/restart preserves editor work, including late descriptor writes
+PASS published: SIGKILL/restart preserves editor work, including late descriptor writes
+PASS completed: SIGKILL/restart preserves editor work, including late descriptor writes
+PASS occupied destination: stop, preserve editor/base/incoming, do not replace
+PASS bounded installer checks; retained-inode reclamation and full protocol remain UNPROVEN
+{"node":"v24.20.0","platform":"darwin","kernel":"23.6.0","grace":"10 injected clock units; NOT a production duration"}
+PASS unchanged originals expire at the configured boundary; repeated scans do not postpone cleanup
+PASS late observed writes get distinct frozen candidates and reset grace; pending/conflict snapshots survive original retirement
+PASS active recovery pins override age; explicit release restores ordinary eligibility
+PASS capture-bytes: SIGKILL/restart retains captures and recovers one retirement
+PASS capture-recorded: SIGKILL/restart retains captures and recovers one retirement
+PASS retirement-intent: SIGKILL/restart retains captures and recovers one retirement
+PASS unlinked: SIGKILL/restart retains captures and recovers one retirement
+PASS retired: SIGKILL/restart retains captures and recovers one retirement
+PASS recovery rechecks a surviving original; a retirement intent is not permission to discard newer observed bytes
+PASS capture-capacity: injected failure preserves original and previous durable ledger for retry
+PASS journal-capacity: injected failure preserves original and previous durable ledger for retry
+PASS corrupt recorded candidate blocks retirement rather than discarding the surviving original
+PASS incomplete installation or unexpectedly missing original cannot be inferred completed by age
+PASS occupied publication remains incomplete; cleanup does not erase its retained original
+PASS invalid clock or time before last recorded content change cannot authorize retirement
+PASS changes during capture or before the final read defer unlink and are captured on retry
+PASS completion receipt outlives retired inode and expired history bytes; retry does not reinstall over a newer working save
+LIMIT after-final-read: completed descriptor write exists only in unlinked inode; closing its last handle loses it
+LIMIT after-retirement: completed descriptor write exists only in unlinked inode; closing its last handle loses it
+PASS shared mmap write is captured before expiry and its immutable pending snapshot survives retirement
+LIMIT mapping-after-retirement: later mapped bytes are not in the captured snapshot and disappear when the mapping closes
+PASS bounded retirement evidence only; injected clock, not an elapsed retention trial, history GC, multi-file or power-loss certification
