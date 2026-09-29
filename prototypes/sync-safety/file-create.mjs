@@ -312,7 +312,7 @@ try {
     assert.equal(journals(r).length, 1);
     pass('a changed hub snapshot during recovery cannot rewrite captured journal intent');
   }
-  for (const structural of ['new-directory', 'new-parent', 'moved-directory', 'delete', 'move', 'resurrection']) {
+  for (const structural of ['new-directory', 'new-parent', 'moved-directory', 'delete', 'directory-move', 'resurrection']) {
     const r = fixture(), tree = baseline(r);
     if (structural === 'resurrection') {
       const saved = load(state(r), 'baseline.json');
@@ -324,19 +324,21 @@ try {
     if (structural === 'new-parent') next.fresh = { ...next.fresh, parent: 'folder' };
     if (structural === 'moved-directory') next.sub = { ...tree.sub, name: 'Moved', place: 1 };
     if (structural === 'delete') next.a = { ...tree.a, deleted: true };
-    if (structural === 'move') next.a = { ...tree.a, parent: 'beta', place: 1 };
+    // A pure known-ID file move is now an isolated file operation (file-move.md); a directory move stays structural.
+    if (structural === 'directory-move') next.sub = { ...tree.sub, parent: 'beta', place: 1 };
     if (structural === 'resurrection') next.dead = { ...tree.dead, deleted: false };
     fs.writeFileSync(at(r, 'atlas/Alpha/a.md'), 'dirty');
     const alpha = ino(r, 'Alpha'), sub = ino(r, 'Alpha/Sub');
-    assert.deepEqual(pull(r, next), { [structural === 'move' ? 'alpha,beta' : 'alpha']: 'pending-local' });
+    assert.deepEqual(pull(r, next), { [structural === 'directory-move' ? 'alpha,beta' : 'alpha']: 'pending-local' });
     assert.deepEqual(baseline(r), tree);
     assert.deepEqual([ino(r, 'Alpha'), ino(r, 'Alpha/Sub')], [alpha, sub]);
     assert.equal(read(r, 'atlas/Alpha/Sub/deep.md'), 'deep');
     assert(!exists(r, 'atlas/Alpha/Sub/new.md'));
     assert(!exists(r, 'atlas/Beta/a.md'));
+    assert(!exists(r, 'atlas/Beta/Sub'));
     assert.equal(journals(r).length, 0);
     fs.writeFileSync(at(r, 'atlas/Alpha/a.md'), 'alpha-a');
-    assert.deepEqual(pull(r, next), { [structural === 'move' ? 'alpha,beta' : 'alpha']: structural === 'resurrection' ? 'baseline-review' : 'completed' });
+    assert.deepEqual(pull(r, next), { [structural === 'directory-move' ? 'alpha,beta' : 'alpha']: structural === 'resurrection' ? 'baseline-review' : 'completed' });
     assert(!('file' in journals(r)[0]), 'a genuine structural change stays whole-owner');
     if (structural === 'resurrection') {
       // Existing whole-owner journal refuses a tombstone before-value; this seam does not implement resurrection.

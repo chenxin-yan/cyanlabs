@@ -41,6 +41,7 @@ No groups are removed, and preservation assertions remain:
 
 - `stationary-files.mjs` (38): three former `fresh.md` file triggers become explicit `Fresh` directory creates: edit-only request versus incoming structure; mixed structural component; active-file journal versus incoming structure. The successful creation assertion now checks a directory rather than file bytes; all old sibling/ancestor preservation and move checks remain.
 - `incoming-journal.mjs` (41, parent DB gate): five trigger sites become explicit directory creates using the existing helper: dirty/new/missing descendant loop; late `.git` fault loop; uncertain outgoing outcome versus remote structure; retained unchanged-descendant capture; held-original-change case. The actual file/binary create integration remains unchanged. No assertions or groups are dropped.
+- Later, at the [known-ID move checkpoint](file-move.md#historical-harness-adjustments), this harness's structural `move` case (a pure file move, now isolated) became a real `directory-move`, with the same whole-owner assertions.
 - `scan-incoming.mjs` (30, parent DB gate): only the structural pre-displacement cancellation case changes its fresh-file trigger to a directory. Its local fixture helper now supports explicit directory creation like the incoming harness. Cancellation, subsequent capture/settlement and final convergence assertions remain intact.
 
 ## Deliberate ceilings

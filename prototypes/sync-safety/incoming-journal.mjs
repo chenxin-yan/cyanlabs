@@ -228,7 +228,9 @@ if (main && ['--send', '--collect'].includes(process.argv[2])) {
       assert.equal(baseline(r).a.content, 1);
       assert.equal(read(r, 'atlas/Alpha/a.md'), 'local-a');
       assert(!exists(r, 'atlas/Beta/moved.md'));
-      assert.deepEqual(ok(r), { 'alpha,beta': 'completed' });
+      // The settled pure move now takes the isolated known-ID file-move seam (file-move.md), still physically delivered.
+      assert.deepEqual(ok(r), { 'Beta/moved.md': 'completed' });
+      assert.equal(journals(r)[0].source, 'Alpha/a.md');
       converged(r);
       assert.equal(receipt(box.request).kind, 'accepted');
       assert.equal(receipt(box.request).generation, 12);
@@ -240,7 +242,8 @@ if (main && ['--send', '--collect'].includes(process.argv[2])) {
       assert.deepEqual(ok(r), { 'delta,gamma': 'completed', 'alpha,beta': 'completed', project: 'completed' });
       converged(r);
       remote(() => move('b', 'beta', 'B.md'), () => move('a', 'alpha', 'A.md'));
-      assert.deepEqual(ok(r), { alpha: 'completed', beta: 'completed' });
+      // Case-only known-ID file renames are isolated file moves (file-move.md); folder moves above stay whole-owner.
+      assert.deepEqual(ok(r), { 'Alpha/A.md': 'completed', 'Beta/B.md': 'completed' });
       converged(r);
       pass('top-level, cross-root and case-only folder/file moves converge; cross-root moves connect source and destination owners');
     }
@@ -505,6 +508,58 @@ if (main && ['--send', '--collect'].includes(process.argv[2])) {
         assert.deepEqual(ok(r), {});
         assert(!exists(r, 'atlas/Alpha/Sub/deep.md'));
         pass('isolated hub file deletion beside a dirty sibling retains its inode; a late descriptor write is captured at its pre-delete version and rejected entry-deleted');
+      } finally { fs.closeSync(fd); }
+    }
+    for (const intervening of [false, true]) {
+      const r = reset();
+      const fd = fs.openSync(at(r, 'atlas/Alpha/Sub/deep.md'), 'r+');
+      try {
+        // Isolated known-ID file move (file-move.md) beside a dirty sibling; a descriptor stays open on the original.
+        fs.writeFileSync(at(r, 'atlas/Alpha/a.md'), 'dirty-sibling');
+        const inodes = () => ['Alpha', 'Alpha/Sub', 'Alpha/a.md', 'Beta', 'Beta/b.md'].map((rel) => fs.lstatSync(at(r, 'atlas', rel)).ino);
+        const kept = inodes(), original = fs.fstatSync(fd).ino;
+        remote(() => move('deep', 'beta', 'moved.md'));
+        assert.deepEqual(capture().tree.deep, { ...baseline(r).deep, parent: 'beta', name: 'moved.md', place: 1 });
+        assert.deepEqual(ok(r), { 'Beta/moved.md': 'completed' });
+        assert.deepEqual(inodes(), kept, 'hub move changes only its two names');
+        assert(!exists(r, 'atlas/Alpha/Sub/deep.md'));
+        assert.equal(read(r, 'atlas/Beta/moved.md'), 'deep');
+        const [j] = journals(r), retained = at(state(r), 'ops', j.id, 'held');
+        assert.equal(fs.lstatSync(at(retained, 'deep.md')).ino, original, 'actual original retained under its source name');
+        assert.notEqual(fs.lstatSync(at(r, 'atlas/Beta/moved.md')).ino, original, 'published bytes are not the held inode');
+        assert.deepEqual(baseline(r).deep, capture().tree.deep);
+        assert.equal(read(r, 'atlas/Alpha/a.md'), 'dirty-sibling');
+        if (intervening) remote(() => edit('deep', 'remote-deep'));
+        fs.ftruncateSync(fd, 0); fs.writeSync(fd, 'late-deep', 0, 'utf8'); fs.fsyncSync(fd);
+        done('--collect', r);
+        const [request] = records(r, 'held-requests');
+        assert.deepEqual(request.operations, [{ op: 'edit', entry: 'deep', expected: 0, hash: hash('late-deep') }]);
+        assert.equal(read(r, `state/captures/${hash('late-deep')}`), 'late-deep');
+        assert.equal(read(hub, `objects/${hash('late-deep')}`), 'late-deep');
+        if (intervening) {
+          assert.deepEqual(records(r, 'held-outcomes').map((o) => o.reason), ['stale-content']);
+          assert.equal(receipt(request).reason, 'stale-content');
+          assert.equal(capture().tree.deep.hash, hash('remote-deep'));
+          assert.equal(read(hub, 'atlas/Beta/moved.md'), 'remote-deep');
+        } else {
+          assert.deepEqual(records(r, 'held-outcomes').map((o) => o.kind), ['accepted']);
+          const d = capture().tree.deep;
+          assert.deepEqual([d.parent, d.name, d.place, d.content, d.hash], ['beta', 'moved.md', 1, 1, hash('late-deep')]);
+          assert.equal(read(hub, 'atlas/Beta/moved.md'), 'late-deep', 'accepted at the known ID\'s moved hub path');
+        }
+        assert(!exists(hub, 'atlas/Alpha/Sub/deep.md'), 'no rebase or resurrection at the original path');
+        const before = counts();
+        done('--collect', r);
+        assert.equal(counts(), before);
+        assert.equal(records(r, 'held-requests').length, 1);
+        assert.deepEqual(ok(r), { 'Beta/moved.md': 'completed' });
+        assert.equal(read(r, 'atlas/Beta/moved.md'), intervening ? 'remote-deep' : 'late-deep');
+        assert.deepEqual(baseline(r).deep, capture().tree.deep);
+        assert(!exists(r, 'atlas/Alpha/Sub/deep.md'));
+        assert.equal(read(retained, 'deep.md'), 'late-deep', 'exact late bytes stay retained');
+        assert.equal(read(r, 'atlas/Alpha/a.md'), 'dirty-sibling');
+        pass(`isolated known-ID hub move beside a dirty sibling retains its inode; a late descriptor write at the original revision is ${
+          intervening ? 'stale-content after an intervening hub edit, exact bytes preserved' : 'accepted at the moved hub path'}`);
       } finally { fs.closeSync(fd); }
     }
     {

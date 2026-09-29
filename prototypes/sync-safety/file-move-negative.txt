@@ -1,0 +1,302 @@
+# Parent immutable probe on a3e9c84: identity, expected Node exit 1
+{"alpha,beta": "completed"}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: file move must not replace either parent or sibling inode
++ actual - expected
+
+  [
++   60876818,
++   60876819,
++   60876820,
++   60876822
+-   59303946,
+-   59303947,
+-   59303953,
+-   59303955
+  ]
+
+    at file:///tmp/os-file-move-red.mjs:35:9 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: [ 60876818, 60876819, 60876820, 60876822 ],
+  expected: [ 59303946, 59303947, 59303953, 59303955 ],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.20.0
+
+# Parent immutable probe on a3e9c84: dirty, expected Node exit 1
+{"alpha,beta": "pending-local"}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: independent incoming move must be delivered
+    at file:///tmp/os-file-move-red.mjs:33:2 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.20.0
+
+# Parent immutable probe on a3e9c84: conflict, expected Node exit 1
+{"alpha,beta": "fenced"}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: independent incoming move must be delivered
+    at file:///tmp/os-file-move-red.mjs:33:2 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.20.0
+
+# Parent immutable probe on a3e9c84: case, expected Node exit 1
+{"alpha": "completed"}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: file move must not replace either parent or sibling inode
++ actual - expected
+
+  [
++   60876818,
+-   59303946,
+    59303947,
++   60876819,
+-   59303953,
+    59303955
+  ]
+
+    at file:///tmp/os-file-move-red.mjs:35:9 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: [ 60876818, 59303947, 60876819, 59303955 ],
+  expected: [ 59303946, 59303947, 59303953, 59303955 ],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.20.0
+
+# Parent unchanged probes on current implementation: all four Node exits 0
+{"Beta/moved.md": "completed"}
+PASS identity
+{"Beta/moved.md": "completed"}
+PASS dirty
+{"Beta/moved.md": "completed"}
+PASS conflict
+{"Alpha/B.md": "completed"}
+PASS case
+
+# Parent scratch-copy mutant: remove `and current != journal["after"]` from advance_file pre-ack check
+# Expected Node exit 1; wrapper exits 0 only for that expected failure. Exactly the new post-baseline/pre-receipt group fails.
+PASS nested cross-owner move changes only its two names; the actual original is held and private hub bytes are published
+PASS same-parent rename: only the moved file's names change; the original inode is held, exact bytes published
+PASS nested to top-level: only the moved file's names change; the original inode is held, exact bytes published
+PASS top-level into nested: only the moved file's names change; the original inode is held, exact bytes published
+PASS top-level rename: only the moved file's names change; the original inode is held, exact bytes published
+PASS case-only: only the moved file's names change; the original inode is held, exact bytes published
+PASS top-level case-only: only the moved file's names change; the original inode is held, exact bytes published
+PASS binary cross-owner: only the moved file's names change; the original inode is held, exact bytes published
+PASS empty cross-owner rename: only the moved file's names change; the original inode is held, exact bytes published
+PASS moves, create, edit and delete split as disjoint file operations beside dirty/untracked/excluded/unsupported siblings
+PASS separate identities with identical bytes: each move retains its own inode, never a byte/path guess
+PASS dirty source stops only its move before a journal; a disjoint move proceeds
+PASS missing source stops only its move before a journal; a disjoint move proceeds
+PASS directory source stops only its move before a journal; a disjoint move proceeds
+PASS symlink source stops only its move before a journal; a disjoint move proceeds
+PASS alias source stops only its move before a journal; a disjoint move proceeds
+PASS case-renamed source stops only its move before a journal; a disjoint move proceeds
+PASS moved-locally source stops only its move before a journal; a disjoint move proceeds
+PASS equal-file destination occupant stops before any journal; the source and occupant stay
+PASS other-file destination occupant stops before any journal; the source and occupant stay
+PASS directory destination occupant stops before any journal; the source and occupant stay
+PASS symlink destination occupant stops before any journal; the source and occupant stay
+PASS alias destination occupant stops before any journal; the source and occupant stay
+PASS equal-alias destination occupant stops before any journal; the source and occupant stay
+PASS hardlink-alias destination occupant stops before any journal; the source and occupant stay
+PASS case-only self-overlap admits only its own source: coexisting B.md alias stops without touching either
+PASS case-only self-overlap admits only its own source: coexisting b.MD alias stops without touching either
+PASS case-only self-overlap admits only its own source: coexisting hardlink alias stops without touching either
+PASS unknown edit request for the moved ID fences the move with exact record, outcome and bytes; a disjoint move installs
+PASS conflict edit request for the moved ID fences the move with exact record, outcome and bytes; a disjoint move installs
+PASS accepted edit request for the moved ID fences the move with exact record, outcome and bytes; a disjoint move installs
+PASS a different ID's queued before/after claim on the source path fences the move; a disjoint move installs
+PASS a different ID's queued before/after claim on the destination path fences the move; a disjoint move installs
+PASS structural queued request on the source owner fences the coupled move component
+PASS structural queued request on the destination owner fences the coupled move component
+PASS move-edit: stays one conservative whole-owner component, never a partially acknowledged file move
+PASS place-skip: stays one conservative whole-owner component, never a partially acknowledged file move
+PASS no-place-advance: stays one conservative whole-owner component, never a partially acknowledged file move
+PASS kind-change: stays one conservative whole-owner component, never a partially acknowledged file move
+PASS extra-field: stays one conservative whole-owner component, never a partially acknowledged file move
+PASS new-parent: stays one conservative whole-owner component, never a partially acknowledged file move
+PASS moved-source-parent: stays one conservative whole-owner component, never a partially acknowledged file move
+PASS deleted-source-parent: stays one conservative whole-owner component, never a partially acknowledged file move
+PASS changed-root: stays one conservative whole-owner component, never a partially acknowledged file move
+PASS swap: stays one conservative whole-owner component, never a partially acknowledged file move
+PASS chain: stays one conservative whole-owner component, never a partially acknowledged file move
+PASS delete-reuse: stays one conservative whole-owner component, never a partially acknowledged file move
+PASS create-at-source: stays one conservative whole-owner component, never a partially acknowledged file move
+PASS move-into-vacated-source: stays one conservative whole-owner component, never a partially acknowledged file move
+PASS resurrection: stays one conservative whole-owner component, never a partially acknowledged file move
+PASS directory-move: stays one conservative whole-owner component, never a partially acknowledged file move
+PASS cross-owner staged: fresh-process SIGKILL recovers one move; replay leaves later source recreation, destination save and deletion
+PASS cross-owner planned: fresh-process SIGKILL recovers one move; replay leaves later source recreation, destination save and deletion
+PASS cross-owner held-one: fresh-process SIGKILL recovers one move; replay leaves later source recreation, destination save and deletion
+PASS cross-owner held: fresh-process SIGKILL recovers one move; replay leaves later source recreation, destination save and deletion
+PASS cross-owner published-one: fresh-process SIGKILL recovers one move; replay leaves later source recreation, destination save and deletion
+PASS cross-owner published: fresh-process SIGKILL recovers one move; replay leaves later source recreation, destination save and deletion
+PASS cross-owner baseline: fresh-process SIGKILL recovers one move; replay leaves later source recreation, destination save and deletion
+PASS cross-owner complete: fresh-process SIGKILL recovers one move; replay leaves later source recreation, destination save and deletion
+PASS case-only staged: fresh-process SIGKILL recovers one move; replay leaves later source recreation, destination save and deletion
+PASS case-only planned: fresh-process SIGKILL recovers one move; replay leaves later source recreation, destination save and deletion
+PASS case-only held-one: fresh-process SIGKILL recovers one move; replay leaves later source recreation, destination save and deletion
+PASS case-only held: fresh-process SIGKILL recovers one move; replay leaves later source recreation, destination save and deletion
+PASS case-only published-one: fresh-process SIGKILL recovers one move; replay leaves later source recreation, destination save and deletion
+PASS case-only published: fresh-process SIGKILL recovers one move; replay leaves later source recreation, destination save and deletion
+PASS case-only baseline: fresh-process SIGKILL recovers one move; replay leaves later source recreation, destination save and deletion
+PASS case-only complete: fresh-process SIGKILL recovers one move; replay leaves later source recreation, destination save and deletion
+PASS cross-owner held-one: Alpha/Sub/deep.md recreated after displacement survives and stops acknowledgement; clearing resumes the same inode
+PASS cross-owner held-one: Alpha/Sub/DEEP.md recreated after displacement survives and stops acknowledgement; clearing resumes the same inode
+PASS cross-owner held: Alpha/Sub/deep.md recreated after displacement survives and stops acknowledgement; clearing resumes the same inode
+PASS cross-owner held: Alpha/Sub/DEEP.md recreated after displacement survives and stops acknowledgement; clearing resumes the same inode
+PASS cross-owner published-one: Alpha/Sub/deep.md recreated after displacement survives and stops acknowledgement; clearing resumes the same inode
+PASS cross-owner published-one: Alpha/Sub/DEEP.md recreated after displacement survives and stops acknowledgement; clearing resumes the same inode
+PASS cross-owner published: Alpha/Sub/deep.md recreated after displacement survives and stops acknowledgement; clearing resumes the same inode
+PASS cross-owner published: Alpha/Sub/DEEP.md recreated after displacement survives and stops acknowledgement; clearing resumes the same inode
+PASS case-only held-one: Beta/b.md recreated after displacement survives and stops acknowledgement; clearing resumes the same inode
+PASS case-only held-one: Beta/b.MD recreated after displacement survives and stops acknowledgement; clearing resumes the same inode
+PASS case-only held: Beta/b.md recreated after displacement survives and stops acknowledgement; clearing resumes the same inode
+PASS case-only held: Beta/b.MD recreated after displacement survives and stops acknowledgement; clearing resumes the same inode
+PASS case-only published-one: Beta/b.md recreated after displacement survives and stops acknowledgement; clearing resumes the same inode
+PASS case-only published-one: Beta/b.MD recreated after displacement survives and stops acknowledgement; clearing resumes the same inode
+PASS case-only published: Beta/b.md recreated after displacement survives and stops acknowledgement; clearing resumes the same inode
+PASS case-only published: Beta/b.MD recreated after displacement survives and stops acknowledgement; clearing resumes the same inode
+PASS dirty-before-hold: divergence before displacement durably cancels the move without moving anything
+PASS dirty-after-planned: divergence before displacement durably cancels the move without moving anything
+PASS replaced-after-planned: divergence before displacement durably cancels the move without moving anything
+PASS destination-after-planned: divergence before displacement durably cancels the move without moving anything
+PASS alias-after-planned: divergence before displacement durably cancels the move without moving anything
+PASS destination occupied at publication: native no-clobber refuses it; the operation stays pinned and resumes once clear
+PASS equal-bytes-before-publish: publication recovery recognizes only this journal's staged inode, never equal bytes
+PASS missing-staged: publication recovery recognizes only this journal's staged inode, never equal bytes
+PASS replaced-after-publish: publication recovery recognizes only this journal's staged inode, never equal bytes
+PASS held: write held original before acknowledgement pins the move and its evidence
+PASS held: missing held original before acknowledgement pins the move and its evidence
+PASS held: replaced held original before acknowledgement pins the move and its evidence
+PASS published-one: write held original before acknowledgement pins the move and its evidence
+PASS published-one: missing held original before acknowledgement pins the move and its evidence
+PASS published-one: replaced held original before acknowledgement pins the move and its evidence
+PASS published: write held original before acknowledgement pins the move and its evidence
+PASS published: missing held original before acknowledgement pins the move and its evidence
+PASS published: replaced held original before acknowledgement pins the move and its evidence
+PASS late write through a retained descriptor is captured once at the pre-install content version under the known ID
+PASS missing held original after completion stays explicit review, not a fabricated capture
+PASS replaced held original after completion stays explicit review, not a fabricated capture
+PASS before-plan source ancestry missing: no-follow identity/alias guard refuses displacement and acknowledgement, restores safely
+PASS before-plan source ancestry symlink: no-follow identity/alias guard refuses displacement and acknowledgement, restores safely
+PASS before-plan source ancestry alias: no-follow identity/alias guard refuses displacement and acknowledgement, restores safely
+PASS before-plan source ancestry file: no-follow identity/alias guard refuses displacement and acknowledgement, restores safely
+PASS before-plan destination ancestry missing: no-follow identity/alias guard refuses displacement and acknowledgement, restores safely
+PASS before-plan destination ancestry symlink: no-follow identity/alias guard refuses displacement and acknowledgement, restores safely
+PASS before-plan destination ancestry alias: no-follow identity/alias guard refuses displacement and acknowledgement, restores safely
+PASS before-plan destination ancestry file: no-follow identity/alias guard refuses displacement and acknowledgement, restores safely
+PASS planned source ancestry missing: no-follow identity/alias guard refuses displacement and acknowledgement, restores safely
+PASS planned source ancestry symlink: no-follow identity/alias guard refuses displacement and acknowledgement, restores safely
+PASS planned source ancestry alias: no-follow identity/alias guard refuses displacement and acknowledgement, restores safely
+PASS planned source ancestry replaced: no-follow identity/alias guard refuses displacement and acknowledgement, restores safely
+PASS planned destination ancestry missing: no-follow identity/alias guard refuses displacement and acknowledgement, restores safely
+PASS planned destination ancestry symlink: no-follow identity/alias guard refuses displacement and acknowledgement, restores safely
+PASS planned destination ancestry alias: no-follow identity/alias guard refuses displacement and acknowledgement, restores safely
+PASS planned destination ancestry replaced: no-follow identity/alias guard refuses displacement and acknowledgement, restores safely
+PASS held source ancestry missing: no-follow identity/alias guard refuses displacement and acknowledgement, restores safely
+PASS held source ancestry symlink: no-follow identity/alias guard refuses displacement and acknowledgement, restores safely
+PASS held source ancestry alias: no-follow identity/alias guard refuses displacement and acknowledgement, restores safely
+PASS held source ancestry replaced: no-follow identity/alias guard refuses displacement and acknowledgement, restores safely
+PASS held destination ancestry missing: no-follow identity/alias guard refuses displacement and acknowledgement, restores safely
+PASS held destination ancestry symlink: no-follow identity/alias guard refuses displacement and acknowledgement, restores safely
+PASS held destination ancestry alias: no-follow identity/alias guard refuses displacement and acknowledgement, restores safely
+PASS held destination ancestry replaced: no-follow identity/alias guard refuses displacement and acknowledgement, restores safely
+PASS published source ancestry missing: no-follow identity/alias guard refuses displacement and acknowledgement, restores safely
+PASS published source ancestry symlink: no-follow identity/alias guard refuses displacement and acknowledgement, restores safely
+PASS published source ancestry alias: no-follow identity/alias guard refuses displacement and acknowledgement, restores safely
+PASS published source ancestry replaced: no-follow identity/alias guard refuses displacement and acknowledgement, restores safely
+PASS published destination ancestry missing: no-follow identity/alias guard refuses displacement and acknowledgement, restores safely
+PASS published destination ancestry symlink: no-follow identity/alias guard refuses displacement and acknowledgement, restores safely
+PASS published destination ancestry alias: no-follow identity/alias guard refuses displacement and acknowledgement, restores safely
+PASS published destination ancestry replaced: no-follow identity/alias guard refuses displacement and acknowledgement, restores safely
+PASS planned: original source logical ancestor is pinned, not refreshed on recovery
+PASS planned: original destination logical ancestor is pinned, not refreshed on recovery
+PASS held: original source logical ancestor is pinned, not refreshed on recovery
+PASS held: original destination logical ancestor is pinned, not refreshed on recovery
+PASS published: original source logical ancestor is pinned, not refreshed on recovery
+PASS published: original destination logical ancestor is pinned, not refreshed on recovery
+PASS baseline-missing: displaced source plus published destination is not acknowledged as delivery
+PASS baseline-changed: displaced source plus published destination is not acknowledged as delivery
+PASS destination-namespace: displaced source plus published destination is not acknowledged as delivery
+PASS source-namespace: displaced source plus published destination is not acknowledged as delivery
+PASS root-missing: displaced source plus published destination is not acknowledged as delivery
+PASS root-replaced: displaced source plus published destination is not acknowledged as delivery
+PASS config-missing: displaced source plus published destination is not acknowledged as delivery
+PASS config-changed: displaced source plus published destination is not acknowledged as delivery
+PASS unfinished move reserves both endpoints across IDs and its identity; disjoint files in both owners progress
+PASS held-one: real scan reserves both owners during a move; a later file at the old source is a conditional fresh creation
+PASS held: real scan reserves both owners during a move; a later file at the old source is a conditional fresh creation
+PASS published-one: real scan reserves both owners during a move; a later file at the old source is a conditional fresh creation
+PASS published: real scan reserves both owners during a move; a later file at the old source is a conditional fresh creation
+FAIL after baseline merge but before receipt: source recreation and destination save/delete/replacement survive recovery: Expected values to be strictly deep-equal:
++ actual - expected
+
+  {
++   'Beta/moved.md': 'occupied'
+-   'Beta/moved.md': 'completed'
+  }
+
+PASS a changed hub snapshot during recovery cannot rewrite captured move intent
+PASS SIGKILL inside native displacement before parent fsync: recovery flushes source parent, held, destination and staging
+PASS SIGKILL inside native publication before parent fsync: staged-inode recovery flushes both endpoints before acknowledgement
+PASS collision: malformed or colliding incoming namespace cannot fabricate a move
+PASS cycle: malformed or colliding incoming namespace cannot fabricate a move
+PASS malformed: malformed or colliding incoming namespace cannot fabricate a move
+PASS bad-name: malformed or colliding incoming namespace cannot fabricate a move
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: 1 failing group(s)
++ actual - expected
+
++ [
++   'after baseline merge but before receipt: source recreation and destination save/delete/replacement survive recovery'
++ ]
+- []
+
+    at file:///tmp/os-file-move-parent-mutant-oaa8sxgz/file-move.mjs:663:10 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: [
+    'after baseline merge but before receipt: source recreation and destination save/delete/replacement survive recovery'
+  ],
+  expected: [],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.20.0

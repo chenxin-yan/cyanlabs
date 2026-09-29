@@ -515,7 +515,8 @@ if (main && process.argv[2] === '--worker') {
       assert.deepEqual([a.parent, a.name, a.place, a.content, a.hash], ['alpha', 'a.md', 0, 1, hash('local-a')]);
       assert(!exists(r, 'atlas/Beta/moved.md'));
       assert.deepEqual(ok('freeze', r), idle);
-      assert.deepEqual(ok('pull', r), { 'alpha,beta': 'completed' });
+      // The settled pure move now takes the isolated known-ID file-move seam (file-move.md), still physically delivered.
+      assert.deepEqual(ok('pull', r), { 'Beta/moved.md': 'completed' });
       assert.equal(read(r, 'atlas/Beta/moved.md'), 'local-a');
       converged(r);
       pass('recovered accepted scan edit settles content only; the remote move of that same entry still needs physical delivery');

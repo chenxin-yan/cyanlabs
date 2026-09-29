@@ -1,5 +1,5 @@
-# THROWAWAY: dependency-scoped whole-subtree journal plus stationary edits / isolated file creates and deletes; tiny ASCII fixtures,
-# one serialized worker.
+# THROWAWAY: dependency-scoped whole-subtree journal plus stationary edits / isolated file creates, deletes and known-ID moves;
+# tiny ASCII fixtures, one serialized worker.
 import base64
 import errno
 import hashlib
@@ -146,6 +146,26 @@ def deletion(tree, snapshot, i):
         return all(tree.get(a) == e for a, e in ancestors(snapshot, i).items())
     except Stop:
         return False  # A tombstoned or malformed ancestor is directory deletion, not an isolated file.
+
+
+def moved(tree, snapshot, i):
+    """A live baseline file renamed/reparented by ID, as decide(move): only parent/name (a real change) and place + 1 differ;
+    its original AND final logical ancestry, including root, are live directories identical in baseline and snapshot."""
+    before, after = tree.get(i), snapshot.get(i)
+    if not (live(tree, i) and before["kind"] == "file" and live(snapshot, i) and set(before) == set(after)
+            and after["place"] == before["place"] + 1 and (after["parent"], after["name"]) != (before["parent"], before["name"])
+            and all(before[k] == after[k] for k in before if k not in ["parent", "name", "place"])):
+        return False
+    try:
+        return (all(snapshot.get(a) == e for a, e in ancestors(tree, i).items())
+                and all(tree.get(a) == e for a, e in ancestors(snapshot, i).items()))
+    except Stop:
+        return False  # A new, moved or deleted ancestor is directory structure, not an isolated file move.
+
+
+def claims(tree, snapshot, i):
+    """Case-fold paths one file operation occupies: a move claims both endpoints (one claim when case-only)."""
+    return {path(snapshot, i).lower()} | ({path(tree, i).lower()} if moved(tree, snapshot, i) else set())
 
 
 def record(entry):
@@ -330,10 +350,11 @@ def touched_baseline(state, journal):
         raise Stop("baseline-review")
     if "file" in journal:
         # ponytail: linear namespace scan per file; index siblings if tree size makes this costly.
-        entry = touched[journal["file"]]
-        if any(i != journal["file"] and live(baseline["tree"], i) and e["parent"] == entry["parent"]
-               and e["name"].lower() == entry["name"].lower() for i, e in baseline["tree"].items()):
-            raise Stop("baseline-review")  # Even a physically absent baseline-owned name is not free.
+        # Both endpoints of a move (its before and after names); the same name for any other file operation.
+        for entry in [touched[journal["file"]], journal["before"].get(journal["file"])]:
+            if entry is not None and any(i != journal["file"] and live(baseline["tree"], i) and e["parent"] == entry["parent"]
+                                         and e["name"].lower() == entry["name"].lower() for i, e in baseline["tree"].items()):
+                raise Stop("baseline-review")  # Even a physically absent baseline-owned name is not free.
     current = {i: baseline["tree"].get(i) for i in touched}
     if current != {i: journal["before"].get(i) for i in touched} and not (
             journal["phase"] == "published" and current == touched):
@@ -379,12 +400,16 @@ def walk(root, rel):
     return fd, pins
 
 
-def pinned(root, journal):
-    fd, pins = walk(root, journal["path"])
-    if pins != journal["pins"]:
+def pinned(root, rel, expected):
+    fd, pins = walk(root, rel)
+    if pins != expected:
         os.close(fd)
         raise Stop("ancestor-review")
     return fd
+
+
+def spellings(parent, name):
+    return [n for n in os.listdir(parent) if n.lower() == name.lower()]
 
 
 def target(parent, name):
@@ -395,29 +420,38 @@ def target(parent, name):
 
 
 def plan_file(base, state, root, baseline, snapshot, objects, i, fault):
-    """Stage one file; creates hold nothing, edits/deletes hold only their original, never siblings/ancestors."""
+    """Stage one file; creates hold nothing, edits/deletes/moves hold only their original, never siblings/ancestors."""
     tree = baseline["tree"]
-    creating, deleting = creation(tree, snapshot, i), deletion(tree, snapshot, i)
-    if not (creating or deleting) and (not stationary(tree.get(i), snapshot.get(i)) or path(snapshot, i) != path(tree, i)):
+    creating, deleting, moving = creation(tree, snapshot, i), deletion(tree, snapshot, i), moved(tree, snapshot, i)
+    if not (creating or deleting or moving) and (not stationary(tree.get(i), snapshot.get(i)) or path(snapshot, i) != path(tree, i)):
         raise Stop("unsupported-tree")
     validate(snapshot, [i])  # A tombstone's spelling, kind, digest and live ancestry too.
     rel = path(snapshot, i)
-    name = rel.split("/")[-1]
+    source = path(tree, i) if moving else rel  # A move holds its original source; everything else one path.
+    name, original = rel.split("/")[-1], source.split("/")[-1]
     parent, pins = walk(root, rel)
+    origin, source_pins = parent, pins
     try:
+        if moving:
+            origin, source_pins = walk(root, source)
         old = {}
         if creating:
             if any(n.lower() == name.lower() for n in os.listdir(parent)):
                 raise Stop("occupied")
         else:
             try:
-                old = target(parent, name)
+                old = target(origin, original)
             except Stop as error:
                 raise Stop("pending-local" if str(error) == "changed-tree" else str(error))
-            if strip(old) != {name: ["file", tree[i]["hash"]]}:
+            if strip(old) != {original: ["file", tree[i]["hash"]]}:
                 raise Stop("pending-local")  # The dirty target stops itself; siblings are not inspected.
+        # Any kind, equal bytes or alias occupies a move's destination, except a case-only move's own source spelling.
+        if moving and spellings(parent, name) != ([original] if source.lower() == rel.lower() else []):
+            raise Stop("occupied")
     finally:
         os.close(parent)
+        if origin != parent:
+            os.close(origin)
     op = uuid.uuid4().hex
     folder = base / "state" / "ops" / op
     (folder / "staged").mkdir(parents=True)
@@ -436,10 +470,14 @@ def plan_file(base, state, root, baseline, snapshot, objects, i, fault):
     if not deleting and strip(new) != {name: ["file", snapshot[i]["hash"]]}:
         raise Stop("staged-review")
     checkpoint("staged", fault)
-    journal = {"id": op, "file": i, "path": rel, "pins": pins, "keys": [key(snapshot, i)],
-               "ancestors": ancestors(snapshot, i), "before": {} if creating else {i: tree[i]},
-               "after": {i: snapshot[i]}, "old": old, "new": new, "old_roots": [] if creating else [name],
+    # A move's endpoints are one operation: both owners, both physical pins and the union of both logical ancestries.
+    journal = {"id": op, "file": i, "path": rel, "pins": pins, "keys": sorted({key(snapshot, i), key(tree, i)}) if moving
+               else [key(snapshot, i)], "ancestors": {**ancestors(tree, i), **ancestors(snapshot, i)} if moving
+               else ancestors(snapshot, i), "before": {} if creating else {i: tree[i]},
+               "after": {i: snapshot[i]}, "old": old, "new": new, "old_roots": [] if creating else [original],
                "new_roots": [] if deleting else [name], "phase": "planned"}
+    if moving:
+        journal.update(source=source, source_pins=source_pins)
     fd = os.open(folder, FLAGS)
     try:
         save(fd, "journal.json", journal)
@@ -451,27 +489,33 @@ def plan_file(base, state, root, baseline, snapshot, objects, i, fault):
 
 def advance_file(base, state, root, journal, fault):
     folder = base / "state" / "ops" / journal["id"]
-    name = journal["path"].split("/")[-1]
+    moving, source = "source" in journal, journal.get("source", journal["path"])
+    name, original = journal["path"].split("/")[-1], source.split("/")[-1]
+    # Only a case-only move's own spelling may share its destination's case-fold name, in the same pinned parent.
+    own = [original] if moving and source.lower() == journal["path"].lower() else []
     creating, deleting = not journal["old_roots"], not journal["new_roots"]
     op, held, staged = os.open(folder, FLAGS), os.open(folder / "held", FLAGS), os.open(folder / "staged", FLAGS)
-    parent = None
+    parent = origin = None  # Destination and source parents; the same descriptor unless moving.
     try:
         baseline, current = touched_baseline(state, journal)
         if journal["phase"] in ["planned", "held"]:
-            displaced = info(held, name)
-            if displaced is not None and (creating or identity(displaced) != journal["old"][name][1]):
+            displaced = info(held, original)
+            if displaced is not None and (creating or identity(displaced) != journal["old"][original][1]):
                 raise Stop("held-identity-review")
             try:
-                parent = pinned(root, journal)
+                parent = pinned(root, journal["path"], journal["pins"])
+                origin = pinned(root, source, journal["source_pins"]) if moving else parent
                 if journal["phase"] == "planned" and creating:
                     if any(n.lower() == name.lower() for n in os.listdir(parent)):
                         raise Stop("occupied")
                 elif journal["phase"] == "planned" and displaced is None:
                     if fault == "dirty-before-hold":
-                        with open(os.open(name, os.O_WRONLY | os.O_APPEND | os.O_NOFOLLOW, dir_fd=parent), "ab") as stream:
+                        with open(os.open(original, os.O_WRONLY | os.O_APPEND | os.O_NOFOLLOW, dir_fd=origin), "ab") as stream:
                             stream.write(b"!")
-                    if target(parent, name) != journal["old"]:
+                    if target(origin, original) != journal["old"]:
                         raise Stop("changed-tree")
+                    if moving and spellings(parent, name) != own:
+                        raise Stop("occupied")  # Equal bytes, aliases and hard links occupy a destination too.
             except Stop:
                 if journal["phase"] == "planned" and displaced is None and not creating:
                     # Nothing displaced yet: archive the abandoned edit plan so it cannot fence or install later.
@@ -479,11 +523,11 @@ def advance_file(base, state, root, journal, fault):
                     save(op, "journal.json", journal)
                 raise
         if journal["phase"] == "planned":
-            if not creating and info(held, name) is None:
-                native.exclusive(parent, name, held, name)
+            if not creating and info(held, original) is None:
+                native.exclusive(origin, original, held, original)
                 checkpoint("held-one", fault)
             # A recovered displacement may have died inside exclusive() before its parent flushes.
-            os.fsync(parent)
+            os.fsync(origin)
             os.fsync(held)
             journal["phase"] = "held"
             save(op, "journal.json", journal)
@@ -507,11 +551,12 @@ def advance_file(base, state, root, journal, fault):
                 native.exclusive(staged, name, parent, name)
                 checkpoint("published-one", fault)
         if journal["phase"] in ["held", "published"] and current != journal["after"]:
-            if parent is not None:
-                os.close(parent)
-                parent = None
+            for fd in {parent, origin} - {None}:
+                os.close(fd)
+            parent = origin = None
             # ponytail: check/rename is not atomic with external ancestor changes; recheck before acknowledging.
-            parent = pinned(root, journal)
+            parent = pinned(root, journal["path"], journal["pins"])
+            origin = pinned(root, source, journal["source_pins"]) if moving else parent
             occupant = info(parent, name)
             if deleting:
                 if any(n.lower() == name.lower() for n in os.listdir(parent)):
@@ -522,6 +567,14 @@ def advance_file(base, state, root, journal, fault):
                 raise Stop("destination-review")
             elif [n for n in os.listdir(parent) if n.lower() == name.lower()] != [name]:
                 raise Stop("occupied")
+            if moving:
+                # Source absence, except a case-only move's own published spelling; a recreation survives and stops.
+                if spellings(origin, original) != ([name] if own else []):
+                    raise Stop("occupied")
+                if scan(held, journal["old_roots"]) != journal["old"]:
+                    raise Stop("changed-held-review")  # The same retained inode and bytes, never a second occupant.
+                os.fsync(origin)
+                os.fsync(held)
             os.fsync(parent)
             os.fsync(staged)
         if journal["phase"] == "held":
@@ -530,7 +583,7 @@ def advance_file(base, state, root, journal, fault):
             checkpoint("published", fault)
         return finish(state, op, journal, baseline, current, fault)
     finally:
-        for fd in [staged, held, op] + ([parent] if parent is not None else []):
+        for fd in [staged, held, op] + sorted({parent, origin} - {None}):
             os.close(fd)
 
 
@@ -646,7 +699,7 @@ def pull(base, snapshot, objects, fault=""):
             if status != "completed" and "file" in journal:
                 guarded |= set(journal["keys"])
                 pinned_entries.add(journal["file"])
-                pinned_paths.add(journal["path"].lower())
+                pinned_paths |= {journal["path"].lower(), journal.get("source", journal["path"]).lower()}  # Both move endpoints.
             elif status != "completed":
                 fenced |= set(journal["keys"])
         baseline = load(state, "baseline.json")
@@ -687,14 +740,15 @@ def pull(base, snapshot, objects, fault=""):
                 results.setdefault(label, checked)
                 continue
             eligible = all(stationary(tree.get(i), snapshot.get(i)) or creation(tree, snapshot, i)
-                           or deletion(tree, snapshot, i) for i in ids)
-            claimed = [path(snapshot, i).lower() for i in ids] if eligible else []  # A tombstone keeps its baseline path.
-            if eligible and len(set(claimed)) == len(claimed):
-                # Only stationary edits and genuinely new/deleted files below unchanged ancestry, at distinct paths,
-                # can be independent; a deletion plus another ID at its path stays one whole-owner component.
+                           or deletion(tree, snapshot, i) or moved(tree, snapshot, i) for i in ids)
+            claimed = {i: claims(tree, snapshot, i) for i in ids} if eligible else {}  # A tombstone keeps its baseline path.
+            if eligible and len(set().union(*claimed.values())) == sum(map(len, claimed.values())):
+                # Only stationary edits, known-ID moves and genuinely new/deleted files below unchanged ancestry, with
+                # disjoint endpoints across IDs, can be independent; a swap, chain, deletion or creation reusing another
+                # ID's endpoint stays one whole-owner component.
                 for i in sorted(ids, key=lambda i: path(snapshot, i)):
                     rel = path(snapshot, i)
-                    if i in pinned_entries or rel.lower() in pinned_paths:
+                    if i in pinned_entries or claimed[i] & pinned_paths:
                         results.setdefault(rel, "fenced")
                         continue
                     results[rel] = outcome(lambda: plan_file(base, state, root, load(state, "baseline.json"), snapshot,
