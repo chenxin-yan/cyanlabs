@@ -339,7 +339,7 @@ if (main && ['--send', '--collect'].includes(process.argv[2])) {
     for (const change of ['dirty', 'new', 'missing']) {
       const r = reset();
       // Explicit structural component: the Alpha create routes Alpha through the conservative whole-owner journal.
-      remote(() => edit('deep', 'deep-remote'), () => create('fresh', 'alpha', 'fresh.md', 'fresh'), () => edit('g', 'gamma-2'));
+      remote(() => edit('deep', 'deep-remote'), () => create('fresh', 'alpha', 'Fresh'), () => edit('g', 'gamma-2'));
       if (change === 'dirty') fs.writeFileSync(at(r, 'atlas/Alpha/a.md'), 'local-edit');
       if (change === 'new') fs.writeFileSync(at(r, 'atlas/Alpha/Sub/new.md'), 'local-new');
       if (change === 'missing') fs.unlinkSync(at(r, 'atlas/Alpha/Sub/deep.md'));
@@ -370,7 +370,7 @@ if (main && ['--send', '--collect'].includes(process.argv[2])) {
     for (const fault of ['git-before-hold', 'git-in-held']) {
       const r = reset();
       // Explicit structural component: a stationary-only edit never displaces its folder, so these faults need a create.
-      remote(() => edit('g', 'gamma-2'), () => create('fresh', 'gamma', 'fresh.md', 'fresh'));
+      remote(() => edit('g', 'gamma-2'), () => create('fresh', 'gamma', 'Fresh'));
       assert.deepEqual(ok(r, fault), { gamma: 'excluded-review' });
       assert.equal(journals(r)[0].phase, fault === 'git-before-hold' ? 'cancelled' : 'held');
       const git = fault === 'git-before-hold' ? at(r, 'atlas/Gamma/.git') : at(held(r, 'gamma'), 'Gamma/.git');
@@ -476,7 +476,7 @@ if (main && ['--send', '--collect'].includes(process.argv[2])) {
       const r = reset();
       const box = freeze(r, 'batch-uncertain', [['a', 'Alpha/a.md', 'local-a']]);
       // Structural remote change in the same owner: an edit-only request still fences whole-owner delivery.
-      remote(() => create('fresh', 'alpha', 'fresh.md', 'fresh'));
+      remote(() => create('fresh', 'alpha', 'Fresh'));
       killed('--send', r, 'hub-commit');
       assert.equal(receipt(box.request).generation, 12);
       assert.deepEqual(ok(r), { alpha: 'fenced' });
@@ -522,7 +522,7 @@ if (main && ['--send', '--collect'].includes(process.argv[2])) {
       const fd = fs.openSync(at(r, 'atlas/Alpha/Sub/deep.md'), 'r+');
       try {
         // Explicit structural component: only whole-owner replacement sweeps up an unchanged descendant.
-        remote(() => edit('a', 'alpha-remote'), () => create('fresh', 'alpha', 'fresh.md', 'fresh'));
+        remote(() => edit('a', 'alpha-remote'), () => create('fresh', 'alpha', 'Fresh'));
         assert.deepEqual(ok(r), { alpha: 'completed' });
         fs.ftruncateSync(fd, 0); fs.writeSync(fd, 'late-deep', 0, 'utf8'); fs.fsyncSync(fd);
         done('--collect', r);
@@ -573,7 +573,7 @@ if (main && ['--send', '--collect'].includes(process.argv[2])) {
       const fd = fs.openSync(at(r, 'atlas/Alpha/a.md'), 'r+');
       try {
         // Explicit structural component so the whole owner, including a.md, is held; the file variant is in stationary-files.mjs.
-        remote(() => edit('deep', 'deep-2'), () => create('fresh', 'alpha', 'fresh.md', 'fresh'));
+        remote(() => edit('deep', 'deep-2'), () => create('fresh', 'alpha', 'Fresh'));
         crash(r, 'held');
         fs.writeSync(fd, 'L', 0, 'utf8'); fs.fsyncSync(fd);
         assert.deepEqual(ok(r), { alpha: 'changed-held-review' });

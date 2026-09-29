@@ -2,6 +2,8 @@
 
 Question: can an incoming content-only update replace only its own regular file? Ancestor and sibling inodes must stay untouched. A dirty or conflicted sibling under the same top-level owner must still be preserved, and recovery must reuse the journal and retained-original safeguards without falsely acknowledging unrelated metadata. This extends the [dependency-scoped incoming journal](incoming-journal.md) and its [scan coordination](scan-incoming.md) under [Prototype: Sync commit recovery and ordinary-editor safety](https://github.com/chenxin-yan/os/issues/26). **This is not a selected Sync protocol.** Structural operations remain on the conservative whole-owner path.
 
+The later [isolated-file creation extension](file-create.md) broadens eligibility to genuinely new files below unchanged existing ancestry. This document records the original stationary-edit seam; the extension documents current checks, path reservations and historical-harness adjustments.
+
 ## Candidate mechanism
 
 - **Eligibility.** The native worker ([incoming-journal.py](incoming-journal.py)) still forms dependency-connected owner components from every entry that differs between baseline and hub snapshot. A component takes the file path only if **every** changed entry is an existing live regular file whose only changes are `content`/`hash`: same entry, parent, name, placement and liveness. That also means no ancestor changed, because a changed ancestor would itself be a non-file change in the same component. Creates, removals, renames, moved ancestors and any mixed component go through the unchanged whole-owner journal, so a structural component is never split into a partial move. Nothing is inferred from path equivalence.

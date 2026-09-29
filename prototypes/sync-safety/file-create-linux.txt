@@ -1,0 +1,204 @@
+# Parent Linux file-create.mjs: exit 0
+PASS isolated creation preserves ancestor and sibling inodes
+PASS nested binary and top-level empty creates coexist with a stationary edit and dirty/untracked/excluded/unsupported siblings
+PASS unknown edit request keeps exact record, outcome, bytes and precondition while an unrelated creation installs
+PASS conflict edit request keeps exact record, outcome, bytes and precondition while an unrelated creation installs
+PASS accepted edit request keeps exact record, outcome, bytes and precondition while an unrelated creation installs
+PASS every explicit before/after identity and claimed case-fold path remains reserved, not merely operation IDs
+PASS structure queued request conservatively fences the whole owner
+PASS non-edit queued request conservatively fences the whole owner
+PASS ambiguous queued request conservatively fences the whole owner
+PASS equal-file: existing occupant is not replaced or adopted, even with equal bytes; cleared absence permits create
+PASS different-file: existing occupant is not replaced or adopted, even with equal bytes; cleared absence permits create
+PASS directory: existing occupant is not replaced or adopted, even with equal bytes; cleared absence permits create
+PASS symlink: existing occupant is not replaced or adopted, even with equal bytes; cleared absence permits create
+PASS alias: existing occupant is not replaced or adopted, even with equal bytes; cleared absence permits create
+PASS late occupant injected at native exclusive publication survives; one empty-held journal recovers after clear
+PASS staged: fresh-process SIGKILL recovers one creation; completed replay preserves later save, deletion and recreation
+PASS planned: fresh-process SIGKILL recovers one creation; completed replay preserves later save, deletion and recreation
+PASS held: fresh-process SIGKILL recovers one creation; completed replay preserves later save, deletion and recreation
+PASS published-one: fresh-process SIGKILL recovers one creation; completed replay preserves later save, deletion and recreation
+PASS published: fresh-process SIGKILL recovers one creation; completed replay preserves later save, deletion and recreation
+PASS baseline: fresh-process SIGKILL recovers one creation; completed replay preserves later save, deletion and recreation
+PASS complete: fresh-process SIGKILL recovers one creation; completed replay preserves later save, deletion and recreation
+PASS after baseline before completion: save is left alone during local completion
+PASS after baseline before completion: delete is left alone during local completion
+PASS after baseline before completion: recreate is left alone during local completion
+PASS published-one: equal-byte replacement is not proof of publication; only the staged inode can recover
+PASS published: equal-byte replacement is not proof of publication; only the staged inode can recover
+PASS before-plan missing ancestry: no-follow identity/alias guard refuses publication and acknowledgement, restores safely
+PASS before-plan symlink ancestry: no-follow identity/alias guard refuses publication and acknowledgement, restores safely
+PASS before-plan alias ancestry: no-follow identity/alias guard refuses publication and acknowledgement, restores safely
+PASS before-plan file ancestry: no-follow identity/alias guard refuses publication and acknowledgement, restores safely
+PASS planned missing ancestry: no-follow identity/alias guard refuses publication and acknowledgement, restores safely
+PASS planned symlink ancestry: no-follow identity/alias guard refuses publication and acknowledgement, restores safely
+PASS planned alias ancestry: no-follow identity/alias guard refuses publication and acknowledgement, restores safely
+PASS planned replaced ancestry: no-follow identity/alias guard refuses publication and acknowledgement, restores safely
+PASS held missing ancestry: no-follow identity/alias guard refuses publication and acknowledgement, restores safely
+PASS held symlink ancestry: no-follow identity/alias guard refuses publication and acknowledgement, restores safely
+PASS held alias ancestry: no-follow identity/alias guard refuses publication and acknowledgement, restores safely
+PASS held replaced ancestry: no-follow identity/alias guard refuses publication and acknowledgement, restores safely
+PASS published-one missing ancestry: no-follow identity/alias guard refuses publication and acknowledgement, restores safely
+PASS published-one symlink ancestry: no-follow identity/alias guard refuses publication and acknowledgement, restores safely
+PASS published-one alias ancestry: no-follow identity/alias guard refuses publication and acknowledgement, restores safely
+PASS published-one replaced ancestry: no-follow identity/alias guard refuses publication and acknowledgement, restores safely
+PASS published missing ancestry: no-follow identity/alias guard refuses publication and acknowledgement, restores safely
+PASS published symlink ancestry: no-follow identity/alias guard refuses publication and acknowledgement, restores safely
+PASS published alias ancestry: no-follow identity/alias guard refuses publication and acknowledgement, restores safely
+PASS published replaced ancestry: no-follow identity/alias guard refuses publication and acknowledgement, restores safely
+PASS planned: original logical ancestor baseline placement is pinned, not refreshed on recovery
+PASS held: original logical ancestor baseline placement is pinned, not refreshed on recovery
+PASS published-one: original logical ancestor baseline placement is pinned, not refreshed on recovery
+PASS published: original logical ancestor baseline placement is pinned, not refreshed on recovery
+PASS corrupt: failed transfer or durable guard prevents publication and false delivery
+PASS baseline-missing: failed transfer or durable guard prevents publication and false delivery
+PASS baseline-changed: failed transfer or durable guard prevents publication and false delivery
+PASS root-missing: failed transfer or durable guard prevents publication and false delivery
+PASS root-replaced: failed transfer or durable guard prevents publication and false delivery
+PASS config-missing: failed transfer or durable guard prevents publication and false delivery
+PASS config-changed: failed transfer or durable guard prevents publication and false delivery
+PASS held: real scan reserves the owner through ambiguous publication, then captures only the subsequent local save
+PASS published-one: real scan reserves the owner through ambiguous publication, then captures only the subsequent local save
+PASS unfinished creation reserves its case-fold path across different entry IDs; disjoint same-owner creation progresses
+PASS a changed hub snapshot during recovery cannot rewrite captured journal intent
+PASS new-directory: mixed component stays conservative and never partially installs its new file or stationary edit
+PASS new-parent: mixed component stays conservative and never partially installs its new file or stationary edit
+PASS moved-directory: mixed component stays conservative and never partially installs its new file or stationary edit
+PASS delete: mixed component stays conservative and never partially installs its new file or stationary edit
+PASS move: mixed component stays conservative and never partially installs its new file or stationary edit
+PASS resurrection: mixed component stays conservative and never partially installs its new file or stationary edit
+PASS baseline sibling namespace drift reserves its physically missing name during creation recovery
+PASS real external-move create/removal request fences both owners intact while a disjoint top-level creation installs
+PASS planned: late coexisting target alias prevents publication/acknowledgement without replacing the alias
+PASS held: late coexisting target alias prevents publication/acknowledgement without replacing the alias
+PASS published-one: late coexisting target alias prevents publication/acknowledgement without replacing the alias
+PASS published: late coexisting target alias prevents publication/acknowledgement without replacing the alias
+PASS duplicate-existing: malformed/logically colliding incoming namespace cannot fabricate delivery even when the baseline-owned name is physically missing
+PASS duplicate-new: malformed/logically colliding incoming namespace cannot fabricate delivery even when the baseline-owned name is physically missing
+PASS bad-name: malformed/logically colliding incoming namespace cannot fabricate delivery even when the baseline-owned name is physically missing
+PASS excluded: malformed/logically colliding incoming namespace cannot fabricate delivery even when the baseline-owned name is physically missing
+PASS missing-parent: malformed/logically colliding incoming namespace cannot fabricate delivery even when the baseline-owned name is physically missing
+PASS cycle: malformed/logically colliding incoming namespace cannot fabricate delivery even when the baseline-owned name is physically missing
+PASS malformed: malformed/logically colliding incoming namespace cannot fabricate delivery even when the baseline-owned name is physically missing
+PASS SIGKILL inside native publication before parent fsync: staged-inode recovery flushes destination and staging before acknowledgement
+PASS 82 database-free file-create groups; synthetic hub, SIGKILL only, no Mac or power-loss proof
+
+# Parent Linux stationary-files.mjs: exit 0
+PASS nested binary, empty top-level and sibling-of-symlink updates replace only their files; ancestors, siblings and .git keep inodes
+PASS dirty and missing targets stop themselves before a journal; a healthy sibling beside dirty/untracked files installs
+PASS unknown edit-only request protects its target; an independent sibling in the same owner installs
+PASS conflict edit-only request protects its target; an independent sibling in the same owner installs
+PASS accepted edit-only request protects its target; an independent sibling in the same owner installs
+PASS multi-entry edit request protects every explicit target across owners while other files progress
+PASS a structural queued request fences its full owner; an edit-only request still fences whole-owner incoming structure
+PASS staged: fresh-process SIGKILL recovery finishes one file journal; replay leaves a newer save and recreated target alone
+PASS planned: fresh-process SIGKILL recovery finishes one file journal; replay leaves a newer save and recreated target alone
+PASS held-one: fresh-process SIGKILL recovery finishes one file journal; replay leaves a newer save and recreated target alone
+PASS held: fresh-process SIGKILL recovery finishes one file journal; replay leaves a newer save and recreated target alone
+PASS published-one: fresh-process SIGKILL recovery finishes one file journal; replay leaves a newer save and recreated target alone
+PASS published: fresh-process SIGKILL recovery finishes one file journal; replay leaves a newer save and recreated target alone
+PASS baseline: fresh-process SIGKILL recovery finishes one file journal; replay leaves a newer save and recreated target alone
+PASS complete: fresh-process SIGKILL recovery finishes one file journal; replay leaves a newer save and recreated target alone
+PASS dirty-before-hold: target change before displacement durably cancels the plan; nothing moves
+PASS dirty-after-planned: target change before displacement durably cancels the plan; nothing moves and a sibling owner advances
+PASS late occupant is refused by native exclusive rename and a case-fold alias stops publication; the pinned journal resumes once clear
+PASS ancestor replaced before displacement: identity pin cancels the plan; replacement and original are both untouched
+PASS held: ancestor replaced after displacement stops without publishing or acknowledging; restoring the pinned ancestor resumes
+PASS published-one: ancestor replaced after displacement stops without publishing or acknowledging; restoring the pinned ancestor resumes
+PASS ALPHA before-plan: coexisting ancestor aliases stop without displacement or delivery; clearing the alias permits recovery
+PASS ALPHA held: coexisting ancestor aliases stop without displacement or delivery; clearing the alias permits recovery
+PASS Alpha/SUB before-plan: coexisting ancestor aliases stop without displacement or delivery; clearing the alias permits recovery
+PASS Alpha/SUB held: coexisting ancestor aliases stop without displacement or delivery; clearing the alias permits recovery
+PASS symlink-ancestor: stationary delivery halts before a journal or displacement
+PASS case-ancestor: stationary delivery halts before a journal or displacement
+PASS symlink-target: stationary delivery halts before a journal or displacement
+PASS alias-target: stationary delivery halts before a journal or displacement
+PASS corrupt: stationary delivery halts before a journal or displacement
+PASS root: stationary delivery halts before a journal or displacement
+PASS config: stationary delivery halts before a journal or displacement
+PASS baseline: stationary delivery halts before a journal or displacement
+PASS late write through a held descriptor is captured at the pre-install version; a damaged capture object stops without a request
+PASS held original changed before publication pins the file journal and its bytes instead of publishing over them
+PASS real scan during an unfinished file journal reserves its owner without inferring deletion; after resume the next edit is captured normally
+PASS structural sibling/ancestor changes route whole components through the whole-owner journal, never a partial file install
+PASS an unfinished file journal fences structural incoming work in its owner; an unrelated owner still progresses
+PASS 38 database-free stationary-file groups; synthetic hub, SIGKILL only, no Postgres, Mac, Unicode or power-loss proof
+
+# Parent Linux incoming-journal.mjs: exit 0
+{"node":"v24.20.0","platform":"linux","kernel":"6.18.36","containerCli":"podman","python":"Python 3.13.15","postgres":"PostgreSQL 18.4 (Debian 18.4-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit","fsync":"on","synchronous_commit":"on"}
+PASS dir-kind create admits a descendant; one head delivers file/binary create/delete/move, nested and empty dirs as five components, a stationary edit as one file; originals held
+PASS accepted local edit settles content only; an unrelated hub move of that same entry still requires physical delivery
+PASS top-level, cross-root and case-only folder/file moves converge; cross-root moves connect source and destination owners
+PASS staged: fresh-process SIGKILL recovery finishes one cross-root operation; receipt replay leaves later saves and recreations alone
+PASS planned: fresh-process SIGKILL recovery finishes one cross-root operation; receipt replay leaves later saves and recreations alone
+PASS held-one: fresh-process SIGKILL recovery finishes one cross-root operation; receipt replay leaves later saves and recreations alone
+PASS held: fresh-process SIGKILL recovery finishes one cross-root operation; receipt replay leaves later saves and recreations alone
+PASS published-one: fresh-process SIGKILL recovery finishes one cross-root operation; receipt replay leaves later saves and recreations alone
+PASS published: fresh-process SIGKILL recovery finishes one cross-root operation; receipt replay leaves later saves and recreations alone
+PASS baseline: fresh-process SIGKILL recovery finishes one cross-root operation; receipt replay leaves later saves and recreations alone
+PASS complete: fresh-process SIGKILL recovery finishes one cross-root operation; receipt replay leaves later saves and recreations alone
+PASS source recreated after partial displacement: same operation stops, keeps the newer occupant and held original; gamma still advances
+PASS ambiguous publication with missing staging and a replaced destination stops for review instead of guessing success
+PASS destination created after the last check: native exclusive rename refuses it; after disjoint gamma advances the baseline, the pinned operation resumes once the occupant leaves
+PASS a changed touched baseline stops journal recovery before any displacement or publication
+PASS pre-existing case-fold alias of an incoming create stops before planning a journal
+PASS lost baseline after publication halts recovery; journal and held originals are not used to reconstruct it
+PASS dirty local descendant stops only its structural component before displacement; disjoint gamma file installs
+PASS new local descendant stops only its structural component before displacement; disjoint gamma file installs
+PASS missing local descendant stops only its structural component before displacement; disjoint gamma file installs
+PASS existing .git blocks a folder move before displacement; unrelated excluded material survives a stationary file delivery
+PASS git-before-hold: late .git stops without deletion or relocation-as-success; undisplaced plan is cancelled
+PASS git-in-held: late .git stops without deletion or relocation-as-success; held operation stays pinned
+PASS root: incoming delivery halts before a journal or displacement
+PASS config: incoming delivery halts before a journal or displacement
+PASS baseline: incoming delivery halts before a journal or displacement
+PASS corrupt: incoming delivery halts before a journal or displacement
+PASS name: incoming delivery halts before a journal or displacement
+PASS collision: incoming delivery halts before a journal or displacement
+PASS symlink: incoming delivery halts before a journal or displacement
+PASS conflicted two-owner edit batch protects both explicit targets without splitting its intent; a same-owner sibling and gamma advance over two heads
+PASS conflicted Alpha-only batch fences an incoming Alpha->Beta move on both sides; no source deletion or destination creation applies
+PASS accepted nonempty owner deletion is held, not erased; late descendant edit keeps its original version as entry-deleted; recreation survives replay
+PASS uncertain outgoing outcome fences its owner until receipt recovery; settled head generation still leaves remote entries to deliver
+PASS late held-file write: exact bytes captured at pre-install version produce one real stale hub conflict
+PASS late held-file write with SIGKILL at held-commit: exact bytes captured at pre-install version produce one real stale hub conflict
+PASS late write to an unchanged descendant held by structural whole-subtree replacement is still current: accepted, materialized, then delivered as a file
+PASS a damaged existing capture object stops capture without a request or overwriting the evidence
+PASS root change: a recovered accepted outgoing outcome is recorded but not settled into the baseline
+PASS config change: a recovered accepted outgoing outcome is recorded but not settled into the baseline
+PASS held original changed before publication pins the operation and its bytes instead of publishing over them
+PASS 41 bounded incoming-journal groups; stationary files alone, structural owners whole, no tree GC, Unicode, concurrency or power-loss proof
+
+# Parent Linux scan-incoming.mjs: exit 0
+{"node":"v24.20.0","platform":"linux","kernel":"6.18.36","containerCli":"podman","python":"Python 3.13.15","postgres":"PostgreSQL 18.4 (Debian 18.4-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit","fsync":"on","synchronous_commit":"on"}
+PASS in-place and atomic saves between ticks: one request per owner, then unchanged ticks add no request or revision
+PASS hub-commit: uncertain outgoing outcome recovers by the same identity; a newer save waits and then gets a fresh request
+PASS outcome-recorded: uncertain outgoing outcome recovers by the same identity; a newer save waits and then gets a fresh request
+PASS settled: uncertain outgoing outcome recovers by the same identity; a newer save waits and then gets a fresh request
+PASS archived: uncertain outgoing outcome recovers by the same identity; a newer save waits and then gets a fresh request
+PASS captured-one: interrupted capture/publication leaves no partial request; restart freezes each owner exactly once
+PASS published-one: interrupted capture/publication leaves no partial request; restart freezes each owner exactly once
+PASS known conflict stays intact; a later save is retained once as a separate candidate while a same-owner sibling and disjoint owners progress
+PASS repeated B/C saves after a known conflict: each distinct stable observation is one immutable candidate; repeats add nothing
+PASS structural drift on an uncertain-outcome owner waits and blocks other structure until the same request recovers
+PASS real scan: create, removal, empty-folder removal, cross-owner external move and case-only rename form one coupled batch with fresh identities
+PASS conflicted cross-owner move: unchanged work neither repeats nor blocks a disjoint creation; later candidates keep both sides
+PASS aggregate deletion threshold counts four single-file owners before partition; changed evidence requires fresh approval
+PASS recursive folder removal is guarded by its descendant count, then removes the reviewed subtree only after approval
+PASS held-one: unfinished incoming journal reserves source and destination; no false deletion/upload, a disjoint edit proceeds, capture resumes after completion
+PASS published-one: unfinished incoming journal reserves source and destination; no false deletion/upload, a disjoint edit proceeds, capture resumes after completion
+PASS published: unfinished incoming journal reserves source and destination; no false deletion/upload, a disjoint edit proceeds, capture resumes after completion
+PASS dirty pre-displacement cancellation of a structural journal releases the owner durably; the next scan captures it and the fresh pull delivers
+PASS recovered accepted scan edit settles content only; the remote move of that same entry still needs physical delivery
+PASS late held-original write goes through the existing collector at its pre-install version, not the live scan
+PASS valid special ASCII names (__proto__, constructor, toString) create, edit, pull and delete as ordinary owners
+PASS an unhealthy __proto__ owner is a real stop: structural deletion elsewhere stays blocked
+PASS root: unhealthy or incomplete observation cannot infer a deletion
+PASS config: unhealthy or incomplete observation cannot infer a deletion
+PASS baseline: unhealthy or incomplete observation cannot infer a deletion
+PASS git: unhealthy or incomplete observation cannot infer a deletion
+PASS symlink: unhealthy or incomplete observation cannot infer a deletion
+PASS unreadable: unhealthy or incomplete observation cannot infer a deletion
+PASS incomplete: unhealthy or incomplete observation cannot infer a deletion
+PASS changing: unhealthy or incomplete observation cannot infer a deletion
+PASS 30 bounded scan-incoming groups; conservative owner coupling, no daemon, GC, Unicode, concurrency or power-loss proof

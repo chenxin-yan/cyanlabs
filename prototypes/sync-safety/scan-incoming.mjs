@@ -209,8 +209,8 @@ if (main && process.argv[2] === '--worker') {
     const tree = capture().tree;
     return { id: randomUUID(), op: 'move', entry, parent, name, from: location(tree, entry), to: location(tree, parent) };
   };
-  const create = (entry, parent, name, body) => ({ id: randomUUID(), op: 'create', entry, parent, name, hash: store(hub, body),
-    to: location(capture().tree, parent) });
+  const create = (entry, parent, name, body) => ({ id: randomUUID(), op: 'create', entry, parent, name,
+    ...(body === undefined ? { kind: 'dir', hash: null } : { hash: store(hub, body) }), to: location(capture().tree, parent) });
   function remote(...requests) {
     for (const make of requests) assert.equal(submit(make()).kind, 'accepted');
     repair(hub);
@@ -490,7 +490,7 @@ if (main && process.argv[2] === '--worker') {
     {
       const r = reset();
       // Explicit structural component: a stationary-only deep edit would not hold a.md at all.
-      remote(() => edit('deep', 'deep-remote'), () => create('fresh', 'alpha', 'fresh.md', 'fresh'));
+      remote(() => edit('deep', 'deep-remote'), () => create('fresh', 'alpha', 'Fresh'));
       killed('pull', r, 'planned');
       write(r, 'Alpha/a.md', 'dirty');
       assert.deepEqual(ok('freeze', r), { frozen: [], stopped: { alpha: 'journal-reserved' } });

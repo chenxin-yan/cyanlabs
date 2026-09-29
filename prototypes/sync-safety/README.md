@@ -42,6 +42,8 @@ Each script creates and removes only its own synthetic temporary directory. No A
 
 20. The [stationary-file incoming path](stationary-files.md) installs content-only updates one regular file at a time with pinned ancestor identities. Ancestor and sibling inodes stay untouched, dirty targets stop themselves and edit-only outbox requests protect only their explicit entries; structural components keep whole-owner delivery. Linux verification passed **38 filesystem groups + 41 incoming + 30 scan regressions**. Review found and corrected an ancestor-alias guard; re-review is clear. Mac remains deferred.
 
+21. The [isolated regular-file creation seam](file-create.md) reuses the file journal for genuinely new files below unchanged existing ancestry. It adds absence-only publication, logical ancestry/path reservations and empty-held recovery/collection. Parent Linux checks pass **82 creation + 38 stationary + 41 incoming + 30 scan groups**, with clear independent source review. Other structural operations remain conservative; Mac is deferred.
+
 ## Candidate, not selected protocol
 
 Prepare incoming bytes and intent before moving anything. Retain the displaced inode itself. Publish without replacing an occupied destination. Recover the same operation, rather than displacing a second file on retry. Retained files must remain discoverable as potentially changing local work, not be treated as immutable archived bytes. The probe reads them directly; a production pending/conflict collector is not implemented.

@@ -136,11 +136,11 @@ try {
     queue(r, 'structural', { a: ['Alpha/a.md', 'local-a'] }, { structure: ['create:Alpha/x.md:file'] });
     queue(r, 'edits', { b: ['Beta/b.md', 'local-b'] });
     const next = edit(r, tree, { deep: 'deep-2', g: 'gamma-2' });
-    next.fresh = { parent: 'beta', name: 'fresh.md', kind: 'file', content: 0, place: 0, hash: store(hub(r), 'fresh'), deleted: false };
+    next.fresh = { parent: 'beta', name: 'Fresh', kind: 'dir', content: 0, place: 0, hash: null, deleted: false };
     const beta = ino(r, 'Beta');
     assert.deepEqual(pull(r, next), { alpha: 'fenced', beta: 'fenced', 'Gamma/g.md': 'completed' });
     assert.equal(read(r, 'atlas/Alpha/Sub/deep.md'), 'deep');
-    assert(!exists(r, 'atlas/Beta/fresh.md'));
+    assert(!exists(r, 'atlas/Beta/Fresh'));
     assert.equal(ino(r, 'Beta'), beta);
     pass('a structural queued request fences its full owner; an edit-only request still fences whole-owner incoming structure');
   }
@@ -334,7 +334,7 @@ try {
   {
     const r = fixture(), tree = baseline(r);
     const next = edit(r, tree, { deep: 'deep-2', g: 'gamma-2' });
-    next.fresh = { parent: 'alpha', name: 'fresh.md', kind: 'file', content: 0, place: 0, hash: store(hub(r), 'fresh'), deleted: false };
+    next.fresh = { parent: 'alpha', name: 'Fresh', kind: 'dir', content: 0, place: 0, hash: null, deleted: false };
     fs.writeFileSync(at(r, 'atlas/Alpha/a.md'), 'local-a');
     assert.deepEqual(pull(r, next), { alpha: 'pending-local', 'Gamma/g.md': 'completed' });
     assert.equal(read(r, 'atlas/Alpha/Sub/deep.md'), 'deep', 'a mixed structural component is never split into a file install');
@@ -342,7 +342,8 @@ try {
     const alpha = ino(r, 'Alpha');
     assert.deepEqual(pull(r, next), { alpha: 'completed' });
     assert.notEqual(ino(r, 'Alpha'), alpha, 'structural components keep conservative whole-owner replacement');
-    assert.deepEqual([read(r, 'atlas/Alpha/Sub/deep.md'), read(r, 'atlas/Alpha/fresh.md')], ['deep-2', 'fresh']);
+    assert.equal(read(r, 'atlas/Alpha/Sub/deep.md'), 'deep-2');
+    assert(fs.statSync(at(r, 'atlas/Alpha/Fresh')).isDirectory());
     const current = baseline(r);
     const moved = edit(r, { ...current, sub: { ...current.sub, parent: 'beta', place: 1 } }, { b: 'beta-2', deep: 'deep-3' });
     assert.deepEqual(pull(r, moved), { 'alpha,beta': 'completed' });
@@ -355,9 +356,9 @@ try {
     const r = fixture(), tree = baseline(r), next = edit(r, tree, { deep: 'deep-2' });
     assert.deepEqual(pull(r, next, 'occupy-at-publish'), { 'Alpha/Sub/deep.md': 'occupied' });
     const later = edit(r, tree, { deep: 'deep-2', g: 'gamma-2' });
-    later.fresh = { parent: 'alpha', name: 'fresh.md', kind: 'file', content: 0, place: 0, hash: store(hub(r), 'fresh'), deleted: false };
+    later.fresh = { parent: 'alpha', name: 'Fresh', kind: 'dir', content: 0, place: 0, hash: null, deleted: false };
     assert.deepEqual(pull(r, later), { 'Alpha/Sub/deep.md': 'occupied', alpha: 'fenced', 'Gamma/g.md': 'completed' });
-    assert(!exists(r, 'atlas/Alpha/fresh.md'));
+    assert(!exists(r, 'atlas/Alpha/Fresh'));
     assert.equal(read(held(r, 'Alpha/Sub/deep.md'), 'deep.md'), 'deep');
     pass('an unfinished file journal fences structural incoming work in its owner; an unrelated owner still progresses');
   }
