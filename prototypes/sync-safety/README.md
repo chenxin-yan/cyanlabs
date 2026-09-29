@@ -44,6 +44,8 @@ Each script creates and removes only its own synthetic temporary directory. No A
 
 21. The [isolated regular-file creation seam](file-create.md) reuses the file journal for genuinely new files below unchanged existing ancestry. It adds absence-only publication, logical ancestry/path reservations and empty-held recovery/collection. Parent Linux checks pass **82 creation + 38 stationary + 41 incoming + 30 scan groups**, with clear independent source review. Other structural operations remain conservative; Mac is deferred.
 
+22. The [isolated regular-file deletion seam](file-delete.md) reuses the same journal for an explicit same-ID tombstone below unchanged ancestry. It retains the actual original inode in `held/` and never replaces ancestors or siblings. A recreated source survives, and late descriptor writes are captured at the pre-delete version. Parent Linux checks pass **91 deletion + 82 creation + 38 stationary + 42 incoming + 30 scan groups**, including real `entry-deleted` capture recovery. Three independent parent probes pass unchanged after their expected failures, and fresh source review is clear. Mac is deferred.
+
 ## Candidate, not selected protocol
 
 Prepare incoming bytes and intent before moving anything. Retain the displaced inode itself. Publish without replacing an occupied destination. Recover the same operation, rather than displacing a second file on retry. Retained files must remain discoverable as potentially changing local work, not be treated as immutable archived bytes. The probe reads them directly; a production pending/conflict collector is not implemented.

@@ -1,4 +1,4 @@
-# THROWAWAY: dependency-scoped whole-subtree journal plus stationary edits / isolated file creates; tiny ASCII fixtures,
+# THROWAWAY: dependency-scoped whole-subtree journal plus stationary edits / isolated file creates and deletes; tiny ASCII fixtures,
 # one serialized worker.
 import base64
 import errno
@@ -130,6 +130,19 @@ def ancestors(tree, i):
 def creation(tree, snapshot, i):
     return (i not in tree and live(snapshot, i) and snapshot[i]["kind"] == "file"
             and all(tree.get(a) == e for a, e in ancestors(snapshot, i).items()))
+
+
+def deletion(tree, snapshot, i):
+    """A live baseline file tombstoned in place, as decide(delete): only deleted and place + 1 change; ancestry unchanged."""
+    before, after = tree.get(i), snapshot.get(i)
+    if not (live(tree, i) and before["kind"] == "file" and after is not None and after["deleted"] is True
+            and set(before) == set(after) and after["place"] == before["place"] + 1
+            and all(before[k] == after[k] for k in before if k not in ["deleted", "place"])):
+        return False
+    try:
+        return all(tree.get(a) == e for a, e in ancestors(snapshot, i).items())
+    except Stop:
+        return False  # A tombstoned or malformed ancestor is directory deletion, not an isolated file.
 
 
 def validate(snapshot, ids):
@@ -359,12 +372,12 @@ def target(parent, name):
 
 
 def plan_file(base, state, root, baseline, snapshot, objects, i, fault):
-    """Stage one file; creates hold nothing, stationary edits hold only their original, never siblings/ancestors."""
+    """Stage one file; creates hold nothing, edits/deletes hold only their original, never siblings/ancestors."""
     tree = baseline["tree"]
-    creating = creation(tree, snapshot, i)
-    if not creating and (not stationary(tree.get(i), snapshot.get(i)) or path(snapshot, i) != path(tree, i)):
+    creating, deleting = creation(tree, snapshot, i), deletion(tree, snapshot, i)
+    if not (creating or deleting) and (not stationary(tree.get(i), snapshot.get(i)) or path(snapshot, i) != path(tree, i)):
         raise Stop("unsupported-tree")
-    validate(snapshot, [i])
+    validate(snapshot, [i])  # A tombstone's spelling, kind, digest and live ancestry too.
     rel = path(snapshot, i)
     name = rel.split("/")[-1]
     parent, pins = walk(root, rel)
@@ -386,23 +399,24 @@ def plan_file(base, state, root, baseline, snapshot, objects, i, fault):
     folder = base / "state" / "ops" / op
     (folder / "staged").mkdir(parents=True)
     (folder / "held").mkdir()
-    stage(folder / "staged" / name, objects, snapshot[i]["hash"])
+    if not deleting:
+        stage(folder / "staged" / name, objects, snapshot[i]["hash"])
     for directory in [folder / "held", folder / "staged", folder, folder.parent]:
         flushed = os.open(directory, FLAGS)
         os.fsync(flushed)
         os.close(flushed)
     staged = os.open(folder / "staged", FLAGS)
     try:
-        new = subtree(staged, name)
+        new = subtree(staged, name) if not deleting else {}
     finally:
         os.close(staged)
-    if strip(new) != {name: ["file", snapshot[i]["hash"]]}:
+    if not deleting and strip(new) != {name: ["file", snapshot[i]["hash"]]}:
         raise Stop("staged-review")
     checkpoint("staged", fault)
     journal = {"id": op, "file": i, "path": rel, "pins": pins, "keys": [key(snapshot, i)],
                "ancestors": ancestors(snapshot, i), "before": {} if creating else {i: tree[i]},
-               "after": {i: snapshot[i]}, "old": old, "new": new, "old_roots": [] if creating else [name], "new_roots": [name],
-               "phase": "planned"}
+               "after": {i: snapshot[i]}, "old": old, "new": new, "old_roots": [] if creating else [name],
+               "new_roots": [] if deleting else [name], "phase": "planned"}
     fd = os.open(folder, FLAGS)
     try:
         save(fd, "journal.json", journal)
@@ -414,8 +428,8 @@ def plan_file(base, state, root, baseline, snapshot, objects, i, fault):
 
 def advance_file(base, state, root, journal, fault):
     folder = base / "state" / "ops" / journal["id"]
-    name = journal["new_roots"][0]
-    creating = not journal["old_roots"]
+    name = journal["path"].split("/")[-1]
+    creating, deleting = not journal["old_roots"], not journal["new_roots"]
     op, held, staged = os.open(folder, FLAGS), os.open(folder / "held", FLAGS), os.open(folder / "staged", FLAGS)
     parent = None
     try:
@@ -455,7 +469,7 @@ def advance_file(base, state, root, journal, fault):
             if scan(held, journal["old_roots"]) != journal["old"]:
                 raise Stop("changed-held-review")  # A late write before publication pins its bytes in held/.
             occupant = info(parent, name)
-            if occupant is None or identity(occupant) != journal["new"][name][1]:
+            if not deleting and (occupant is None or identity(occupant) != journal["new"][name][1]):
                 s = info(staged, name)
                 if s is None or identity(s) != journal["new"][name][1]:
                     raise Stop("missing-staged-review")
@@ -476,9 +490,14 @@ def advance_file(base, state, root, journal, fault):
             # ponytail: check/rename is not atomic with external ancestor changes; recheck before acknowledging.
             parent = pinned(root, journal)
             occupant = info(parent, name)
-            if occupant is None or identity(occupant) != journal["new"][name][1]:
+            if deleting:
+                if any(n.lower() == name.lower() for n in os.listdir(parent)):
+                    raise Stop("occupied")  # A recreated source or alias survives and stops delivery, even with equal bytes.
+                if scan(held, journal["old_roots"]) != journal["old"]:
+                    raise Stop("changed-held-review")  # The same retained inode and bytes, never a second occupant.
+            elif occupant is None or identity(occupant) != journal["new"][name][1]:
                 raise Stop("destination-review")
-            if [n for n in os.listdir(parent) if n.lower() == name.lower()] != [name]:
+            elif [n for n in os.listdir(parent) if n.lower() == name.lower()] != [name]:
                 raise Stop("occupied")
             os.fsync(parent)
             os.fsync(staged)
@@ -640,8 +659,12 @@ def pull(base, snapshot, objects, fault=""):
             if checked is not None:
                 results.setdefault(label, checked)
                 continue
-            if all(stationary(tree.get(i), snapshot.get(i)) or creation(tree, snapshot, i) for i in ids):
-                # Only stationary edits and genuinely new files below unchanged ancestry can be independent.
+            eligible = all(stationary(tree.get(i), snapshot.get(i)) or creation(tree, snapshot, i)
+                           or deletion(tree, snapshot, i) for i in ids)
+            claimed = [path(snapshot, i).lower() for i in ids] if eligible else []  # A tombstone keeps its baseline path.
+            if eligible and len(set(claimed)) == len(claimed):
+                # Only stationary edits and genuinely new/deleted files below unchanged ancestry, at distinct paths,
+                # can be independent; a deletion plus another ID at its path stays one whole-owner component.
                 for i in sorted(ids, key=lambda i: path(snapshot, i)):
                     rel = path(snapshot, i)
                     if i in pinned_entries or rel.lower() in pinned_paths:

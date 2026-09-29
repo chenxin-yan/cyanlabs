@@ -2,6 +2,8 @@
 
 Extends the [stationary-file journal](stationary-files.md), not a new queue or installer. Can an incoming new file install below existing unchanged ancestry without replacing an ancestor or blocking on independent dirty/conflicted siblings? **Candidate mechanism only; not a selected Sync protocol.**
 
+The later [isolated-file deletion extension](file-delete.md) also permits exact tombstones under unchanged ancestry. This document records the original creation seam and its checkpoint evidence.
+
 ## Mechanism
 
 - A dependency-connected component splits only when **all** changed entries are stationary regular-file edits or genuinely new live regular files whose IDs are absent from the baseline and whose logical ancestors (including root) are unchanged. Top-level files qualify. New/moved folders, deletions, placement changes and resurrection remain whole-owner operations. Existing resurrection fallback can stop at `baseline-review`; this seam does not implement resurrection.

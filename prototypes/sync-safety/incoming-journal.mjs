@@ -474,6 +474,41 @@ if (main && ['--send', '--collect'].includes(process.argv[2])) {
     }
     {
       const r = reset();
+      const fd = fs.openSync(at(r, 'atlas/Alpha/Sub/deep.md'), 'r+');
+      try {
+        // Isolated regular-file deletion (file-delete.md): an unrelated dirty sibling must neither block nor be swept up.
+        fs.writeFileSync(at(r, 'atlas/Alpha/a.md'), 'dirty-sibling');
+        const inodes = () => ['Alpha', 'Alpha/Sub', 'Alpha/a.md'].map((rel) => fs.lstatSync(at(r, 'atlas', rel)).ino);
+        const kept = inodes(), original = fs.fstatSync(fd).ino;
+        remote(() => remove('deep'));
+        assert.deepEqual(capture().tree.deep, { ...baseline(r).deep, deleted: true, place: 1 });
+        assert.deepEqual(ok(r), { 'Alpha/Sub/deep.md': 'completed' });
+        assert.deepEqual(inodes(), kept, 'hub deletion removes only its file');
+        assert(!exists(r, 'atlas/Alpha/Sub/deep.md'));
+        assert.equal(fs.lstatSync(at(state(r), 'ops', journals(r)[0].id, 'held', 'deep.md')).ino, original, 'actual original retained');
+        assert.deepEqual(baseline(r).deep, capture().tree.deep);
+        assert.equal(read(r, 'atlas/Alpha/a.md'), 'dirty-sibling');
+        fs.ftruncateSync(fd, 0); fs.writeSync(fd, 'late-deep', 0, 'utf8'); fs.fsyncSync(fd);
+        done('--collect', r);
+        const [request] = records(r, 'held-requests');
+        assert.deepEqual(request.operations, [{ op: 'edit', entry: 'deep', expected: 0, hash: hash('late-deep') }]);
+        assert.deepEqual(records(r, 'held-outcomes').map((o) => o.reason), ['entry-deleted']);
+        assert.equal(receipt(request).reason, 'entry-deleted');
+        assert(capture().tree.deep.deleted, 'a late capture does not resurrect or rebase the deleted entry');
+        assert(!exists(hub, 'atlas/Alpha/Sub/deep.md'));
+        assert.equal(read(r, `state/captures/${hash('late-deep')}`), 'late-deep');
+        assert.equal(read(hub, `objects/${hash('late-deep')}`), 'late-deep');
+        const before = counts();
+        done('--collect', r);
+        assert.equal(counts(), before);
+        assert.equal(records(r, 'held-requests').length, 1);
+        assert.deepEqual(ok(r), {});
+        assert(!exists(r, 'atlas/Alpha/Sub/deep.md'));
+        pass('isolated hub file deletion beside a dirty sibling retains its inode; a late descriptor write is captured at its pre-delete version and rejected entry-deleted');
+      } finally { fs.closeSync(fd); }
+    }
+    {
+      const r = reset();
       const box = freeze(r, 'batch-uncertain', [['a', 'Alpha/a.md', 'local-a']]);
       // Structural remote change in the same owner: an edit-only request still fences whole-owner delivery.
       remote(() => create('fresh', 'alpha', 'Fresh'));

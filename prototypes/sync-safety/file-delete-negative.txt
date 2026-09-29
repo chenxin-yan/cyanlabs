@@ -1,0 +1,67 @@
+# Parent before implementation (18c795a), identity: expected exit 1
+{"alpha": "completed"}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: file deletion must not replace parent directory
++ actual - expected
+
++ 59172120
+- 59172096
+       ^
+
+    at file:///tmp/os-file-delete-red.mjs:32:10 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 59172120,
+  expected: 59172096,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.20.0
+
+# Parent before implementation (18c795a), dirty: expected exit 1
+{"alpha": "pending-local"}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: independent incoming deletion must be delivered
+    at file:///tmp/os-file-delete-red.mjs:31:3 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.20.0
+
+# Parent before implementation (18c795a), conflict: expected exit 1
+{"alpha": "fenced"}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: independent incoming deletion must be delivered
+    at file:///tmp/os-file-delete-red.mjs:31:3 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.20.0
+
+# Parent unchanged independent probes after implementation: exit 0 each
+{"Alpha/b.md": "completed"}
+PASS identity
+{"Alpha/b.md": "completed"}
+PASS dirty
+{"Alpha/b.md": "completed"}
+PASS conflict
