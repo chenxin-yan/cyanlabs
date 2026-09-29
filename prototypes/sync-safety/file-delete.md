@@ -4,7 +4,7 @@ Extends the [stationary-file journal](stationary-files.md) and [isolated creatio
 
 ## Mechanism
 
-- **Eligibility** (`deletion()` in [incoming-journal.py](incoming-journal.py)): the baseline entry is a live regular file, and the snapshot holds an explicit tombstone for the same ID. Only `deleted` (now `true`) and `place` (exactly **+1**) differ; parent, name, kind, content, hash and all other fields are unchanged. This matches `directory-safety.mjs::decide(delete)`. Every logical ancestor, including root, must be a live directory identical in baseline and snapshot. A missing record, a moved/edited/kind-changed tombstone, a placement skip, a tombstone without placement advance, or a tombstoned ancestor (directory deletion) is ineligible.
+- **Eligibility** (`deletion()` in [incoming-journal.py](incoming-journal.py)): the baseline entry is a live regular file, and the snapshot holds an explicit tombstone for the same ID. Only `deleted` (now `true`) and `place` (exactly **+1**) differ; parent, name, kind, content, hash and all other fields are unchanged. This matches `directory-safety.mjs::decide(delete)`. Every logical ancestor, including root, must be a live directory identical in baseline and snapshot. A missing record, a moved/edited/kind-changed tombstone, a placement skip, a tombstone without placement advance, or a tombstoned ancestor (directory deletion) is ineligible. A structurally malformed tombstone, such as one with a dangling parent, is not merely ineligible: [tombstone validation](tombstone-validation.md) rejects the whole snapshot first.
 - **Split:** a component goes per-file only if **every** changed entry is an eligible stationary edit, creation or deletion **and** their case-folded paths are distinct. A deletion plus another ID at the same path or its alias stays one whole-owner component. Moves, directory changes, resurrection and unsafe mixtures stay whole-owner. The live-namespace validation before splitting is unchanged, and `plan_file` also validates the tombstone's spelling, kind, digest and live ancestry.
 - **Planning:** a pinned no-follow ancestry walk is followed by a `target()` check. The target must be the sole case-fold name, a regular file and match the baseline digest. Dirty or missing targets return `pending-local`, as do directories, aliases and case-renamed targets. Symlinks return `unsupported-kind`, and ancestry faults `ancestor-review`. Nothing is staged. The journal keeps the original entry (`before`), tombstone (`after`), path, physical `pins`, logical `ancestors`, and the retained inode/digest (`old`). `new` is `{}` and `new_roots` is `[]`.
 - **Journal phases** reuse the existing names: `planned` → `held` (the native exclusive rename displaces the original into `held/<name>`) → `published` (local absence verified) → baseline merge → `complete`.
@@ -42,7 +42,7 @@ $N prototypes/sync-safety/stationary-files.mjs  # 38 groups, unchanged
 - held originals changed, missing or replaced before acknowledgement, plus retained-descriptor capture and missing/replaced held originals after completion;
 - ancestor missing/symlink/alias/top-alias/file/replaced cases before plan and at each phase;
 - logical-ancestor, touched-entry and namespace baseline drift, and lost baseline, root and configuration;
-- ten ineligible transitions;
+- ten ineligible or malformed transitions (the malformed dangling parent is now an explicit rejection; see [tombstone validation](tombstone-validation.md));
 - path/identity reservations and same-path fallback;
 - real `freeze` during and after deletion;
 - unchanged captured intent under a later head;
@@ -65,14 +65,16 @@ Mac remains explicitly deferred. Future native checks need matching latest sourc
 
 ## Historical harness adjustments
 
-None. No existing assertion changed. `incoming-journal.mjs` group 1's `remove('top')` now takes the per-file path; its `top.md` label and `held/top.md` read were already compatible. `file-create.mjs`'s structural `delete` case uses `{ deleted: true }` without advancing placement. It therefore stays whole-owner as a malformed tombstone, which is what it asserts. Existing nonempty-owner deletion groups remain.
+At the isolated-deletion checkpoint, no existing assertion changed. `incoming-journal.mjs` group 1's `remove('top')` takes the per-file path; its `top.md` label and `held/top.md` read were already compatible. `file-create.mjs`'s structural `delete` case uses `{ deleted: true }` without advancing placement. It therefore stays whole-owner as an ineligible isolated-deletion transition, which is what it asserts. Existing nonempty-owner deletion groups remain.
+
+The later [tombstone-validation fix](tombstone-validation.md#historical-harness-adjustment) changed this harness's `dangling-parent` expectation from whole-owner `pending-local` to explicit `unsupported-tree` rejection. Its no-mutation assertions were kept, and the group count is still 91.
 
 ## Deliberate ceilings
 
 - One serialized worker, tiny ASCII names, case-sensitive Linux fixtures and same-filesystem native rename.
 - Check/walk/rename is not atomic against concurrent replacement of the target or ancestry. A target swapped between the last check and the rename would be held and then stop at `changed-held-review`.
 - A plan cancelled because its source was replaced by equal bytes can be re-planned against the replacement, because there is no permanent identity index.
-- Ineligible tombstones (including a dangling parent) fall to the pre-existing whole-owner path, which does not itself validate tombstone records.
+- Structurally valid but ineligible tombstones fall to the whole-owner path. Since the [tombstone-validation fix](tombstone-validation.md), malformed tombstones are rejected before recovery or planning; the earlier permissive behavior is retained only in the historical evidence above.
 - Live-scan reservation is owner-wide.
 - Held originals, journals and staging leftovers are kept forever: no retirement/GC.
 - SIGKILL and fsync-call instrumentation are not power-loss proof.

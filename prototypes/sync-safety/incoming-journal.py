@@ -114,17 +114,20 @@ def stationary(before, after):
             and set(before) == set(after) and all(before[k] == after[k] for k in fixed))
 
 
-def ancestors(tree, i):
-    """Original logical ancestry, including root; cycles and non-live/non-directory parents are invalid."""
-    found = {}
+def ancestors(tree, i, historical=False):
+    """Original logical ancestry, including root; cycles and missing/non-directory parents are invalid. Live entries need
+    live ancestors. A tombstone's (historical) ancestors may be deleted directories, but never above a live one."""
+    found, alive = {}, not historical
     parent = tree[i]["parent"]
     while True:
-        if parent in found or not live(tree, parent) or tree[parent]["kind"] != "dir":
+        entry = tree.get(parent)
+        if parent in found or entry is None or entry["kind"] != "dir" or (alive and entry["deleted"]):
             raise Stop("unsupported-tree")
-        found[parent] = tree[parent]
+        found[parent] = entry
         if parent == "root":
             return found
-        parent = tree[parent]["parent"]
+        alive = alive or not entry["deleted"]
+        parent = entry["parent"]
 
 
 def creation(tree, snapshot, i):
@@ -145,15 +148,28 @@ def deletion(tree, snapshot, i):
         return False  # A tombstoned or malformed ancestor is directory deletion, not an isolated file.
 
 
+def record(entry):
+    """Portable spelling, exclusions, supported kind and file digest of one live or tombstoned record."""
+    name = entry["name"]
+    if not NAME.fullmatch(name) or name in [".", ".."] or excluded(name):
+        raise Stop("unsupported-name")
+    if entry["kind"] not in ["file", "dir"] or (entry["kind"] == "file" and not DIGEST.fullmatch(entry["hash"] or "")):
+        raise Stop("unsupported-kind")
+
+
+def history(tree, ids):
+    """Tombstones are historical records, not namespace occupants: well-formed below existing directories, no sibling check."""
+    for i in ids:
+        record(tree[i])
+        ancestors(tree, i, historical=True)
+
+
 def validate(snapshot, ids):
     siblings = set()
     for i in ids:
         entry = snapshot[i]
         name = entry["name"]
-        if not NAME.fullmatch(name) or name in [".", ".."] or excluded(name):
-            raise Stop("unsupported-name")
-        if entry["kind"] not in ["file", "dir"] or (entry["kind"] == "file" and not DIGEST.fullmatch(entry["hash"] or "")):
-            raise Stop("unsupported-kind")
+        record(entry)
         if entry["parent"] != "root" and (not live(snapshot, entry["parent"]) or snapshot[entry["parent"]]["kind"] != "dir"):
             raise Stop("unsupported-tree")
         if (entry["parent"], name.lower()) in siblings:
@@ -209,8 +225,10 @@ def plan(base, state, root, baseline, snapshot, objects, keys, fault):
     if strip(staged_scan) != shape(snapshot, new):
         raise Stop("staged-review")
     checkpoint("staged", fault)
-    journal = {"id": op, "keys": sorted(keys), "before": before,
-               "after": {i: snapshot.get(i) for i in sorted(set(before) | set(new))},
+    after = {i: snapshot.get(i) for i in sorted(set(before) | set(new))}
+    # Durable recovery context: each captured tombstone's validated ancestry, which the baseline may never have held.
+    kept = {a: e for i, t in after.items() if t is not None and t["deleted"] for a, e in ancestors(snapshot, i, True).items()}
+    journal = {"id": op, "keys": sorted(keys), "before": before, "after": after, "history": kept,
                "old": old, "new": staged_scan, "old_roots": old_roots, "new_roots": new_roots, "phase": "planned"}
     fd = os.open(folder, FLAGS)
     try:
@@ -303,6 +321,11 @@ def touched_baseline(state, journal):
     """Touched baseline entries must still be this operation's before values; only its own merge may leave after values."""
     baseline = load(state, "baseline.json")
     touched = journal["after"]
+    # Only captured evidence can validate original intent; later baseline delivery must not supply missing ancestry.
+    # Legacy journals without enough captured context stop for review, unrebased and unrepaired.
+    context = {i: e for i, e in {**journal["before"], **journal.get("ancestors", {}),
+                               **journal.get("history", {}), **touched}.items() if e is not None}
+    history(context, [i for i, e in touched.items() if e is not None and e["deleted"]])
     if any(baseline["tree"].get(i) != e for i, e in journal.get("ancestors", {}).items()):
         raise Stop("baseline-review")
     if "file" in journal:
@@ -608,6 +631,10 @@ def pull(base, snapshot, objects, fault=""):
                 or snapshot["root"]["parent"] is not None or snapshot["root"]["name"] != ""
                 or snapshot["root"]["kind"] != "dir" or snapshot["root"]["deleted"]):
             return {"*": "unsupported-tree"}
+        # Every tombstone, even one no live component or changed entry would reach, before any recovery or publication.
+        checked = outcome(lambda: history(snapshot, [i for i in snapshot if snapshot[i]["deleted"]]))
+        if checked is not None:
+            return {"*": checked}
         # fenced: owners closed to all delivery; guarded: owners closed to whole-owner delivery only;
         # pinned: identities AND case-fold paths closed to per-file delivery.
         results, fenced, guarded, pinned_entries, pinned_paths = {}, set(), set(), set(), set()

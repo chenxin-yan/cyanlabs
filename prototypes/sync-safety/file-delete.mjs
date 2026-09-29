@@ -385,7 +385,9 @@ try {
     if (kind.endsWith('path-create')) next = create(r, next, 'fresh', 'sub', kind === 'alias-path-create' ? 'DEEP.md' : 'deep.md', 'replacement');
     fs.writeFileSync(at(r, 'atlas/Alpha/a.md'), 'dirty');
     const alpha = ino(r, 'Alpha');
-    assert.deepEqual(pull(r, next), { alpha: 'pending-local' }, 'not split into an independent file deletion');
+    // A dangling tombstone is structurally malformed and rejects the snapshot; the others are valid but ineligible.
+    assert.deepEqual(pull(r, next), kind === 'dangling-parent' ? { '*': 'unsupported-tree' } : { alpha: 'pending-local' },
+      'not split into an independent file deletion');
     assert.deepEqual(baseline(r), tree);
     assert.equal(journals(r).length, 0);
     assert.equal(read(r, `atlas/${DEEP}`), 'deep');
@@ -398,7 +400,7 @@ try {
       assert.equal(read(r, `atlas/Alpha/Sub/${kind === 'alias-path-create' ? 'DEEP.md' : 'deep.md'}`), 'replacement');
       assert.deepEqual(baseline(r), next);
     }
-    pass(`${kind}: unsafe or mixed transition stays conservative whole-owner, never an isolated deletion`);
+    pass(`${kind}: ${kind === 'dangling-parent' ? 'malformed tombstone is rejected' : 'unsafe or mixed transition stays conservative whole-owner'}, never an isolated deletion`);
   }
   {
     const r = fixture(), tree = baseline(r), next = remove(tree, 'deep');

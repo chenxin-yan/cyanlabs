@@ -1,0 +1,118 @@
+# Parent independent probe on6174d18: expected exit1
+{"alpha": "completed"}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: malformed tombstone must not displace live contents
+    at file:///tmp/os-tombstone-red.mjs:24:3 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.20.0
+
+# Parent unchanged independent probe after fix: exit0
+{"*": "unsupported-tree"}
+PASS dangling-parent tombstone rejected without mutation
+
+# Parent two-pull reviewer regression on initial writer implementation: expected exit1
+PASS dangling-parent tombstone of a live file is rejected before any journal; it cannot displace live contents
+PASS dangling: malformed historical record with no live component rejects the snapshot; a disjoint edit waits
+PASS file-parent: malformed historical record with no live component rejects the snapshot; a disjoint edit waits
+PASS tombstoned-file-parent: malformed historical record with no live component rejects the snapshot; a disjoint edit waits
+PASS self-cycle: malformed historical record with no live component rejects the snapshot; a disjoint edit waits
+PASS two-cycle: malformed historical record with no live component rejects the snapshot; a disjoint edit waits
+PASS live-under-deleted: malformed historical record with no live component rejects the snapshot; a disjoint edit waits
+PASS unsafe-name: malformed historical record with no live component rejects the snapshot; a disjoint edit waits
+PASS dot-name: malformed historical record with no live component rejects the snapshot; a disjoint edit waits
+PASS excluded-name: malformed historical record with no live component rejects the snapshot; a disjoint edit waits
+PASS unknown-kind: malformed historical record with no live component rejects the snapshot; a disjoint edit waits
+PASS numeric-kind: malformed historical record with no live component rejects the snapshot; a disjoint edit waits
+PASS bad-digest: malformed historical record with no live component rejects the snapshot; a disjoint edit waits
+PASS missing-digest: malformed historical record with no live component rejects the snapshot; a disjoint edit waits
+PASS numeric-name: malformed historical record with no live component rejects the snapshot; a disjoint edit waits
+PASS missing-field: malformed historical record with no live component rejects the snapshot; a disjoint edit waits
+PASS malformed tombstone input is rejected before a pending whole-owner journal resumes publication
+PASS planned: an unfinished journal carrying a captured malformed tombstone stops under a now-valid snapshot
+PASS held: an unfinished journal carrying a captured malformed tombstone stops under a now-valid snapshot
+PASS published: an unfinished journal carrying a captured malformed tombstone stops under a now-valid snapshot
+PASS baseline: an unfinished journal carrying a captured malformed tombstone stops under a now-valid snapshot
+FAIL later baseline delivery cannot supply missing ancestry for a malformed legacy journal: later ancestry must not rehabilitate captured malformed intent
++ actual - expected
+
+  {
++   alpha: 'completed'
+-   alpha: 'unsupported-tree'
+  }
+
+PASS whole-folder deletion keeps deleted-directory ancestry; a new ID then reuses the tombstoned names
+PASS direct: skipped move/edit/delete metadata under a created-then-deleted parent installs and recovers
+PASS planned: skipped move/edit/delete metadata under a created-then-deleted parent installs and recovers
+PASS held: skipped move/edit/delete metadata under a created-then-deleted parent installs and recovers
+PASS published: skipped move/edit/delete metadata under a created-then-deleted parent installs and recovers
+PASS baseline: skipped move/edit/delete metadata under a created-then-deleted parent installs and recovers
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: 1 failing group(s)
++ actual - expected
+
++ [
++   'later baseline delivery cannot supply missing ancestry for a malformed legacy journal'
++ ]
+- []
+
+    at file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/sync-safety/prototypes/sync-safety/tombstone-validation.mjs:183:10 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: [
+    'later baseline delivery cannot supply missing ancestry for a malformed legacy journal'
+  ],
+  expected: [],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.20.0
+
+# Parent two-pull reviewer regression with corrected captured-only ancestry: exit0
+PASS dangling-parent tombstone of a live file is rejected before any journal; it cannot displace live contents
+PASS dangling: malformed historical record with no live component rejects the snapshot; a disjoint edit waits
+PASS file-parent: malformed historical record with no live component rejects the snapshot; a disjoint edit waits
+PASS tombstoned-file-parent: malformed historical record with no live component rejects the snapshot; a disjoint edit waits
+PASS self-cycle: malformed historical record with no live component rejects the snapshot; a disjoint edit waits
+PASS two-cycle: malformed historical record with no live component rejects the snapshot; a disjoint edit waits
+PASS live-under-deleted: malformed historical record with no live component rejects the snapshot; a disjoint edit waits
+PASS unsafe-name: malformed historical record with no live component rejects the snapshot; a disjoint edit waits
+PASS dot-name: malformed historical record with no live component rejects the snapshot; a disjoint edit waits
+PASS excluded-name: malformed historical record with no live component rejects the snapshot; a disjoint edit waits
+PASS unknown-kind: malformed historical record with no live component rejects the snapshot; a disjoint edit waits
+PASS numeric-kind: malformed historical record with no live component rejects the snapshot; a disjoint edit waits
+PASS bad-digest: malformed historical record with no live component rejects the snapshot; a disjoint edit waits
+PASS missing-digest: malformed historical record with no live component rejects the snapshot; a disjoint edit waits
+PASS numeric-name: malformed historical record with no live component rejects the snapshot; a disjoint edit waits
+PASS missing-field: malformed historical record with no live component rejects the snapshot; a disjoint edit waits
+PASS malformed tombstone input is rejected before a pending whole-owner journal resumes publication
+PASS planned: an unfinished journal carrying a captured malformed tombstone stops under a now-valid snapshot
+PASS held: an unfinished journal carrying a captured malformed tombstone stops under a now-valid snapshot
+PASS published: an unfinished journal carrying a captured malformed tombstone stops under a now-valid snapshot
+PASS baseline: an unfinished journal carrying a captured malformed tombstone stops under a now-valid snapshot
+PASS later baseline delivery cannot supply missing ancestry for a malformed legacy journal
+PASS whole-folder deletion keeps deleted-directory ancestry; a new ID then reuses the tombstoned names
+PASS direct: skipped move/edit/delete metadata under a created-then-deleted parent installs and recovers
+PASS planned: skipped move/edit/delete metadata under a created-then-deleted parent installs and recovers
+PASS held: skipped move/edit/delete metadata under a created-then-deleted parent installs and recovers
+PASS published: skipped move/edit/delete metadata under a created-then-deleted parent installs and recovers
+PASS baseline: skipped move/edit/delete metadata under a created-then-deleted parent installs and recovers
+PASS 28 database-free tombstone-validation groups; synthetic hub, SIGKILL only, no Postgres, Mac or power-loss proof
+
+# Parent recovery of actual6174d18 malformed journal after disjoint ancestry delivery: exit0
+pull 1 {"alpha":"unsupported-tree","beta":"completed"}
+pull 2 {"alpha":"unsupported-tree"}
+PASS actual6174d18 malformed planned journal stays stopped after later ancestry arrives; no injected journal edits
