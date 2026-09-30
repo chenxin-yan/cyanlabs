@@ -2,6 +2,8 @@
 
 **Unresolved decision:** [Prototype: Sync commit recovery and ordinary-editor safety](https://github.com/chenxin-yan/os/issues/26). This is not production Sync, an accepted protocol, or a completed ticket. The owner now accepts a bounded external-writer contract for the self-built ordinary-folder engine, recorded in main's ADR-0004. Older investigations retain their original evidence and scope; they do not reinstate universal late-writer preservation as the current requirement.
 
+The [protocol decision brief](decision-brief.md) consolidates the evidence through `dc9443e`, distinguishes accepted limits from remaining gaps, and scopes the next multi-entry snapshot/feed experiment. It is not protocol selection.
+
 ## Run
 
 With Node supporting direct TypeScript execution (tested Node v26.10.0):
