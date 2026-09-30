@@ -10,6 +10,8 @@ Runtime evidence baseline: **`dc9443e9749262aecabd37dc73afa45661b98bb5`**, local
 
 Next, extend the **existing one-file Notes snapshot/feed experiment** to the current multi-entry admission/history substrate. Do not build a parallel event log or another installer. Follow that with current-journal retirement/capacity evidence and the deferred native Mac gate. Keep the ticket open until the owner reviews the resulting evidence and explicitly chooses the protocol and any remaining conditions.
 
+**Follow-up evidence:** the [multi-entry snapshot/feed proof](tree-feed.md) now implements the bounded experiment below against the existing directory history. Parent Linux acceptance passed twelve new groups and the relevant dependency regressions; the mechanism document records exact scope, review findings and limitations. This brief's original `dc9443e` evidence baseline remains historical. Retirement/capacity, current native Mac and owner protocol selection remain open.
+
 ## Candidate in one chain
 
 1. **Capture locally:** flush exact candidate bytes and immutable request identity/original preconditions separately from the comparison baseline. Later saves do not rewrite uncertain requests.

@@ -5,7 +5,7 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { container, sqlArgs, prefix, sql, json, literal, hash, request, submit } from './hub-commit.mjs';
+import { container, containerCli, sqlArgs, prefix, sql, json, literal, hash, request, submit } from './hub-commit.mjs';
 
 const script = fileURLToPath(import.meta.url);
 const text = (value) => `(${literal(value)} #>> '{}')`;
@@ -76,7 +76,7 @@ const publish = (g) => sql(`SELECT notes.publish(${text(g)});`);
 
 // Hold an actual SQL transaction at a deterministic barrier, without sleeps or polling.
 async function paused(statement) {
-  const child = spawn('docker', sqlArgs);
+  const child = spawn(containerCli, sqlArgs);
   let output = '', errors = '';
   let readyResolve, readyReject;
   const ready = new Promise((resolve, reject) => { readyResolve = resolve; readyReject = reject; });
@@ -99,11 +99,14 @@ async function paused(statement) {
   };
 }
 
-if (process.argv[2] === '--replay-child') {
+export { text, content, paused, position, publish };
+
+const main = process.argv[1] && path.resolve(process.argv[1]) === script;
+if (main && process.argv[2] === '--replay-child') {
   sql(applySQL(process.argv[3], JSON.parse(process.argv[4])));
   process.kill(process.pid, 'SIGKILL');
-} else {
-  assert.equal(spawnSync('docker', ['inspect', container, '--format', '{{index .Config.Labels "os.sync-safety"}}'],
+} else if (main) {
+  assert.equal(spawnSync(containerCli, ['inspect', container, '--format', '{{index .Config.Labels "os.sync-safety"}}'],
     { encoding: 'utf8' }).stdout.trim(), 'throwaway');
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'os-sync-PROTOTYPE-notes-'));
   let ownsHub = false, ownsNotes = false;

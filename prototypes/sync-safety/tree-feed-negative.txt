@@ -1,0 +1,374 @@
+Parent-owned negative evidence.
+New multi-entry API: no missing-symbol preimplementation failure claimed as a behavioral red.
+Source-review P1 reproduced on initial worker implementation; identical probe passed after fix.
+Three mutants run serially in owned scratch source copies, removed afterward.
+Mutation wrapper proc_6016 exit0 (35s) means each actual Node exit1 was expected, NOT normal suite success.
+Parent inspected the full logs: pagination continuation16 instead of15; stale Project descendant paths instead of Moved; shared live digest wrongly allowed to expire.
+The regular source was not changed by mutants and its hashes still match the successful gates.
+
+=== Independent gap probe source ===
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { pathToFileURL } from 'node:url';
+const dir = process.argv[2] ?? '/home/cyan/dev/github.com/chenxin-yan/os-prototypes/sync-safety/prototypes/sync-safety';
+const module = (name) => import(pathToFileURL(`${dir}/${name}`));
+const { container, containerCli, sql, literal } = await module('hub-commit.mjs');
+const { location } = await module('directory-safety.mjs');
+const { admit } = await module('scan-fallback.mjs');
+const { feed } = await module('tree-feed.mjs');
+assert.equal(spawnSync(containerCli, ['inspect', container, '--format', '{{index .Config.Labels "os.sync-safety"}}'], { encoding: 'utf8' }).stdout.trim(), 'throwaway');
+let owns = false;
+try {
+  sql(fs.readFileSync(`${dir}/directory-state.sql`, 'utf8')); owns = true;
+  const tree = { root: { parent: null, name: '', kind: 'dir', content: 0, place: 0, hash: null, deleted: false } };
+  sql(`UPDATE directory_state SET generation=14, tree=${literal(tree)};
+    INSERT INTO directory_revisions SELECT generation,tree FROM directory_state;
+    CREATE TABLE feed_window (floor integer NOT NULL); INSERT INTO feed_window VALUES (14);`);
+  for (const [entry, name] of [['a','Alpha'],['b','Beta']]) assert.equal(admit({id:`probe-${entry}`, operations:[
+    {op:'create',entry,parent:'root',name,kind:'dir',hash:null,to:location(tree,'root')}
+  ]}).kind, 'accepted');
+  let failures = 0;
+  for (const after of [15,14]) {
+    try {
+      assert.throws(() => feed(after,2,16), /history gap/, `missing head must not return successful ${after===15?'empty':'short'} page`);
+      console.log(`PASS missing head rejected after ${after}`);
+    } catch (error) { failures++; console.error(error.message); console.error(JSON.stringify(feed(after,2,16))); }
+  }
+  assert.equal(failures,0,'trailing missing history must fail closed');
+} finally { if (owns) sql('DROP SCHEMA probe CASCADE;'); }
+
+=== Before correction: actual Node exit1 ===
+Missing expected exception: missing head must not return successful empty page
+{"kind":"ok","events":[],"observedHead":16,"next":15}
+Missing expected exception: missing head must not return successful short page
+{"kind":"ok","events":[{"from":14,"to":15,"before":{"root":{"hash":null,"kind":"dir","name":"","place":0,"parent":null,"content":0,"deleted":false}},"tree":{"a":{"hash":null,"kind":"dir","name":"Alpha","place":0,"parent":"root","content":0,"deleted":false},"root":{"hash":null,"kind":"dir","name":"","place":0,"parent":null,"content":0,"deleted":false}}}],"observedHead":16,"next":15}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: trailing missing history must fail closed
+
+2 !== 0
+
+    at file:///tmp/os-tree-feed-gap-probe.mjs:29:10 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 2,
+  expected: 0,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.20.0
+
+=== After correction: actual Node exit0 ===
+PASS missing head rejected after 15
+PASS missing head rejected after 14
+
+=== Initial independent source review ===
+## Review
+
+**Source-only review.** Inspected the working-tree diff, both complete new files, contract/decision brief, and reused admission/projection helpers. No edits, tests, database/container commands, or parent probes. Runtime acceptance remains pending. The allowed diff tool does not independently verify committed changes against `5e8917c`.
+
+### Correct
+- **Target 1:** Snapshot binds tree and hub generation in one statement; content comes from captured, integrity-checked digests—not live paths (`prototypes/sync-safety/tree-feed.mjs:20–35`). Entry revisions and projection coverage remain distinct.
+- **Target 2, partly:** Pages contain whole commits, validate delivered adjacency, and continue from the last delivered generation (`tree-feed.mjs:38–60`). See finding below.
+- **Target 3:** Real per-entry rows and derived descendant paths are updated with their checkpoint inside one SQL transaction (`tree-feed.mjs:62–70`; `tree-feed.sql:11–41`). Independent-reader barriers, SQL exceptions, backend termination, and post-commit worker termination are represented in assertions (`tree-feed.mjs:276–303`), but not runtime-verified here.
+- **Target 4:** Admission reuses store/admit/repair; conflict-only receipts do not enter replay. Projection loss and minimum-coverage responses have explicit checks (`tree-feed.mjs:156–162, 238–253, 379–393`).
+- **Target 5:** Reuses existing generation publication rather than inventing another lifecycle. Private rebuild, nonregression, aborted publication, and bounded catch-up are exercised (`tree-feed.mjs:306–326`; `notes-feed.sql:28–40`).
+- **Target 6:** Serialized fixture expiry checks **all live IDs** before marking/unlinking; shared-digest protection and historical expiry versus unexplained missing/corrupt bytes have assertions (`tree-feed.mjs:72–82, 232, 328–369`).
+- **Old harness preserved:** The actual `notes-feed.mjs` diff changes only container CLI selection, helper exports, and main guards; historical assertion bodies remain unchanged.
+
+### Finding: P1 — Missing trailing history returns successful feed
+**Location:** `prototypes/sync-safety/tree-feed.mjs:52–60`
+
+Adjacency is checked only between returned rows. If the missing generation is the observed head, there is no subsequent row to trigger that check.
+
+**Minimal reproduction for parent:** At the existing head-16 fixture, call `feed(15, 2, 16)`. Source evaluation yields:
+`{ kind: 'ok', events: [], observedHead: 16, next: 15 }`
+instead of throwing `history gap`. Likewise, `feed(14, 2, 16)` returns a successful short page ending at 15.
+
+This does **not** falsely advance the checkpoint, but it silently accepts unexplained missing history and can repeatedly return a nonprogressing successful page. That contradicts the required distinction between caught-up empty feeds and log failures. Existing negative assertions hide only base/interior rows (`tree-feed.mjs:267–268`).
+
+**Smallest fix:** After adjacency validation, require the delivered event count to equal `Math.min(limit, page.head - after)`. Add assertions for missing-head empty and short pages using the existing `hide` seam.
+
+### Merge verdict: BLOCK
+Fix the trailing-history check, then complete parent runtime acceptance. No other concrete source findings.
+=== Final focused source review ===
+## Review
+- **Fixed:** Prior P1 resolved at `prototypes/sync-safety/tree-feed.mjs:60`. Expected page-length validation rejects both missing-head empty and short pages while preserving valid bounded pages and caught-up empty feeds. Existing adjacency checks remain intact.
+- **Correct:** Regression assertions cover both reproductions at `prototypes/sync-safety/tree-feed.mjs:270–271`.
+- No issues found.
+- **Merge verdict: OK with notes** — focused source re-review passes; full runtime gates remain pending. Parent-reported red/green evidence was not independently inspected or executed.
+=== Mutant: head-is-continuation ===
+Mutation: next: previous.generation -> next: page.head
+{"node":"v24.20.0","platform":"linux","kernel":"6.18.36","containerCli":"podman","postgres":"PostgreSQL 18.4 (Debian 18.4-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit","fsync":"on","synchronous_commit":"on"}
+PASS seed floor 10: tree+generation cursor in one read; pre-seed and entry-revision cursors resnapshot; nested/empty dirs and a shared digest project as rows
+PASS three-entry batch is one generation; commits after snapshot but before blob reads rebuild from captured digests and replay to 12
+PASS folder move rewrites five descendant rows with unchanged versions; digest reused by another ID stays unexpirable; folder delete removes all descendants
+PASS same-request retry returns generation 11 without a row; changed reuse fails; conflict receipt appends no commit and stored candidate bytes never project
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
+  [
+    [
+      14,
+      15
+    ],
+-   15,
+    16,
++   16
+  ]
+
+    at file:///tmp/os-tree-feed-mutant-head-is-continuation-_kl8zka4/tree-feed.mjs:260:12 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: [ [ 14, 15 ], 16, 16 ],
+  expected: [ [ 14, 15 ], 15, 16 ],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.20.0
+
+Actual Node exit: 1
+
+=== Mutant: ignore-derived-path ===
+Mutation: !same(before.get(row.id), row) -> !same({ ...before.get(row.id), path: row.path }, row)
+{"node":"v24.20.0","platform":"linux","kernel":"6.18.36","containerCli":"podman","postgres":"PostgreSQL 18.4 (Debian 18.4-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit","fsync":"on","synchronous_commit":"on"}
+PASS seed floor 10: tree+generation cursor in one read; pre-seed and entry-revision cursors resnapshot; nested/empty dirs and a shared digest project as rows
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+... Skipped lines
+
+  [
+    {
+      body: 'A',
+      content: 2,
+      hash: '559aead08264d5795d3909718cdd05abd49572e84fe55590eef31a88a08fdffd',
+      id: 'copy',
+      kind: 'file',
++     path: 'Project/Sub/copy.md',
+-     path: 'Moved/Sub/copy.md',
+      place: 5
+    },
+    {
+      body: null,
+      content: 0,
+...
+      kind: 'dir',
++     path: 'Project/Sub/Deep',
+-     path: 'Moved/Sub/Deep',
+      place: 2
+    },
+    {
+      body: null,
+      content: 0,
+...
+      kind: 'file',
++     path: 'Project/note.md',
+-     path: 'Moved/note.md',
+      place: 1
+    },
+    {
+      body: 'D',
+      content: 8,
+...
+      kind: 'dir',
++     path: 'Project/Sub',
+-     path: 'Moved/Sub',
+      place: 1
+    }
+  ]
+
+    at covered (file:///tmp/os-tree-feed-mutant-ignore-derived-path-qlkjb4qu/tree-feed.mjs:148:12)
+    at file:///tmp/os-tree-feed-mutant-ignore-derived-path-qlkjb4qu/tree-feed.mjs:223:5 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: [
+    {
+      id: 'copy',
+      path: 'Project/Sub/copy.md',
+      kind: 'file',
+      content: 2,
+      place: 5,
+      hash: '559aead08264d5795d3909718cdd05abd49572e84fe55590eef31a88a08fdffd',
+      body: 'A'
+    },
+    {
+      id: 'deep',
+      path: 'Project/Sub/Deep',
+      kind: 'dir',
+      content: 0,
+      place: 2,
+      hash: null,
+      body: null
+    },
+    {
+      id: 'empty',
+      path: 'Empty',
+      kind: 'dir',
+      content: 0,
+      place: 6,
+      hash: null,
+      body: null
+    },
+    {
+      id: 'fresh',
+      path: 'Fresh',
+      kind: 'dir',
+      content: 0,
+      place: 0,
+      hash: null,
+      body: null
+    },
+    {
+      id: 'note',
+      path: 'Project/note.md',
+      kind: 'file',
+      content: 5,
+      place: 1,
+      hash: '6b23c0d5f35d1b11f9b683f0b0a617355deb11277d91ae091d399c655b87940d',
+      body: 'C'
+    },
+    {
+      id: 'other',
+      path: 'other.md',
+      kind: 'file',
+      content: 8,
+      place: 0,
+      hash: '3f39d5c348e5b79d06e842c114e6cc571583bbf44e4b0ebfda1a01ec05745d43',
+      body: 'D'
+    },
+    {
+      id: 'project',
+      path: 'Moved',
+      kind: 'dir',
+      content: 0,
+      place: 4,
+      hash: null,
+      body: null
+    },
+    {
+      id: 'sub',
+      path: 'Project/Sub',
+      kind: 'dir',
+      content: 0,
+      place: 1,
+      hash: null,
+      body: null
+    }
+  ],
+  expected: [
+    {
+      id: 'copy',
+      path: 'Moved/Sub/copy.md',
+      kind: 'file',
+      content: 2,
+      place: 5,
+      hash: '559aead08264d5795d3909718cdd05abd49572e84fe55590eef31a88a08fdffd',
+      body: 'A'
+    },
+    {
+      id: 'deep',
+      path: 'Moved/Sub/Deep',
+      kind: 'dir',
+      content: 0,
+      place: 2,
+      hash: null,
+      body: null
+    },
+    {
+      id: 'empty',
+      path: 'Empty',
+      kind: 'dir',
+      content: 0,
+      place: 6,
+      hash: null,
+      body: null
+    },
+    {
+      id: 'fresh',
+      path: 'Fresh',
+      kind: 'dir',
+      content: 0,
+      place: 0,
+      hash: null,
+      body: null
+    },
+    {
+      id: 'note',
+      path: 'Moved/note.md',
+      kind: 'file',
+      content: 5,
+      place: 1,
+      hash: '6b23c0d5f35d1b11f9b683f0b0a617355deb11277d91ae091d399c655b87940d',
+      body: 'C'
+    },
+    {
+      id: 'other',
+      path: 'other.md',
+      kind: 'file',
+      content: 8,
+      place: 0,
+      hash: '3f39d5c348e5b79d06e842c114e6cc571583bbf44e4b0ebfda1a01ec05745d43',
+      body: 'D'
+    },
+    {
+      id: 'project',
+      path: 'Moved',
+      kind: 'dir',
+      content: 0,
+      place: 4,
+      hash: null,
+      body: null
+    },
+    {
+      id: 'sub',
+      path: 'Moved/Sub',
+      kind: 'dir',
+      content: 0,
+      place: 1,
+      hash: null,
+      body: null
+    }
+  ],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.20.0
+
+Actual Node exit: 1
+
+=== Mutant: expire-only-primary-id ===
+Mutation: WHERE NOT (e.value->>'deleted')::boolean -> WHERE e.key = 'note' AND NOT (e.value->>'deleted')::boolean
+{"node":"v24.20.0","platform":"linux","kernel":"6.18.36","containerCli":"podman","postgres":"PostgreSQL 18.4 (Debian 18.4-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit","fsync":"on","synchronous_commit":"on"}
+PASS seed floor 10: tree+generation cursor in one read; pre-seed and entry-revision cursors resnapshot; nested/empty dirs and a shared digest project as rows
+PASS three-entry batch is one generation; commits after snapshot but before blob reads rebuild from captured digests and replay to 12
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Missing expected exception.
+    at file:///tmp/os-tree-feed-mutant-expire-only-primary-id-aluwh38m/tree-feed.mjs:233:12 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: undefined,
+  expected: /refuse to expire live content/,
+  operator: 'throws',
+  diff: 'simple'
+}
+
+Node.js v24.20.0
+
+Actual Node exit: 1
