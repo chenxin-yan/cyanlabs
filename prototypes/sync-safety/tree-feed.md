@@ -2,6 +2,8 @@
 
 **Throwaway protocol evidence, not production Sync or Notes.** For [Prototype: Sync commit recovery and ordinary-editor safety](https://github.com/chenxin-yan/os/issues/26), following the [decision brief](decision-brief.md). No protocol is selected and the ticket remains open.
 
+**Native follow-up:** the later [Mac verification checkpoint](macos-current.md) reran this suite and its relevant dependencies successfully. Mac deferral statements in the original Linux checkpoint below describe that earlier evidence boundary.
+
 ## Question and mechanism
 
 Can the current multi-entry accepted history rebuild and incrementally update a Notes-like projection without mixing snapshot versions, skipping commits or exposing half a structural change?

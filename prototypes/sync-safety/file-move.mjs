@@ -84,8 +84,8 @@ const idle = { frozen: [], stopped: {} };
 const here = fileURLToPath(new URL('.', import.meta.url));
 // Kill inside the next native exclusive rename, after the rename but before its parent fsyncs.
 const interrupt = `import importlib,json,os,signal,sys\nfrom pathlib import Path\nm=importlib.import_module('incoming-journal')\noriginal=m.native.exclusive\ndef interrupted(src,name,dst,target):\n    def killed(fd):\n        os.kill(os.getpid(),signal.SIGKILL)\n    m.native.os.fsync=killed\n    original(src,name,dst,target)\nm.native.exclusive=interrupted\nv=json.load(sys.stdin)\nm.pull(Path(sys.argv[1]),v['tree'],v['objects'])\n`;
-// Record every fsync'd directory during fresh-process recovery.
-const flushes = `import importlib,json,os,sys\nfrom pathlib import Path\nm=importlib.import_module('incoming-journal')\noriginal=m.os.fsync\nseen=set()\ndef flush(fd):\n    seen.add(os.readlink('/proc/self/fd/'+str(fd)))\n    original(fd)\nm.os.fsync=flush\nv=json.load(sys.stdin)\nresult=m.pull(Path(sys.argv[1]),v['tree'],v['objects'])\nprint(json.dumps({'result':result,'seen':sorted(seen)}))\n`;
+// Compare directory identities so the same flush check works without Linux /proc paths.
+const flushes = `import importlib,json,os,sys\nfrom pathlib import Path\nm=importlib.import_module('incoming-journal')\noriginal=m.os.fsync\nseen=set()\ndef flush(fd):\n    seen.add(':'.join(map(str,m.identity(os.fstat(fd)))))\n    original(fd)\nm.os.fsync=flush\nv=json.load(sys.stdin)\nresult=m.pull(Path(sys.argv[1]),v['tree'],v['objects'])\nprint(json.dumps({'result':result,'seen':sorted(seen)}))\n`;
 const py = (code, r, tree) => spawnSync('python3', ['-B', '-c', code, r], { cwd: here,
   input: JSON.stringify({ tree, objects: at(hub(r), 'objects') }), encoding: 'utf8', timeout: 120000 });
 
@@ -626,8 +626,10 @@ try {
     assert.equal(recovered.status, 0, recovered.stderr);
     const { result, seen } = JSON.parse(recovered.stdout);
     assert.deepEqual(result, { [DEST]: 'completed' });
-    for (const dir of ['/atlas/Alpha/Sub', '/atlas/Beta']) assert(seen.includes(r + dir), `${dir} flushed: ${seen}`);
-    assert(seen.some((p) => p.endsWith('/held')) && seen.some((p) => p.endsWith('/staged')), seen);
+    for (const dir of [at(r, 'atlas/Alpha/Sub'), at(r, 'atlas/Beta'), path.dirname(heldOf(r, DEST)), stagedOf(r, DEST)]) {
+      const s = fs.statSync(dir, { bigint: true });
+      assert(seen.includes(`${s.dev}:${s.ino}`), `${dir} flushed: ${seen}`);
+    }
     assert.equal(fs.lstatSync(heldOf(r, DEST)).ino, original, 'recovery keeps the same retained inode');
     assert.deepEqual(baseline(r), next);
   });
@@ -641,8 +643,10 @@ try {
     assert.equal(recovered.status, 0, recovered.stderr);
     const { result, seen } = JSON.parse(recovered.stdout);
     assert.deepEqual(result, { [DEST]: 'completed' });
-    for (const dir of ['/atlas/Alpha/Sub', '/atlas/Beta']) assert(seen.includes(r + dir), `${dir} flushed: ${seen}`);
-    assert(seen.some((p) => p.endsWith('/held')) && seen.some((p) => p.endsWith('/staged')), seen);
+    for (const dir of [at(r, 'atlas/Alpha/Sub'), at(r, 'atlas/Beta'), path.dirname(heldOf(r, DEST)), stagedOf(r, DEST)]) {
+      const s = fs.statSync(dir, { bigint: true });
+      assert(seen.includes(`${s.dev}:${s.ino}`), `${dir} flushed: ${seen}`);
+    }
     assert.deepEqual(baseline(r), next);
     assert.equal(journals(r).length, 1);
   });

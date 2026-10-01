@@ -4,6 +4,8 @@
 
 The [protocol decision brief](decision-brief.md) consolidates the evidence through `dc9443e`, distinguishes accepted limits from remaining gaps, and scopes the next multi-entry snapshot/feed experiment. It is not protocol selection.
 
+**Current Mac follow-up:** the [native verification checkpoint](macos-current.md) passes **610 groups across thirteen current suites**, plus four move probes on default case-insensitive APFS. Full alias-heavy fixtures ran on an owner-approved case-sensitive APFS image; PostgreSQL ran in the existing Linux VM. Earlier entries retain their historical Mac-deferral statements. This follow-up changes only test instrumentation, not the installer or protocol.
+
 ## Run
 
 With Node supporting direct TypeScript execution (tested Node v26.10.0):

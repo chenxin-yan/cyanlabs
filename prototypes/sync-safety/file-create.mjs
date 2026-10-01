@@ -428,7 +428,7 @@ try {
     assert.equal(journals(r)[0].phase, 'held');
     assert.deepEqual(baseline(r), tree);
     // Instrument fresh-process recovery: both destination parent and emptied staging directory must be flushed.
-    const verify = `import importlib,json,os,sys\nfrom pathlib import Path\nm=importlib.import_module('incoming-journal')\noriginal=m.os.fsync\nseen=set()\ndef flush(fd):\n    seen.add(os.readlink('/proc/self/fd/'+str(fd)))\n    original(fd)\nm.os.fsync=flush\nv=json.load(sys.stdin)\nprint(json.dumps(m.pull(Path(sys.argv[1]),v['tree'],v['objects'])))\nassert sys.argv[1]+'/atlas/Alpha/Sub' in seen\nassert any(p.endswith('/staged') for p in seen),seen\n`;
+    const verify = `import importlib,json,os,sys\nfrom pathlib import Path\nm=importlib.import_module('incoming-journal')\noriginal=m.os.fsync\nseen=set()\ndef flush(fd):\n    seen.add(tuple(m.identity(os.fstat(fd))))\n    original(fd)\nm.os.fsync=flush\nv=json.load(sys.stdin)\nprint(json.dumps(m.pull(Path(sys.argv[1]),v['tree'],v['objects'])))\nassert tuple(m.identity(os.stat(sys.argv[1]+'/atlas/Alpha/Sub'))) in seen\nassert any(tuple(m.identity(p.stat())) in seen for p in (Path(sys.argv[1])/'state'/'ops').glob('*/staged')),seen\n`;
     const recovered = spawnSync('python3', ['-B', '-c', verify, r], { cwd: fileURLToPath(new URL('.', import.meta.url)),
       input: JSON.stringify({ tree: next, objects: at(hub(r), 'objects') }), encoding: 'utf8', timeout: 120000 });
     assert.equal(recovered.status, 0, recovered.stderr);

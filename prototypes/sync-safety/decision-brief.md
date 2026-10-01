@@ -10,7 +10,7 @@ Runtime evidence baseline: **`dc9443e9749262aecabd37dc73afa45661b98bb5`**, local
 
 Next, extend the **existing one-file Notes snapshot/feed experiment** to the current multi-entry admission/history substrate. Do not build a parallel event log or another installer. Follow that with current-journal retirement/capacity evidence and the deferred native Mac gate. Keep the ticket open until the owner reviews the resulting evidence and explicitly chooses the protocol and any remaining conditions.
 
-**Follow-up evidence:** the [multi-entry snapshot/feed proof](tree-feed.md) now implements the bounded experiment below against the existing directory history. Parent Linux acceptance passed twelve new groups and the relevant dependency regressions; the mechanism document records exact scope, review findings and limitations. This brief's original `dc9443e` evidence baseline remains historical. Retirement/capacity, current native Mac and owner protocol selection remain open.
+**Follow-up evidence:** the [multi-entry snapshot/feed proof](tree-feed.md) now implements the bounded experiment below against the existing directory history. Parent Linux acceptance passed twelve new groups and the relevant dependency regressions; the mechanism document records exact scope, review findings and limitations. This brief's original `dc9443e` evidence baseline remains historical. Retirement/capacity and owner protocol selection remain open. The owner subsequently resumed the [current native Mac gate](macos-current.md): 610 groups and four supplementary default-filesystem probes passed within its documented scope.
 
 ## Candidate in one chain
 
@@ -45,7 +45,7 @@ The [three retirement loss demonstrations](retirement.md#limitations-deliberatel
 
 **Not accepted as production substitutes:** forever-pinned held trees instead of the selected retirement policy; ASCII-only handling as the complete path contract; whole-subtree replacement costs as a measured capacity result; `(dev, ino)` checks as permanent identity; serialized harnesses as deployed worker fencing. SIGKILL/fsync-call checks are not power-loss proof.
 
-**Mac is explicitly blocked/deferred for current source.** Resume only with owner authorization and access. Use matching latest sources, fresh disposable databases, case-sensitive alias fixtures and Darwin equivalents for Linux fsync instrumentation. The [Podman diagnosis](podman-exec.md) is an environment limit, not permission for a retry shim, VM restart or host change.
+**Mac was owner-deferred at this brief's baseline.** The owner has since resumed it; the [native follow-up](macos-current.md) records matching sources, fresh disposable databases, case-sensitive alias fixtures and portable fsync instrumentation. Its separate default-filesystem probes do not certify every case-insensitive behavior. The [Podman diagnosis](podman-exec.md) remains an environment limit, not permission for a retry shim, VM restart or host configuration change.
 
 ## Next bounded experiment: multi-entry snapshot and replay
 
@@ -75,7 +75,7 @@ Use the established Node24/Python/Postgres tools and owned synthetic fixtures on
 
 1. Run the multi-entry feed/rebuild experiment above.
 2. Specify and test retirement integration for the current journal and measure storage amplification/grace/capture workloads; preserve active recovery and unresolved candidates. Do not replace the accepted policy with indefinite storage by omission.
-3. Resume current native Mac verification when the owner lifts the deferral. Separately disposition the remaining multi-entry enrollment/reset, manual resolution and portability gaps before claiming those workflows supported.
+3. Review the [completed bounded native Mac gate](macos-current.md) and its coverage limits. Separately disposition the remaining multi-entry enrollment/reset, manual resolution and portability gaps before claiming those workflows supported.
 4. Return the evidence and residual limits to the owner. Only explicit acceptance selects the protocol, updates the canonical architecture and resolves the ticket. Then follow `/to-spec` → `/to-tickets` → `/implement`; this brief is not that authorization.
 
 **Verification of this brief:** source/document/log inspection only; no runtime suite, database, SSH or new experiment was executed while writing it. Historical results above remain attributed to their original artifacts. A fresh independent reader/evidence review found no issues and judged the brief ready for owner review, without certifying runtime execution or selecting a protocol. Local Markdown links/anchors, whitespace/NUL and Git diff checks passed.
