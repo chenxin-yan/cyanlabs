@@ -1,0 +1,1148 @@
+THROWAWAY current-journal retirement: parent evidence, not protocol selection.
+Raw originals remain in /tmp; CR/NUL and trailing whitespace are escaped in this text archive.
+Latest corrected sources, Node24.20.0/Python3.13.15/Linux6.18.36/ext4/PostgreSQL18.4.
+
+===== os-incoming-retirement-tested-sha256.json =====
+{
+  "directory-delete.py": "822fd0e055cb928e439445b07161da854932e4813f137ae1426cb15a79bf9f83",
+  "hub-commit.mjs": "fae523c3e8e187ffb891f4dbe836c8c7794c691d8d3e506a30d553994478e3db",
+  "tree-feed.mjs": "4aa774daffb857ddbc3ccc4134428d8a7006a13ba00ea13b49310a36de5f8404",
+  "stationary-files.mjs": "e18a40c4fee41845cebed7c4babfd01d327794a41320af8c71e6d5fbf46677e8",
+  "incoming-journal.py": "9b031cf28dcc38fc6865fa1bbc42f5f599a35f04dc3d6ac380f8a375f6824501",
+  "directory-apply.py": "965c668f583bde9aae71c66fe8accaf145634604816a1123eb4d6bca5547bb66",
+  "scan-fallback.mjs": "1092d2ee5c44b18a84ab8a722d2ecdd988d10eeb7e1a138a8ca7dadf7250da1b",
+  "move-observations.mjs": "43ad00bbdde7664b26a45735cef4b332e1b75d22364ce3ab74a086b4cd61e2ba",
+  "incoming-retirement.mjs": "903b1d7926d9988de15daa80b678819915a51508956b38a1b8c0a4567affda42",
+  "file-create.mjs": "632e6261199b4b4d8ff1eab23be323a7eea0c4b9a96bf03f5a754e7556711105",
+  "subtree-lifecycle.mjs": "a9b0f8a3595f7afca1d8ea906be3057fbd1b0154e188e089155f580e7dbab56d",
+  "directory-state.sql": "e3df6efe881289e9109fc51d09e3be28aed23455c5a7eca27b88ab23fecc8b5b",
+  "scan-cycles.mjs": "aec4a42bfd30b33fa96513d39606e146dbdefe07c20d38850dc63e340614c281",
+  "lifecycle.mjs": "b9c0d814dde0b3a96bac8302dedf58582efb1f3abe6d8f3394d56135bf659665",
+  "editor-races.ts": "4f734fde0e5d78ad636c05dbbfa10283baa0880faaafb5c55180caee3064deaf",
+  "directory-safety.mjs": "1ac4ed66d42372d0d7ac6dde0a2fa0090e418a7b00c418cc4e8c0addab0d7eb2",
+  "tree-feed.sql": "cd4daabc9129c08cc6778c4e0e5be478f497a72a51122db1c8baac72715d1cd1",
+  "incoming-journal.mjs": "a4ec1cd09dbb6a3fc389defbdd89daecbf913dc4e004b627353c810624e98108",
+  "notes-feed.mjs": "a5580b0892e88fb55801dd174bc540a1af8d5262db19a9da885e240c462e0aaa",
+  "tombstone-validation.mjs": "14bc80d7534c9f522f8f2ed364f56e88aef1ed291cc750e86fee911c474ef679",
+  "hub-commit.sql": "95bd8db9eca30d4776b9992910ddd7fed114009b5705dfa42127b5acbce1a3dd",
+  "offline-recovery.mjs": "26f1c6b077467bb7f7b0e40fa41363ced23a0382f4b9d885bb71cbbf2ca1f35a",
+  "retained-install.ts": "9270021ee8c3a40c7b51eb63cc96bea048b39bcd7992a8abfc9e7cffb2da3a2d",
+  "file-move.mjs": "b020face0fca82ecf51e2ad900c1cdb3291487f9e710b3775166429efbd3a4e8",
+  "retirement.mjs": "ea9cc6df3c7ffda66e37e09d8cd4262f4b5892510d74ea18c6a663c11ad41496",
+  "scan-incoming.mjs": "65be41a0a9d51fbb0b83dfab4b6c5daaeca961d3cf2d9cc7e1fa2b3a0cc8af7f",
+  "notes-feed.sql": "909e18cf6bcf63f8da2896d5427a2c280e31603e03ac42e79ddd926e19e8139c",
+  "editor-saves.mjs": "8cec4e26542e1feb6dd4f2c8b033dc65262990d98ee3c4cd2c6db53912ba6fea",
+  "file-delete.mjs": "795e0029511e9cae0bbc2dc6b5b8a5eb49fbb75a2f51b4451797d3df62826289"
+}
+
+
+===== os-incoming-retirement-linux-incoming-retirement.txt =====
+{"command": ["/nix/store/v6wsd9nyglmwh32yn7w8z11dq9cksg4m-nodejs-24.20.0/bin/node", "/home/cyan/dev/github.com/chenxin-yan/os-prototypes/sync-safety/prototypes/sync-safety/incoming-retirement.mjs"], "node": "v24.20.0", "python": "Python 3.13.15", "kernel": "6.18.36"}
+{"node":"v24.20.0","platform":"linux","kernel":"6.18.36","python":"Python 3.13.15","grace":"10 injected seconds unless stated"}
+PASS narrow edit/delete/move/create: actual originals retained until grace, then only they retire; siblings, receipts and replay untouched
+PASS whole-owner multi-root replacement and nested/empty-directory owner deletion: held trees retire leaves then empty dirs only
+PASS file staged: completion time is the durable local completion after baseline settlement; replay never resets it
+PASS file planned: completion time is the durable local completion after baseline settlement; replay never resets it
+PASS file held-one: completion time is the durable local completion after baseline settlement; replay never resets it
+PASS file held: completion time is the durable local completion after baseline settlement; replay never resets it
+PASS file published-one: completion time is the durable local completion after baseline settlement; replay never resets it
+PASS file published: completion time is the durable local completion after baseline settlement; replay never resets it
+PASS file baseline: completion time is the durable local completion after baseline settlement; replay never resets it
+PASS file complete: completion time is the durable local completion after baseline settlement; replay never resets it
+PASS owner staged: completion time is the durable local completion after baseline settlement; replay never resets it
+PASS owner planned: completion time is the durable local completion after baseline settlement; replay never resets it
+PASS owner held-one: completion time is the durable local completion after baseline settlement; replay never resets it
+PASS owner held: completion time is the durable local completion after baseline settlement; replay never resets it
+PASS owner published-one: completion time is the durable local completion after baseline settlement; replay never resets it
+PASS owner published: completion time is the durable local completion after baseline settlement; replay never resets it
+PASS owner baseline: completion time is the durable local completion after baseline settlement; replay never resets it
+PASS owner complete: completion time is the durable local completion after baseline settlement; replay never resets it
+PASS legacy complete journals without sound completion time stop for review; held originals stay
+PASS successive installations of one entry each get an independent grace from their own completion
+PASS cancelled and occupied/unfinished operations stay pinned with their originals regardless of age
+LIMIT after-retirement descriptor write: completed save exists only in the unlinked inode; closing its last handle loses it
+PASS late descriptor writes: A->B->A each reset grace only after a durable snapshot; repeated unchanged scans do not; candidates outlive the original
+PASS recorded capture/request integrity, capacity and journal failures stop retirement and keep the original
+PASS invalid clocks/grace are refused before any mutation; rollback before recorded completion/change stops
+PASS retire-snapshot: SIGKILL around snapshot/record of a changed held original recovers one frozen request and resets grace once
+PASS retire-recorded: SIGKILL around snapshot/record of a changed held original recovers one frozen request and resets grace once
+PASS retire-intent: SIGKILL during retirement recovers in a fresh process; partial progress keeps collect quiet and captures intact
+PASS unlink-intent: SIGKILL during retirement recovers in a fresh process; partial progress keeps collect quiet and captures intact
+PASS unlinked-unflushed: SIGKILL during retirement recovers in a fresh process; partial progress keeps collect quiet and captures intact
+PASS leaf-unlinked: SIGKILL during retirement recovers in a fresh process; partial progress keeps collect quiet and captures intact
+PASS rmdir-unflushed: SIGKILL during retirement recovers in a fresh process; partial progress keeps collect quiet and captures intact
+PASS leaf-recorded: SIGKILL during retirement recovers in a fresh process; partial progress keeps collect quiet and captures intact
+PASS dir-removed: SIGKILL during retirement recovers in a fresh process; partial progress keeps collect quiet and captures intact
+PASS dir-recorded: SIGKILL during retirement recovers in a fresh process; partial progress keeps collect quiet and captures intact
+PASS retired: SIGKILL during retirement recovers in a fresh process; partial progress keeps collect quiet and captures intact
+PASS changed surviving original after a persisted retirement intent is captured and deferred, not unlinked on the old intent
+INFO recreated held leaf REUSED the unlinked inode number
+PASS crash after unlink before its progress record: a recreated name is never adopted; it survives and stops
+PASS late new-file inside a held tree survives and stops retirement before any unlink
+PASS late git inside a held tree survives and stops retirement before any unlink
+PASS late symlink inside a held tree survives and stops retirement before any unlink
+PASS late replaced inside a held tree survives and stops retirement before any unlink
+PASS collect-only capture then revert: the collector records the observation, so the revert restarts grace
+PASS collect: SIGKILL after bytes+request are durable but before the observation record, then revert: grace still restarts
+PASS retire: SIGKILL after bytes+request are durable but before the observation record, then revert: grace still restarts
+PASS interrupted capture rename and failed capture-directory flush: reused bytes are flushed again before retirement relies on them
+PASS collect: interrupted observation reusing an existing request (A100, B101, A102, B109 SIGKILL, revert A) still restarts grace
+PASS retire: interrupted observation reusing an existing request (A100, B101, A102, B109 SIGKILL, revert A) still restarts grace
+PASS collect: interrupted observation of baseline bytes after B preserves grace when B returns
+PASS retire: interrupted observation of baseline bytes after B preserves grace when B returns
+PASS collect rejects a clock behind recorded timing before settlement, capture or any write
+PASS recovered request adoption: request file and directory are flushed before the journal records it, even after a revert
+PASS recovered unlink: the pinned parent is flushed before the removal is recorded (observed fsync order)
+PASS a change between snapshot and the final pre-unlink read defers that unlink; the next cycle captures it
+PASS late .git created at rmdir: empty-only removal keeps it; the changed in-flight directory stays stopped
+PASS real clock by default; omitted grace is the 604800-second default
+PASS 55 database-free incoming-retirement groups, 1 labelled LIMIT; injected clock, SIGKILL only, no Postgres, Mac or power-loss proof
+
+COMMAND EXIT 0
+
+
+===== os-incoming-retirement-linux-file-move.txt =====
+{"command": ["/nix/store/v6wsd9nyglmwh32yn7w8z11dq9cksg4m-nodejs-24.20.0/bin/node", "/home/cyan/dev/github.com/chenxin-yan/os-prototypes/sync-safety/prototypes/sync-safety/file-move.mjs"], "node": "v24.20.0", "python": "Python 3.13.15", "kernel": "6.18.36"}
+PASS nested cross-owner move changes only its two names; the actual original is held and private hub bytes are published
+PASS same-parent rename: only the moved file's names change; the original inode is held, exact bytes published
+PASS nested to top-level: only the moved file's names change; the original inode is held, exact bytes published
+PASS top-level into nested: only the moved file's names change; the original inode is held, exact bytes published
+PASS top-level rename: only the moved file's names change; the original inode is held, exact bytes published
+PASS case-only: only the moved file's names change; the original inode is held, exact bytes published
+PASS top-level case-only: only the moved file's names change; the original inode is held, exact bytes published
+PASS binary cross-owner: only the moved file's names change; the original inode is held, exact bytes published
+PASS empty cross-owner rename: only the moved file's names change; the original inode is held, exact bytes published
+PASS moves, create, edit and delete split as disjoint file operations beside dirty/untracked/excluded/unsupported siblings
+PASS separate identities with identical bytes: each move retains its own inode, never a byte/path guess
+PASS dirty source stops only its move before a journal; a disjoint move proceeds
+PASS missing source stops only its move before a journal; a disjoint move proceeds
+PASS directory source stops only its move before a journal; a disjoint move proceeds
+PASS symlink source stops only its move before a journal; a disjoint move proceeds
+PASS alias source stops only its move before a journal; a disjoint move proceeds
+PASS case-renamed source stops only its move before a journal; a disjoint move proceeds
+PASS moved-locally source stops only its move before a journal; a disjoint move proceeds
+PASS equal-file destination occupant stops before any journal; the source and occupant stay
+PASS other-file destination occupant stops before any journal; the source and occupant stay
+PASS directory destination occupant stops before any journal; the source and occupant stay
+PASS symlink destination occupant stops before any journal; the source and occupant stay
+PASS alias destination occupant stops before any journal; the source and occupant stay
+PASS equal-alias destination occupant stops before any journal; the source and occupant stay
+PASS hardlink-alias destination occupant stops before any journal; the source and occupant stay
+PASS case-only self-overlap admits only its own source: coexisting B.md alias stops without touching either
+PASS case-only self-overlap admits only its own source: coexisting b.MD alias stops without touching either
+PASS case-only self-overlap admits only its own source: coexisting hardlink alias stops without touching either
+PASS unknown edit request for the moved ID fences the move with exact record, outcome and bytes; a disjoint move installs
+PASS conflict edit request for the moved ID fences the move with exact record, outcome and bytes; a disjoint move installs
+PASS accepted edit request for the moved ID fences the move with exact record, outcome and bytes; a disjoint move installs
+PASS a different ID's queued before/after claim on the source path fences the move; a disjoint move installs
+PASS a different ID's queued before/after claim on the destination path fences the move; a disjoint move installs
+PASS structural queued request on the source owner fences the coupled move component
+PASS structural queued request on the destination owner fences the coupled move component
+PASS move-edit: stays one conservative whole-owner component, never a partially acknowledged file move
+PASS place-skip: stays one conservative whole-owner component, never a partially acknowledged file move
+PASS no-place-advance: stays one conservative whole-owner component, never a partially acknowledged file move
+PASS kind-change: stays one conservative whole-owner component, never a partially acknowledged file move
+PASS extra-field: stays one conservative whole-owner component, never a partially acknowledged file move
+PASS new-parent: stays one conservative whole-owner component, never a partially acknowledged file move
+PASS moved-source-parent: stays one conservative whole-owner component, never a partially acknowledged file move
+PASS deleted-source-parent: stays one conservative whole-owner component, never a partially acknowledged file move
+PASS changed-root: stays one conservative whole-owner component, never a partially acknowledged file move
+PASS swap: stays one conservative whole-owner component, never a partially acknowledged file move
+PASS chain: stays one conservative whole-owner component, never a partially acknowledged file move
+PASS delete-reuse: stays one conservative whole-owner component, never a partially acknowledged file move
+PASS create-at-source: stays one conservative whole-owner component, never a partially acknowledged file move
+PASS move-into-vacated-source: stays one conservative whole-owner component, never a partially acknowledged file move
+PASS resurrection: stays one conservative whole-owner component, never a partially acknowledged file move
+PASS directory-move: stays one conservative whole-owner component, never a partially acknowledged file move
+PASS cross-owner staged: fresh-process SIGKILL recovers one move; replay leaves later source recreation, destination save and deletion
+PASS cross-owner planned: fresh-process SIGKILL recovers one move; replay leaves later source recreation, destination save and deletion
+PASS cross-owner held-one: fresh-process SIGKILL recovers one move; replay leaves later source recreation, destination save and deletion
+PASS cross-owner held: fresh-process SIGKILL recovers one move; replay leaves later source recreation, destination save and deletion
+PASS cross-owner published-one: fresh-process SIGKILL recovers one move; replay leaves later source recreation, destination save and deletion
+PASS cross-owner published: fresh-process SIGKILL recovers one move; replay leaves later source recreation, destination save and deletion
+PASS cross-owner baseline: fresh-process SIGKILL recovers one move; replay leaves later source recreation, destination save and deletion
+PASS cross-owner complete: fresh-process SIGKILL recovers one move; replay leaves later source recreation, destination save and deletion
+PASS case-only staged: fresh-process SIGKILL recovers one move; replay leaves later source recreation, destination save and deletion
+PASS case-only planned: fresh-process SIGKILL recovers one move; replay leaves later source recreation, destination save and deletion
+PASS case-only held-one: fresh-process SIGKILL recovers one move; replay leaves later source recreation, destination save and deletion
+PASS case-only held: fresh-process SIGKILL recovers one move; replay leaves later source recreation, destination save and deletion
+PASS case-only published-one: fresh-process SIGKILL recovers one move; replay leaves later source recreation, destination save and deletion
+PASS case-only published: fresh-process SIGKILL recovers one move; replay leaves later source recreation, destination save and deletion
+PASS case-only baseline: fresh-process SIGKILL recovers one move; replay leaves later source recreation, destination save and deletion
+PASS case-only complete: fresh-process SIGKILL recovers one move; replay leaves later source recreation, destination save and deletion
+PASS cross-owner held-one: Alpha/Sub/deep.md recreated after displacement survives and stops acknowledgement; clearing resumes the same inode
+PASS cross-owner held-one: Alpha/Sub/DEEP.md recreated after displacement survives and stops acknowledgement; clearing resumes the same inode
+PASS cross-owner held: Alpha/Sub/deep.md recreated after displacement survives and stops acknowledgement; clearing resumes the same inode
+PASS cross-owner held: Alpha/Sub/DEEP.md recreated after displacement survives and stops acknowledgement; clearing resumes the same inode
+PASS cross-owner published-one: Alpha/Sub/deep.md recreated after displacement survives and stops acknowledgement; clearing resumes the same inode
+PASS cross-owner published-one: Alpha/Sub/DEEP.md recreated after displacement survives and stops acknowledgement; clearing resumes the same inode
+PASS cross-owner published: Alpha/Sub/deep.md recreated after displacement survives and stops acknowledgement; clearing resumes the same inode
+PASS cross-owner published: Alpha/Sub/DEEP.md recreated after displacement survives and stops acknowledgement; clearing resumes the same inode
+PASS case-only held-one: Beta/b.md recreated after displacement survives and stops acknowledgement; clearing resumes the same inode
+PASS case-only held-one: Beta/b.MD recreated after displacement survives and stops acknowledgement; clearing resumes the same inode
+PASS case-only held: Beta/b.md recreated after displacement survives and stops acknowledgement; clearing resumes the same inode
+PASS case-only held: Beta/b.MD recreated after displacement survives and stops acknowledgement; clearing resumes the same inode
+PASS case-only published-one: Beta/b.md recreated after displacement survives and stops acknowledgement; clearing resumes the same inode
+PASS case-only published-one: Beta/b.MD recreated after displacement survives and stops acknowledgement; clearing resumes the same inode
+PASS case-only published: Beta/b.md recreated after displacement survives and stops acknowledgement; clearing resumes the same inode
+PASS case-only published: Beta/b.MD recreated after displacement survives and stops acknowledgement; clearing resumes the same inode
+PASS dirty-before-hold: divergence before displacement durably cancels the move without moving anything
+PASS dirty-after-planned: divergence before displacement durably cancels the move without moving anything
+PASS replaced-after-planned: divergence before displacement durably cancels the move without moving anything
+PASS destination-after-planned: divergence before displacement durably cancels the move without moving anything
+PASS alias-after-planned: divergence before displacement durably cancels the move without moving anything
+PASS destination occupied at publication: native no-clobber refuses it; the operation stays pinned and resumes once clear
+PASS equal-bytes-before-publish: publication recovery recognizes only this journal's staged inode, never equal bytes
+PASS missing-staged: publication recovery recognizes only this journal's staged inode, never equal bytes
+PASS replaced-after-publish: publication recovery recognizes only this journal's staged inode, never equal bytes
+PASS held: write held original before acknowledgement pins the move and its evidence
+PASS held: missing held original before acknowledgement pins the move and its evidence
+PASS held: replaced held original before acknowledgement pins the move and its evidence
+PASS published-one: write held original before acknowledgement pins the move and its evidence
+PASS published-one: missing held original before acknowledgement pins the move and its evidence
+PASS published-one: replaced held original before acknowledgement pins the move and its evidence
+PASS published: write held original before acknowledgement pins the move and its evidence
+PASS published: missing held original before acknowledgement pins the move and its evidence
+PASS published: replaced held original before acknowledgement pins the move and its evidence
+PASS late write through a retained descriptor is captured once at the pre-install content version under the known ID
+PASS missing held original after completion stays explicit review, not a fabricated capture
+PASS replaced held original after completion stays explicit review, not a fabricated capture
+PASS before-plan source ancestry missing: no-follow identity/alias guard refuses displacement and acknowledgement, restores safely
+PASS before-plan source ancestry symlink: no-follow identity/alias guard refuses displacement and acknowledgement, restores safely
+PASS before-plan source ancestry alias: no-follow identity/alias guard refuses displacement and acknowledgement, restores safely
+PASS before-plan source ancestry file: no-follow identity/alias guard refuses displacement and acknowledgement, restores safely
+PASS before-plan destination ancestry missing: no-follow identity/alias guard refuses displacement and acknowledgement, restores safely
+PASS before-plan destination ancestry symlink: no-follow identity/alias guard refuses displacement and acknowledgement, restores safely
+PASS before-plan destination ancestry alias: no-follow identity/alias guard refuses displacement and acknowledgement, restores safely
+PASS before-plan destination ancestry file: no-follow identity/alias guard refuses displacement and acknowledgement, restores safely
+PASS planned source ancestry missing: no-follow identity/alias guard refuses displacement and acknowledgement, restores safely
+PASS planned source ancestry symlink: no-follow identity/alias guard refuses displacement and acknowledgement, restores safely
+PASS planned source ancestry alias: no-follow identity/alias guard refuses displacement and acknowledgement, restores safely
+PASS planned source ancestry replaced: no-follow identity/alias guard refuses displacement and acknowledgement, restores safely
+PASS planned destination ancestry missing: no-follow identity/alias guard refuses displacement and acknowledgement, restores safely
+PASS planned destination ancestry symlink: no-follow identity/alias guard refuses displacement and acknowledgement, restores safely
+PASS planned destination ancestry alias: no-follow identity/alias guard refuses displacement and acknowledgement, restores safely
+PASS planned destination ancestry replaced: no-follow identity/alias guard refuses displacement and acknowledgement, restores safely
+PASS held source ancestry missing: no-follow identity/alias guard refuses displacement and acknowledgement, restores safely
+PASS held source ancestry symlink: no-follow identity/alias guard refuses displacement and acknowledgement, restores safely
+PASS held source ancestry alias: no-follow identity/alias guard refuses displacement and acknowledgement, restores safely
+PASS held source ancestry replaced: no-follow identity/alias guard refuses displacement and acknowledgement, restores safely
+PASS held destination ancestry missing: no-follow identity/alias guard refuses displacement and acknowledgement, restores safely
+PASS held destination ancestry symlink: no-follow identity/alias guard refuses displacement and acknowledgement, restores safely
+PASS held destination ancestry alias: no-follow identity/alias guard refuses displacement and acknowledgement, restores safely
+PASS held destination ancestry replaced: no-follow identity/alias guard refuses displacement and acknowledgement, restores safely
+PASS published source ancestry missing: no-follow identity/alias guard refuses displacement and acknowledgement, restores safely
+PASS published source ancestry symlink: no-follow identity/alias guard refuses displacement and acknowledgement, restores safely
+PASS published source ancestry alias: no-follow identity/alias guard refuses displacement and acknowledgement, restores safely
+PASS published source ancestry replaced: no-follow identity/alias guard refuses displacement and acknowledgement, restores safely
+PASS published destination ancestry missing: no-follow identity/alias guard refuses displacement and acknowledgement, restores safely
+PASS published destination ancestry symlink: no-follow identity/alias guard refuses displacement and acknowledgement, restores safely
+PASS published destination ancestry alias: no-follow identity/alias guard refuses displacement and acknowledgement, restores safely
+PASS published destination ancestry replaced: no-follow identity/alias guard refuses displacement and acknowledgement, restores safely
+PASS planned: original source logical ancestor is pinned, not refreshed on recovery
+PASS planned: original destination logical ancestor is pinned, not refreshed on recovery
+PASS held: original source logical ancestor is pinned, not refreshed on recovery
+PASS held: original destination logical ancestor is pinned, not refreshed on recovery
+PASS published: original source logical ancestor is pinned, not refreshed on recovery
+PASS published: original destination logical ancestor is pinned, not refreshed on recovery
+PASS baseline-missing: displaced source plus published destination is not acknowledged as delivery
+PASS baseline-changed: displaced source plus published destination is not acknowledged as delivery
+PASS destination-namespace: displaced source plus published destination is not acknowledged as delivery
+PASS source-namespace: displaced source plus published destination is not acknowledged as delivery
+PASS root-missing: displaced source plus published destination is not acknowledged as delivery
+PASS root-replaced: displaced source plus published destination is not acknowledged as delivery
+PASS config-missing: displaced source plus published destination is not acknowledged as delivery
+PASS config-changed: displaced source plus published destination is not acknowledged as delivery
+PASS unfinished move reserves both endpoints across IDs and its identity; disjoint files in both owners progress
+PASS held-one: real scan reserves both owners during a move; a later file at the old source is a conditional fresh creation
+PASS held: real scan reserves both owners during a move; a later file at the old source is a conditional fresh creation
+PASS published-one: real scan reserves both owners during a move; a later file at the old source is a conditional fresh creation
+PASS published: real scan reserves both owners during a move; a later file at the old source is a conditional fresh creation
+PASS after baseline merge but before receipt: source recreation and destination save/delete/replacement survive recovery
+PASS a changed hub snapshot during recovery cannot rewrite captured move intent
+PASS SIGKILL inside native displacement before parent fsync: recovery flushes source parent, held, destination and staging
+PASS SIGKILL inside native publication before parent fsync: staged-inode recovery flushes both endpoints before acknowledgement
+PASS collision: malformed or colliding incoming namespace cannot fabricate a move
+PASS cycle: malformed or colliding incoming namespace cannot fabricate a move
+PASS malformed: malformed or colliding incoming namespace cannot fabricate a move
+PASS bad-name: malformed or colliding incoming namespace cannot fabricate a move
+PASS 163 database-free file-move groups; synthetic hub, SIGKILL only, no Postgres, Mac or power-loss proof
+
+COMMAND EXIT 0
+
+
+===== os-incoming-retirement-linux-tombstone-validation.txt =====
+{"command": ["/nix/store/v6wsd9nyglmwh32yn7w8z11dq9cksg4m-nodejs-24.20.0/bin/node", "/home/cyan/dev/github.com/chenxin-yan/os-prototypes/sync-safety/prototypes/sync-safety/tombstone-validation.mjs"], "node": "v24.20.0", "python": "Python 3.13.15", "kernel": "6.18.36"}
+PASS dangling-parent tombstone of a live file is rejected before any journal; it cannot displace live contents
+PASS dangling: malformed historical record with no live component rejects the snapshot; a disjoint edit waits
+PASS file-parent: malformed historical record with no live component rejects the snapshot; a disjoint edit waits
+PASS tombstoned-file-parent: malformed historical record with no live component rejects the snapshot; a disjoint edit waits
+PASS self-cycle: malformed historical record with no live component rejects the snapshot; a disjoint edit waits
+PASS two-cycle: malformed historical record with no live component rejects the snapshot; a disjoint edit waits
+PASS live-under-deleted: malformed historical record with no live component rejects the snapshot; a disjoint edit waits
+PASS unsafe-name: malformed historical record with no live component rejects the snapshot; a disjoint edit waits
+PASS dot-name: malformed historical record with no live component rejects the snapshot; a disjoint edit waits
+PASS excluded-name: malformed historical record with no live component rejects the snapshot; a disjoint edit waits
+PASS unknown-kind: malformed historical record with no live component rejects the snapshot; a disjoint edit waits
+PASS numeric-kind: malformed historical record with no live component rejects the snapshot; a disjoint edit waits
+PASS bad-digest: malformed historical record with no live component rejects the snapshot; a disjoint edit waits
+PASS missing-digest: malformed historical record with no live component rejects the snapshot; a disjoint edit waits
+PASS numeric-name: malformed historical record with no live component rejects the snapshot; a disjoint edit waits
+PASS missing-field: malformed historical record with no live component rejects the snapshot; a disjoint edit waits
+PASS malformed tombstone input is rejected before a pending whole-owner journal resumes publication
+PASS planned: an unfinished journal carrying a captured malformed tombstone stops under a now-valid snapshot
+PASS held: an unfinished journal carrying a captured malformed tombstone stops under a now-valid snapshot
+PASS published: an unfinished journal carrying a captured malformed tombstone stops under a now-valid snapshot
+PASS baseline: an unfinished journal carrying a captured malformed tombstone stops under a now-valid snapshot
+PASS later baseline delivery cannot supply missing ancestry for a malformed legacy journal
+PASS whole-folder deletion keeps deleted-directory ancestry; a new ID then reuses the tombstoned names
+PASS direct: skipped move/edit/delete metadata under a created-then-deleted parent installs and recovers
+PASS planned: skipped move/edit/delete metadata under a created-then-deleted parent installs and recovers
+PASS held: skipped move/edit/delete metadata under a created-then-deleted parent installs and recovers
+PASS published: skipped move/edit/delete metadata under a created-then-deleted parent installs and recovers
+PASS baseline: skipped move/edit/delete metadata under a created-then-deleted parent installs and recovers
+PASS 28 database-free tombstone-validation groups; synthetic hub, SIGKILL only, no Postgres, Mac or power-loss proof
+
+COMMAND EXIT 0
+
+
+===== os-incoming-retirement-linux-file-delete.txt =====
+{"command": ["/nix/store/v6wsd9nyglmwh32yn7w8z11dq9cksg4m-nodejs-24.20.0/bin/node", "/home/cyan/dev/github.com/chenxin-yan/os-prototypes/sync-safety/prototypes/sync-safety/file-delete.mjs"], "node": "v24.20.0", "python": "Python 3.13.15", "kernel": "6.18.36"}
+PASS nested deletion removes only its name, retains the actual original inode; ancestors and sibling keep inodes
+PASS nested/top-level/binary/empty deletions coexist with a create and edit beside dirty/untracked/excluded/unsupported siblings
+PASS dirty target stops only itself before a journal; a disjoint sibling deletion proceeds
+PASS missing target stops only itself before a journal; a disjoint sibling deletion proceeds
+PASS directory target stops only itself before a journal; a disjoint sibling deletion proceeds
+PASS symlink target stops only itself before a journal; a disjoint sibling deletion proceeds
+PASS alias target stops only itself before a journal; a disjoint sibling deletion proceeds
+PASS case-renamed target stops only itself before a journal; a disjoint sibling deletion proceeds
+PASS unknown edit request keeps its target, exact record, outcome and bytes; an unrelated same-owner deletion installs
+PASS conflict edit request keeps its target, exact record, outcome and bytes; an unrelated same-owner deletion installs
+PASS accepted edit request keeps its target, exact record, outcome and bytes; an unrelated same-owner deletion installs
+PASS explicit before/after identities and a different ID claiming the case-fold path both fence deletion; disjoint files progress
+PASS structure queued request fences its whole owner against deletion; a disjoint owner deletes
+PASS non-edit queued request fences its whole owner against deletion; a disjoint owner deletes
+PASS ambiguous queued request fences its whole owner against deletion; a disjoint owner deletes
+PASS staged: fresh-process SIGKILL recovers one deletion; replay leaves an equal-byte recreation, later save and deletion alone
+PASS planned: fresh-process SIGKILL recovers one deletion; replay leaves an equal-byte recreation, later save and deletion alone
+PASS held-one: fresh-process SIGKILL recovers one deletion; replay leaves an equal-byte recreation, later save and deletion alone
+PASS held: fresh-process SIGKILL recovers one deletion; replay leaves an equal-byte recreation, later save and deletion alone
+PASS published: fresh-process SIGKILL recovers one deletion; replay leaves an equal-byte recreation, later save and deletion alone
+PASS baseline: fresh-process SIGKILL recovers one deletion; replay leaves an equal-byte recreation, later save and deletion alone
+PASS complete: fresh-process SIGKILL recovers one deletion; replay leaves an equal-byte recreation, later save and deletion alone
+PASS after baseline merge before completion: equal recreation is left alone during local completion
+PASS after baseline merge before completion: different recreation is left alone during local completion
+PASS held-one: equal recreation after displacement survives and stops acknowledgement; clearing it resumes the same inode
+PASS held-one: alias recreation after displacement survives and stops acknowledgement; clearing it resumes the same inode
+PASS held: equal recreation after displacement survives and stops acknowledgement; clearing it resumes the same inode
+PASS held: alias recreation after displacement survives and stops acknowledgement; clearing it resumes the same inode
+PASS published: equal recreation after displacement survives and stops acknowledgement; clearing it resumes the same inode
+PASS published: alias recreation after displacement survives and stops acknowledgement; clearing it resumes the same inode
+PASS dirty-before-hold: observed source change before displacement durably cancels the plan without moving anything
+PASS dirty-after-planned: observed source change before displacement durably cancels the plan without moving anything
+PASS replaced-after-planned: observed source change before displacement durably cancels the plan without moving anything
+PASS held: write held original before acknowledgement pins the operation and its evidence
+PASS held: missing held original before acknowledgement pins the operation and its evidence
+PASS held: replaced held original before acknowledgement pins the operation and its evidence
+PASS published: write held original before acknowledgement pins the operation and its evidence
+PASS published: missing held original before acknowledgement pins the operation and its evidence
+PASS published: replaced held original before acknowledgement pins the operation and its evidence
+PASS late write through a retained descriptor is captured once at the pre-install content version with exact bytes
+PASS missing held original after completion stays explicit review, not a fabricated capture
+PASS replaced held original after completion stays explicit review, not a fabricated capture
+PASS before-plan missing ancestry: no-follow identity/alias guard refuses displacement and acknowledgement, restores safely
+PASS before-plan symlink ancestry: no-follow identity/alias guard refuses displacement and acknowledgement, restores safely
+PASS before-plan alias ancestry: no-follow identity/alias guard refuses displacement and acknowledgement, restores safely
+PASS before-plan top-alias ancestry: no-follow identity/alias guard refuses displacement and acknowledgement, restores safely
+PASS before-plan file ancestry: no-follow identity/alias guard refuses displacement and acknowledgement, restores safely
+PASS planned missing ancestry: no-follow identity/alias guard refuses displacement and acknowledgement, restores safely
+PASS planned symlink ancestry: no-follow identity/alias guard refuses displacement and acknowledgement, restores safely
+PASS planned alias ancestry: no-follow identity/alias guard refuses displacement and acknowledgement, restores safely
+PASS planned top-alias ancestry: no-follow identity/alias guard refuses displacement and acknowledgement, restores safely
+PASS planned replaced ancestry: no-follow identity/alias guard refuses displacement and acknowledgement, restores safely
+PASS held missing ancestry: no-follow identity/alias guard refuses displacement and acknowledgement, restores safely
+PASS held symlink ancestry: no-follow identity/alias guard refuses displacement and acknowledgement, restores safely
+PASS held alias ancestry: no-follow identity/alias guard refuses displacement and acknowledgement, restores safely
+PASS held top-alias ancestry: no-follow identity/alias guard refuses displacement and acknowledgement, restores safely
+PASS held replaced ancestry: no-follow identity/alias guard refuses displacement and acknowledgement, restores safely
+PASS published missing ancestry: no-follow identity/alias guard refuses displacement and acknowledgement, restores safely
+PASS published symlink ancestry: no-follow identity/alias guard refuses displacement and acknowledgement, restores safely
+PASS published alias ancestry: no-follow identity/alias guard refuses displacement and acknowledgement, restores safely
+PASS published top-alias ancestry: no-follow identity/alias guard refuses displacement and acknowledgement, restores safely
+PASS published replaced ancestry: no-follow identity/alias guard refuses displacement and acknowledgement, restores safely
+PASS planned: original logical ancestor baseline placement is pinned, not refreshed on recovery
+PASS held: original logical ancestor baseline placement is pinned, not refreshed on recovery
+PASS published: original logical ancestor baseline placement is pinned, not refreshed on recovery
+PASS baseline-missing: absent live name after displacement is not acknowledged as delivery
+PASS baseline-changed: absent live name after displacement is not acknowledged as delivery
+PASS baseline-namespace: absent live name after displacement is not acknowledged as delivery
+PASS root-missing: absent live name after displacement is not acknowledged as delivery
+PASS root-replaced: absent live name after displacement is not acknowledged as delivery
+PASS config-missing: absent live name after displacement is not acknowledged as delivery
+PASS config-changed: absent live name after displacement is not acknowledged as delivery
+PASS no-place-advance: unsafe or mixed transition stays conservative whole-owner, never an isolated deletion
+PASS place-skip: unsafe or mixed transition stays conservative whole-owner, never an isolated deletion
+PASS move-delete: unsafe or mixed transition stays conservative whole-owner, never an isolated deletion
+PASS dangling-parent: malformed tombstone is rejected, never an isolated deletion
+PASS edit-delete: unsafe or mixed transition stays conservative whole-owner, never an isolated deletion
+PASS kind-change: unsafe or mixed transition stays conservative whole-owner, never an isolated deletion
+PASS missing-record: unsafe or mixed transition stays conservative whole-owner, never an isolated deletion
+PASS directory-delete: unsafe or mixed transition stays conservative whole-owner, never an isolated deletion
+PASS same-path-create: unsafe or mixed transition stays conservative whole-owner, never an isolated deletion
+PASS alias-path-create: unsafe or mixed transition stays conservative whole-owner, never an isolated deletion
+PASS unfinished deletion reserves its identity and path; same-path replacement stays whole-owner and fenced, disjoint files progress
+PASS held-one: real scan reserves the owner during deletion, then treats a later local file as a conditional fresh creation
+PASS held: real scan reserves the owner during deletion, then treats a later local file as a conditional fresh creation
+PASS published: real scan reserves the owner during deletion, then treats a later local file as a conditional fresh creation
+PASS a changed hub snapshot during recovery cannot rewrite captured deletion intent
+PASS SIGKILL inside native displacement before parent fsync: recovery flushes source parent and held before acknowledgement
+PASS collision: malformed or colliding incoming namespace cannot fabricate a deletion
+PASS cycle: malformed or colliding incoming namespace cannot fabricate a deletion
+PASS malformed: malformed or colliding incoming namespace cannot fabricate a deletion
+PASS 91 database-free file-delete groups; synthetic hub, SIGKILL only, no Postgres, Mac or power-loss proof
+
+COMMAND EXIT 0
+
+
+===== os-incoming-retirement-linux-file-create.txt =====
+{"command": ["/nix/store/v6wsd9nyglmwh32yn7w8z11dq9cksg4m-nodejs-24.20.0/bin/node", "/home/cyan/dev/github.com/chenxin-yan/os-prototypes/sync-safety/prototypes/sync-safety/file-create.mjs"], "node": "v24.20.0", "python": "Python 3.13.15", "kernel": "6.18.36"}
+PASS isolated creation preserves ancestor and sibling inodes
+PASS nested binary and top-level empty creates coexist with a stationary edit and dirty/untracked/excluded/unsupported siblings
+PASS unknown edit request keeps exact record, outcome, bytes and precondition while an unrelated creation installs
+PASS conflict edit request keeps exact record, outcome, bytes and precondition while an unrelated creation installs
+PASS accepted edit request keeps exact record, outcome, bytes and precondition while an unrelated creation installs
+PASS every explicit before/after identity and claimed case-fold path remains reserved, not merely operation IDs
+PASS structure queued request conservatively fences the whole owner
+PASS non-edit queued request conservatively fences the whole owner
+PASS ambiguous queued request conservatively fences the whole owner
+PASS equal-file: existing occupant is not replaced or adopted, even with equal bytes; cleared absence permits create
+PASS different-file: existing occupant is not replaced or adopted, even with equal bytes; cleared absence permits create
+PASS directory: existing occupant is not replaced or adopted, even with equal bytes; cleared absence permits create
+PASS symlink: existing occupant is not replaced or adopted, even with equal bytes; cleared absence permits create
+PASS alias: existing occupant is not replaced or adopted, even with equal bytes; cleared absence permits create
+PASS late occupant injected at native exclusive publication survives; one empty-held journal recovers after clear
+PASS staged: fresh-process SIGKILL recovers one creation; completed replay preserves later save, deletion and recreation
+PASS planned: fresh-process SIGKILL recovers one creation; completed replay preserves later save, deletion and recreation
+PASS held: fresh-process SIGKILL recovers one creation; completed replay preserves later save, deletion and recreation
+PASS published-one: fresh-process SIGKILL recovers one creation; completed replay preserves later save, deletion and recreation
+PASS published: fresh-process SIGKILL recovers one creation; completed replay preserves later save, deletion and recreation
+PASS baseline: fresh-process SIGKILL recovers one creation; completed replay preserves later save, deletion and recreation
+PASS complete: fresh-process SIGKILL recovers one creation; completed replay preserves later save, deletion and recreation
+PASS after baseline before completion: save is left alone during local completion
+PASS after baseline before completion: delete is left alone during local completion
+PASS after baseline before completion: recreate is left alone during local completion
+PASS published-one: equal-byte replacement is not proof of publication; only the staged inode can recover
+PASS published: equal-byte replacement is not proof of publication; only the staged inode can recover
+PASS before-plan missing ancestry: no-follow identity/alias guard refuses publication and acknowledgement, restores safely
+PASS before-plan symlink ancestry: no-follow identity/alias guard refuses publication and acknowledgement, restores safely
+PASS before-plan alias ancestry: no-follow identity/alias guard refuses publication and acknowledgement, restores safely
+PASS before-plan file ancestry: no-follow identity/alias guard refuses publication and acknowledgement, restores safely
+PASS planned missing ancestry: no-follow identity/alias guard refuses publication and acknowledgement, restores safely
+PASS planned symlink ancestry: no-follow identity/alias guard refuses publication and acknowledgement, restores safely
+PASS planned alias ancestry: no-follow identity/alias guard refuses publication and acknowledgement, restores safely
+PASS planned replaced ancestry: no-follow identity/alias guard refuses publication and acknowledgement, restores safely
+PASS held missing ancestry: no-follow identity/alias guard refuses publication and acknowledgement, restores safely
+PASS held symlink ancestry: no-follow identity/alias guard refuses publication and acknowledgement, restores safely
+PASS held alias ancestry: no-follow identity/alias guard refuses publication and acknowledgement, restores safely
+PASS held replaced ancestry: no-follow identity/alias guard refuses publication and acknowledgement, restores safely
+PASS published-one missing ancestry: no-follow identity/alias guard refuses publication and acknowledgement, restores safely
+PASS published-one symlink ancestry: no-follow identity/alias guard refuses publication and acknowledgement, restores safely
+PASS published-one alias ancestry: no-follow identity/alias guard refuses publication and acknowledgement, restores safely
+PASS published-one replaced ancestry: no-follow identity/alias guard refuses publication and acknowledgement, restores safely
+PASS published missing ancestry: no-follow identity/alias guard refuses publication and acknowledgement, restores safely
+PASS published symlink ancestry: no-follow identity/alias guard refuses publication and acknowledgement, restores safely
+PASS published alias ancestry: no-follow identity/alias guard refuses publication and acknowledgement, restores safely
+PASS published replaced ancestry: no-follow identity/alias guard refuses publication and acknowledgement, restores safely
+PASS planned: original logical ancestor baseline placement is pinned, not refreshed on recovery
+PASS held: original logical ancestor baseline placement is pinned, not refreshed on recovery
+PASS published-one: original logical ancestor baseline placement is pinned, not refreshed on recovery
+PASS published: original logical ancestor baseline placement is pinned, not refreshed on recovery
+PASS corrupt: failed transfer or durable guard prevents publication and false delivery
+PASS baseline-missing: failed transfer or durable guard prevents publication and false delivery
+PASS baseline-changed: failed transfer or durable guard prevents publication and false delivery
+PASS root-missing: failed transfer or durable guard prevents publication and false delivery
+PASS root-replaced: failed transfer or durable guard prevents publication and false delivery
+PASS config-missing: failed transfer or durable guard prevents publication and false delivery
+PASS config-changed: failed transfer or durable guard prevents publication and false delivery
+PASS held: real scan reserves the owner through ambiguous publication, then captures only the subsequent local save
+PASS published-one: real scan reserves the owner through ambiguous publication, then captures only the subsequent local save
+PASS unfinished creation reserves its case-fold path across different entry IDs; disjoint same-owner creation progresses
+PASS a changed hub snapshot during recovery cannot rewrite captured journal intent
+PASS new-directory: mixed component stays conservative and never partially installs its new file or stationary edit
+PASS new-parent: mixed component stays conservative and never partially installs its new file or stationary edit
+PASS moved-directory: mixed component stays conservative and never partially installs its new file or stationary edit
+PASS delete: mixed component stays conservative and never partially installs its new file or stationary edit
+PASS directory-move: mixed component stays conservative and never partially installs its new file or stationary edit
+PASS resurrection: mixed component stays conservative and never partially installs its new file or stationary edit
+PASS baseline sibling namespace drift reserves its physically missing name during creation recovery
+PASS real external-move create/removal request fences both owners intact while a disjoint top-level creation installs
+PASS planned: late coexisting target alias prevents publication/acknowledgement without replacing the alias
+PASS held: late coexisting target alias prevents publication/acknowledgement without replacing the alias
+PASS published-one: late coexisting target alias prevents publication/acknowledgement without replacing the alias
+PASS published: late coexisting target alias prevents publication/acknowledgement without replacing the alias
+PASS duplicate-existing: malformed/logically colliding incoming namespace cannot fabricate delivery even when the baseline-owned name is physically missing
+PASS duplicate-new: malformed/logically colliding incoming namespace cannot fabricate delivery even when the baseline-owned name is physically missing
+PASS bad-name: malformed/logically colliding incoming namespace cannot fabricate delivery even when the baseline-owned name is physically missing
+PASS excluded: malformed/logically colliding incoming namespace cannot fabricate delivery even when the baseline-owned name is physically missing
+PASS missing-parent: malformed/logically colliding incoming namespace cannot fabricate delivery even when the baseline-owned name is physically missing
+PASS cycle: malformed/logically colliding incoming namespace cannot fabricate delivery even when the baseline-owned name is physically missing
+PASS malformed: malformed/logically colliding incoming namespace cannot fabricate delivery even when the baseline-owned name is physically missing
+PASS SIGKILL inside native publication before parent fsync: staged-inode recovery flushes destination and staging before acknowledgement
+PASS 82 database-free file-create groups; synthetic hub, SIGKILL only, no Mac or power-loss proof
+
+COMMAND EXIT 0
+
+
+===== os-incoming-retirement-linux-stationary-files.txt =====
+{"command": ["/nix/store/v6wsd9nyglmwh32yn7w8z11dq9cksg4m-nodejs-24.20.0/bin/node", "/home/cyan/dev/github.com/chenxin-yan/os-prototypes/sync-safety/prototypes/sync-safety/stationary-files.mjs"], "node": "v24.20.0", "python": "Python 3.13.15", "kernel": "6.18.36"}
+PASS nested binary, empty top-level and sibling-of-symlink updates replace only their files; ancestors, siblings and .git keep inodes
+PASS dirty and missing targets stop themselves before a journal; a healthy sibling beside dirty/untracked files installs
+PASS unknown edit-only request protects its target; an independent sibling in the same owner installs
+PASS conflict edit-only request protects its target; an independent sibling in the same owner installs
+PASS accepted edit-only request protects its target; an independent sibling in the same owner installs
+PASS multi-entry edit request protects every explicit target across owners while other files progress
+PASS a structural queued request fences its full owner; an edit-only request still fences whole-owner incoming structure
+PASS staged: fresh-process SIGKILL recovery finishes one file journal; replay leaves a newer save and recreated target alone
+PASS planned: fresh-process SIGKILL recovery finishes one file journal; replay leaves a newer save and recreated target alone
+PASS held-one: fresh-process SIGKILL recovery finishes one file journal; replay leaves a newer save and recreated target alone
+PASS held: fresh-process SIGKILL recovery finishes one file journal; replay leaves a newer save and recreated target alone
+PASS published-one: fresh-process SIGKILL recovery finishes one file journal; replay leaves a newer save and recreated target alone
+PASS published: fresh-process SIGKILL recovery finishes one file journal; replay leaves a newer save and recreated target alone
+PASS baseline: fresh-process SIGKILL recovery finishes one file journal; replay leaves a newer save and recreated target alone
+PASS complete: fresh-process SIGKILL recovery finishes one file journal; replay leaves a newer save and recreated target alone
+PASS dirty-before-hold: target change before displacement durably cancels the plan; nothing moves
+PASS dirty-after-planned: target change before displacement durably cancels the plan; nothing moves and a sibling owner advances
+PASS late occupant is refused by native exclusive rename and a case-fold alias stops publication; the pinned journal resumes once clear
+PASS ancestor replaced before displacement: identity pin cancels the plan; replacement and original are both untouched
+PASS held: ancestor replaced after displacement stops without publishing or acknowledging; restoring the pinned ancestor resumes
+PASS published-one: ancestor replaced after displacement stops without publishing or acknowledging; restoring the pinned ancestor resumes
+PASS ALPHA before-plan: coexisting ancestor aliases stop without displacement or delivery; clearing the alias permits recovery
+PASS ALPHA held: coexisting ancestor aliases stop without displacement or delivery; clearing the alias permits recovery
+PASS Alpha/SUB before-plan: coexisting ancestor aliases stop without displacement or delivery; clearing the alias permits recovery
+PASS Alpha/SUB held: coexisting ancestor aliases stop without displacement or delivery; clearing the alias permits recovery
+PASS symlink-ancestor: stationary delivery halts before a journal or displacement
+PASS case-ancestor: stationary delivery halts before a journal or displacement
+PASS symlink-target: stationary delivery halts before a journal or displacement
+PASS alias-target: stationary delivery halts before a journal or displacement
+PASS corrupt: stationary delivery halts before a journal or displacement
+PASS root: stationary delivery halts before a journal or displacement
+PASS config: stationary delivery halts before a journal or displacement
+PASS baseline: stationary delivery halts before a journal or displacement
+PASS late write through a held descriptor is captured at the pre-install version; a damaged capture object stops without a request
+PASS held original changed before publication pins the file journal and its bytes instead of publishing over them
+PASS real scan during an unfinished file journal reserves its owner without inferring deletion; after resume the next edit is captured normally
+PASS structural sibling/ancestor changes route whole components through the whole-owner journal, never a partial file install
+PASS an unfinished file journal fences structural incoming work in its owner; an unrelated owner still progresses
+PASS 38 database-free stationary-file groups; synthetic hub, SIGKILL only, no Postgres, Mac, Unicode or power-loss proof
+
+COMMAND EXIT 0
+
+
+===== os-incoming-retirement-linux-retirement.txt =====
+{"command": ["/nix/store/v6wsd9nyglmwh32yn7w8z11dq9cksg4m-nodejs-24.20.0/bin/node", "/home/cyan/dev/github.com/chenxin-yan/os-prototypes/sync-safety/prototypes/sync-safety/retirement.mjs"], "node": "v24.20.0", "python": "Python 3.13.15", "kernel": "6.18.36"}
+{"node":"v24.20.0","platform":"linux","kernel":"6.18.36","grace":"10 injected clock units; NOT a production duration"}
+PASS unchanged originals expire at the configured boundary; repeated scans do not postpone cleanup
+PASS late observed writes get distinct frozen candidates and reset grace; pending/conflict snapshots survive original retirement
+PASS active recovery pins override age; explicit release restores ordinary eligibility
+PASS capture-bytes: SIGKILL/restart retains captures and recovers one retirement
+PASS capture-recorded: SIGKILL/restart retains captures and recovers one retirement
+PASS retirement-intent: SIGKILL/restart retains captures and recovers one retirement
+PASS unlinked: SIGKILL/restart retains captures and recovers one retirement
+PASS retired: SIGKILL/restart retains captures and recovers one retirement
+PASS recovery rechecks a surviving original; a retirement intent is not permission to discard newer observed bytes
+PASS capture-capacity: injected failure preserves original and previous durable ledger for retry
+PASS journal-capacity: injected failure preserves original and previous durable ledger for retry
+PASS corrupt recorded candidate blocks retirement rather than discarding the surviving original
+PASS incomplete installation or unexpectedly missing original cannot be inferred completed by age
+PASS occupied publication remains incomplete; cleanup does not erase its retained original
+PASS invalid clock or time before last recorded content change cannot authorize retirement
+PASS changes during capture or before the final read defer unlink and are captured on retry
+PASS completion receipt outlives retired inode and expired history bytes; retry does not reinstall over a newer working save
+LIMIT after-final-read: completed descriptor write exists only in unlinked inode; closing its last handle loses it
+LIMIT after-retirement: completed descriptor write exists only in unlinked inode; closing its last handle loses it
+PASS shared mmap write is captured before expiry and its immutable pending snapshot survives retirement
+LIMIT mapping-after-retirement: later mapped bytes are not in the captured snapshot and disappear when the mapping closes
+PASS bounded retirement evidence only; injected clock, not an elapsed retention trial, history GC, multi-file or power-loss certification
+
+COMMAND EXIT 0
+
+
+===== os-incoming-retirement-linux-directory-apply.txt =====
+{"command": ["python3", "-B", "/home/cyan/dev/github.com/chenxin-yan/os-prototypes/sync-safety/prototypes/sync-safety/directory-apply.py"], "node": "v24.20.0", "python": "Python 3.13.15", "kernel": "6.18.36"}
+{"python": "3.13.15", "platform": "linux", "kernel": "6.18.36", "git": "git version 2.55.0", "native": "renameat2"}
+PASS move to Moved, prepared: SIGKILL/restart preserves Git bytes/status and receipt replay leaves later saves alone
+PASS move to Moved, displaced: SIGKILL/restart preserves Git bytes/status and receipt replay leaves later saves alone
+PASS move to Moved, held: SIGKILL/restart preserves Git bytes/status and receipt replay leaves later saves alone
+PASS move to Moved, applied: SIGKILL/restart preserves Git bytes/status and receipt replay leaves later saves alone
+PASS move to Moved, baseline: SIGKILL/restart preserves Git bytes/status and receipt replay leaves later saves alone
+PASS move to Moved, complete: SIGKILL/restart preserves Git bytes/status and receipt replay leaves later saves alone
+PASS move to project, prepared: SIGKILL/restart preserves Git bytes/status and receipt replay leaves later saves alone
+PASS move to project, displaced: SIGKILL/restart preserves Git bytes/status and receipt replay leaves later saves alone
+PASS move to project, held: SIGKILL/restart preserves Git bytes/status and receipt replay leaves later saves alone
+PASS move to project, applied: SIGKILL/restart preserves Git bytes/status and receipt replay leaves later saves alone
+PASS move to project, baseline: SIGKILL/restart preserves Git bytes/status and receipt replay leaves later saves alone
+PASS move to project, complete: SIGKILL/restart preserves Git bytes/status and receipt replay leaves later saves alone
+PASS empty delete, prepared: restart finishes once; recreated source is not deleted by receipt replay
+PASS empty delete, displaced: restart finishes once; recreated source is not deleted by receipt replay
+PASS empty delete, held: restart finishes once; recreated source is not deleted by receipt replay
+PASS empty delete, remove-intent: restart finishes once; recreated source is not deleted by receipt replay
+PASS empty delete, applied: restart finishes once; recreated source is not deleted by receipt replay
+PASS empty delete, baseline: restart finishes once; recreated source is not deleted by receipt replay
+PASS empty delete, complete: restart finishes once; recreated source is not deleted by receipt replay
+PASS already occupied destination stops before displacing the source
+PASS destination appears after last check: native exclusive rename stops without replacing its directory
+PASS late .git at rmdir survives; restart remains incomplete and baseline does not advance
+PASS nonempty deletion (documents) stops before displacement; no recursive deletion is attempted
+PASS nonempty deletion (git) stops before displacement; no recursive deletion is attempted
+PASS root: refuse rather than infer identity, follow links or reconstruct missing state
+PASS source: refuse rather than infer identity, follow links or reconstruct missing state
+PASS baseline: refuse rather than infer identity, follow links or reconstruct missing state
+PASS pin: refuse rather than infer identity, follow links or reconstruct missing state
+PASS symlink: refuse rather than infer identity, follow links or reconstruct missing state
+PASS descendant: refuse rather than infer identity, follow links or reconstruct missing state
+PASS gitfile: refuse rather than infer identity, follow links or reconstruct missing state
+PASS source recreation during move to Moved: new occupant survives; case-fold alias blocks publication
+PASS source recreation during move to project: new occupant survives; case-fold alias blocks publication
+PASS late descriptor edit pins moved tree; losing the baseline afterward does not reconstruct or discard it
+PASS persisted removal intent does not authorize deleting content later created through an open directory descriptor
+COUNTEREXAMPLE Git worktree: raw directory move preserves metadata bytes but breaks the linked checkout; guarded move stopped
+PASS bounded directory primitive/journal checks only; nonempty delete, general Git topology and full Sync integration remain open
+
+COMMAND EXIT 0
+
+
+===== os-incoming-retirement-linux-directory-delete.txt =====
+{"command": ["python3", "-B", "/home/cyan/dev/github.com/chenxin-yan/os-prototypes/sync-safety/prototypes/sync-safety/directory-delete.py"], "node": "v24.20.0", "python": "Python 3.13.15", "kernel": "6.18.36"}
+{"python": "3.13.15", "platform": "linux", "kernel": "6.18.36", "node": "v24.20.0", "grace": "10 injected units"}
+PASS prepared: restart, completion-fenced grace, frozen originals and non-destructive replay
+PASS leaf-intent: restart, completion-fenced grace, frozen originals and non-destructive replay
+PASS leaf-displaced: restart, completion-fenced grace, frozen originals and non-destructive replay
+PASS leaf-recorded: restart, completion-fenced grace, frozen originals and non-destructive replay
+PASS directory-intent: restart, completion-fenced grace, frozen originals and non-destructive replay
+PASS directory-removed: restart, completion-fenced grace, frozen originals and non-destructive replay
+PASS baseline: restart, completion-fenced grace, frozen originals and non-destructive replay
+PASS complete: restart, completion-fenced grace, frozen originals and non-destructive replay
+PASS known .git: stop before displacement
+PASS known .DS_Store: stop before displacement
+PASS known ._resource: stop before displacement
+PASS late Git after the last check: empty-only removal stops, partial delivery stays pinned
+PASS late-git: partial application preserves the remainder and cannot complete or retire
+PASS late-child: partial application preserves the remainder and cannot complete or retire
+PASS late-dirty: partial application preserves the remainder and cannot complete or retire
+PASS dirty: refuse before mutation rather than infer deletion or discard work
+PASS new-child: refuse before mutation rather than infer deletion or discard work
+PASS symlink: refuse before mutation rather than infer deletion or discard work
+PASS pending: refuse before mutation rather than infer deletion or discard work
+PASS baseline: refuse before mutation rather than infer deletion or discard work
+PASS advanced-baseline: refuse before mutation rather than infer deletion or discard work
+PASS root: refuse before mutation rather than infer deletion or discard work
+PASS pin: refuse before mutation rather than infer deletion or discard work
+PASS recreated leaf after displacement is never taken as a retry's original
+PASS snapshot-handoff: late descriptor edit, frozen old-base candidate and exactly-once handoff survive restart
+PASS outbox-handoff: late descriptor edit, frozen old-base candidate and exactly-once handoff survive restart
+PASS capture-recorded: late descriptor edit, frozen old-base candidate and exactly-once handoff survive restart
+PASS retirement-intent: late descriptor edit, frozen old-base candidate and exactly-once handoff survive restart
+PASS unlinked: late descriptor edit, frozen old-base candidate and exactly-once handoff survive restart
+PASS two leaves have separate stable capture IDs; binary bytes survive and only changed originals reset grace
+PASS baseline loss during partial deletion preserves originals and never reconstructs comparison state
+PASS capture capacity and recorded-candidate corruption block reclamation without losing originals
+PASS bounded nonempty deletion only; hub admission, arbitrary trees, live Git and power loss remain open
+
+COMMAND EXIT 0
+
+
+===== os-incoming-retirement-linux-workload.txt =====
+{"command": ["/nix/store/v6wsd9nyglmwh32yn7w8z11dq9cksg4m-nodejs-24.20.0/bin/node", "/home/cyan/dev/github.com/chenxin-yan/os-prototypes/sync-safety/prototypes/sync-safety/incoming-retirement.mjs", "--workload"], "node": "v24.20.0", "python": "Python 3.13.15", "kernel": "6.18.36"}
+{"workload":{"files":32,"size":65536,"iterations":6,"lates":2,"grace":10},"node":"v24.20.0","platform":"linux","kernel":"6.18.36","python":"Python 3.13.15"}
+{
+ "isolated": {
+  "pullWchar": 464490,
+  "changedPayload": 393216,
+  "pullWriteAmplification": 1.18,
+  "snapshotRetireWchar": 270309,
+  "retireWchar": 33383,
+  "journals": 6,
+  "requests": 2,
+  "afterPulls": {
+   "live": {
+    "files": 37,
+    "logical": 2097177,
+    "allocated": 2117632
+   },
+   "held": {
+    "files": 6,
+    "logical": 393216,
+    "allocated": 393216
+   },
+   "staged": {
+    "files": 0,
+    "logical": 0,
+    "allocated": 0
+   },
+   "captures": {
+    "files": 2,
+    "logical": 131072,
+    "allocated": 131072
+   },
+   "outgoingObjects": {
+    "files": 0,
+    "logical": 0,
+    "allocated": 0
+   },
+   "metadata": {
+    "files": 9,
+    "logical": 15770,
+    "allocated": 40960
+   },
+   "replicaUniqueRegularFiles": {
+    "files": 55,
+    "logical": 2637251,
+    "allocated": 2686976
+   }
+  },
+  "beforeGrace": {
+   "live": {
+    "files": 37,
+    "logical": 2097177,
+    "allocated": 2117632
+   },
+   "held": {
+    "files": 6,
+    "logical": 393216,
+    "allocated": 393216
+   },
+   "staged": {
+    "files": 0,
+    "logical": 0,
+    "allocated": 0
+   },
+   "captures": {
+    "files": 6,
+    "logical": 393216,
+    "allocated": 393216
+   },
+   "outgoingObjects": {
+    "files": 0,
+    "logical": 0,
+    "allocated": 0
+   },
+   "metadata": {
+    "files": 9,
+    "logical": 16166,
+    "allocated": 40960
+   },
+   "replicaUniqueRegularFiles": {
+    "files": 59,
+    "logical": 2899791,
+    "allocated": 2949120
+   }
+  },
+  "afterRetirement": {
+   "live": {
+    "files": 37,
+    "logical": 2097177,
+    "allocated": 2117632
+   },
+   "held": {
+    "files": 0,
+    "logical": 0,
+    "allocated": 0
+   },
+   "staged": {
+    "files": 0,
+    "logical": 0,
+    "allocated": 0
+   },
+   "captures": {
+    "files": 6,
+    "logical": 393216,
+    "allocated": 393216
+   },
+   "outgoingObjects": {
+    "files": 0,
+    "logical": 0,
+    "allocated": 0
+   },
+   "metadata": {
+    "files": 9,
+    "logical": 16226,
+    "allocated": 40960
+   },
+   "replicaUniqueRegularFiles": {
+    "files": 53,
+    "logical": 2506635,
+    "allocated": 2555904
+   }
+  }
+ },
+ "structural": {
+  "pullWchar": 13113231,
+  "changedPayload": 393216,
+  "pullWriteAmplification": 33.35,
+  "snapshotRetireWchar": 2509693,
+  "retireWchar": 11125154,
+  "journals": 6,
+  "requests": 2,
+  "afterPulls": {
+   "live": {
+    "files": 37,
+    "logical": 2097177,
+    "allocated": 2117632
+   },
+   "held": {
+    "files": 192,
+    "logical": 12582912,
+    "allocated": 12582912
+   },
+   "staged": {
+    "files": 0,
+    "logical": 0,
+    "allocated": 0
+   },
+   "captures": {
+    "files": 2,
+    "logical": 131072,
+    "allocated": 131072
+   },
+   "outgoingObjects": {
+    "files": 0,
+    "logical": 0,
+    "allocated": 0
+   },
+   "metadata": {
+    "files": 9,
+    "logical": 146032,
+    "allocated": 167936
+   },
+   "replicaUniqueRegularFiles": {
+    "files": 241,
+    "logical": 14957209,
+    "allocated": 15003648
+   }
+  },
+  "beforeGrace": {
+   "live": {
+    "files": 37,
+    "logical": 2097177,
+    "allocated": 2117632
+   },
+   "held": {
+    "files": 192,
+    "logical": 12582912,
+    "allocated": 12582912
+   },
+   "staged": {
+    "files": 0,
+    "logical": 0,
+    "allocated": 0
+   },
+   "captures": {
+    "files": 38,
+    "logical": 2490368,
+    "allocated": 2490368
+   },
+   "outgoingObjects": {
+    "files": 0,
+    "logical": 0,
+    "allocated": 0
+   },
+   "metadata": {
+    "files": 9,
+    "logical": 159076,
+    "allocated": 188416
+   },
+   "replicaUniqueRegularFiles": {
+    "files": 277,
+    "logical": 17329549,
+    "allocated": 17383424
+   }
+  },
+  "afterRetirement": {
+   "live": {
+    "files": 37,
+    "logical": 2097177,
+    "allocated": 2117632
+   },
+   "held": {
+    "files": 0,
+    "logical": 0,
+    "allocated": 0
+   },
+   "staged": {
+    "files": 0,
+    "logical": 0,
+    "allocated": 0
+   },
+   "captures": {
+    "files": 38,
+    "logical": 2490368,
+    "allocated": 2490368
+   },
+   "outgoingObjects": {
+    "files": 0,
+    "logical": 0,
+    "allocated": 0
+   },
+   "metadata": {
+    "files": 9,
+    "logical": 162115,
+    "allocated": 192512
+   },
+   "replicaUniqueRegularFiles": {
+    "files": 85,
+    "logical": 4749676,
+    "allocated": 4804608
+   }
+  }
+ }
+}
+
+COMMAND EXIT 0
+
+
+===== os-incoming-retirement-linux-db-new.txt =====
+COMMAND ["/nix/store/v6wsd9nyglmwh32yn7w8z11dq9cksg4m-nodejs-24.20.0/bin/node", "/home/cyan/dev/github.com/chenxin-yan/os-prototypes/sync-safety/prototypes/sync-safety/incoming-retirement.mjs", "--db"]
+{"node":"v24.20.0","platform":"linux","kernel":"6.18.36","containerCli":"podman","python":"Python 3.13.15","postgres":"PostgreSQL 18.4 (Debian 18.4-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit","fsync":"on","synchronous_commit":"on"}
+PASS db: captures frozen before retirement are admitted during partial and after full retirement with exact original preconditions; conflict and acceptance stay separate from delivery
+
+COMMAND EXIT 0
+
+
+===== os-incoming-retirement-linux-db-incoming.txt =====
+COMMAND ["/nix/store/v6wsd9nyglmwh32yn7w8z11dq9cksg4m-nodejs-24.20.0/bin/node", "/home/cyan/dev/github.com/chenxin-yan/os-prototypes/sync-safety/prototypes/sync-safety/incoming-journal.mjs"]
+{"node":"v24.20.0","platform":"linux","kernel":"6.18.36","containerCli":"podman","python":"Python 3.13.15","postgres":"PostgreSQL 18.4 (Debian 18.4-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit","fsync":"on","synchronous_commit":"on"}
+PASS dir-kind create admits a descendant; one head delivers file/binary create/delete/move, nested and empty dirs as five components, a stationary edit as one file; originals held
+PASS accepted local edit settles content only; an unrelated hub move of that same entry still requires physical delivery
+PASS top-level, cross-root and case-only folder/file moves converge; cross-root moves connect source and destination owners
+PASS staged: fresh-process SIGKILL recovery finishes one cross-root operation; receipt replay leaves later saves and recreations alone
+PASS planned: fresh-process SIGKILL recovery finishes one cross-root operation; receipt replay leaves later saves and recreations alone
+PASS held-one: fresh-process SIGKILL recovery finishes one cross-root operation; receipt replay leaves later saves and recreations alone
+PASS held: fresh-process SIGKILL recovery finishes one cross-root operation; receipt replay leaves later saves and recreations alone
+PASS published-one: fresh-process SIGKILL recovery finishes one cross-root operation; receipt replay leaves later saves and recreations alone
+PASS published: fresh-process SIGKILL recovery finishes one cross-root operation; receipt replay leaves later saves and recreations alone
+PASS baseline: fresh-process SIGKILL recovery finishes one cross-root operation; receipt replay leaves later saves and recreations alone
+PASS complete: fresh-process SIGKILL recovery finishes one cross-root operation; receipt replay leaves later saves and recreations alone
+PASS source recreated after partial displacement: same operation stops, keeps the newer occupant and held original; gamma still advances
+PASS ambiguous publication with missing staging and a replaced destination stops for review instead of guessing success
+PASS destination created after the last check: native exclusive rename refuses it; after disjoint gamma advances the baseline, the pinned operation resumes once the occupant leaves
+PASS a changed touched baseline stops journal recovery before any displacement or publication
+PASS pre-existing case-fold alias of an incoming create stops before planning a journal
+PASS lost baseline after publication halts recovery; journal and held originals are not used to reconstruct it
+PASS dirty local descendant stops only its structural component before displacement; disjoint gamma file installs
+PASS new local descendant stops only its structural component before displacement; disjoint gamma file installs
+PASS missing local descendant stops only its structural component before displacement; disjoint gamma file installs
+PASS existing .git blocks a folder move before displacement; unrelated excluded material survives a stationary file delivery
+PASS git-before-hold: late .git stops without deletion or relocation-as-success; undisplaced plan is cancelled
+PASS git-in-held: late .git stops without deletion or relocation-as-success; held operation stays pinned
+PASS root: incoming delivery halts before a journal or displacement
+PASS config: incoming delivery halts before a journal or displacement
+PASS baseline: incoming delivery halts before a journal or displacement
+PASS corrupt: incoming delivery halts before a journal or displacement
+PASS name: incoming delivery halts before a journal or displacement
+PASS collision: incoming delivery halts before a journal or displacement
+PASS symlink: incoming delivery halts before a journal or displacement
+PASS conflicted two-owner edit batch protects both explicit targets without splitting its intent; a same-owner sibling and gamma advance over two heads
+PASS conflicted Alpha-only batch fences an incoming Alpha->Beta move on both sides; no source deletion or destination creation applies
+PASS accepted nonempty owner deletion is held, not erased; late descendant edit keeps its original version as entry-deleted; recreation survives replay
+PASS isolated hub file deletion beside a dirty sibling retains its inode; a late descriptor write is captured at its pre-delete version and rejected entry-deleted
+PASS isolated known-ID hub move beside a dirty sibling retains its inode; a late descriptor write at the original revision is accepted at the moved hub path
+PASS isolated known-ID hub move beside a dirty sibling retains its inode; a late descriptor write at the original revision is stale-content after an intervening hub edit, exact bytes preserved
+PASS uncertain outgoing outcome fences its owner until receipt recovery; settled head generation still leaves remote entries to deliver
+PASS late held-file write: exact bytes captured at pre-install version produce one real stale hub conflict
+PASS late held-file write with SIGKILL at held-commit: exact bytes captured at pre-install version produce one real stale hub conflict
+PASS late write to an unchanged descendant held by structural whole-subtree replacement is still current: accepted, materialized, then delivered as a file
+PASS a damaged existing capture object stops capture without a request or overwriting the evidence
+PASS root change: a recovered accepted outgoing outcome is recorded but not settled into the baseline
+PASS config change: a recovered accepted outgoing outcome is recorded but not settled into the baseline
+PASS held original changed before publication pins the operation and its bytes instead of publishing over them
+PASS 44 bounded incoming-journal groups; stationary files alone, structural owners whole, no tree GC, Unicode, concurrency or power-loss proof
+
+COMMAND EXIT 0
+
+
+===== os-incoming-retirement-linux-db-scan.txt =====
+COMMAND ["/nix/store/v6wsd9nyglmwh32yn7w8z11dq9cksg4m-nodejs-24.20.0/bin/node", "/home/cyan/dev/github.com/chenxin-yan/os-prototypes/sync-safety/prototypes/sync-safety/scan-incoming.mjs"]
+{"node":"v24.20.0","platform":"linux","kernel":"6.18.36","containerCli":"podman","python":"Python 3.13.15","postgres":"PostgreSQL 18.4 (Debian 18.4-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit","fsync":"on","synchronous_commit":"on"}
+PASS in-place and atomic saves between ticks: one request per owner, then unchanged ticks add no request or revision
+PASS hub-commit: uncertain outgoing outcome recovers by the same identity; a newer save waits and then gets a fresh request
+PASS outcome-recorded: uncertain outgoing outcome recovers by the same identity; a newer save waits and then gets a fresh request
+PASS settled: uncertain outgoing outcome recovers by the same identity; a newer save waits and then gets a fresh request
+PASS archived: uncertain outgoing outcome recovers by the same identity; a newer save waits and then gets a fresh request
+PASS captured-one: interrupted capture/publication leaves no partial request; restart freezes each owner exactly once
+PASS published-one: interrupted capture/publication leaves no partial request; restart freezes each owner exactly once
+PASS known conflict stays intact; a later save is retained once as a separate candidate while a same-owner sibling and disjoint owners progress
+PASS repeated B/C saves after a known conflict: each distinct stable observation is one immutable candidate; repeats add nothing
+PASS structural drift on an uncertain-outcome owner waits and blocks other structure until the same request recovers
+PASS real scan: create, removal, empty-folder removal, cross-owner external move and case-only rename form one coupled batch with fresh identities
+PASS conflicted cross-owner move: unchanged work neither repeats nor blocks a disjoint creation; later candidates keep both sides
+PASS aggregate deletion threshold counts four single-file owners before partition; changed evidence requires fresh approval
+PASS recursive folder removal is guarded by its descendant count, then removes the reviewed subtree only after approval
+PASS held-one: unfinished incoming journal reserves source and destination; no false deletion/upload, a disjoint edit proceeds, capture resumes after completion
+PASS published-one: unfinished incoming journal reserves source and destination; no false deletion/upload, a disjoint edit proceeds, capture resumes after completion
+PASS published: unfinished incoming journal reserves source and destination; no false deletion/upload, a disjoint edit proceeds, capture resumes after completion
+PASS dirty pre-displacement cancellation of a structural journal releases the owner durably; the next scan captures it and the fresh pull delivers
+PASS recovered accepted scan edit settles content only; the remote move of that same entry still needs physical delivery
+PASS late held-original write goes through the existing collector at its pre-install version, not the live scan
+PASS valid special ASCII names (__proto__, constructor, toString) create, edit, pull and delete as ordinary owners
+PASS an unhealthy __proto__ owner is a real stop: structural deletion elsewhere stays blocked
+PASS root: unhealthy or incomplete observation cannot infer a deletion
+PASS config: unhealthy or incomplete observation cannot infer a deletion
+PASS baseline: unhealthy or incomplete observation cannot infer a deletion
+PASS git: unhealthy or incomplete observation cannot infer a deletion
+PASS symlink: unhealthy or incomplete observation cannot infer a deletion
+PASS unreadable: unhealthy or incomplete observation cannot infer a deletion
+PASS incomplete: unhealthy or incomplete observation cannot infer a deletion
+PASS changing: unhealthy or incomplete observation cannot infer a deletion
+PASS 30 bounded scan-incoming groups; conservative owner coupling, no daemon, GC, Unicode, concurrency or power-loss proof
+
+COMMAND EXIT 0
+
+
+===== os-incoming-retirement-completion-fix3.txt =====
+PASS parent retirement completion
+
+ACTUAL PYTHON EXIT 0
+
+
+===== os-incoming-retirement-capture-fix3.txt =====
+PASS parent retirement capture
+
+ACTUAL PYTHON EXIT 0
+
+
+===== os-incoming-retirement-exclusion-fix3.txt =====
+PASS parent retirement exclusion
+
+ACTUAL PYTHON EXIT 0
+
+
+===== os-incoming-retirement-collect-grace-fix3.txt =====
+collect-at109: {"3717c24b3ebd4e778bb91e3a6a4666a5": "captured"} retire-at110: {'3717c24b3ebd4e778bb91e3a6a4666a5': 'captured'}
+PASS parent retirement collect-grace
+
+ACTUAL PYTHON EXIT 0
+
+
+===== os-incoming-retirement-recovery-flush-fix3.txt =====
+PASS parent retirement recovery-flush
+
+ACTUAL PYTHON EXIT 0
+
+
+===== os-incoming-retirement-missing-capture-fix3.txt =====
+missing-capture {'04e740dcb8034f118632ebdbb7675ef5': 'capture-missing-review'}
+PASS parent retirement missing-capture
+
+ACTUAL PYTHON EXIT 0
+
+
+===== os-incoming-retirement-missing-request-fix3.txt =====
+missing-request {'12da4cd37ff6468aa6c2c493d8653536': 'request-review'}
+PASS parent retirement missing-request
+
+ACTUAL PYTHON EXIT 0
+
+
+===== os-incoming-retirement-capture-flush-fix3.txt =====
+PASS parent retirement capture-flush
+
+ACTUAL PYTHON EXIT 0
+
+
+===== os-incoming-retirement-repeat-crash-fix3.txt =====
+repeat-crash {'4cc3fcb5856942a48802151a43755d28': 'captured'}
+PASS parent retirement repeat-crash
+
+ACTUAL PYTHON EXIT 0
+
+
+===== os-incoming-retirement-collect-rollback-fix3.txt =====
+collect-rollback {'bc4dfaa002124e4aa3a5ad620830d986': 'clock-rollback-review'}
+PASS parent retirement collect-rollback
+
+ACTUAL PYTHON EXIT 0
+
+
+===== os-incoming-retirement-request-flush-fix3.txt =====
+PASS parent retirement request-flush
+
+ACTUAL PYTHON EXIT 0
+
+
+===== os-incoming-retirement-base-revert-collect-fix3.txt =====
+base-revert-collect {'a99a6fee74ed425aabadafcdf3aea800': 'captured'}
+PASS parent retirement base-revert-collect
+
+ACTUAL PYTHON EXIT 0
+
+
+===== os-incoming-retirement-base-revert-retire-fix3.txt =====
+base-revert-retire {'51df7dd3e13d4df995b28195216d3e49': 'captured'}
+PASS parent retirement base-revert-retire
+
+ACTUAL PYTHON EXIT 0
+
+
+===== proc_c4bf-stdout.log =====
+BEGIN incoming-retirement
+END incoming-retirement exit 0
+BEGIN file-move
+END file-move exit 0
+BEGIN tombstone-validation
+END tombstone-validation exit 0
+BEGIN file-delete
+END file-delete exit 0
+BEGIN file-create
+END file-create exit 0
+BEGIN stationary-files
+END stationary-files exit 0
+BEGIN retirement
+END retirement exit 0
+BEGIN directory-apply
+END directory-apply exit 0
+BEGIN directory-delete
+END directory-delete exit 0
+BEGIN workload
+END workload exit 0
+PASS all Linux filesystem commands and workload; exact source hashes unchanged
+
+
+===== proc_4b1c-stdout.log =====
+BEGIN DB new
+END DB new exit 0
+BEGIN DB incoming
+END DB incoming exit 0
+BEGIN DB scan
+END DB scan exit 0
+PASS three serial DB suites; owned schemas absent; runtime hashes unchanged
+
+
+===== proc_bfff-stdout.log =====
+os-sync-commit-prototype
+PASS latest-source DB acceptance schemas absent; owned database stopped
+
+
+===== os-incoming-retirement-review-fix3.md =====
+## Review
+
+**No issues found.**
+
+Focused source re-review confirms R1/R2/R3 and the earlier fixes hold after the targeted baseline-reversion correction. No concrete new defect found in this fix’s scope.
+
+Paths below are under `prototypes/sync-safety/`.
+
+### Correct / resolved
+
+- **R1 — interrupted observations:** Both regular-file branches now invoke `pending()`, including returns to installation bytes (`incoming-journal.py:841–854`). The marker compares against the **last observation**, persists before capture, and causes recovery to restart grace regardless of request reuse. Marker clearing and `changedAt` settlement share one commit (`930–964`). Unchanged observations do not create markers.
+- **Mirrored baseline-reversion case:** The targeted `pending(name, now[2])` closes the skipped branch without changing request identities or preconditions. Permanent regressions cover interrupted baseline observations through both collect and retire, followed by B returning (`incoming-retirement.mjs:504–523`).
+- **R2 — rollback:** Shared clock validation includes completion, last change and pending observation time, and precedes settlement/capture writes (`incoming-journal.py:924–928`).
+- **R3 — request durability:** Newly adopted request files and their directory are fsynced before the observation commit, including recovery after a revert. Failure leaves adoption uncommitted and the marker pending (`incoming-journal.py:945–964`).
+- **Earlier integrity/durability fixes:** Prior evidence is verified before recreation (`928`); reused captures flush blob and directory (`626–649`); missing in-flight removals flush their pinned parent before progress recording (`795–801`).
+- **Earlier integration/reporting fixes:** Existing Node collect argument positions remain compatible (`incoming-journal.mjs:70–73`); DB pulls use the actual hub object directory (`incoming-retirement.mjs:732`); allocation accounting remains explicitly regular-file-only (`632–635`).
+
+### Merge verdict: OK with notes
+
+**Source review only.** Latest-source Linux regressions, DB integration, workload reruns and Mac gates remain parent-owned and pending. I did not run tests or inspect parent probes/frozen copies; reported probe results are not independent reviewer certification.
+
+===== final static checks =====
+PASS Node syntax, Python AST,29runtime hashes,9files whitespace/NUL/credential screen, local links/anchors, both-host evidence markers and git diff check

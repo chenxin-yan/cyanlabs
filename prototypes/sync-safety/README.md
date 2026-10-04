@@ -2,9 +2,11 @@
 
 **Unresolved decision:** [Prototype: Sync commit recovery and ordinary-editor safety](https://github.com/chenxin-yan/os/issues/26). This is not production Sync, an accepted protocol, or a completed ticket. The owner now accepts a bounded external-writer contract for the self-built ordinary-folder engine, recorded in main's ADR-0004. Older investigations retain their original evidence and scope; they do not reinstate universal late-writer preservation as the current requirement.
 
-The [protocol decision brief](decision-brief.md) consolidates the evidence through `dc9443e`, distinguishes accepted limits from remaining gaps, and scopes the next multi-entry snapshot/feed experiment. It is not protocol selection.
+The [protocol decision brief](decision-brief.md) preserves the `dc9443e` evidence baseline, links the completed bounded feed/retirement/Mac follow-ups, and returns protocol selection and remaining conditions to the owner. It is not protocol selection.
 
-**Current Mac follow-up:** the [native verification checkpoint](macos-current.md) passes **610 groups across thirteen current suites**, plus four move probes on default case-insensitive APFS. Full alias-heavy fixtures ran on an owner-approved case-sensitive APFS image; PostgreSQL ran in the existing Linux VM. Earlier entries retain their historical Mac-deferral statements. This follow-up changes only test instrumentation, not the installer or protocol.
+**Pre-retirement Mac follow-up:** the [native verification checkpoint](macos-current.md) passes **610 groups across thirteen current suites**, plus four move probes on default case-insensitive APFS. Full alias-heavy fixtures ran on an owner-approved case-sensitive APFS image; PostgreSQL ran in the existing Linux VM. Earlier entries retain their historical Mac-deferral statements. This follow-up changes only test instrumentation, not the installer or protocol.
+
+**Current retirement follow-up:** [current-journal retirement and capacity](incoming-retirement.md) passed **617 scenario groups across twelve suites on each host**, thirteen supplementary parent probes per host, and both storage workloads. It reclaims eligible mutable originals while retaining immutable captures and intent. These gates overlap with, but do not rerun every suite in, the earlier Mac checkpoint. Whole-owner costs and indefinite capture/metadata growth remain explicit limits.
 
 ## Run
 
@@ -56,13 +58,15 @@ Each script creates and removes only its own synthetic temporary directory. No A
 
 25. The [multi-entry snapshot/feed proof](tree-feed.md) reads the existing accepted tree/history, replays whole commits into per-entry projection rows and atomically publishes replacement generations. Descendant paths update independently of content revisions; conflict-only receipts do not enter the feed. Parent Linux runs pass **12 new + 12 one-file feed + 23 hub + 18 directory + 29 subtree + 40 scan-fallback groups**. Review exposed missing trailing history returning a successful short/empty page; the corrected check and independent parent probe reject it. This adds no replica cursor, parser, GC or current Mac claim.
 
+26. The [current-journal retirement experiment](incoming-retirement.md) adds completion-based grace, recoverable content-observation markers, snapshot verification and no-follow, empty-only removal to the existing journal. Parent probes exposed grace-reset and durability gaps despite earlier broad greens; the corrected source passed Linux and native Mac gates with unchanged runtime hashes. A 2 MiB fixture measured **1.18× isolated versus 33.35× whole-owner pull syscall-write amplification** on Linux; this excludes late-collect writes and is not device I/O or a production capacity estimate. Captures and causality metadata remain indefinitely retained.
+
 ## Candidate, not selected protocol
 
 Prepare incoming bytes and intent before moving anything. Retain the displaced inode itself. Publish without replacing an occupied destination. Recover the same operation, rather than displacing a second file on retry. Retained files must remain discoverable as potentially changing local work, not be treated as immutable archived bytes. The probe reads them directly; a production pending/conflict collector is not implemented.
 
 [Reclamation research](reclamation-research.md), the [Syncthing/Unison comparison](established-engines.md) and [mediation feasibility](mediation-feasibility.md) investigated the earlier universal guarantee. The owner subsequently rejected the Apple signing route and accepted bounded external-writer protection, without abandoning automatic pulls/cleanup or adopting another engine. File Provider/FUSE/NFS mediation is not the v1 route. The retirement experiment supports snapshot-based eligibility, not proof that every writer has closed.
 
-**Unresolved cost:** the retirement probe removes mutable originals, but retains all capture objects and receipt metadata. Production snapshot/history GC, scheduler behavior and workload/capacity costs remain unverified. Storage exhaustion must stop affected work rather than discard protected candidates.
+**Unresolved cost:** the retirement probe removes mutable originals, but retains all capture objects and receipt metadata. The [current-journal workload](incoming-retirement.md) measures a tiny fixed fixture; production snapshot/history GC, scheduler behavior and production-scale workload/capacity costs remain unverified. Storage exhaustion must stop affected work rather than discard protected candidates.
 
 ## Evidence boundary
 

@@ -1,0 +1,308 @@
+THROWAWAY current-journal retirement: parent evidence, not protocol selection.
+Raw originals remain in /tmp; CR/NUL and trailing whitespace are escaped in this text archive.
+Failures below are deliberate red evidence, not passing preservation cases.
+Expected-failure wrappers return0 only when their child fails with the intended assertion.
+
+===== os-incoming-retirement-reviewed.sha256 =====
+965c668f583bde9aae71c66fe8accaf145634604816a1123eb4d6bca5547bb66  /tmp/os-incoming-retirement-reviewed/directory-apply.py
+822fd0e055cb928e439445b07161da854932e4813f137ae1426cb15a79bf9f83  /tmp/os-incoming-retirement-reviewed/directory-delete.py
+1ac4ed66d42372d0d7ac6dde0a2fa0090e418a7b00c418cc4e8c0addab0d7eb2  /tmp/os-incoming-retirement-reviewed/directory-safety.mjs
+e3df6efe881289e9109fc51d09e3be28aed23455c5a7eca27b88ab23fecc8b5b  /tmp/os-incoming-retirement-reviewed/directory-state.sql
+4f734fde0e5d78ad636c05dbbfa10283baa0880faaafb5c55180caee3064deaf  /tmp/os-incoming-retirement-reviewed/editor-races.ts
+8cec4e26542e1feb6dd4f2c8b033dc65262990d98ee3c4cd2c6db53912ba6fea  /tmp/os-incoming-retirement-reviewed/editor-saves.mjs
+632e6261199b4b4d8ff1eab23be323a7eea0c4b9a96bf03f5a754e7556711105  /tmp/os-incoming-retirement-reviewed/file-create.mjs
+795e0029511e9cae0bbc2dc6b5b8a5eb49fbb75a2f51b4451797d3df62826289  /tmp/os-incoming-retirement-reviewed/file-delete.mjs
+b020face0fca82ecf51e2ad900c1cdb3291487f9e710b3775166429efbd3a4e8  /tmp/os-incoming-retirement-reviewed/file-move.mjs
+fae523c3e8e187ffb891f4dbe836c8c7794c691d8d3e506a30d553994478e3db  /tmp/os-incoming-retirement-reviewed/hub-commit.mjs
+95bd8db9eca30d4776b9992910ddd7fed114009b5705dfa42127b5acbce1a3dd  /tmp/os-incoming-retirement-reviewed/hub-commit.sql
+9c028241690db270cf058d16e941ff6c7c33fb9a841fe8cbb23a7f8c0d86e475  /tmp/os-incoming-retirement-reviewed/incoming-journal.mjs
+c8e7640591fac98825edbf31ba03108b3819c3247b9e0d0bae76731e275f73b0  /tmp/os-incoming-retirement-reviewed/incoming-journal.py
+39cecf63455e3279b6fa2f0330038c431bc8042fba8c99c8235ea2346e70bcf5  /tmp/os-incoming-retirement-reviewed/incoming-retirement.mjs
+b9c0d814dde0b3a96bac8302dedf58582efb1f3abe6d8f3394d56135bf659665  /tmp/os-incoming-retirement-reviewed/lifecycle.mjs
+43ad00bbdde7664b26a45735cef4b332e1b75d22364ce3ab74a086b4cd61e2ba  /tmp/os-incoming-retirement-reviewed/move-observations.mjs
+a5580b0892e88fb55801dd174bc540a1af8d5262db19a9da885e240c462e0aaa  /tmp/os-incoming-retirement-reviewed/notes-feed.mjs
+909e18cf6bcf63f8da2896d5427a2c280e31603e03ac42e79ddd926e19e8139c  /tmp/os-incoming-retirement-reviewed/notes-feed.sql
+26f1c6b077467bb7f7b0e40fa41363ced23a0382f4b9d885bb71cbbf2ca1f35a  /tmp/os-incoming-retirement-reviewed/offline-recovery.mjs
+9270021ee8c3a40c7b51eb63cc96bea048b39bcd7992a8abfc9e7cffb2da3a2d  /tmp/os-incoming-retirement-reviewed/retained-install.ts
+ea9cc6df3c7ffda66e37e09d8cd4262f4b5892510d74ea18c6a663c11ad41496  /tmp/os-incoming-retirement-reviewed/retirement.mjs
+aec4a42bfd30b33fa96513d39606e146dbdefe07c20d38850dc63e340614c281  /tmp/os-incoming-retirement-reviewed/scan-cycles.mjs
+1092d2ee5c44b18a84ab8a722d2ecdd988d10eeb7e1a138a8ca7dadf7250da1b  /tmp/os-incoming-retirement-reviewed/scan-fallback.mjs
+65be41a0a9d51fbb0b83dfab4b6c5daaeca961d3cf2d9cc7e1fa2b3a0cc8af7f  /tmp/os-incoming-retirement-reviewed/scan-incoming.mjs
+e18a40c4fee41845cebed7c4babfd01d327794a41320af8c71e6d5fbf46677e8  /tmp/os-incoming-retirement-reviewed/stationary-files.mjs
+a9b0f8a3595f7afca1d8ea906be3057fbd1b0154e188e089155f580e7dbab56d  /tmp/os-incoming-retirement-reviewed/subtree-lifecycle.mjs
+14bc80d7534c9f522f8f2ed364f56e88aef1ed291cc750e86fee911c474ef679  /tmp/os-incoming-retirement-reviewed/tombstone-validation.mjs
+4aa774daffb857ddbc3ccc4134428d8a7006a13ba00ea13b49310a36de5f8404  /tmp/os-incoming-retirement-reviewed/tree-feed.mjs
+cd4daabc9129c08cc6778c4e0e5be478f497a72a51122db1c8baac72715d1cd1  /tmp/os-incoming-retirement-reviewed/tree-feed.sql
+
+
+===== fix-sources.sha256 =====
+26fba7c9a4c172713ee2dcdd28b6a89990c41ec1f2c030548559f1e20b8ccdfd  prototypes/sync-safety/incoming-journal.py
+a4ec1cd09dbb6a3fc389defbdd89daecbf913dc4e004b627353c810624e98108  prototypes/sync-safety/incoming-journal.mjs
+aecd2a2f4cf11f79b654e24cc1cdd8468bcafb1e5059ab54b3d6e042e4605c1e  prototypes/sync-safety/incoming-retirement.mjs
+25a63d1254ff5100855140538e23cb868c67b27c54c67252c56af5ab9d180f93  prototypes/sync-safety/incoming-retirement.md
+
+
+===== fix2-sources.sha256 =====
+b77f7bad4895c023c1af47d461e0b9015d867291fd374e45c2dedf29a48e89b6  prototypes/sync-safety/incoming-journal.py
+a4ec1cd09dbb6a3fc389defbdd89daecbf913dc4e004b627353c810624e98108  prototypes/sync-safety/incoming-journal.mjs
+5d159f1e1bc11b9395c783c27d77c01d9c98e42000aeb26f19ba86f33103d304  prototypes/sync-safety/incoming-retirement.mjs
+4245ae403c0bdf8482d91bf1333cad6a9d46755045cc02597f94e4a0519be196  prototypes/sync-safety/incoming-retirement.md
+
+
+===== os-incoming-retirement-collect-grace-red.txt =====
+collect-at109: {"52b64fbf07e54b3ea94184f41d188634": "captured"} retire-at110: {'52b64fbf07e54b3ea94184f41d188634': 'retired'}
+Traceback (most recent call last):
+  File "/tmp/os-incoming-retirement-collect-grace-probe.py", line 21, in <module>
+    exec(compile(original.replace(needle,extra+needle),'<parent retirement collect-grace probe>','exec'))
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<parent retirement collect-grace probe>", line 63, in <module>
+AssertionError: a durably observed collect change at109 must reset grace even if bytes return to prior snapshot before retire-at110
+
+ACTUAL PYTHON EXIT 1
+
+
+===== os-incoming-retirement-recovery-flush-red.txt =====
+Traceback (most recent call last):
+  File "/tmp/os-incoming-retirement-recovery-flush-probe.py", line 40, in <module>
+    exec(compile(original.replace(needle,extra+needle),'<parent retirement recovery-flush probe>','exec'))
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<parent retirement recovery-flush probe>", line 83, in <module>
+AssertionError: ('', 'Traceback (most recent call last):\n  File "<string>", line 15, in <module>\n    print(json.dumps(m.retire(r,110,10)))\n                     ~~~~~~~~^^^^^^^^^^\n  File "/home/cyan/dev/github.com/chenxin-yan/os-prototypes/sync-safety/prototypes/sync-safety/incoming-journal.py", line 989, in retire\n    return opened(base, run)\n  File "/home/cyan/dev/github.com/chenxin-yan/os-prototypes/sync-safety/prototypes/sync-safety/incoming-journal.py", line 675, in opened\n    return fn(state, root, baseline)\n  File "/home/cyan/dev/github.com/chenxin-yan/os-prototypes/sync-safety/prototypes/sync-safety/incoming-journal.py", line 988, in run\n    return {journal["id"]: outcome(lambda: retire_one(base, journal, now, grace, fault)) for journal in journals(base)}\n                           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/home/cyan/dev/github.com/chenxin-yan/os-prototypes/sync-safety/prototypes/sync-safety/incoming-journal.py", line 647, in outcome\n    return action()\n  File "/home/cyan/dev/github.com/chenxin-yan/os-prototypes/sync-safety/prototypes/sync-safety/incoming-journal.py", line 988, in <lambda>\n    return {journal["id"]: outcome(lambda: retire_one(base, journal, now, grace, fault)) for journal in journals(base)}\n                                           ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/home/cyan/dev/github.com/chenxin-yan/os-prototypes/sync-safety/prototypes/sync-safety/incoming-journal.py", line 927, in retire_one\n    commit("retire-recorded")\n    ~~~~~~^^^^^^^^^^^^^^^^^^^\n  File "/home/cyan/dev/github.com/chenxin-yan/os-prototypes/sync-safety/prototypes/sync-safety/incoming-journal.py", line 907, in commit\n    save(op, "journal.json", journal)\n    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "<string>", line 12, in record\n    assert expected in seen,\'recovered unlink parent must be flushed before recording removed progress\'\n           ^^^^^^^^^^^^^^^^\nAssertionError: recovered unlink parent must be flushed before recording removed progress\n')
+
+ACTUAL PYTHON EXIT 1
+
+
+===== os-incoming-retirement-capture-flush-red.txt =====
+Traceback (most recent call last):
+  File "/tmp/os-incoming-retirement-evidence-probe.py", line 44, in <module>
+    exec(compile(original.replace(needle,extra+needle),'<parent retirement evidence probe>','exec'))
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<parent retirement evidence probe>", line 86, in <module>
+AssertionError: ('', 'Traceback (most recent call last):\n  File "<string>", line 11, in <module>\n    print(json.dumps(m.retire(r,110,10)))\n                     ~~~~~~~~^^^^^^^^^^\n  File "/tmp/os-incoming-retirement-reviewed/incoming-journal.py", line 989, in retire\n    return opened(base, run)\n  File "/tmp/os-incoming-retirement-reviewed/incoming-journal.py", line 675, in opened\n    return fn(state, root, baseline)\n  File "/tmp/os-incoming-retirement-reviewed/incoming-journal.py", line 988, in run\n    return {journal["id"]: outcome(lambda: retire_one(base, journal, now, grace, fault)) for journal in journals(base)}\n                           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/tmp/os-incoming-retirement-reviewed/incoming-journal.py", line 647, in outcome\n    return action()\n  File "/tmp/os-incoming-retirement-reviewed/incoming-journal.py", line 988, in <lambda>\n    return {journal["id"]: outcome(lambda: retire_one(base, journal, now, grace, fault)) for journal in journals(base)}\n                                           ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/tmp/os-incoming-retirement-reviewed/incoming-journal.py", line 954, in retire_one\n    os.unlink(leaf, dir_fd=fd)\n    ~~~~~~~~~^^^^^^^^^^^^^^^^^\n  File "<string>", line 8, in remove\n    assert target in seen,\'a reused capture must recover its failed directory flush before unlinking the original\'\n           ^^^^^^^^^^^^^^\nAssertionError: a reused capture must recover its failed directory flush before unlinking the original\n')
+
+ACTUAL PYTHON EXIT 1
+
+
+===== os-incoming-retirement-missing-capture-red.txt =====
+missing-capture {'72d1cda2472f442d92ffa8957d3df566': 'retired'}
+Traceback (most recent call last):
+  File "/tmp/os-incoming-retirement-evidence-probe.py", line 44, in <module>
+    exec(compile(original.replace(needle,extra+needle),'<parent retirement evidence probe>','exec'))
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<parent retirement evidence probe>", line 58, in <module>
+AssertionError: missing recorded evidence must stop retirement before capture can silently recreate it
+
+ACTUAL PYTHON EXIT 1
+
+
+===== os-incoming-retirement-missing-request-red.txt =====
+missing-request {'a1a2b09fb7154e48a1438289658ae14f': 'retired'}
+Traceback (most recent call last):
+  File "/tmp/os-incoming-retirement-evidence-probe.py", line 44, in <module>
+    exec(compile(original.replace(needle,extra+needle),'<parent retirement evidence probe>','exec'))
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<parent retirement evidence probe>", line 58, in <module>
+AssertionError: missing recorded evidence must stop retirement before capture can silently recreate it
+
+ACTUAL PYTHON EXIT 1
+
+
+===== os-incoming-retirement-db-red.txt =====
+{"node":"v24.20.0","platform":"linux","kernel":"6.18.36","containerCli":"podman","python":"Python 3.13.15","postgres":"PostgreSQL 18.4 (Debian 18.4-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit","fsync":"on","synchronous_commit":"on"}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
+  {
++   'Alpha/a.md': 'io-review:2',
++   gamma: 'io-review:2'
+-   'Alpha/a.md': 'completed',
+-   gamma: 'completed'
+  }
+
+    at Object.database [as --db] (file:///tmp/os-incoming-retirement-reviewed/incoming-retirement.mjs:557:14)
+    at file:///tmp/os-incoming-retirement-reviewed/incoming-retirement.mjs:596:75 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: { 'Alpha/a.md': 'io-review:2', gamma: 'io-review:2' },
+  expected: { 'Alpha/a.md': 'completed', gamma: 'completed' },
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.20.0
+
+ACTUAL NODE EXIT 1
+
+
+===== os-incoming-retirement-repeat-crash-red.txt =====
+repeat-crash {'f020c23471fa4bcbbfaff8aaee82c648': 'retired'}
+Traceback (most recent call last):
+  File "/tmp/os-incoming-retirement-observation-probe.py", line 49, in <module>
+    exec(compile(original.replace(needle,extra+needle),'<parent retirement observation probe>','exec'))
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<parent retirement observation probe>", line 58, in <module>
+AssertionError: interrupted repeated-content observation must renew grace independently of request uniqueness
+
+ACTUAL PYTHON EXIT 1
+
+
+===== os-incoming-retirement-collect-rollback-red.txt =====
+collect-rollback {'d0efbec6f840442cabde83c8df1ec806': 'captured'}
+Traceback (most recent call last):
+  File "/tmp/os-incoming-retirement-observation-probe.py", line 49, in <module>
+    exec(compile(original.replace(needle,extra+needle),'<parent retirement observation probe>','exec'))
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<parent retirement observation probe>", line 64, in <module>
+AssertionError: collect must reject recorded-clock rollback before capturing or reporting success
+
+ACTUAL PYTHON EXIT 1
+
+
+===== os-incoming-retirement-request-flush-red.txt =====
+Traceback (most recent call last):
+  File "/tmp/os-incoming-retirement-observation-probe.py", line 49, in <module>
+    exec(compile(original.replace(needle,extra+needle),'<parent retirement observation probe>','exec'))
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<parent retirement observation probe>", line 94, in <module>
+AssertionError: ('', 'Traceback (most recent call last):\n  File "<string>", line 12, in <module>\n    print(json.dumps(m.retire(r,110,10)))\n                     ~~~~~~~~^^^^^^^^^^\n  File "/tmp/os-incoming-retirement-fix1/incoming-journal.py", line 1018, in retire\n    return opened(base, run)\n  File "/tmp/os-incoming-retirement-fix1/incoming-journal.py", line 682, in opened\n    return fn(state, root, baseline)\n  File "/tmp/os-incoming-retirement-fix1/incoming-journal.py", line 1017, in run\n    return {journal["id"]: outcome(lambda: retire_one(base, journal, now, grace, fault)) for journal in journals(base)}\n                           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/tmp/os-incoming-retirement-fix1/incoming-journal.py", line 654, in outcome\n    return action()\n  File "/tmp/os-incoming-retirement-fix1/incoming-journal.py", line 1017, in <lambda>\n    return {journal["id"]: outcome(lambda: retire_one(base, journal, now, grace, fault)) for journal in journals(base)}\n                                           ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/tmp/os-incoming-retirement-fix1/incoming-journal.py", line 952, in retire_one\n    status, record, restarted = observe_held(base, journal, op, held, now, fault, True)\n                                ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/tmp/os-incoming-retirement-fix1/incoming-journal.py", line 936, in observe_held\n    commit(op, journal, record, "retire-recorded", fault)\n    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/tmp/os-incoming-retirement-fix1/incoming-journal.py", line 906, in commit\n    save(op, "journal.json", journal)\n    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "<string>", line 9, in record\n    assert target in seen,\'recover request-directory durability before recording adoption of unrecorded request\'\n           ^^^^^^^^^^^^^^\nAssertionError: recover request-directory durability before recording adoption of unrecorded request\n')
+
+ACTUAL PYTHON EXIT 1
+
+
+===== os-incoming-retirement-base-revert-collect-red.txt =====
+base-revert-collect {'88197ce329854aaaac5d65afad5a0e0b': 'retired'}
+Traceback (most recent call last):
+  File "/tmp/os-incoming-retirement-base-revert-probe.py", line 14, in <module>
+    exec(compile(original.replace(needle,extra+needle),'<parent retirement baseline-reversion probe>','exec'))
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<parent retirement baseline-reversion probe>", line 59, in <module>
+AssertionError: interrupted observation of baseline bytes must renew grace just like any other changed observation
+
+ACTUAL PYTHON EXIT 1
+
+
+===== os-incoming-retirement-base-revert-retire-red.txt =====
+base-revert-retire {'8257ca05371440c888021ac6a54040ee': 'retired'}
+Traceback (most recent call last):
+  File "/tmp/os-incoming-retirement-base-revert-probe.py", line 14, in <module>
+    exec(compile(original.replace(needle,extra+needle),'<parent retirement baseline-reversion probe>','exec'))
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<parent retirement baseline-reversion probe>", line 59, in <module>
+AssertionError: interrupted observation of baseline bytes must renew grace just like any other changed observation
+
+ACTUAL PYTHON EXIT 1
+
+
+===== os-incoming-retirement-baseline-regression-red.txt =====
+{"node":"v24.20.0","platform":"linux","kernel":"6.18.36","python":"Python 3.13.15","grace":"10 injected seconds unless stated"}
+PASS narrow edit/delete/move/create: actual originals retained until grace, then only they retire; siblings, receipts and replay untouched
+PASS whole-owner multi-root replacement and nested/empty-directory owner deletion: held trees retire leaves then empty dirs only
+PASS file staged: completion time is the durable local completion after baseline settlement; replay never resets it
+PASS file planned: completion time is the durable local completion after baseline settlement; replay never resets it
+PASS file held-one: completion time is the durable local completion after baseline settlement; replay never resets it
+PASS file held: completion time is the durable local completion after baseline settlement; replay never resets it
+PASS file published-one: completion time is the durable local completion after baseline settlement; replay never resets it
+PASS file published: completion time is the durable local completion after baseline settlement; replay never resets it
+PASS file baseline: completion time is the durable local completion after baseline settlement; replay never resets it
+PASS file complete: completion time is the durable local completion after baseline settlement; replay never resets it
+PASS owner staged: completion time is the durable local completion after baseline settlement; replay never resets it
+PASS owner planned: completion time is the durable local completion after baseline settlement; replay never resets it
+PASS owner held-one: completion time is the durable local completion after baseline settlement; replay never resets it
+PASS owner held: completion time is the durable local completion after baseline settlement; replay never resets it
+PASS owner published-one: completion time is the durable local completion after baseline settlement; replay never resets it
+PASS owner published: completion time is the durable local completion after baseline settlement; replay never resets it
+PASS owner baseline: completion time is the durable local completion after baseline settlement; replay never resets it
+PASS owner complete: completion time is the durable local completion after baseline settlement; replay never resets it
+PASS legacy complete journals without sound completion time stop for review; held originals stay
+PASS successive installations of one entry each get an independent grace from their own completion
+PASS cancelled and occupied/unfinished operations stay pinned with their originals regardless of age
+LIMIT after-retirement descriptor write: completed save exists only in the unlinked inode; closing its last handle loses it
+PASS late descriptor writes: A->B->A each reset grace only after a durable snapshot; repeated unchanged scans do not; candidates outlive the original
+PASS recorded capture/request integrity, capacity and journal failures stop retirement and keep the original
+PASS invalid clocks/grace are refused before any mutation; rollback before recorded completion/change stops
+PASS retire-snapshot: SIGKILL around snapshot/record of a changed held original recovers one frozen request and resets grace once
+PASS retire-recorded: SIGKILL around snapshot/record of a changed held original recovers one frozen request and resets grace once
+PASS retire-intent: SIGKILL during retirement recovers in a fresh process; partial progress keeps collect quiet and captures intact
+PASS unlink-intent: SIGKILL during retirement recovers in a fresh process; partial progress keeps collect quiet and captures intact
+PASS unlinked-unflushed: SIGKILL during retirement recovers in a fresh process; partial progress keeps collect quiet and captures intact
+PASS leaf-unlinked: SIGKILL during retirement recovers in a fresh process; partial progress keeps collect quiet and captures intact
+PASS rmdir-unflushed: SIGKILL during retirement recovers in a fresh process; partial progress keeps collect quiet and captures intact
+PASS leaf-recorded: SIGKILL during retirement recovers in a fresh process; partial progress keeps collect quiet and captures intact
+PASS dir-removed: SIGKILL during retirement recovers in a fresh process; partial progress keeps collect quiet and captures intact
+PASS dir-recorded: SIGKILL during retirement recovers in a fresh process; partial progress keeps collect quiet and captures intact
+PASS retired: SIGKILL during retirement recovers in a fresh process; partial progress keeps collect quiet and captures intact
+PASS changed surviving original after a persisted retirement intent is captured and deferred, not unlinked on the old intent
+INFO recreated held leaf REUSED the unlinked inode number
+PASS crash after unlink before its progress record: a recreated name is never adopted; it survives and stops
+PASS late new-file inside a held tree survives and stops retirement before any unlink
+PASS late git inside a held tree survives and stops retirement before any unlink
+PASS late symlink inside a held tree survives and stops retirement before any unlink
+PASS late replaced inside a held tree survives and stops retirement before any unlink
+PASS collect-only capture then revert: the collector records the observation, so the revert restarts grace
+PASS collect: SIGKILL after bytes+request are durable but before the observation record, then revert: grace still restarts
+PASS retire: SIGKILL after bytes+request are durable but before the observation record, then revert: grace still restarts
+PASS interrupted capture rename and failed capture-directory flush: reused bytes are flushed again before retirement relies on them
+PASS collect: interrupted observation reusing an existing request (A100, B101, A102, B109 SIGKILL, revert A) still restarts grace
+PASS retire: interrupted observation reusing an existing request (A100, B101, A102, B109 SIGKILL, revert A) still restarts grace
+FAIL collect: interrupted observation of baseline bytes after B preserves grace when B returns: AssertionError [ERR_ASSERTION]: returning to installation bytes is still a changed observation
++ actual - expected
+
+  {
++   '97450ac0c4b2425f98be9efafc6b7211': 'retired'
+-   '97450ac0c4b2425f98be9efafc6b7211': 'captured'
+  }
+
+    at file:///tmp/os-incoming-retirement-baseline-red/incoming-retirement.mjs:516:14
+    at group (file:///tmp/os-incoming-retirement-baseline-red/incoming-retirement.mjs:22:9)
+    at suite (file:///tmp/os-incoming-retirement-baseline-red/incoming-retirement.mjs:505:5)
+    at file:///tmp/os-incoming-retirement-baseline-red/incoming-retirement.mjs:777:81
+FAIL retire: interrupted observation of baseline bytes after B preserves grace when B returns: AssertionError [ERR_ASSERTION]: returning to installation bytes is still a changed observation
++ actual - expected
+
+  {
++   '02eac4325957404f88bb83244664dd71': 'retired'
+-   '02eac4325957404f88bb83244664dd71': 'captured'
+  }
+
+    at file:///tmp/os-incoming-retirement-baseline-red/incoming-retirement.mjs:516:14
+    at group (file:///tmp/os-incoming-retirement-baseline-red/incoming-retirement.mjs:22:9)
+    at suite (file:///tmp/os-incoming-retirement-baseline-red/incoming-retirement.mjs:505:5)
+    at file:///tmp/os-incoming-retirement-baseline-red/incoming-retirement.mjs:777:81
+PASS collect rejects a clock behind recorded timing before settlement, capture or any write
+PASS recovered request adoption: request file and directory are flushed before the journal records it, even after a revert
+PASS recovered unlink: the pinned parent is flushed before the removal is recorded (observed fsync order)
+PASS a change between snapshot and the final pre-unlink read defers that unlink; the next cycle captures it
+PASS late .git created at rmdir: empty-only removal keeps it; the changed in-flight directory stays stopped
+PASS real clock by default; omitted grace is the 604800-second default
+FAIL 2: collect: interrupted observation of baseline bytes after B preserves grace when B returns | retire: interrupted observation of baseline bytes after B preserves grace when B returns
+
+ACTUAL NODE EXIT 1
+
+
+===== os-incoming-retirement-mutant-omit-observation-intent.txt =====
+MUTATION omit-observation-intent
+repeat-crash {'32dd5298c582443f93f9f0e659251f64': 'retired'}
+Traceback (most recent call last):
+  File "/tmp/os-incoming-retirement-observation-probe.py", line 49, in <module>
+    exec(compile(original.replace(needle,extra+needle),'<parent retirement observation probe>','exec'))
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<parent retirement observation probe>", line 58, in <module>
+AssertionError: interrupted repeated-content observation must renew grace independently of request uniqueness
+
+ACTUAL PYTHON EXIT 1
+
+
+===== os-incoming-retirement-mutant-omit-adopted-request-directory-flush.txt =====
+MUTATION omit-adopted-request-directory-flush
+Traceback (most recent call last):
+  File "/tmp/os-incoming-retirement-observation-probe.py", line 49, in <module>
+    exec(compile(original.replace(needle,extra+needle),'<parent retirement observation probe>','exec'))
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<parent retirement observation probe>", line 94, in <module>
+AssertionError: ('', 'Traceback (most recent call last):\n  File "<string>", line 12, in <module>\n    print(json.dumps(m.retire(r,110,10)))\n                     ~~~~~~~~^^^^^^^^^^\n  File "/tmp/os-sync-PROTOTYPE-retirement-mutant-68cua3r9/incoming-journal.py", line 1043, in retire\n    return opened(base, run)\n  File "/tmp/os-sync-PROTOTYPE-retirement-mutant-68cua3r9/incoming-journal.py", line 682, in opened\n    return fn(state, root, baseline)\n  File "/tmp/os-sync-PROTOTYPE-retirement-mutant-68cua3r9/incoming-journal.py", line 1042, in run\n    return {journal["id"]: outcome(lambda: retire_one(base, journal, now, grace, fault)) for journal in journals(base)}\n                           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/tmp/os-sync-PROTOTYPE-retirement-mutant-68cua3r9/incoming-journal.py", line 654, in outcome\n    return action()\n  File "/tmp/os-sync-PROTOTYPE-retirement-mutant-68cua3r9/incoming-journal.py", line 1042, in <lambda>\n    return {journal["id"]: outcome(lambda: retire_one(base, journal, now, grace, fault)) for journal in journals(base)}\n                                           ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/tmp/os-sync-PROTOTYPE-retirement-mutant-68cua3r9/incoming-journal.py", line 977, in retire_one\n    status, record, restarted = observe_held(base, journal, op, held, now, fault, True)\n                                ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/tmp/os-sync-PROTOTYPE-retirement-mutant-68cua3r9/incoming-journal.py", line 963, in observe_held\n    commit(op, journal, record, "retire-recorded", fault)\n    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/tmp/os-sync-PROTOTYPE-retirement-mutant-68cua3r9/incoming-journal.py", line 911, in commit\n    save(op, "journal.json", journal)\n    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "<string>", line 9, in record\n    assert target in seen,\'recover request-directory durability before recording adoption of unrecorded request\'\n           ^^^^^^^^^^^^^^\nAssertionError: recover request-directory durability before recording adoption of unrecorded request\n')
+
+ACTUAL PYTHON EXIT 1

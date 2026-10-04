@@ -67,8 +67,9 @@ function send(replica, hub, fault) {
   }
   return results;
 }
-function collect(replica, hub, fault) {
-  const child = python('collect', replica);
+function collect(replica, hub, fault, now) {
+  // Optional injected capture clock; omitted, the worker reads the real clock exactly as before.
+  const child = python('collect', replica, now === undefined ? null : { now });
   assert.equal(child.status, 0, child.stderr);
   const state = at(replica, 'state');
   for (const name of fs.readdirSync(at(state, 'held-requests')).filter((n) => n.endsWith('.json')).sort()) {

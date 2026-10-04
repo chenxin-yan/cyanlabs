@@ -1,5 +1,5 @@
-# THROWAWAY: dependency-scoped whole-subtree journal plus stationary edits / isolated file creates, deletes and known-ID moves;
-# tiny ASCII fixtures, one serialized worker.
+# THROWAWAY: dependency-scoped whole-subtree journal plus stationary edits / isolated file creates, deletes and known-ID moves,
+# and explicit grace-based retirement of completed operations' held originals; tiny ASCII fixtures, one serialized worker.
 import base64
 import errno
 import hashlib
@@ -10,6 +10,7 @@ from pathlib import Path
 import re
 import stat
 import sys
+import time
 import uuid
 
 native = importlib.import_module("directory-apply")
@@ -18,6 +19,7 @@ FLAGS, Stop, identity, info, save, load, checkpoint = (native.FLAGS, native.Stop
                                                         native.save, native.load, native.checkpoint)
 NAME = re.compile(r"^[A-Za-z0-9_.-]+$")
 DIGEST = re.compile(r"^[0-9a-f]{64}$")
+GRACE = 604800  # ADR-0004 default retirement grace, in seconds; callers may configure it per retire call.
 
 
 def excluded(name):
@@ -209,7 +211,7 @@ def stage(target, objects, digest):
         os.fsync(stream.fileno())
 
 
-def plan(base, state, root, baseline, snapshot, objects, keys, fault):
+def plan(base, state, root, baseline, snapshot, objects, keys, fault, now=None):
     tree = baseline["tree"]
     before = {i: e for i, e in tree.items() if i != "root" and live(tree, i) and key(tree, i) in keys}
     new = sorted(i for i in snapshot if i != "root" and live(snapshot, i) and key(snapshot, i) in keys)
@@ -256,14 +258,14 @@ def plan(base, state, root, baseline, snapshot, objects, keys, fault):
     finally:
         os.close(fd)
     checkpoint("planned", fault)
-    return advance(base, state, root, journal, fault)
+    return advance(base, state, root, journal, fault, now)
 
 
 def within(scanned, roots):
     return {name: item for name, item in scanned.items() if name.split("/")[0] in roots}
 
 
-def advance(base, state, root, journal, fault):
+def advance(base, state, root, journal, fault, now=None):
     folder = base / "state" / "ops" / journal["id"]
     op, held, staged = os.open(folder, FLAGS), os.open(folder / "held", FLAGS), os.open(folder / "staged", FLAGS)
     try:
@@ -331,7 +333,7 @@ def advance(base, state, root, journal, fault):
             journal["phase"] = "published"
             save(op, "journal.json", journal)
             checkpoint("published", fault)
-        return finish(state, op, journal, baseline, current, fault)
+        return finish(state, op, journal, baseline, current, fault, now)
     finally:
         for fd in [staged, held, op]:
             os.close(fd)
@@ -362,8 +364,9 @@ def touched_baseline(state, journal):
     return baseline, current
 
 
-def finish(state, op, journal, baseline, current, fault):
-    """Merge only the touched entries, then record local completion; a replay never rewrites working files."""
+def finish(state, op, journal, baseline, current, fault, now=None):
+    """Merge only the touched entries, then record local completion and its time; a replay never rewrites working files.
+    Retirement grace starts at this durable completion, never at planning/displacement; None reads the real clock."""
     touched = journal["after"]
     if journal["phase"] == "published":
         if current != touched:
@@ -376,6 +379,7 @@ def finish(state, op, journal, baseline, current, fault):
             save(state, "baseline.json", {**baseline, "tree": tree})
         checkpoint("baseline", fault)
         journal["phase"] = "complete"
+        journal["completedAt"] = int(time.time()) if now is None else now
         save(op, "journal.json", journal)
         checkpoint("complete", fault)
     if journal["phase"] != "complete":
@@ -419,7 +423,7 @@ def target(parent, name):
     return subtree(parent, name)
 
 
-def plan_file(base, state, root, baseline, snapshot, objects, i, fault):
+def plan_file(base, state, root, baseline, snapshot, objects, i, fault, now=None):
     """Stage one file; creates hold nothing, edits/deletes/moves hold only their original, never siblings/ancestors."""
     tree = baseline["tree"]
     creating, deleting, moving = creation(tree, snapshot, i), deletion(tree, snapshot, i), moved(tree, snapshot, i)
@@ -484,10 +488,10 @@ def plan_file(base, state, root, baseline, snapshot, objects, i, fault):
     finally:
         os.close(fd)
     checkpoint("planned", fault)
-    return advance_file(base, state, root, journal, fault)
+    return advance_file(base, state, root, journal, fault, now)
 
 
-def advance_file(base, state, root, journal, fault):
+def advance_file(base, state, root, journal, fault, now=None):
     folder = base / "state" / "ops" / journal["id"]
     moving, source = "source" in journal, journal.get("source", journal["path"])
     name, original = journal["path"].split("/")[-1], source.split("/")[-1]
@@ -581,19 +585,20 @@ def advance_file(base, state, root, journal, fault):
             journal["phase"] = "published"
             save(op, "journal.json", journal)
             checkpoint("published", fault)
-        return finish(state, op, journal, baseline, current, fault)
+        return finish(state, op, journal, baseline, current, fault, now)
     finally:
         for fd in [staged, held, op] + sorted({parent, origin} - {None}):
             os.close(fd)
 
 
-def resume(base, state, root, journal, fault):
-    return (advance_file if "file" in journal else advance)(base, state, root, journal, fault)
+def resume(base, state, root, journal, fault, now=None):
+    return (advance_file if "file" in journal else advance)(base, state, root, journal, fault, now)
 
 
 def journals(base):
     ops = base / "state" / "ops"
-    # ponytail: completed/cancelled journals, staged leftovers and held originals are pinned forever; no tree GC.
+    # ponytail: journals (receipts), staged leftovers, captures and unfinished/cancelled held originals are kept forever;
+    # only `retire` reclaims completed operations' held originals after grace. No capture/metadata GC.
     return [json.loads((ops / name / "journal.json").read_text())
             for name in sorted(os.listdir(ops)) if (ops / name / "journal.json").exists()]
 
@@ -618,18 +623,27 @@ def busy(base):
     return {k for journal in journals(base) if journal["phase"] not in ["complete", "cancelled"] for k in journal["keys"]}
 
 
-def keep(folder, data):
+def keep(folder, data, fault=""):
     """Flush exact bytes as folder/<sha256>; a differing existing object is kept as evidence and stops."""
     blob = folder / sha(data)
     if blob.exists():
         if blob.read_bytes() != data:
             raise Stop("capture-corrupt-review")
-        return
-    with open(blob.with_suffix(".next"), "wb") as stream:
-        stream.write(data)
-        stream.flush()
-        os.fsync(stream.fileno())
-    os.replace(blob.with_suffix(".next"), blob)
+    else:
+        with open(blob.with_suffix(".next"), "wb") as stream:
+            stream.write(data)
+            if fault == "capture-capacity":
+                raise OSError(errno.ENOSPC, "injected capture ENOSPC")
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(blob.with_suffix(".next"), blob)
+        checkpoint("capture-renamed", fault)
+    if fault == "capture-dir-fsync":
+        raise OSError(errno.EIO, "injected capture directory fsync failure")
+    # A reused blob may be left by an interrupted keep: flush its bytes and directory entry before anyone relies on it.
+    flushed = os.open(blob, os.O_RDONLY | os.O_NOFOLLOW)
+    os.fsync(flushed)
+    os.close(flushed)
     flushed = os.open(folder, FLAGS)
     os.fsync(flushed)
     os.close(flushed)
@@ -672,7 +686,10 @@ def opened(base, fn):
         os.close(state)
 
 
-def pull(base, snapshot, objects, fault=""):
+def pull(base, snapshot, objects, fault="", now=None):
+    if now is not None and not seconds(now):
+        return {"*": "clock-review"}
+
     def run(state, root, baseline):
         # Reject malformed protocol records before path construction or any recovery/publication.
         if (not isinstance(snapshot, dict) or "root" not in snapshot or any(
@@ -694,7 +711,7 @@ def pull(base, snapshot, objects, fault=""):
         for journal in journals(base):
             if journal["phase"] in ["complete", "cancelled"]:
                 continue
-            status = outcome(lambda: resume(base, state, root, journal, fault))
+            status = outcome(lambda: resume(base, state, root, journal, fault, now))
             results[journal.get("path") or ",".join(journal["keys"])] = status
             if status != "completed" and "file" in journal:
                 guarded |= set(journal["keys"])
@@ -752,47 +769,89 @@ def pull(base, snapshot, objects, fault=""):
                         results.setdefault(rel, "fenced")
                         continue
                     results[rel] = outcome(lambda: plan_file(base, state, root, load(state, "baseline.json"), snapshot,
-                                                             objects, i, fault))
+                                                             objects, i, fault, now))
                 continue
             if keys & guarded:
                 results.setdefault(label, "fenced")
                 continue
-            results[label] = outcome(lambda: plan(base, state, root, load(state, "baseline.json"), snapshot, objects, keys, fault))
+            results[label] = outcome(lambda: plan(base, state, root, load(state, "baseline.json"), snapshot, objects, keys, fault,
+                                                  now))
         return results
     return opened(base, run)
 
 
-def collect(base):
+def fingerprint(s):
+    return [s.st_dev, s.st_ino, s.st_size, s.st_mtime_ns, s.st_ctime_ns]
+
+
+def settled(held, journal, record):
+    """(names retired, the one name whose unlink a crash may have interrupted). That in-flight name may be gone; if
+    present it must be the untouched original (same inode, size, mtime AND ctime, so even a recreation on a reused
+    inode differs), else it survives and stops."""
+    flight = record.get("unlinking")
+    if flight is None:
+        return set(record.get("removed", [])), set()
+    name, mark = flight
+    with delete.parent(held, name, journal["old"]) as (fd, leaf):
+        s = info(fd, leaf)
+        if s is None:
+            os.fsync(fd)  # The interrupted unlink/rmdir may not have reached its parent flush: flush before recording.
+    if s is not None and fingerprint(s) != mark:
+        raise Stop("held-review")
+    return set(record["removed"]), {name}
+
+
+def collect(base, now=None, fault=""):
+    """Capture changed held originals and durably record the observation (grace restarts on change), as retire does."""
+    now = int(time.time()) if now is None else now
+    if not seconds(now):
+        return {"*": "clock-review"}
+
     def run(state, root, baseline):
         results = {}
         for journal in journals(base):
             if journal["phase"] != "complete":
                 continue
-            held = os.open(base / "state" / "ops" / journal["id"] / "held", FLAGS)
+            folder = base / "state" / "ops" / journal["id"]
+            op, held = os.open(folder, FLAGS), os.open(folder / "held", FLAGS)
             try:
-                results[journal["id"]] = outcome(lambda: capture(base, held, journal))
+                results[journal["id"]] = outcome(lambda: observe_held(base, journal, op, held, now, fault, False)[0])
             finally:
                 os.close(held)
+                os.close(op)
         return results
     return opened(base, run)
 
 
-def capture(base, held, journal):
-    """Capture changed held files as stable edits bound to the pre-install content version."""
+def capture(base, held, journal, retired=(), maybe=(), snapshot=False, fault="", pending=None):
+    """Capture changed held files as stable edits bound to the pre-install content version; returns (status, scan).
+    Retired names must stay absent: a reappearance is never adopted as the original. `maybe` names (unlinked before
+    their progress record) may be absent. `snapshot` also keeps unchanged files, so every observed original is local.
+    `pending(name, digest)` tracks changes from the last observation, including returns to installation bytes."""
     current = scan(held, journal["old_roots"])
     paths = ({n: journal["file"] for n in journal["old_roots"]} if "file" in journal
              else {path(journal["before"], i): i for i in journal["before"]})
     found = []
     for name in sorted(set(current) | set(journal["old"])):
         old, now = journal["old"].get(name), current.get(name)
+        if name in retired or (now is None and name in maybe):
+            if now is not None:
+                found.append("held-review")
+            continue
         if old == now:
+            if pending and now[0] == "file":
+                pending(name, now[2])
+            if snapshot and now[0] == "file":
+                keep(base / "state" / "captures", base64.b64decode(delete.body(held, name, current)), fault)
             continue
         if not (old and now and old[0] == now[0] == "file" and old[1] == now[1]):
             found.append("held-review")  # New/replaced/missing held material stays retained, uncaptured.
             continue
         data = base64.b64decode(delete.body(held, name, current))
         digest = sha(data)
-        keep(base / "state" / "captures", data)
+        if pending:
+            pending(name, digest)
+        keep(base / "state" / "captures", data, fault)
         entry = paths[name]
         request = {"id": f'{journal["id"]}:{entry}:{digest[:16]}', "operations": [
             {"op": "edit", "entry": entry, "expected": journal["before"][entry]["content"], "hash": digest}]}
@@ -806,7 +865,183 @@ def capture(base, held, journal):
         finally:
             os.close(requests)
         found.append("captured")
-    return ",".join(found) or "unchanged"
+    return ",".join(found) or "unchanged", current
+
+
+def seconds(value):
+    """A clock or grace in whole seconds: booleans, floats (including NaN), negatives and null are refused."""
+    return type(value) is int and value >= 0
+
+
+def frozen(base, journal, recorded, snapshots):
+    """This journal's frozen requests still equal their capture-time form, none recorded has vanished, and every
+    snapshot or request capture still hashes to its name. Returns the current request file names."""
+    folder, captures = base / "state" / "held-requests", base / "state" / "captures"
+    names = sorted(n for n in os.listdir(folder) if n.startswith(journal["id"] + "_") and n.endswith(".json"))
+    if not set(recorded) <= set(names):
+        raise Stop("request-review")
+    digests = set(snapshots)
+    for name in names:
+        try:
+            request = json.loads((folder / name).read_text())
+            [operation] = request["operations"]
+            entry, digest = operation["entry"], operation["hash"]
+            expected = {"id": f'{journal["id"]}:{entry}:{digest[:16]}', "operations": [
+                {"op": "edit", "entry": entry, "expected": journal["before"][entry]["content"], "hash": digest}]}
+            if request != expected or name != expected["id"].replace(":", "_") + ".json" or not DIGEST.fullmatch(digest):
+                raise ValueError
+        except (ValueError, KeyError, TypeError):
+            raise Stop("request-review")
+        digests.add(digest)
+    # ponytail: rehashes every recorded capture per cycle; record verified sizes/times if capture stores grow large.
+    for digest in sorted(digests):
+        try:
+            data = (captures / digest).read_bytes()
+        except FileNotFoundError:
+            raise Stop("capture-missing-review")
+        if sha(data) != digest:
+            raise Stop("capture-corrupt-review")
+    return names
+
+
+def commit(op, journal, record, point, fault):
+    if fault == "journal-capacity":
+        raise OSError(errno.ENOSPC, "injected journal ENOSPC")
+    journal["retirement"] = record
+    save(op, "journal.json", journal)
+    checkpoint(point, fault)
+
+
+def observe_held(base, journal, op, held, now, fault, snapshot):
+    """Shared by collect and retire. Reject a clock behind recorded timing, verify recorded evidence BEFORE capture
+    could recreate anything, capture, verify again, then durably record the observation. Before a changed observation's
+    bytes/request are written, an `observing` marker is persisted; an interrupted observation (even one reusing an
+    existing request, maybe since reverted) therefore restarts grace on recovery. Unchanged scans restart nothing.
+    Returns (status, record or None when unrecordable, restarted)."""
+    record = journal.get("retirement") or {
+        "phase": "held", "changedAt": journal.get("completedAt"), "snapshots": [], "requests": [], "removed": [],
+        "observed": {n: item[2] for n, item in journal["old"].items() if item[0] == "file"}}
+    timed = seconds(journal.get("completedAt"))  # Legacy journals: capture only, never record timing.
+    if timed and now < max(journal["completedAt"], record["changedAt"], record.get("observing", 0)):
+        raise Stop("clock-rollback-review")  # Before any settlement, capture or journal write.
+    retired, maybe = settled(held, journal, record)
+    frozen(base, journal, record["requests"], record["snapshots"])
+
+    def pending(name, digest):
+        if timed and "observing" not in record and record["observed"].get(name) != digest:
+            record["observing"] = now
+            commit(op, journal, record, "observe-intent", fault)
+
+    status, current = capture(base, held, journal, retired, maybe, snapshot=snapshot, fault=fault, pending=pending)
+    checkpoint("retire-snapshot", fault)
+    if "held-review" in status.split(",") or not timed:
+        return status, None, False  # Bytes/requests (and any observing marker) are kept; nothing else recorded.
+    observed = {n: item[2] for n, item in current.items() if item[0] == "file"}
+    snapshots = sorted(set(record["snapshots"]) | (set(observed.values()) if snapshot else set()))
+    requests = frozen(base, journal, record["requests"], snapshots)
+    changed = {n: d for n, d in observed.items() if record["observed"].get(n) != d}
+    restarted = bool(changed or "observing" in record)
+    gone = sorted(maybe - set(current))  # Unlinked by us before a crash lost its progress record; parent now flushed.
+    adopted = sorted(set(requests) - set(record["requests"]))
+    if adopted:
+        # A request may have been renamed in before its directory flush completed: flush before the journal adopts it.
+        folder = base / "state" / "held-requests"
+        for name in adopted:
+            flushed = os.open(folder / name, os.O_RDONLY | os.O_NOFOLLOW)
+            os.fsync(flushed)
+            os.close(flushed)
+        if fault == "request-dir-fsync":
+            raise OSError(errno.EIO, "injected request directory fsync failure")
+        flushed = os.open(folder, FLAGS)
+        os.fsync(flushed)
+        os.close(flushed)
+    if restarted or maybe or snapshots != record["snapshots"] or adopted or "retirement" not in journal:
+        record.update(snapshots=snapshots, requests=requests, removed=record["removed"] + gone)
+        record.pop("unlinking", None)  # A surviving in-flight original matched its fingerprint: retried by retire.
+        record.pop("observing", None)
+        if restarted:
+            record.update(phase="held", changedAt=now, observed={**record["observed"], **changed})
+        commit(op, journal, record, "retire-recorded", fault)
+    return status, record, restarted
+
+
+def retire_one(base, journal, now, grace, fault):
+    """Snapshot, then (after grace) retire one completed journal's held originals; the journal stays as the receipt."""
+    if journal["phase"] != "complete":
+        return "pinned-incomplete"  # Unfinished or cancelled: age never infers completion.
+    if not seconds(journal.get("completedAt")):
+        raise Stop("completion-review")  # Legacy/unproven completion: no time guessed from mtimes or the baseline.
+    tree = journal["old"]
+    folder = base / "state" / "ops" / journal["id"]
+    op, held = os.open(folder, FLAGS), os.open(folder / "held", FLAGS)
+    try:
+        status, record, restarted = observe_held(base, journal, op, held, now, fault, True)
+        if record is None:
+            raise Stop("held-review")  # New, replaced, missing or recreated held material survives and stops.
+        if restarted:
+            return "captured"
+        if record["phase"] == "retired":
+            return "retired"
+        if now - record["changedAt"] < grace:
+            return "waiting"
+        if record["phase"] != "retiring":
+            record["phase"] = "retiring"
+            commit(op, journal, record, "retire-intent", fault)
+        # Leaves first, then deepest-first empty directories; each removal is fingerprinted, flushed and recorded.
+        for name in sorted(n for n in tree if tree[n][0] == "file" and n not in record["removed"]) + sorted(
+                (n for n in tree if tree[n][0] == "dir" and n not in record["removed"]), key=lambda n: (-n.count("/"), n)):
+            leafy = tree[name][0] == "file"
+            with delete.parent(held, name, tree) as (fd, leaf):
+                if leafy:
+                    if fault == "edit-before-final-read":
+                        with open(os.open(leaf, os.O_WRONLY | os.O_APPEND | os.O_NOFOLLOW, dir_fd=fd), "ab") as stream:
+                            stream.write(b"!")
+                    # Final no-follow recheck: same inode, stable read, exactly the snapshotted bytes.
+                    delete.body(fd, leaf, {leaf: ["file", tree[name][1], record["observed"][name]]})
+                s = info(fd, leaf)
+                if s is None or identity(s) != tree[name][1] or stat.S_ISDIR(s.st_mode) == leafy:
+                    raise Stop("held-review")
+                record["unlinking"] = [name, fingerprint(s)]
+                # ponytail: two whole-journal rewrites per retired entry (marker, progress); batch them if trees grow large.
+                commit(op, journal, record, "unlink-intent", fault)
+                if leafy:
+                    os.unlink(leaf, dir_fd=fd)
+                else:
+                    if fault == "git-at-rmdir":
+                        late = os.open(leaf, FLAGS, dir_fd=fd)
+                        os.mkdir(".git", dir_fd=late)
+                        os.close(late)
+                    try:
+                        os.rmdir(leaf, dir_fd=fd)  # Empty-only: anything that appeared survives.
+                    except OSError as error:
+                        raise Stop("nonempty-review") if error.errno == errno.ENOTEMPTY else error
+                checkpoint("unlinked-unflushed" if leafy else "rmdir-unflushed", fault)
+                os.fsync(fd)
+                checkpoint("leaf-unlinked" if leafy else "dir-removed", fault)
+            record["removed"].append(name)
+            del record["unlinking"]
+            commit(op, journal, record, "leaf-recorded" if leafy else "dir-recorded", fault)
+        record["phase"] = "retired"
+        commit(op, journal, record, "retired", fault)
+        return "retired"
+    finally:
+        os.close(held)
+        os.close(op)
+
+
+def retire(base, now=None, grace=GRACE, fault=""):
+    """Explicit retirement cycle over every journal; no timer. Captures, requests, outcomes and journals are kept."""
+    now = int(time.time()) if now is None else now
+    if not seconds(now):
+        return {"*": "clock-review"}
+    if not seconds(grace) or grace == 0:
+        return {"*": "grace-review"}
+
+    def run(state, root, baseline):
+        if info(state, "recovery-pin") is not None:
+            return {"*": "pinned-recovery"}  # An active recovery pins every original.
+        return {journal["id"]: outcome(lambda: retire_one(base, journal, now, grace, fault)) for journal in journals(base)}
+    return opened(base, run)
 
 
 def observe(base, fault=""):
@@ -855,12 +1090,22 @@ def observe(base, fault=""):
 if __name__ == "__main__":
     action, base = sys.argv[1], Path(sys.argv[2])
     fault = sys.argv[3] if len(sys.argv) > 3 else ""
-    if action == "pull":
-        message = json.load(sys.stdin)
-        print(json.dumps(pull(base, message["tree"], message["objects"], fault)))
+    if action in ["pull", "retire"]:
+        message = json.loads(sys.stdin.read() or "{}")
+        # Absent `now` reads the real clock; a present null (e.g. a JSON-serialized NaN) is refused, not defaulted.
+        if not isinstance(message, dict) or ("now" in message and message["now"] is None):
+            print(json.dumps({"*": "clock-review"}))
+        elif action == "pull":
+            print(json.dumps(pull(base, message["tree"], message["objects"], fault, message.get("now"))))
+        else:
+            print(json.dumps(retire(base, message.get("now"), message.get("grace", GRACE), fault)))
     elif action == "observe":
         print(json.dumps(observe(base, fault)))
     elif action == "collect":
-        print(json.dumps(collect(base)))
+        message = json.loads(sys.stdin.read() or "{}")  # Existing callers send nothing: real clock.
+        if not isinstance(message, dict) or ("now" in message and message["now"] is None):
+            print(json.dumps({"*": "clock-review"}))
+        else:
+            print(json.dumps(collect(base, message.get("now"), fault)))
     else:
         raise ValueError("unsupported action")

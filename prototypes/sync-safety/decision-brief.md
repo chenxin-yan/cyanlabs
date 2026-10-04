@@ -8,9 +8,11 @@ Runtime evidence baseline: **`dc9443e9749262aecabd37dc73afa45661b98bb5`**, local
 
 **Stop expanding installer granularity for now.** The candidate has substantial bounded evidence for preserving captured work and recovering isolated file operations. More folder optimizations would not close the main remaining integration gaps.
 
-Next, extend the **existing one-file Notes snapshot/feed experiment** to the current multi-entry admission/history substrate. Do not build a parallel event log or another installer. Follow that with current-journal retirement/capacity evidence and the deferred native Mac gate. Keep the ticket open until the owner reviews the resulting evidence and explicitly chooses the protocol and any remaining conditions.
+The bounded multi-entry feed, current-journal retirement/capacity and native Mac follow-ups have now run. **Return the evidence to the owner**, rather than expanding the installer again. Disposition enrollment/reset, manual conflict resolution and remaining portability gaps explicitly; keep the ticket open until the owner chooses the protocol and any remaining conditions.
 
-**Follow-up evidence:** the [multi-entry snapshot/feed proof](tree-feed.md) now implements the bounded experiment below against the existing directory history. Parent Linux acceptance passed twelve new groups and the relevant dependency regressions; the mechanism document records exact scope, review findings and limitations. This brief's original `dc9443e` evidence baseline remains historical. Retirement/capacity and owner protocol selection remain open. The owner subsequently resumed the [current native Mac gate](macos-current.md): 610 groups and four supplementary default-filesystem probes passed within its documented scope.
+**Follow-up evidence:** the [multi-entry snapshot/feed proof](tree-feed.md) now implements the bounded experiment below against the existing directory history. Parent Linux acceptance passed twelve new groups and the relevant dependency regressions; the mechanism document records exact scope, review findings and limitations. This brief's original `dc9443e` evidence baseline remains historical. Owner protocol selection remains open. The owner subsequently resumed the [current native Mac gate](macos-current.md): 610 groups and four supplementary default-filesystem probes passed within its documented scope.
+
+**Retirement follow-up:** [current-journal retirement and capacity](incoming-retirement.md) now exercises the existing journal's seven-day-default grace, captured-change resets, recovery pins and durable snapshot/intent retention. Corrected sources passed 617 groups and thirteen supplementary parent probes on each host, with storage workloads on Linux and Mac. Its negative evidence includes grace and durability counterexamples that earlier broad suites missed. Mutable originals retire; captures and metadata do not. The tiny workload exposes whole-owner storage/write costs, not production affordability or complete GC.
 
 ## Candidate in one chain
 
@@ -24,7 +26,7 @@ Sources: [hub ordering](hub-commit.md), [subtree integration](subtree-lifecycle.
 
 ## Evidence against the ticket
 
-“Historical” means a successful earlier bounded experiment, not a rerun of all current source. Test counts are scenario groups, not completeness measurements.
+The table preserves the original `dc9443e` checkpoint; the linked follow-ups above supersede its feed, retirement and Mac gaps only within their stated scope. “Historical” means a successful earlier bounded experiment, not a rerun of all current source. Test counts are scenario groups, not completeness measurements.
 
 | Obligation | Evidence we have | What it does not establish |
 | --- | --- | --- |
@@ -35,7 +37,7 @@ Sources: [hub ordering](hub-commit.md), [subtree integration](subtree-lifecycle.
 | Offline return, expiry and lost baseline | [Offline recovery](offline-recovery.md): 14 historical groups; current journal/outbox checks refuse baseline reconstruction, retain original intent and preserve malformed legacy evidence for review. | A reviewed multi-entry enrollment/reset procedure or complete multi-entry manual conflict-resolution lifecycle. One-file reviewed proposals are not a full reset installer. |
 | Consistent snapshot/cursor and Notes replay | [Notes feed](notes-feed.md): **12 historical groups**, with bounded pagination, duplicate/restart recovery, atomic projection/checkpoint, private rebuilds and explicit simulated expiry. | Multi-entry snapshots/commits, directory path effects or integration with the current directory history. In that old fixture, per-entry revision happens to equal global position. |
 
-The latest 476-group run did **not** rerun every historical suite. [Captured Linux output](file-move-linux.txt) records Node24.20.0, Python3.13.15, PostgreSQL18.4, Linux6.18.36, `fsync=on` and `synchronous_commit=on`. Earlier Mac evidence used native working files with Postgres inside the existing Linux Podman VM. It does not certify later source changes.
+That baseline's 476-group run did **not** rerun every historical suite. [Captured Linux output](file-move-linux.txt) records Node24.20.0, Python3.13.15, PostgreSQL18.4, Linux6.18.36, `fsync=on` and `synchronous_commit=on`. Earlier Mac evidence used native working files with Postgres inside the existing Linux Podman VM. It does not certify later source changes.
 
 ## Accepted limits versus unfinished obligations
 
@@ -48,6 +50,8 @@ The [three retirement loss demonstrations](retirement.md#limitations-deliberatel
 **Mac was owner-deferred at this brief's baseline.** The owner has since resumed it; the [native follow-up](macos-current.md) records matching sources, fresh disposable databases, case-sensitive alias fixtures and portable fsync instrumentation. Its separate default-filesystem probes do not certify every case-insensitive behavior. The [Podman diagnosis](podman-exec.md) remains an environment limit, not permission for a retry shim, VM restart or host configuration change.
 
 ## Next bounded experiment: multi-entry snapshot and replay
+
+**Historical plan, now exercised by the [multi-entry feed follow-up](tree-feed.md).**
 
 **Question:** can the current accepted multi-entry history rebuild and incrementally update a separate Notes-like projection without mixing snapshot versions, skipping commits or exposing half a structural change?
 
@@ -73,9 +77,9 @@ Use the established Node24/Python/Postgres tools and owned synthetic fixtures on
 
 ## Decision gate and follow-on order
 
-1. Run the multi-entry feed/rebuild experiment above.
-2. Specify and test retirement integration for the current journal and measure storage amplification/grace/capture workloads; preserve active recovery and unresolved candidates. Do not replace the accepted policy with indefinite storage by omission.
-3. Review the [completed bounded native Mac gate](macos-current.md) and its coverage limits. Separately disposition the remaining multi-entry enrollment/reset, manual resolution and portability gaps before claiming those workflows supported.
+1. Review the [completed bounded multi-entry feed experiment](tree-feed.md).
+2. Review the [current-journal retirement and measured costs](incoming-retirement.md), including corrected grace/durability failures and indefinite capture/metadata retention. No general blob GC or production capacity claim follows.
+3. Review the [pre-retirement native Mac gate](macos-current.md) and the latest retirement Mac evidence linked above, including their distinct coverage limits. Separately disposition the remaining multi-entry enrollment/reset, manual resolution and portability gaps before claiming those workflows supported.
 4. Return the evidence and residual limits to the owner. Only explicit acceptance selects the protocol, updates the canonical architecture and resolves the ticket. Then follow `/to-spec` → `/to-tickets` → `/implement`; this brief is not that authorization.
 
-**Verification of this brief:** source/document/log inspection only; no runtime suite, database, SSH or new experiment was executed while writing it. Historical results above remain attributed to their original artifacts. A fresh independent reader/evidence review found no issues and judged the brief ready for owner review, without certifying runtime execution or selecting a protocol. Local Markdown links/anchors, whitespace/NUL and Git diff checks passed.
+**Verification of the original brief:** source/document/log inspection only; no runtime suite, database, SSH or new experiment was executed while writing it. Historical results above remain attributed to their original artifacts. A fresh independent reader/evidence review found no issues and judged the brief ready for owner review, without certifying runtime execution or selecting a protocol. Local Markdown links/anchors, whitespace/NUL and Git diff checks passed.
