@@ -1,8 +1,8 @@
 # Sync protocol decision brief — evidence, not selection
 
-**Status: owner review; decision remains open.** For [Prototype: Sync commit recovery and ordinary-editor safety](https://github.com/chenxin-yan/os/issues/26), under [Map: OS architecture spec](https://github.com/chenxin-yan/os/issues/1).
+**Status: the owner selected this candidate with conditions; see [ADR-0004](https://github.com/chenxin-yan/os/blob/main/docs/adr/0004-sync-semantics.md#selected-commit-and-replica-protocol).** The rest of this brief is the evidence presented for that decision. For [Prototype: Sync commit recovery and ordinary-editor safety](https://github.com/chenxin-yan/os/issues/26), under [Map: OS architecture spec](https://github.com/chenxin-yan/os/issues/1).
 
-Runtime evidence baseline: **`dc9443e9749262aecabd37dc73afa45661b98bb5`**, locally committed, not pushed. Canonical requirements are main's [ADR-0004](https://github.com/chenxin-yan/os/blob/e0dfb655badc6f9e6ba933d5b369efc1ec6b42c2/docs/adr/0004-sync-semantics.md) and [ADR-0011](https://github.com/chenxin-yan/os/blob/e0dfb655badc6f9e6ba933d5b369efc1ec6b42c2/docs/adr/0011-notes-consistency.md), not the older copies on this prototype branch. This brief selects no protocol and changes neither ADR.
+Runtime evidence baseline: **`dc9443e9749262aecabd37dc73afa45661b98bb5`**. Canonical requirements are main's [ADR-0004](https://github.com/chenxin-yan/os/blob/e0dfb655badc6f9e6ba933d5b369efc1ec6b42c2/docs/adr/0004-sync-semantics.md) and [ADR-0011](https://github.com/chenxin-yan/os/blob/e0dfb655badc6f9e6ba933d5b369efc1ec6b42c2/docs/adr/0011-notes-consistency.md), not the older copies on this prototype branch. This brief selects no protocol and changes neither ADR.
 
 ## Recommendation
 
