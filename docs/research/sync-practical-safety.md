@@ -2,7 +2,7 @@
 
 **Owner-accepted direction, not a verified implementation.** The owner approved the recommendation to build an ordinary-folder, hub-authoritative engine with strict handling of committed/captured work and an explicit uncaptured-external-write limitation. [ADR-0004's ordinary-editor safety boundary](../adr/0004-sync-semantics.md#ordinary-editor-safety-boundary) is the canonical contract; this note records the evaluation behind it.
 
-[ADR-0004](../adr/0004-sync-semantics.md) remains authoritative. The [Sync safety prototype](https://github.com/chenxin-yan/os/issues/26) remains open. This recommendation does not reopen hosting or imply that infrastructure is free merely because the software is open source.
+[ADR-0004](../adr/0004-sync-semantics.md) remains authoritative. The [Sync safety prototype](https://github.com/chenxin-yan/os/issues/26) has since selected a protocol with conditions, recorded in ADR-0004. This recommendation does not reopen hosting or imply that infrastructure is free merely because the software is open source.
 
 ## Fit to the use case
 
