@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mail draft recovery — disposable prototype</title>
+<style>
+:root { color-scheme: light dark; font: 16px/1.55 system-ui, sans-serif; --accent: #41775c; }
+body { max-width: 1100px; margin: auto; padding: 32px 20px; }
+h1 { line-height: 1.15; } h2 { font-size: 1.15rem; } .muted { opacity: .7; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(300px,1fr)); gap: 20px; }
+section { border: 1px solid #8886; border-radius: 10px; padding: 20px; margin: 18px 0; }
+button, select, textarea { font: inherit; } button, select { padding: 7px 12px; margin: 4px 4px 4px 0; }
+button { cursor: pointer; } button:disabled { cursor: default; opacity: .45; }
+textarea { box-sizing: border-box; width: 100%; min-height: 140px; padding: 10px; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; }
+label { display: block; font-weight: 600; } dl { display: grid; grid-template-columns: 135px 1fr; gap: 8px; } dd { margin: 0; overflow-wrap: anywhere; }
+#notice { border-left: 4px solid var(--accent); padding: 14px; background: #8881; }
+#tabs button[aria-selected="true"] { outline: 2px solid var(--accent); }
+small { display: block; } .badge { color: var(--accent); font-weight: 700; text-transform: uppercase; letter-spacing: .06em; font-size: .8rem; }
+</style>
+<header>
+<p class="badge">Throwaway · synthetic mail only · no network</p>
+<h1>When did my draft actually save?</h1>
+<p>Explore explicit Gmail saves, sequential editing, conflicts and uncertain sends without losing unsent text. Does this recovery model feel usable? Nothing here sends mail.</p>
+<p class="muted">This checks the proposed state model, not Gmail compatibility, HTML safety, rich-text fidelity or real multi-process locking. Writers A/B simulate two devices. The pending-operation gate stands in for server-side serialization.</p>
+</header>
+<p id="notice" role="status" aria-live="polite"></p>
+<div class="grid">
+<section>
+<h2>Your composition</h2>
+<label for="writer">Active writer</label><select id="writer"><option>A</option><option>B</option></select>
+<dl id="local"></dl>
+<label for="text">Unsent text</label><textarea id="text" spellcheck="false"></textarea>
+<p><button data-action="save">Save Draft</button><button data-action="send">Send</button></p>
+<p><button data-action="inspect">Check Gmail (simulated)</button><button data-action="copy">Copy text</button><button data-action="discard">Discard local edits</button></p>
+<small>Changed, deleted, unsupported or uncertain drafts stop here. Keep your text and finish in Gmail. No merge, retry or recovery wizard. “Check Gmail” only shows synthetic provider state in this demo; it does not access your account.</small>
+</section>
+<section>
+<h2>Observable state</h2><dl id="provider"></dl>
+<h3>Gmail's saved text</h3><pre id="saved"></pre>
+<h3>Submitted text held for recovery</h3><pre id="submitted"></pre>
+<h3>Simulate the environment</h3>
+<button data-action="ack">Gmail accepts; response arrives</button>
+<button data-action="lostAccepted">Gmail accepts; response is lost</button>
+<button data-action="lostUnknown">Response lost; outcome unknown</button>
+<button data-action="external">Edit in Gmail</button>
+<button data-action="delete">Delete draft in Gmail</button>
+<button data-action="unsupported">Make Gmail draft unsupported</button>
+<button data-action="remove">Learn account was removed elsewhere</button>
+<button data-action="storageFailure">Simulate recovery-storage failure</button>
+<button data-action="reload">Reload this page</button>
+<button data-action="reset">Reset synthetic fixture</button>
+<p class="muted">A stable draft container holds changing message revisions. An external Gmail edit can still race an OS write; the API provides no atomic draft precondition. A missing draft never proves sending.</p>
+</section>
+</div>
+<section>
+<h2>Guided walkthroughs</h2><div id="tabs" role="tablist" aria-label="Recovery scenarios"></div>
+<p id="scenario"></p><div id="steps"></div>
+</section>
+<footer><small>Only synthetic fixture state is stored under <code>os-mail-fidelity-prototype-v1</code> on this browser. Do not paste private mail. Reset replaces this fixture. File attachments are deliberately absent here; the MIME spike must separately test byte preservation and recovery must require reselection.</small></footer>
+<script id="model">
+const initial = () => ({
+  writer: 'A', connected: true, storageFailed: false,
+  provider: { id: 'draft-1', revision: 1, text: 'Hello — lunch tomorrow?', exists: true, supported: true, sent: [] },
+  writers: Object.fromEntries(['A', 'B'].map(w => [w, { text: 'Hello — lunch tomorrow?', base: 1, dirty: false, phase: 'ready', evidence: null }])),
+  operation: null, notice: 'Synthetic saved draft loaded. Edit text, then explicitly Save Draft or Send.'
+});
+function accept(s, op) {
+  if (op.kind === 'save') {
+    s.provider.text = op.text;
+    s.provider.revision++;
+  } else {
+    s.provider.sent.push(op.text);
+    s.provider.exists = false;
+  }
+}
+function reduce(state, action, value) {
+  const s = structuredClone(state), p = s.provider, d = s.writers[s.writer];
+  switch (action) {
+    case 'reset': return initial();
+    case 'writer': s.writer = value; s.notice = `Writer ${value}: local text is separate from Gmail's current value.`; break;
+    case 'edit':
+      d.text = value; d.dirty = true;
+      s.notice = d.phase === 'pending' ? 'Newer typing is separate from the submitted payload.' : 'Local text changed; nothing was sent to Gmail.';
+      break;
+    case 'save': case 'send':
+      if (!s.connected) { s.notice = 'Account removed: copy or discard detached text. No provider replay.'; break; }
+      if (s.operation) { s.notice = 'This target already has a pending or uncertain OS operation. No second write was submitted.'; break; }
+      if (d.phase !== 'ready') { s.notice = 'This composition is stopped. Copy your text and continue in Gmail.'; break; }
+      if (!p.exists || !p.supported || p.revision !== d.base) {
+        d.phase = !p.supported ? 'handoff' : 'conflict';
+        s.notice = !p.supported ? 'Unsupported draft: read-only Gmail handoff; local text is retained.' : 'Base changed or draft vanished. Submission stopped; your text is retained.';
+        break;
+      }
+      s.operation = { writer: s.writer, kind: action, text: d.text, base: d.base, uncertain: false };
+      d.phase = 'pending'; d.evidence = structuredClone(s.operation);
+      s.notice = 'Submitted once. Waiting for Gmail; this is not yet saved or sent.';
+      break;
+    case 'ack': case 'lostAccepted': case 'lostUnknown': {
+      const op = s.operation;
+      if (!op || op.uncertain) { s.notice = 'No unacknowledged request to complete. Inspect an uncertain outcome instead.'; break; }
+      const owner = s.writers[op.writer];
+      if (action !== 'lostUnknown') accept(s, op);
+      if (!s.connected) {
+        s.operation = null;
+        s.notice = 'Late provider result cannot reconnect the removed account or replay detached text.';
+        break;
+      }
+      if (action !== 'ack') {
+        op.uncertain = true; owner.phase = 'uncertain';
+        s.notice = 'Outcome uncertain. Target frozen; submitted payload and newer text retained. No automatic retry.';
+      } else {
+        owner.base = p.revision;
+        owner.dirty = owner.text !== op.text;
+        owner.phase = op.kind === 'send' ? 'sent' : 'ready';
+        owner.evidence = null; s.operation = null;
+        s.notice = op.kind === 'send' ? 'Accepted by simulated Gmail, not proof of delivery. Newer typing is retained.' : 'Save acknowledged. Only the submitted version is saved; any newer typing remains local.';
+      }
+      break;
+    }
+    case 'external':
+      if (!p.exists) { s.notice = 'The draft no longer exists.'; break; }
+      p.text = 'Changed in Gmail — please keep this version!'; p.revision++;
+      s.notice = s.operation ? 'External edit raced the OS request: a later provider acceptance can overwrite it. Serialization covers OS writers only.' : 'Gmail changed; local unsent text was not replaced. Submission will compare the base.';
+      break;
+    case 'delete':
+      p.exists = false; s.notice = 'Gmail draft vanished. No automatic recreation or assumption that it was sent.'; break;
+    case 'unsupported':
+      p.supported = false; p.revision++; s.notice = 'Gmail draft now has unsupported content. Editing must hand off the whole draft.'; break;
+    case 'inspect':
+      if (!s.connected) { s.notice = 'Connection removed. Only detached text recovery is available.'; break; }
+      if (s.operation && !s.operation.uncertain) { s.notice = 'A request is still pending. Do not treat a read as cancellation.'; break; }
+      if (s.operation?.uncertain) {
+        s.notice = `Simulated Gmail: ${p.exists ? 'a draft still exists' : 'draft absent'}, ${p.sent.length} synthetic Sent match(es). This does not unlock OS submission. Copy your text and finish in Gmail.`;
+      } else if (!p.supported) {
+        d.phase = 'handoff'; s.notice = 'Unsupported draft: continue in Gmail; no lossy conversion is offered.';
+      } else if (!p.exists || p.revision !== d.base) {
+        d.phase = 'conflict'; s.notice = 'Draft changed or disappeared. Copy your local text and finish in Gmail.';
+      } else { s.notice = 'Provider base still matches. Your local text was not overwritten.'; }
+      break;
+    case 'remove':
+      s.connected = false;
+      for (const draft of Object.values(s.writers)) draft.phase = 'detached';
+      s.notice = 'Account removal learned. Unsent text is disclosed for copy/discard only. Synthetic provider panel represents Gmail, not a retained OS mailbox.';
+      break;
+    case 'discard':
+      if (s.operation) { s.notice = 'Pending/uncertain operation evidence cannot be discarded here. Copy your text and finish in Gmail.'; break; }
+      d.text = ''; d.dirty = false; d.evidence = null;
+      s.notice = 'Local text discarded. Gmail draft is unchanged.';
+      break;
+    case 'storageFailure': s.storageFailed = true; s.notice = 'Recovery storage unavailable. Current text remains in memory only: copy it before leaving.'; break;
+  }
+  return s;
+}
+</script>
+<script>
+const storageKey = 'os-mail-fidelity-prototype-v1';
+let state = initial(), scenarioIndex = 0, stepIndex = 0;
+try {
+  const raw = localStorage.getItem(storageKey);
+  if (raw) {
+    const saved = JSON.parse(raw);
+    if (!saved || !['A','B'].includes(saved.writer) || !saved.provider || !saved.writers?.A || !saved.writers?.B) throw new Error('Invalid fixture');
+    state = saved;
+    // A reload cannot establish whether an in-flight write completed.
+    if (state.operation && !state.operation.uncertain) {
+      state.operation.uncertain = true;
+      if (state.connected) state.writers[state.operation.writer].phase = 'uncertain';
+    }
+    state.notice = 'Synthetic fixture recovered on this device. No provider write was replayed. Inspect uncertain work.';
+  }
+} catch { state = initial(); state.storageFailed = true; state.notice = 'Recovery storage could not be read. No recoverability promise; copy your text.'; }
+const scenarios = [
+  { name: 'Typing during save', about: 'Acknowledgement must not erase text typed after submission.', steps: [['Type first edit','edit','First version'],['Submit Save Draft','save'],['Keep typing','edit','First version plus NEW text'],['Receive acknowledgement','ack']] },
+  { name: 'Stale second device', about: 'Writer B has an old edit base. Stop rather than replacing A’s saved version; finish this conflicting composition in Gmail.', steps: [['A writes','edit','Saved on A'],['A saves','save'],['A receives acknowledgement','ack'],['Switch to B','writer','B'],['B types','edit','My independent B text'],['B attempts Save','save'],['Check Gmail','inspect'],['Try Save again — still stopped','save']] },
+  { name: 'Two OS writers', about: 'One server-side target gate prevents overlapping OS writes, not external Gmail edits.', steps: [['A submits','save'],['Switch to B','writer','B'],['B attempts Save','save'],['A receives acknowledgement','ack'],['B checks stale base','save']] },
+  { name: 'Lost save response', about: 'Keep newer text and finish in Gmail. No in-OS reconciliation or retry.', steps: [['Type an edit','edit','Please preserve my text'],['Submit Save','save'],['Gmail accepts; response lost','lostAccepted'],['Keep newer typing','edit','More text after the save'],['Check Gmail','inspect'],['Try Save again — still stopped','save']] },
+  { name: 'Uncertain Send', about: 'A Sent match does not unlock another send. Keep newer text and finish in Gmail.', steps: [['Submit Send','send'],['Gmail accepts; response lost','lostAccepted'],['Keep newer typing','edit','A follow-up I have not sent'],['Check Gmail','inspect'],['Try Send again — still stopped','send']] },
+  { name: 'Unknown outcome', about: 'Lack of a response is not proof of failure. Handoff instead of risking another submission.', steps: [['Type an edit','edit','A version to preserve'],['Submit Save','save'],['Lose response; outcome unknown','lostUnknown'],['Check Gmail','inspect'],['Try Save again — still stopped','save']] },
+  { name: 'Deleted draft', about: 'A disappeared draft does not authorize recreation or prove sending.', steps: [['Type local edit','edit','Text I must not lose'],['Delete in Gmail','delete'],['Attempt Save','save'],['Check Gmail','inspect']] },
+  { name: 'Unsupported draft', about: 'Keep local text, but hand the whole draft to Gmail rather than flattening unsupported rich content.', steps: [['Type local edit','edit','My simple local edit'],['External draft gains unsupported content','unsupported'],['Attempt Save','save'],['Inspect handoff','inspect']] },
+  { name: 'Account removed', about: 'Removal on another device detaches text; late acknowledgements must not reconnect or clear it.', steps: [['Type an edit','edit','Recover me after removal'],['Submit Save','save'],['Learn account removal','remove'],['Receive late acknowledgement','ack'],['Try Save','save']] },
+  { name: 'External race', about: 'The documented ceiling: Gmail may change after the OS check. A later accepted OS replacement can overwrite that edit. This is why editing must be sequential.', steps: [['Submit OS save','save'],['Race: edit in Gmail','external'],['Gmail accepts OS save','ack']] }
+];
+function fields(target, rows) {
+  target.replaceChildren(...rows.flatMap(([name, value]) => {
+    const dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = name; dd.textContent = String(value); return [dt,dd];
+  }));
+}
+function render() {
+  const d = state.writers[state.writer], p = state.provider;
+  document.getElementById('notice').textContent = state.notice + (state.storageFailed ? ' WARNING: recovery storage unavailable; copy current text.' : '');
+  document.getElementById('writer').value = state.writer;
+  if (document.activeElement !== document.getElementById('text')) document.getElementById('text').value = d.text;
+  fields(document.getElementById('local'), [['Status',d.phase],['Edit base',d.base],['Unsaved changes',d.dirty],['Recovery storage',state.storageFailed ? 'UNAVAILABLE' : 'Synthetic fixture saved locally']]);
+  fields(document.getElementById('provider'), [['Connection',state.connected ? 'connected' : 'removed'],['Draft container',p.id],['Message revision',p.revision],['Draft present',p.exists],['Editable subset',p.supported],['Synthetic Sent',p.sent.length],['Target gate',state.operation ? `${state.operation.kind} by ${state.operation.writer}${state.operation.uncertain ? ' (uncertain)' : ' (pending)'}` : 'idle']]);
+  document.getElementById('saved').textContent = p.exists ? p.text : '(No saved draft)';
+  document.getElementById('submitted').textContent = d.evidence?.text ?? '(No submitted payload held for this writer)';
+  document.getElementById('scenario').textContent = scenarios[scenarioIndex].about;
+  document.getElementById('tabs').replaceChildren(...scenarios.map((x,i) => {
+    const b = document.createElement('button'); b.textContent = x.name; b.setAttribute('role','tab'); b.setAttribute('aria-selected',String(i === scenarioIndex));
+    b.onclick = () => { scenarioIndex = i; stepIndex = 0; dispatch('reset'); }; return b;
+  }));
+  document.getElementById('steps').replaceChildren(...scenarios[scenarioIndex].steps.map(([label,action,value],i) => {
+    const b = document.createElement('button'); b.textContent = `${i + 1}. ${label}`; b.disabled = i !== stepIndex;
+    b.onclick = () => { if (dispatch(action,value) !== false) { stepIndex++; render(); } }; return b;
+  }));
+}
+function dispatch(action,value) {
+  if (action === 'copy') {
+    Promise.resolve().then(() => navigator.clipboard.writeText(state.writers[state.writer].text)).then(() => {
+      state.notice = 'Text copied. Nothing was saved or sent.'; render();
+    }).catch(() => {
+      state.notice = 'Clipboard unavailable. Select the text and copy it manually; nothing was lost.'; render();
+    });
+    return;
+  }
+  if (action === 'reload') { location.reload(); return; }
+  state = reduce(state,action,value);
+  try {
+    if (state.storageFailed) throw new Error('Simulated failure');
+    localStorage.setItem(storageKey,JSON.stringify(state));
+  } catch { state.storageFailed = true; }
+  render();
+}
+document.querySelectorAll('[data-action]').forEach(b => b.onclick = () => dispatch(b.dataset.action));
+document.getElementById('writer').onchange = e => dispatch('writer',e.target.value);
+document.getElementById('text').oninput = e => dispatch('edit',e.target.value);
+dispatch('noop');
+</script>
+</html>
