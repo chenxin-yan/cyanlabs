@@ -1,0 +1,101 @@
+{
+  "bin": {
+    "nubr": "nubr.mjs"
+  },
+  "bugs": {
+    "url": "https://github.com/nubjs/nub/issues"
+  },
+  "dist": {
+    "shasum": "022ab4efa4660e8b6cf2da194fbbd24f6961a49e",
+    "tarball": "https://registry.npmjs.org/@nubjs/runner/-/runner-0.9.3.tgz",
+    "fileCount": 17,
+    "integrity": "sha512-aTQxw7dGFoHC1YsznDmpvQST4WJQPBBSD1uuwAgRC8HzpanH9EUwWhDKTvkvMeoH82jPu+mZOTeIBzb9A4d9wQ==",
+    "signatures": [
+      {
+        "sig": "MEUCIQCzUdu7qHS1/d9txA13OVJCwTUMiNg3Czzzivz3HPkOdwIgOI9tKqzL7lnChf2vMB4KqdjfKNMyZze/bhiAdFjY2hA=",
+        "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+      },
+      {
+        "sig": "MEUCIQDHPuJHC6dFfC10BRnrIyZgVP1UcmVIa/pJ+qnVRfB88AIgKuUWUyPKJZ14/ioln3dvoQl9wWm7I2Sb5HAb8IrTInE=",
+        "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+      }
+    ],
+    "attestations": {
+      "url": "https://registry.npmjs.org/-/npm/v1/attestations/@nubjs%2frunner@0.9.3",
+      "provenance": {
+        "predicateType": "https://slsa.dev/provenance/v1"
+      }
+    },
+    "unpackedSize": 248543
+  },
+  "name": "@nubjs/runner",
+  "engines": {
+    "node": ">=18.19.0"
+  },
+  "exports": {
+    ".": {
+      "import": "./loader-register.mjs",
+      "require": "./loader-register.cjs"
+    },
+    "./esm": "./loader-esm.mjs",
+    "./package.json": "./package.json"
+  },
+  "gitHead": "7b45ab018fb3a73e9e96086e30909568b0f69acc",
+  "license": "MIT",
+  "_npmUser": {
+    "name": "GitHub Actions",
+    "email": "npm-oidc-no-reply@github.com",
+    "trustedPublisher": {
+      "id": "github",
+      "oidcConfigId": "oidc:1079bc20-249b-4a4e-b6fc-e7295eb36996"
+    }
+  },
+  "homepage": "https://nubjs.com",
+  "keywords": [
+    "typescript",
+    "runner",
+    "runtime",
+    "register",
+    "loader",
+    "esm",
+    "nodejs",
+    "tsx",
+    "ts-node",
+    "transpiler",
+    "jsx"
+  ],
+  "repository": {
+    "url": "git+https://github.com/nubjs/nub.git",
+    "type": "git"
+  },
+  "_npmVersion": "11.19.0",
+  "description": "Run TypeScript on Node.js \u2014 TypeScript, JSX, tsconfig paths, and data-format imports through a native transform, as the `nubr` runner for files, scripts and installed bins, or as a preload the way tsx and ts-node are registered",
+  "directories": {},
+  "maintainers": [
+    {
+      "name": "colinhacks",
+      "email": "colinmcd94@gmail.com"
+    }
+  ],
+  "_nodeVersion": "24.20.0",
+  "dependencies": {
+    "@oxc-project/runtime": "0.140.0"
+  },
+  "_hasShrinkwrap": false,
+  "optionalDependencies": {
+    "@nubjs/runner-linux-x64": "0.9.3",
+    "@nubjs/runner-win32-x64": "0.9.3",
+    "@nubjs/runner-darwin-x64": "0.9.3",
+    "@nubjs/runner-linux-arm64": "0.9.3",
+    "@nubjs/runner-win32-arm64": "0.9.3",
+    "@nubjs/runner-darwin-arm64": "0.9.3",
+    "@nubjs/runner-linux-x64-musl": "0.9.3",
+    "@nubjs/runner-linux-arm64-musl": "0.9.3"
+  },
+  "_npmOperationalInternal": {
+    "tmp": "tmp/runner_0.9.3_1789846730469_0.7146762287521908",
+    "host": "s3://npm-registry-packages-npm-production"
+  },
+  "_id": "@nubjs/runner@0.9.3",
+  "version": "0.9.3"
+}

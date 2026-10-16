@@ -1,0 +1,12 @@
+{
+  "name": "@probe/cli",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@crustjs/core": "catalog:",
+    "@crustjs/effect": "catalog:",
+    "@crustjs/extensions": "catalog:",
+    "@crustjs/skills": "catalog:",
+    "effect": "catalog:"
+  }
+}

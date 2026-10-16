@@ -1,0 +1,92 @@
+{
+  "bugs": {
+    "url": "https://github.com/Effect-TS/effect/issues"
+  },
+  "dist": {
+    "shasum": "147ebf1137d8380173f3678456b8ab19b7e6b337",
+    "tarball": "https://registry.npmjs.org/@effect/vitest/-/vitest-4.0.0-rc.117.tgz",
+    "fileCount": 96,
+    "integrity": "sha512-jJg9M7T3OhTcvoD9Zi28S5+0H+axlSHAYjXM8TYeLJy/FVlPe0B/Vc3ZfaqUF0rwkfQ6ziyCdjiBS46+182H1Q==",
+    "signatures": [
+      {
+        "sig": "MEYCIQDmMgikaZZR10PViMTj+2ajOSgcerbX60RcJRoz0hi9pgIhAOWFYVQ0ZNlTZ2+N0I7/v7Dj7ndYcOOu1zU/cMx1BT+e",
+        "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+      },
+      {
+        "sig": "MEYCIQDJZz/jy71CPwwCxWgNUH1wY8NiKK1npXNkGbC8NlYOewIhALWOsJLb61CgxAW1qeZ+c/XB5N5WKZmEnuHaPn0k9388",
+        "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+      }
+    ],
+    "attestations": {
+      "url": "https://registry.npmjs.org/-/npm/v1/attestations/@effect%2fvitest@4.0.0-rc.117",
+      "provenance": {
+        "predicateType": "https://slsa.dev/provenance/v1"
+      }
+    },
+    "unpackedSize": 286591
+  },
+  "name": "@effect/vitest",
+  "type": "module",
+  "exports": {
+    ".": "./dist/index.js",
+    "./*": "./dist/*.js",
+    "./index": null,
+    "./*/index": null,
+    "./internal/*": null,
+    "./package.json": "./package.json"
+  },
+  "license": "MIT",
+  "scripts": {
+    "babel": "babel dist --plugins annotate-pure-calls --out-dir dist --source-maps",
+    "build": "tsc -b tsconfig.json && pnpm babel",
+    "check": "tsc -b tsconfig.json"
+  },
+  "_npmUser": {
+    "name": "GitHub Actions",
+    "email": "npm-oidc-no-reply@github.com",
+    "trustedPublisher": {
+      "id": "github",
+      "oidcConfigId": "oidc:8f627454-4a93-44b7-86de-defefa7a0da4"
+    }
+  },
+  "homepage": "https://effect.website",
+  "repository": {
+    "url": "https://github.com/Effect-TS/effect.git",
+    "type": "git",
+    "directory": "packages/vitest"
+  },
+  "description": "A set of helpers for testing Effects with vitest",
+  "directories": {},
+  "maintainers": [
+    {
+      "name": "michael.arnaldi",
+      "email": "ma+npm@matechs.com"
+    },
+    {
+      "name": "effect-bot",
+      "email": "ma+effect@matechs.com"
+    }
+  ],
+  "sideEffects": [],
+  "_nodeVersion": "26.4.0",
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "_hasShrinkwrap": false,
+  "devDependencies": {
+    "effect": "^4.0.0-rc.117",
+    "vitest": "5.0.1",
+    "@types/node": "^26.6.2"
+  },
+  "peerDependencies": {
+    "effect": "^4.0.0-rc.117",
+    "vitest": ">=5.0.0 <6.0.0"
+  },
+  "_npmOperationalInternal": {
+    "tmp": "tmp/vitest_4.0.0-rc.117_1789948801307_0.3992199203929552",
+    "host": "s3://npm-registry-packages-npm-production"
+  },
+  "_id": "@effect/vitest@4.0.0-rc.117",
+  "version": "4.0.0-rc.117"
+}

@@ -1,0 +1,17 @@
+{
+  "name": "os-node-vite-nub-probe",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.3.4",
+  "engines": { "node": "24.20.0", "pnpm": "12.3.4" },
+  "devDependencies": {
+    "@effect/vitest": "catalog:",
+    "@nubjs/runner": "catalog:",
+    "@typescript/native": "catalog:",
+    "effect": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vite-plus": "catalog:",
+    "vitest": "catalog:"
+  }
+}

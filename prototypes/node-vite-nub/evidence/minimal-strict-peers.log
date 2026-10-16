@@ -1,0 +1,26 @@
+Disposable reproduction: /tmp/nix-shell.Ak3VQm/vite-plus-strict-peers.LKJdIY
+v24.20.0
+12.3.4
+Fresh install exit: 1
+Peer check exit: 1
+[ERR_PNPM_PEER_DEP_ISSUES] Unmet peer dependencies
+
+✕ unmet peer vite
+  Installed: 1.0.0-rc.0
+  Wanted:
+    "^6.0.0 || ^7.0.0 || ^8.0.0":
+      @vitest/mocker@5.0.1
+    "^6.4.0 || ^7.0.0 || ^8.0.0":
+      vitest@5.0.1
+hint: To disable failing on peer dependency issues, add the following to pnpm-workspace.yaml in your project root:
+
+  strictPeerDependencies: false
+
+✕ unmet peer vite
+  Installed: 1.0.0-rc.0
+  Wanted:
+    "^6.0.0 || ^7.0.0 || ^8.0.0":
+      @vitest/mocker@5.0.1
+    "^6.4.0 || ^7.0.0 || ^8.0.0":
+      vitest@5.0.1
+REPRODUCED: strict installation and explicit peer check reject the required core alias

@@ -1,0 +1,6 @@
+building '/nix/store/4akmqgfcx2id2lfp8cw5ncfp2vxz2jza-nix-shell-env.drv'...
+v24.20.0
+{"execPath":"/nix/store/z5piarlh57mjwr4c9w318ay97sxr6c9m-nodejs-slim-24.20.0/bin/node","lts":"Krypton"}
+12.3.4
+/nix/store/v6wsd9nyglmwh32yn7w8z11dq9cksg4m-nodejs-24.20.0/bin/node
+/nix/store/ggg53gq25nf1p6vlzyzkwj26csc5jfak-pnpm-12.3.4/bin/pnpm

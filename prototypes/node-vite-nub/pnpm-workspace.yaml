@@ -1,0 +1,46 @@
+packages:
+  - apps/*
+  - packages/*
+  - infra
+strictPeerDependencies: true
+minimumReleaseAge: 1440
+minimumReleaseAgeStrict: true
+# Owner-approved exact exceptions for this disposable probe only.
+minimumReleaseAgeExclude:
+  - '@crustjs/core@0.4.1'
+  - '@crustjs/effect@0.1.3'
+  - '@crustjs/extensions@0.4.1'
+  - '@crustjs/skills@0.4.1'
+catalog:
+  '@crustjs/core': 0.4.1
+  '@crustjs/effect': 0.1.3
+  '@crustjs/extensions': 0.4.1
+  '@crustjs/skills': 0.4.1
+  '@effect/platform-node': 4.0.0-rc.117
+  '@effect/sql-pg': 4.0.0-rc.117
+  '@effect/vitest': 4.0.0-rc.117
+  '@nubjs/runner': 0.9.3
+  '@playwright/test': 1.63.0
+  '@sveltejs/adapter-node': 6.0.0-next.12
+  '@sveltejs/kit': 3.0.0-next.27
+  '@sveltejs/vite-plugin-svelte': 7.3.0
+  '@tanstack/svelte-query': 6.2.4
+  '@typescript/native': npm:typescript@7.0.2
+  alchemy: 2.0.0-beta.79
+  drizzle-kit: 1.0.0-rc.5-ab785fc
+  drizzle-orm: 1.0.0-rc.5-ab785fc
+  effect: 4.0.0-rc.117
+  pg: 8.23.0
+  svelte: 5.57.1
+  svelte-check: 4.7.6
+  typescript: 7.0.2
+  vite: npm:@voidzero-dev/vite-plus-core@1.0.0-rc.0
+  vite-plus: 1.0.0-rc.0
+  vitest: 5.0.1
+catalogs:
+  svelte-api:
+    typescript: 6.0.3
+# Official Vite+ integration alignment, not peer-compatibility suppression.
+overrides:
+  'vite@*': 'catalog:'
+  'vitest@*': 'catalog:'

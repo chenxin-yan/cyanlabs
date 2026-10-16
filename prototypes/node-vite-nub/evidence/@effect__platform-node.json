@@ -1,0 +1,115 @@
+{
+  "bugs": {
+    "url": "https://github.com/Effect-TS/effect/issues"
+  },
+  "dist": {
+    "shasum": "6a58288a82f58d6b7dc3eda6c8fb338ef0fd60f4",
+    "tarball": "https://registry.npmjs.org/@effect/platform-node/-/platform-node-4.0.0-rc.117.tgz",
+    "fileCount": 211,
+    "integrity": "sha512-WbPcvQDkqXFnCeG6LohJ9eVNapCDhZbCpezhYKxm0IsZEk7swakRh7RkC1t2CXzd3hGmszTv2k9e/pXyZuL+wQ==",
+    "signatures": [
+      {
+        "sig": "MEUCIQCji6Tdmcrf8r2ApvM6SK5muYcCdtS+HkvGcencZd12/gIgLV/CvZqNY/+W6c2mUMaSKWH9JI0WiyX8ND2AQO3bUD0=",
+        "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+      },
+      {
+        "sig": "MEYCIQDecsX5eamVPLqUpNObrOx7x9b3U32m000mJqHR2PtpIQIhANkx5ivKbxhGSBrM6iyi21h1UGPrjgvAJO8a4Ds7M4iy",
+        "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+      }
+    ],
+    "attestations": {
+      "url": "https://registry.npmjs.org/-/npm/v1/attestations/@effect%2fplatform-node@4.0.0-rc.117",
+      "provenance": {
+        "predicateType": "https://slsa.dev/provenance/v1"
+      }
+    },
+    "unpackedSize": 509029
+  },
+  "name": "@effect/platform-node",
+  "tags": [
+    "node",
+    "typescript",
+    "algebraic-data-types",
+    "functional-programming"
+  ],
+  "type": "module",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "exports": {
+    ".": "./dist/index.js",
+    "./*": "./dist/*.js",
+    "./index": null,
+    "./*/index": null,
+    "./internal/*": null,
+    "./package.json": "./package.json"
+  },
+  "license": "MIT",
+  "scripts": {
+    "babel": "babel dist --plugins annotate-pure-calls --out-dir dist --source-maps",
+    "build": "tsc -b tsconfig.json && pnpm babel",
+    "check": "tsc -b tsconfig.json",
+    "codegen": "effect-utils codegen"
+  },
+  "_npmUser": {
+    "name": "GitHub Actions",
+    "email": "npm-oidc-no-reply@github.com",
+    "trustedPublisher": {
+      "id": "github",
+      "oidcConfigId": "oidc:0d0ba01d-7f44-4fa8-9c2e-2065e6be6c38"
+    }
+  },
+  "homepage": "https://effect.website",
+  "keywords": [
+    "node",
+    "typescript",
+    "algebraic-data-types",
+    "functional-programming"
+  ],
+  "repository": {
+    "url": "https://github.com/Effect-TS/effect.git",
+    "type": "git",
+    "directory": "packages/platform/node"
+  },
+  "description": "Platform specific implementations for the Node.js runtime",
+  "directories": {},
+  "maintainers": [
+    {
+      "name": "michael.arnaldi",
+      "email": "ma+npm@matechs.com"
+    },
+    {
+      "name": "effect-bot",
+      "email": "ma+effect@matechs.com"
+    }
+  ],
+  "sideEffects": [],
+  "_nodeVersion": "26.4.0",
+  "dependencies": {
+    "undici": "^8.10.2",
+    "@effect/platform-node-shared": "^4.0.0-rc.117"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "_hasShrinkwrap": false,
+  "devDependencies": {
+    "redis": "^6.2.1",
+    "effect": "^4.0.0-rc.117",
+    "@types/node": "^26.6.2",
+    "@testcontainers/mysql": "^12.1.0",
+    "@testcontainers/redis": "^12.1.0",
+    "@testcontainers/postgresql": "^12.1.0"
+  },
+  "peerDependencies": {
+    "redis": ">=5.0.0 <7.0.0",
+    "effect": "^4.0.0-rc.117"
+  },
+  "_npmOperationalInternal": {
+    "tmp": "tmp/platform-node_4.0.0-rc.117_1789948828722_0.49526254237819045",
+    "host": "s3://npm-registry-packages-npm-production"
+  },
+  "_id": "@effect/platform-node@4.0.0-rc.117",
+  "version": "4.0.0-rc.117"
+}

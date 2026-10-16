@@ -1,0 +1,5 @@
+.sources/
+node_modules/
+.pnpm-store/
+.vite-plus/
+result

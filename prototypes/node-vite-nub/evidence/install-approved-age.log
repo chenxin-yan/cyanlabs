@@ -1,0 +1,39 @@
+Scope: all 5 workspace projects
+Downloading @cloudflare/workerd-linux-64@1.20260901.1: 0.00 B/38.77 MB
+Packages are hard linked from the content-addressable store to the virtual store.
+  Content-addressable store is at: /home/cyan/.local/share/pnpm/store/v11
+  Virtual store is at:             node_modules/.pnpm
+Packages: +351
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 351, reused 343, downloaded 3, added 351, done
+[ERR_PNPM_PEER_DEP_ISSUES] Unmet peer dependencies
+
+✕ unmet peer vite
+  Installed: 1.0.0-rc.0
+  Wanted:
+    "^6.0.0 || ^7.0.0 || ^8.0.0":
+      @vitest/mocker@5.0.1
+    "^6.4.0 || ^7.0.0 || ^8.0.0":
+      vitest@5.0.1
+
+✕ unmet peer vite
+  Installed: 1.0.0-rc.0
+  Wanted:
+    "^3.0.0 || ^4.0.0 || ^5.0.0 || ^6.0.0 || ^7.0.0 || ^8.0.0":
+      vitefu@1.1.3
+    "^8.0.0-beta.7 || ^8.0.0":
+      @sveltejs/vite-plugin-svelte@7.3.0
+    ^8.0.12:
+      @sveltejs/kit@3.0.0-next.27
+
+✕ unmet peer vite
+  Installed: 1.0.0-rc.0
+  Wanted:
+    "^7.0.0 || ^8.0.0":
+      @alchemy.run/cloudflare-runtime@2.0.0-beta.79
+    ^8.0.7:
+      alchemy@2.0.0-beta.79
+hint: To disable failing on peer dependency issues, add the following to pnpm-workspace.yaml in your project root:
+
+  strictPeerDependencies: false
+

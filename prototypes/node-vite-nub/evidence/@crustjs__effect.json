@@ -1,0 +1,117 @@
+{
+  "bugs": {
+    "url": "https://github.com/chenxin-yan/crust/issues"
+  },
+  "dist": {
+    "shasum": "fdc6df28dc284010e3adaa22f14561ab1688de65",
+    "tarball": "https://registry.npmjs.org/@crustjs/effect/-/effect-0.1.3.tgz",
+    "fileCount": 5,
+    "integrity": "sha512-w4kvLEx7jK1Mj89nY5xMm7pTIBuSZW6MJM6pAj4/hamWU3K72LdD/p+UrSTLt5W5/3Bzt9//RonIVWsRSc6flQ==",
+    "signatures": [
+      {
+        "sig": "MEQCICH78If4bDC9UK3ZkhgVwEZXJbt4co0i/VpZTUpMq49hAiACB47ZvWDUKLHbMZdyCK3gumTOq9WBXvr2Nep5kkllhg==",
+        "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+      },
+      {
+        "sig": "MEUCIFbflNteou981R72n5eaxC9GIk1hUUcZ6jHxAYmeU6BBAiEAhA1CVS/rmySIDGvsDv7tNHVdS2YFOmUBmlmJwR8YeOI=",
+        "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+      }
+    ],
+    "attestations": {
+      "url": "https://registry.npmjs.org/-/npm/v1/attestations/@crustjs%2feffect@0.1.3",
+      "provenance": {
+        "predicateType": "https://slsa.dev/provenance/v1"
+      }
+    },
+    "unpackedSize": 13657
+  },
+  "name": "@crustjs/effect",
+  "type": "module",
+  "_from": "file:/tmp/crust-publish-Iw95Mx/package.tgz",
+  "author": {
+    "name": "chenxin-yan"
+  },
+  "engines": {
+    "bun": ">=1.4.0",
+    "deno": ">=2.8",
+    "node": ">=22"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "license": "MIT",
+  "scripts": {
+    "dev": "tsdown --watch",
+    "test": "bun test",
+    "build": "tsdown",
+    "prepack": "cp ../../LICENSE LICENSE",
+    "postpack": "rm -f LICENSE",
+    "check:types": "tsc --noEmit"
+  },
+  "_npmUser": {
+    "name": "GitHub Actions",
+    "email": "npm-oidc-no-reply@github.com",
+    "trustedPublisher": {
+      "id": "github",
+      "oidcConfigId": "oidc:f1a74d81-290d-4d9a-9368-1fdb1f8282a0"
+    }
+  },
+  "homepage": "https://crustjs.com",
+  "keywords": [
+    "cli",
+    "effect",
+    "effect-ts",
+    "layer",
+    "crust",
+    "bun",
+    "typescript"
+  ],
+  "_resolved": "/tmp/crust-publish-Iw95Mx/package.tgz",
+  "_integrity": "sha512-w4kvLEx7jK1Mj89nY5xMm7pTIBuSZW6MJM6pAj4/hamWU3K72LdD/p+UrSTLt5W5/3Bzt9//RonIVWsRSc6flQ==",
+  "repository": {
+    "url": "git+https://github.com/chenxin-yan/crust.git",
+    "type": "git",
+    "directory": "packages/effect"
+  },
+  "_npmVersion": "11.19.0",
+  "description": "Effect.ts v4 adaptor for the Crust CLI framework: tagged errors, Effect actions, and Layer-backed Contexts",
+  "directories": {},
+  "maintainers": [
+    {
+      "name": "chenxin-yan",
+      "email": "yanchenxin2004@gmail.com"
+    }
+  ],
+  "sideEffects": false,
+  "_nodeVersion": "24.21.0",
+  "publishConfig": {
+    "access": "public"
+  },
+  "_hasShrinkwrap": false,
+  "devDependencies": {
+    "effect": "4.0.0-rc.115",
+    "tsdown": "^0.23.0",
+    "@crustjs/core": "0.4.1",
+    "@crustjs/config": "0.0.0",
+    "@crustjs/testing": "0.1.3"
+  },
+  "peerDependencies": {
+    "effect": "^4.0.0-rc.115",
+    "typescript": "^7.0.0",
+    "@crustjs/core": "^0.4.1"
+  },
+  "peerDependenciesMeta": {
+    "typescript": {
+      "optional": true
+    }
+  },
+  "_npmOperationalInternal": {
+    "tmp": "tmp/effect_0.1.3_1790203602721_0.6741855148470197",
+    "host": "s3://npm-registry-packages-npm-production"
+  },
+  "_id": "@crustjs/effect@0.1.3",
+  "version": "0.1.3"
+}

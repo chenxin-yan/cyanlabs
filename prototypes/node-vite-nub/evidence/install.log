@@ -1,0 +1,31 @@
+Scope: all 5 workspace projects
+Downloading effect@4.0.0-rc.117: 0.00 B/8.83 MB
+Downloading @voidzero-dev/vite-plus-linux-x64-gnu@1.0.0-rc.0: 0.00 B/13.35 MB
+Packages are hard linked from the content-addressable store to the virtual store.
+  Content-addressable store is at: /home/cyan/.local/share/pnpm/store/v11
+  Virtual store is at:             node_modules/.pnpm
+Progress: resolved 0, reused 53, downloaded 65, added 0
+Progress: resolved 0, reused 70, downloaded 89, added 0
+Downloading alchemy@2.0.0-beta.79: 0.00 B/17.89 MB
+Downloading drizzle-kit@1.0.0-rc.5-ab785fc: 0.00 B/22.92 MB
+Downloading @rolldown/binding-linux-x64-gnu@1.2.5: 0.00 B/8.16 MB
+Downloading @distilled.cloud/aws@1.0.0-rc.12: 0.00 B/22.98 MB
+Downloading @electric-sql/pglite@0.3.15: 0.00 B/7.96 MB
+Downloading @distilled.cloud/cloudflare@1.0.0-rc.12: 0.00 B/8.98 MB
+Downloading @cloudflare/workerd-linux-64@1.20260901.1: 0.00 B/38.77 MB
+Error: ERR_PNPM_NO_MATURE_MATCHING_VERSION
+
+  × installing dependencies
+  ╰─▶ 4 versions do not meet the minimumReleaseAge constraint:
+        @crustjs/core@0.4.1 was published at 2026-09-23T19:42:34.806Z, within
+      the minimumReleaseAge cutoff (2026-09-23T05:39:18.397Z)
+        @crustjs/effect@0.1.3 was published at 2026-09-23T22:46:42.802Z,
+      within the minimumReleaseAge cutoff (2026-09-23T05:39:18.397Z)
+        @crustjs/extensions@0.4.1 was published at 2026-09-23T19:40:55.021Z,
+      within the minimumReleaseAge cutoff (2026-09-23T05:39:18.397Z)
+        @crustjs/skills@0.4.1 was published at 2026-09-23T19:40:51.279Z,
+      within the minimumReleaseAge cutoff (2026-09-23T05:39:18.397Z)
+  help: Run the install interactively to approve these picks, add them to
+        minimumReleaseAgeExclude in pnpm-workspace.yaml, or wait for the
+        packages to mature.
+

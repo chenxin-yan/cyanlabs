@@ -1,0 +1,100 @@
+{
+  "dist": {
+    "shasum": "c3387c906515d7fb18f8e052af12a99ce514fb0f",
+    "tarball": "https://registry.npmjs.org/@sveltejs/adapter-node/-/adapter-node-6.0.0-next.12.tgz",
+    "fileCount": 12,
+    "integrity": "sha512-wheNAOlAqLoXvGeSxJChM4jMEAKoMIcBCE18jGbTUdDDENPLefTmX55ACeUOkFqaVeZbAwKVHKifKZeyVNR9Yg==",
+    "signatures": [
+      {
+        "sig": "MEUCIDfSIHc4xDWCWBmFq6c0dY5lQO+t23ynbT7qOT/EOb7mAiEAmgcXqGwKh+EapbfH3gxZBnRoGn5Q7qayAKuvqWIkQHM=",
+        "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+      }
+    ],
+    "attestations": {
+      "url": "https://registry.npmjs.org/-/npm/v1/attestations/@sveltejs%2fadapter-node@6.0.0-next.12",
+      "provenance": {
+        "predicateType": "https://slsa.dev/provenance/v1"
+      }
+    },
+    "unpackedSize": 43339
+  },
+  "name": "@sveltejs/adapter-node",
+  "type": "module",
+  "types": "index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "license": "MIT",
+  "scripts": {
+    "dev": "rolldown -cw",
+    "lint": "oxfmt --check .",
+    "test": "vitest run",
+    "build": "rolldown -c",
+    "check": "tsc",
+    "format": "oxfmt --write .",
+    "test:unit": "vitest run"
+  },
+  "_npmUser": {
+    "name": "GitHub Actions",
+    "email": "npm-oidc-no-reply@github.com",
+    "trustedPublisher": {
+      "id": "github",
+      "oidcConfigId": "oidc:579fa672-cc72-40ca-a23c-6a8586efaccd"
+    }
+  },
+  "homepage": "https://svelte.dev/docs/kit/adapter-node",
+  "keywords": [
+    "adapter",
+    "deploy",
+    "hosting",
+    "node.js",
+    "svelte",
+    "sveltekit"
+  ],
+  "repository": {
+    "url": "git+https://github.com/sveltejs/kit.git",
+    "type": "git",
+    "directory": "packages/adapter-node"
+  },
+  "description": "Adapter for SvelteKit apps that generates a standalone Node server",
+  "directories": {},
+  "maintainers": [
+    {
+      "name": "rich_harris",
+      "email": "richard.a.harris@gmail.com"
+    },
+    {
+      "name": "svelte-admin",
+      "email": "richard.a.harris+svelte@gmail.com"
+    },
+    {
+      "name": "conduitry",
+      "email": "npm@chor.date"
+    }
+  ],
+  "dependencies": {
+    "rolldown": "^1.2.3"
+  },
+  "_hasShrinkwrap": false,
+  "devDependencies": {
+    "sirv": "^3.0.2",
+    "vitest": "^4.1.10",
+    "@polka/url": "^1.0.0-next.29",
+    "typescript": "^7.0.2",
+    "@types/node": "^22.19.19",
+    "@sveltejs/kit": "^3.0.0-next.27"
+  },
+  "peerDependencies": {
+    "@sveltejs/kit": "^3.0.0-next.0"
+  },
+  "_npmOperationalInternal": {
+    "tmp": "tmp/adapter-node_6.0.0-next.12_1788873425154_0.9990665454793839",
+    "host": "s3://npm-registry-packages-npm-production"
+  },
+  "_id": "@sveltejs/adapter-node@6.0.0-next.12",
+  "version": "6.0.0-next.12"
+}

@@ -1,0 +1,119 @@
+{
+  "bugs": {
+    "url": "https://github.com/chenxin-yan/crust/issues"
+  },
+  "dist": {
+    "shasum": "0b800ec2108de6942ae2324fce0594f0b60485f3",
+    "tarball": "https://registry.npmjs.org/@crustjs/core/-/core-0.4.1.tgz",
+    "fileCount": 9,
+    "integrity": "sha512-oYmO+949cdjSnaYJwwcBrW+DBCcfx+ElwM7pHupGmQVSpK+LES3ckuFJ16Pa7hulL1kfkScKUX+Fff0frKMIjg==",
+    "signatures": [
+      {
+        "sig": "MEQCIH897R6alOxmZQy7o8xtVE5V17sQT3FmfVuq3WU7owJlAiB+OcKddcjhzkNOyBY7DYQQRsOH1I6EZ/G9RKmTrQ6giA==",
+        "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+      },
+      {
+        "sig": "MEUCIAr93Lj6xD2Dcf6+No5lIMu4dbdFSTiyudEFGbljzo0fAiEA7ovtWEK2vkNp5nsWom5GgEL2C4NxFfZEnQcNbGIKexk=",
+        "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+      }
+    ],
+    "attestations": {
+      "url": "https://registry.npmjs.org/-/npm/v1/attestations/@crustjs%2fcore@0.4.1",
+      "provenance": {
+        "predicateType": "https://slsa.dev/provenance/v1"
+      }
+    },
+    "unpackedSize": 237760
+  },
+  "name": "@crustjs/core",
+  "type": "module",
+  "_from": "file:/tmp/crust-publish-HFnGm5/package.tgz",
+  "types": "./dist/index.d.ts",
+  "author": {
+    "name": "chenxin-yan"
+  },
+  "engines": {
+    "bun": ">=1.4.0",
+    "deno": ">=2.8",
+    "node": ">=22"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./tooling": {
+      "types": "./dist/tooling.d.ts",
+      "import": "./dist/tooling.js"
+    }
+  },
+  "license": "MIT",
+  "scripts": {
+    "dev": "tsdown --watch",
+    "test": "bun test",
+    "build": "tsdown",
+    "prepack": "cp ../../LICENSE LICENSE",
+    "postpack": "rm -f LICENSE",
+    "check:types": "tsc --noEmit"
+  },
+  "_npmUser": {
+    "name": "GitHub Actions",
+    "email": "npm-oidc-no-reply@github.com",
+    "trustedPublisher": {
+      "id": "github",
+      "oidcConfigId": "oidc:3b2905ed-543d-4d87-aad8-ba32f778b0b1"
+    }
+  },
+  "homepage": "https://crustjs.com",
+  "keywords": [
+    "cli",
+    "command",
+    "framework",
+    "parser",
+    "bun",
+    "typescript"
+  ],
+  "_resolved": "/tmp/crust-publish-HFnGm5/package.tgz",
+  "_integrity": "sha512-oYmO+949cdjSnaYJwwcBrW+DBCcfx+ElwM7pHupGmQVSpK+LES3ckuFJ16Pa7hulL1kfkScKUX+Fff0frKMIjg==",
+  "repository": {
+    "url": "git+https://github.com/chenxin-yan/crust.git",
+    "type": "git",
+    "directory": "packages/core"
+  },
+  "_npmVersion": "11.19.0",
+  "description": "Core library for the Crust CLI framework",
+  "directories": {},
+  "maintainers": [
+    {
+      "name": "chenxin-yan",
+      "email": "yanchenxin2004@gmail.com"
+    }
+  ],
+  "sideEffects": false,
+  "_nodeVersion": "24.20.0",
+  "dependencies": {
+    "@crustjs/utils": "^0.1.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "_hasShrinkwrap": false,
+  "devDependencies": {
+    "tsdown": "^0.23.0",
+    "@crustjs/config": "0.0.0"
+  },
+  "peerDependencies": {
+    "typescript": "^7.0.0"
+  },
+  "peerDependenciesMeta": {
+    "typescript": {
+      "optional": true
+    }
+  },
+  "_npmOperationalInternal": {
+    "tmp": "tmp/core_0.4.1_1790192554679_0.9444636429474744",
+    "host": "s3://npm-registry-packages-npm-production"
+  },
+  "_id": "@crustjs/core@0.4.1",
+  "version": "0.4.1"
+}
