@@ -12,7 +12,7 @@ Use Node LTS, TypeScript 7 and Effect v4 in one monorepo, with Postgres for stru
 - Keep Atlas as ordinary files and preserve the authority rules in [ADR-0001](0001-module-boundaries.md). This is the structured Store substrate, not a replacement for external-provider authority or a decision on Calendar interoperability.
 - Use Drizzle's native Effect Postgres driver on `@effect/sql-pg`, not a Promise wrapper or a second pool. Table-derived query typing, autocomplete and generated migrations justify the extra dependency over handwritten Effect SQL. Drizzle delegates transactions to the Effect client; its additional query-error wrapper must be translated at the Module interface.
 - Effect Schema remains the runtime validation/serialization language for domain and HTTP contracts. Drizzle owns relational declarations and can derive Effect row/insert/update schemas; inferred query types are not runtime validation. Keep persistence schemas inside their owning implementation where appropriate, and do not expose whole tables as API contracts or duplicate validators in another schema library.
-- Modules access other Modules through interfaces, never tables. A shared Postgres service does not grant cross-Module SQL access. Standard Postgres data, SQL migrations and export/restore must remain usable outside Railway; migration away from Drizzle would still require rewriting its query declarations.
+- Modules access other Modules through interfaces, never tables. A shared Postgres service does not grant cross-Module SQL access. Standard Postgres data, SQL migrations and export/restore must remain usable outside the production host; migration away from Drizzle would still require rewriting its query declarations.
 
 ## Migrations and recovery
 

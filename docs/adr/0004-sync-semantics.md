@@ -10,7 +10,7 @@ Build the engine ourselves with free, open-source dependencies; existing engines
 
 ## Authority and access
 
-- The hub runs on Railway but its protocol, data and configuration must remain portable. One logical writer orders accepted operations; no peer-to-peer authority or automatic replica promotion at v1. Hub outages allow local desktop work, not new authoritative commits.
+- The hub runs on the hosted server ([ADR-0018](0018-nixos-server-and-declarative-infrastructure.md)) but its protocol, data and configuration must remain portable. One logical writer orders accepted operations; no peer-to-peer authority or automatic replica promotion at v1. Hub outages allow local desktop work, not new authoritative commits.
 - macOS/Linux computers hold full replicas of the included Atlas tree. Ordinary editors and file managers may change them offline; Sync reconciles those changes on reconnect. No selective hydration, placeholders or eviction at v1. Cold storage remains outside live Atlas.
 - The iPhone uses the web Surface, not a filesystem replica. Browser offline behavior is owned by the Surfaces decision.
 - API-facing edits, including Notes edits, pass through Sync. The hub's files are not an independently editable second entry point. A local desktop edit remains pending until the hub accepts it; local save, hub commit, replica delivery and Notes indexing are distinct states.
@@ -123,7 +123,7 @@ The production Sync specification must carry these as acceptance tests. Failing 
 - **Capture lifecycle:** resolved captures and candidates enter normal revision retention; unresolved ones are never aged out. The prototype keeps every capture forever.
 - **One writer per root and replica state**, verified by [Task: verify Nix desktop packaging and supervised Sync lifecycle](https://github.com/chenxin-yan/os/issues/35).
 - **Path portability:** define and test the Unicode-normalization and case-folding contract on Linux and default case-insensitive APFS. Prototype evidence covers ASCII names only.
-- **Cost:** measure whole-folder installs and capture growth on a representative Atlas within [Deployment contract: private Railway ingress, capacity and portable exit](https://github.com/chenxin-yan/os/issues/22). A tiny fixture measured about 33\× pull write amplification for whole-folder versus 1.18\× for isolated changes; that is not a capacity estimate.
+- **Cost:** measure whole-folder installs and capture growth on a representative Atlas within [Deployment contract](https://github.com/chenxin-yan/os/issues/22). A tiny fixture measured about 33\× pull write amplification for whole-folder versus 1.18\× for isolated changes; that is not a capacity estimate.
 
 Accepted limits remain: uncaptured racing writes under the boundary above, ambiguous external moves recorded as separate create/remove histories, and no power-loss or hardware-flush certification (fsync ordering was tested only under process kills).
 
@@ -151,7 +151,7 @@ Manual review costs attention but avoids mistaking a timestamp or model answer f
 - [Sync Module: build vs adopt, conflict/rename/version semantics](https://github.com/chenxin-yan/os/issues/8)
 - [Notes Module: index freshness, write acknowledgement and recovery](https://github.com/chenxin-yan/os/issues/24)
 - [Backup & recovery: self-built independent copies and portable restore](https://github.com/chenxin-yan/os/issues/21)
-- [Deployment contract: private Railway ingress, capacity and portable exit](https://github.com/chenxin-yan/os/issues/22)
+- [Deployment contract](https://github.com/chenxin-yan/os/issues/22)
 - [Syncthing conflict semantics](https://docs.syncthing.net/users/syncing.html#conflicting-changes): preserves divergent content, mechanically chooses the current filename; not semantic merging.
 - [Syncthing filesystem coverage](https://docs.syncthing.net/users/faq.html#what-things-are-synced): broader platform-dependent support than the selected document-focused contract.
 - [Syncthing versioning](https://docs.syncthing.net/users/versioning.html): configurable, off by default and triggered by incoming remote replacements/deletions; not the selected hub revision model.

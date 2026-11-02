@@ -28,8 +28,8 @@ packages/
   db/                   # @os/db: migration tooling, never a runtime library
     drizzle.config.ts
     migrations/         # one committed SQL/snapshot history
-infra/                  # @os/infra: Alchemy infrastructure workspace
-nix/                    # CLI package, development shell, Home Manager module
+nix/                    # CLI package, development shell, Home Manager module,
+                        # NixOS server configuration and OpenTofu (terranix) infrastructure
 flake.nix
 flake.lock
 package.json            # private root; scripts and package-manager identity
@@ -38,7 +38,7 @@ pnpm-lock.yaml
 vite.config.ts          # shared tooling and Vite Task configuration
 ```
 
-pnpm workspaces cover `apps/*`, `packages/*` and `infra`. Workspaces are private and ship under one OS release identity, not independent package versions. CLI/API matching remains [ADR-0006](docs/adr/0006-agents-use-the-cli.md). Applications may not import another application's source; shared behavior belongs in the owning Module, Workflow or Core.
+pnpm workspaces cover `apps/*` and `packages/*`. Workspaces are private and ship under one OS release identity, not independent package versions. CLI/API matching remains [ADR-0006](docs/adr/0006-agents-use-the-cli.md). Applications may not import another application's source; shared behavior belongs in the owning Module, Workflow or Core.
 
 Internal packages export TypeScript source through explicit package exports. They do not invent a build script or declaration distribution solely to look like published libraries. Application builds consume those sources and produce release artifacts. The compatibility gate must prove that every selected consumer handles those exports; do not silently add a second source/compiled resolution model.
 
@@ -155,7 +155,7 @@ No flake, package, service implementation or real-machine verification is establ
 
 ### Hosted infrastructure
 
-Alchemy lives in `infra/` and owns hosted provisioning. Application code must not import infrastructure resources or depend on provider-specific identifiers. Nix desktop/dev tooling does not become a second hosted infrastructure authority. Alchemy's release/Effect compatibility, Railway provider coverage, state location, credentials and private networking must be verified in the existing stack/deployment decisions. No Railway support or alternative-host migration is assumed from choosing Alchemy.
+[ADR-0018](docs/adr/0018-nixos-server-and-declarative-infrastructure.md) is the hosted contract. A NixOS configuration in the flake declares the server, and OpenTofu generated with terranix declares the droplet, R2 backup bucket, Cloudflare DNS and Tailscale policy. sops-nix holds server secrets. Application code must not import infrastructure definitions or depend on provider-specific identifiers. There is no JavaScript infrastructure workspace.
 
 ## Development and release contract
 
@@ -165,7 +165,7 @@ Alchemy lives in `infra/` and owns hosted provisioning. Application code must no
 - pnpm owns dependency installation. Its root workspace catalog is the source for exact JS dependency versions; internal dependencies use workspace resolution. Commit `pnpm-lock.yaml` and require frozen installation in CI. Nix pins the development toolchain through `flake.lock`; the root package-manager identity and Nix-provided pnpm must agree. CI consumes these pins rather than maintaining another version list. Choose configuration against the selected pnpm major's documentation.
 - Use project-local Vite+ for the coordinated Vite/Rolldown, Vitest, Oxlint/Oxfmt and Vite Task toolchain. Follow its documented core alias and Vitest alignment rules; do not independently upgrade bundled tools into an untested combination. Nix supplies Node/pnpm; do not add Vite+'s global environment manager, full Nub or a second orchestrator.
 - Evaluate exact-pinned `@nubjs/runner` as the preferred API/CLI development source runner. Adoption requires the compatibility gate below, including source exports, source maps, watch/restart, cancellation and bounded loader propagation. It does not wrap every Vite/test/build command or run production artifacts. No automatic fallback to another runner is approved.
-- Maintain one compatible Effect version and runtime copy across integrations. Verify installed resolution and identity, including the selected Alchemy/test integrations and Vite+/Vitest; catalog equality or deduplication output alone is not proof. Do not override incompatible peer requirements to force a green install.
+- Maintain one compatible Effect version and runtime copy across integrations. Verify installed resolution and identity, including the selected test integrations and Vite+/Vitest; catalog equality or deduplication output alone is not proof. Do not override incompatible peer requirements to force a green install.
 - Prefer compatible stable releases, with explicit exceptions for the selected SvelteKit 3/adapter, Effect v4/native Drizzle and Vite+ prerelease lines. Review dependency/toolchain upgrades weekly as a group and run affected gates before adoption. Exact pins and a lockfile are required, but the replacement compatible bundle has not yet been verified. No floating production upgrades or independently published workspace packages.
 
 ### Temporary TS6 companion
@@ -205,7 +205,7 @@ Keep dev/watch tasks persistent and uncached. Migration generation/application, 
 This remains a planning contract, not a production scaffold. [ADR-0012](docs/adr/0012-runtime-and-development-tooling.md) records the owner-approved tooling reconsideration. The [earlier Bun baseline](docs/research/stack-compatibility.md) preserves valid historical evidence, not a compatible catalog for this Node/pnpm/Vite+ selection. Production packages, Nix derivations and deployment/service lifecycles remain unimplemented. [Current tooling research](docs/research/runtime-tooling-reconsideration.md) records technical and community evidence; [earlier tooling research](docs/research/monorepo-tooling.md) is historical.
 
 - [Verify the Node and Vite+ stack and evaluate the Nub runner](https://github.com/chenxin-yan/os/issues/32) must establish the replacement catalog/lockfile and bounded runtime, SQL, browser, diagnostics, dependency-identity, runner and cache/artifact evidence. Reuse useful historical fixtures, not old certification. A failure returns to the owner rather than silently substituting tools or patching dependencies.
-- [Deployment contract](https://github.com/chenxin-yan/os/issues/22) owns Alchemy/Railway feasibility, state/credentials, process layout, private ingress and portable hosted artifacts.
+- [Deployment contract](https://github.com/chenxin-yan/os/issues/22) owns NixOS server sizing, process layout, private ingress verification and portable hosted artifacts under ADR-0018.
 - [Desktop distribution and Sync lifecycle](https://github.com/chenxin-yan/os/issues/29) settles the Nix/Home Manager-only desktop contract above. [Verify Nix desktop packaging and supervised Sync lifecycle](https://github.com/chenxin-yan/os/issues/35) owns the remaining build and real-supervisor evidence.
 - Module operation details, declarative configuration schemas and the final Module build sequence remain with the architecture map. Headless domain capability must precede web implementation; Sync precedes Notes. This layout does not invent the remaining sequence.
 
