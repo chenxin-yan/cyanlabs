@@ -37,7 +37,7 @@ Access failure retains visibly stale downloaded content but stops provider-depen
 
 **Remove Account** is explicit and local: stop its work, remove credentials and cascade-delete its messages, attachments, draft caches, labels, sync state and query caches. It never deletes the Gmail account or its remote mail and does not remove another Module's account connection. Fence in-flight work so late responses cannot recreate removed data; reconnecting requires fresh coverage rather than reusing an obsolete connection generation. Unsaved local composition must be disclosed and deliberately saved/exported or discarded before removal, not silently destroyed. A disconnected browser cannot be remotely wiped instantly; clear its account-scoped state when it learns of removal, without replaying stale drafts.
 
-These copies are not an independent backup. [Backup & recovery](https://github.com/chenxin-yan/os/issues/21) must decide cache inclusion and backup expiry/restore handling: account removal is not a promise to erase historical backups instantly, and restoring old data must not silently resume removed accounts or resurrect deleted mail as current. No Task is cascade-deleted when Mail data disappears.
+These copies are not an independent backup. [ADR-0017](0017-backup-and-recovery.md) excludes the mirror from backups; Mail re-downloads from Gmail after a restore. Separately, account removal is not a promise to erase historical backups instantly, and restoring old data must not silently resume removed accounts or resurrect deleted mail as current. No Task is cascade-deleted when Mail data disappears.
 
 ## Explicit draft saves and provider-confirmed actions
 

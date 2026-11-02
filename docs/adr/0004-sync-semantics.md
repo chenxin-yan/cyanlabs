@@ -142,7 +142,7 @@ These are accepted requirements, not implemented or verified guarantees. The ear
 
 Bounded evidence is not production verification; the conditions above and implementation tests carry the remaining proof. If the implementation cannot meet the ordinary-editor contract, return to the owner; do not silently broaden its exception, require edits through the OS or weaken protection of captured work.
 
-[ADR-0011](0011-notes-consistency.md) owns Notes freshness; existing decisions retain ownership of backup destination/consistency and deployment/capacity. Backup must cover hub files, Sync metadata/history/conflicts, configuration and excluded designated-computer Git history. Deployment must size current content plus configurable retention and pinned conflicts against the existing budget; selecting 90 days does not prove affordability. No independent backup or restore has been verified here.
+[ADR-0011](0011-notes-consistency.md) owns Notes freshness; [ADR-0017](0017-backup-and-recovery.md) owns backup and restore, including the new hub identity that forces reviewed replica reconciliation; deployment owns capacity. Backup must cover hub files, Sync metadata/history/conflicts, configuration and excluded designated-computer Git history. Deployment must size current content plus configurable retention and pinned conflicts against the existing budget; selecting 90 days does not prove affordability. No independent backup or restore has been verified here.
 
 ## Trade-offs and evidence
 

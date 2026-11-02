@@ -25,7 +25,7 @@ Run the OS on Railway to avoid managing a server, rather than a home Raspberry P
 
 - The target budget is US$25/month excluding the domain. Atlas size, Mail mirror size including attachments, revision retention, compute, and independent backup costs are not yet known; the selected host is not a claim that the budget fits. Size these before selecting the Railway plan or relying on the OS for live data.
 - The owner wants self-built Atlas sync and backup. Sync replicas and revision history do not replace independent, versioned recovery copies. Structured Stores also need recovery coverage.
-- Accepted recovery targets are at most 24 hours of lost changes and restoration within 24 hours. Backup destination, consistency, retention, encryption, scheduling, and restore tests remain a separate decision; these targets are not verified guarantees.
+- Accepted recovery targets are at most 24 hours of lost changes and restoration within 24 hours. [ADR-0017](0017-backup-and-recovery.md) selects the backup design; these targets are not verified guarantees.
 
 ## Trade-offs
 

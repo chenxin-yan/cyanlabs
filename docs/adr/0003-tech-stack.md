@@ -18,7 +18,7 @@ Use Node LTS, TypeScript 7 and Effect v4 in one monorepo, with Postgres for stru
 
 Use generated, reviewed forward migrations with one Drizzle migration history and one explicit deployment migration step. Do not use schema push against live data or run competing migration systems from API/worker startup. A failed migration blocks the release. Review destructive changes and backfills and take a recoverable backup before destructive changes; recovery can require maintenance and restore. Rolling old/new schema compatibility and automatic down-migrations are not promised.
 
-Postgres export/restore and portable deployment must satisfy [ADR-0002](0002-hosting-and-access.md). Independent backup consistency, retention, keys and restore testing remain the [backup and recovery decision](https://github.com/chenxin-yan/os/issues/21); neither snapshots nor migrations alone satisfy it. Hosting capacity and the budget remain unverified.
+Postgres export/restore and portable deployment must satisfy [ADR-0002](0002-hosting-and-access.md). [ADR-0017](0017-backup-and-recovery.md) selects independent backup consistency, retention, keys and restore testing; neither snapshots nor migrations alone satisfy it. Hosting capacity and the budget remain unverified.
 
 ## One API, distinct Surfaces
 
