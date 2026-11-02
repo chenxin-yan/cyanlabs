@@ -153,9 +153,92 @@ Keep previous Nix generations/closures while package rollback is needed; garbage
 
 No flake, package, service implementation or real-machine verification is established by this specification. The follow-up must request missing test-host access and return failed assumptions to the owner, not silently weaken safety or introduce another installation/runtime path.
 
-### Hosted infrastructure
+### Hosted deployment
 
-[ADR-0018](docs/adr/0018-nixos-server-and-declarative-infrastructure.md) is the hosted contract. A NixOS configuration in the flake declares the server, and OpenTofu generated with terranix declares the droplet, R2 backup bucket, Cloudflare DNS and Tailscale policy. sops-nix holds server secrets. Application code must not import infrastructure definitions or depend on provider-specific identifiers. There is no JavaScript infrastructure workspace.
+[ADR-0018](docs/adr/0018-nixos-server-and-declarative-infrastructure.md) selects the host and tooling: one NixOS droplet, OpenTofu generated with terranix for cloud resources, sops-nix for secrets and Tailscale-only ingress. Application code must not import infrastructure definitions or depend on provider-specific identifiers. There is no JavaScript infrastructure workspace. This section is the deployment contract settled in [Deployment contract](https://github.com/chenxin-yan/os/issues/22). Nothing here is provisioned or verified yet.
+
+**Server layout**
+
+| Unit | Role |
+| --- | --- |
+| `os-api` | Node API; also hosts the Sync hub and Mail/Calendar polling as scoped background work. No separate worker application |
+| `os-web` | SvelteKit adapter-node SSR; calls `os-api` over a local socket as an ordinary API caller ([ADR-0014](docs/adr/0014-surface-runtime.md)) |
+| Caddy | Listens only on the Tailscale interface; `/api/` goes to `os-api`, everything else to `os-web`; enforces ADR-0014's Host and forwarding-header rules |
+| Postgres | Local; services connect over its Unix socket with peer authentication, so there is no database password |
+| Timers | `os` CLI backup every 6 hours, weekly sample check and monthly throwaway restore ([ADR-0017](docs/adr/0017-backup-and-recovery.md)) |
+
+- Durable state is the Postgres data directory and Sync's stored contents under one OS state directory. Everything else is rebuilt from the flake.
+- Certificates come from NixOS's ACME module, using DNS-01 through a Cloudflare token limited to DNS edits on the zone. Caddy uses those certificates rather than a custom Caddy build.
+- The public DNS record for the chosen domain points at the server's Tailscale address. OpenTofu reads that address from Tailscale. The domain is already on Cloudflare; which name to use is still open.
+
+**Deploys and migrations**
+
+- The owner deploys a git commit from their Linux computer with deploy-rs. It builds locally, copies the result over Tailscale and switches, rolling back automatically if the server becomes unreachable or activation fails. Brief restart downtime is accepted.
+- Pending migrations run as a one-shot unit before `os-api` starts:
+  1. A fresh backup runs first.
+  2. All pending migrations apply in one transaction.
+  3. If they fail, nothing changes and the previous release comes back.
+  4. If they succeed and the new release then fails, fix forward or restore from that backup. An older release refuses a newer schema ([ADR-0003](docs/adr/0003-tech-stack.md)).
+- The server never updates itself. The weekly dependency review below bumps every pin, nixpkgs included, and the owner deploys.
+- If a bad deploy survives rollback, DigitalOcean's Recovery Console is the last way in. Its console password is in 1Password, and only its hash is in the configuration.
+
+**Cloud resources and bootstrap**
+
+- `nix run` targets plan and apply OpenTofu for:
+  - the droplet;
+  - the R2 backup bucket, its lock rules and scoped keys;
+  - the DNS record;
+  - the Tailscale policy, tags and server auth key;
+  - an optional temporary drill droplet.
+
+  State is encrypted (OpenTofu state encryption) in R2. These are explicit uncached actions.
+- Manual bootstrap, kept as a checklist:
+  1. Create the DigitalOcean, Cloudflare, Tailscale and Google Cloud accounts.
+  2. Mint the first API tokens OpenTofu runs with.
+  3. Create the sops keys and the 1Password recovery entries.
+  4. Create the Google OAuth client (Google has no declarative API for it).
+  5. Run `nixos-anywhere` once.
+- sops-nix holds the Google client secret, the R2 backup key and restic password, the ACME DNS token, the Tailscale auth key and the console password hash. Google refresh tokens are runtime data protected per ADR-0009/0010, not deployment secrets.
+
+**Google sign-in**
+
+One Google Cloud project serves Calendar and Mail:
+- External audience, published **In production** without verification under Google's personal-use exception (fewer than 100 users). The owner clicks through the "unverified app" warning. Testing mode is not used, because its refresh tokens expire after seven days.
+- Scopes are exactly those in [ADR-0009](docs/adr/0009-google-calendar-client.md) and [ADR-0010](docs/adr/0010-google-mail-client.md).
+- The callback is `https://<domain>/api/oauth/google/callback`. It works privately because the redirect happens in the owner's enrolled browser.
+- School or work accounts whose admins block unverified apps show as unavailable.
+
+**Storage**
+
+- Growth limits are set once in configuration:
+  - keep the last 5 NixOS system versions, with weekly garbage collection;
+  - cap the system journal at 1 GB;
+  - Mail's own 30-day cache and sweep ([ADR-0019](docs/adr/0019-mail-recent-window-cache.md)).
+- The one rule: above 85% disk use, Today warns, `os status` exits non-zero and Mail pauses downloads. Authoritative data is never deleted to make room. The owner resizes the droplet or approves a volume through OpenTofu. The headroom protects Postgres from crashing on a full disk.
+
+**Verification checklist**
+
+The implementation must run these on the real server:
+- **Access:**
+  - Enrolled desktop and phone open the domain over HTTPS with no OS login.
+  - An unenrolled device cannot connect, and a scan of the public IP finds no open port, SSH included.
+  - ADR-0014's Host, Origin and request-header checks reject forged requests through the real Caddy ingress.
+- **Certificates:** a forced renewal succeeds.
+- **Deploys:**
+  - Data survives a redeploy and a reboot.
+  - A deploy that breaks Tailscale rolls back on its own.
+  - A failing migration leaves the schema and the previous release intact.
+- **Google:**
+  - Connecting a personal Google account works through the private callback.
+  - Its refresh token still works after seven days.
+  - Revoking access shows the account as unavailable.
+- **Mail:**
+  - The 30-day backfill, opening an older message and the daily sweep all behave as ADR-0019 says.
+  - Filling the disk past 85% triggers the warning and the Mail pause.
+- **Capacity:** record memory, CPU and disk use during a Mail backfill and a Sync enrollment, including the Sync cost measurement [ADR-0004](docs/adr/0004-sync-semantics.md) requires.
+- **Backups and restore:**
+  - Backups and their checks run per ADR-0017.
+  - The restore drill uses a temporary droplet created by OpenTofu: restore from R2, reconnect Tailscale, verify representative reads and writes and the new hub identity within the 24-hour target, then destroy the droplet.
 
 ## Development and release contract
 
@@ -205,7 +288,7 @@ Keep dev/watch tasks persistent and uncached. Migration generation/application, 
 This remains a planning contract, not a production scaffold. [ADR-0012](docs/adr/0012-runtime-and-development-tooling.md) records the owner-approved tooling reconsideration. The [earlier Bun baseline](docs/research/stack-compatibility.md) preserves valid historical evidence, not a compatible catalog for this Node/pnpm/Vite+ selection. Production packages, Nix derivations and deployment/service lifecycles remain unimplemented. [Current tooling research](docs/research/runtime-tooling-reconsideration.md) records technical and community evidence; [earlier tooling research](docs/research/monorepo-tooling.md) is historical.
 
 - [Verify the Node and Vite+ stack and evaluate the Nub runner](https://github.com/chenxin-yan/os/issues/32) must establish the replacement catalog/lockfile and bounded runtime, SQL, browser, diagnostics, dependency-identity, runner and cache/artifact evidence. Reuse useful historical fixtures, not old certification. A failure returns to the owner rather than silently substituting tools or patching dependencies.
-- [Deployment contract](https://github.com/chenxin-yan/os/issues/22) owns NixOS server sizing, process layout, private ingress verification and portable hosted artifacts under ADR-0018.
+- [Deployment contract](https://github.com/chenxin-yan/os/issues/22) is settled in [Hosted deployment](#hosted-deployment). Its verification checklist runs during implementation, not planning.
 - [Desktop distribution and Sync lifecycle](https://github.com/chenxin-yan/os/issues/29) settles the Nix/Home Manager-only desktop contract above. [Verify Nix desktop packaging and supervised Sync lifecycle](https://github.com/chenxin-yan/os/issues/35) owns the remaining build and real-supervisor evidence.
 - Module operation details, declarative configuration schemas and the final Module build sequence remain with the architecture map. Headless domain capability must precede web implementation; Sync precedes Notes. This layout does not invent the remaining sequence.
 

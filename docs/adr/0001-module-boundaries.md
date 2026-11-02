@@ -21,7 +21,7 @@ The OS is split into five Modules (Tasks, Notes, Calendar, Mail, Sync) plus Core
 | Notes | Meaning of Atlas files: note kinds, frontmatter schemas, the Atlas index. Reads/writes through Sync's interface. | — |
 | Tasks | Actions, dates, deadlines, priorities, completion, lists. | — at v1; ordinary text/URLs only |
 | Calendar | Google-backed event views/actions, account connections and calendar selection; requested-range caches are not authority. [ADR-0009](0009-google-calendar-client.md). | — at v1 |
-| Mail | Account connections, per-account sync state and a provider-authoritative Mail mirror. Google owns messages, drafts and mailbox state. [ADR-0010](0010-google-mail-client.md). | — at v1; no Mail-to-Tasks integration |
+| Mail | Account connections, per-account sync state and a provider-authoritative Mail mirror (a 30-day cache, [ADR-0019](0019-mail-recent-window-cache.md)). Google owns messages, drafts and mailbox state. [ADR-0010](0010-google-mail-client.md). | — at v1; no Mail-to-Tasks integration |
 
 ## Projects are a folder convention
 

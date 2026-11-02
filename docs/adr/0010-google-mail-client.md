@@ -1,8 +1,10 @@
 ---
-status: accepted
+status: accepted; full mirror superseded by ADR-0019
 ---
 
 # Gmail-authoritative Mail with a full ordinary-mail mirror
+
+**[ADR-0019](0019-mail-recent-window-cache.md) replaces the full mirror with a 30-day cache: whole messages for recent and recently opened mail, with older mail fetched from Gmail on demand.** Where this ADR says to backfill all ordinary mail or report whole-mailbox coverage, follow ADR-0019. Everything else stands.
 
 Build an everyday Gmail client, not an independent correspondence archive or a Tasks integration. Gmail owns messages, drafts and mailbox state; Mail owns account connections and a rebuildable local mirror. The owner chose provider-following deletion and explicit account-removal cleanup over the earlier retained-archive direction, and removed Mail Refs and email-to-Task software from v1.
 

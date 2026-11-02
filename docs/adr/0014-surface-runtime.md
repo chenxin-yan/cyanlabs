@@ -74,7 +74,7 @@ Consume [ADR-0009](0009-google-calendar-client.md), not a full mirror or recurre
 
 ### Mail
 
-Consume [ADR-0010](0010-google-mail-client.md). The durable mirror is not this disposable query cache and is not evicted by these limits.
+Consume [ADR-0010](0010-google-mail-client.md) and [ADR-0019](0019-mail-recent-window-cache.md). The cached mail is not this disposable query cache and is not evicted by these limits; list pages past its 30-day window are provider-backed query pages, like search.
 
 - Local mirror queries carry account-qualified IDs, connection generations, stable sort/tie-break rules, filters and per-account coverage. Combined inbox pages come from one OS snapshot over selected accounts; incomplete backfill/access failure remains visible. Thread actions target the current explicit message set, never future replies.
 - Gmail search and Spam/Trash reads are provider-backed and coalesced per exact account/query/page. Combined provider search returns separate account result groups/continuations, not an allegedly globally sorted complete page. A failed account is not empty; no cache-only search substitute. An expired/invalid provider continuation restarts that account's query explicitly; Gmail listing is not promised to be a snapshot.

@@ -37,7 +37,7 @@ _Avoid_: link (reserved for Markdown links inside notes), foreign key, pointer
 ### Domain
 
 **Mail mirror**:
-The OS's downloaded view of a connected mailbox, following provider message changes and deletion. It is not an independent correspondence archive.
+The OS's downloaded copy of a connected mailbox's last 30 days of ordinary mail plus recently opened messages, following provider message changes and deletion. Older mail is fetched from Gmail on demand. It is not an independent correspondence archive.
 _Avoid_: mail archive, mail backup
 
 **Atlas**:

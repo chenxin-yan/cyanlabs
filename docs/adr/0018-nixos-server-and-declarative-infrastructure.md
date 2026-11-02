@@ -11,12 +11,12 @@ The owner wanted to leave Railway, keep access independent of home power and int
 ## Host
 
 - One DigitalOcean Basic droplet in a US region, initially 2 vCPU / 4 GB / 80 GB SSD at about US$24/month. One user's Postgres, Node API/web, Sync hub, Caddy and Tailscale fit in 4 GB.
-- The Mail mirror with attachments may outgrow 80 GB. [Deployment contract](https://github.com/chenxin-yan/os/issues/22) sizes it. If an attached volume would break the US$25 budget, return the trade-off to the owner rather than silently overspending.
+- Mail keeps only a 30-day cache ([ADR-0019](0019-mail-recent-window-cache.md)), so 80 GB is expected to suffice. If a volume is ever needed and would break the US$25 budget, return the trade-off to the owner rather than silently overspending.
 - Postgres and Sync's stored contents live on the droplet's local filesystem, which satisfies the fsync-based Sync protocol in [ADR-0004](0004-sync-semantics.md).
 
 ## Declarative configuration
 
-- **The machine:** a NixOS configuration in the repository flake declares Postgres, the OS services, Caddy, Tailscale, the firewall, systemd timers (backups, Mail polling) and restic per [ADR-0017](0017-backup-and-recovery.md). Install it once with `nixos-anywhere`; deploy changes with `nixos-rebuild --target-host`. No separate deploy tool or CI pipeline at v1.
+- **The machine:** a NixOS configuration in the repository flake declares Postgres, the OS services, Caddy, Tailscale, the firewall, systemd timers and restic per [ADR-0017](0017-backup-and-recovery.md). Install it once with `nixos-anywhere`; deploy changes with deploy-rs from the owner's Linux computer. No CI pipeline at v1. The [hosted deployment contract](../../README.md#hosted-deployment) has the details.
 - **Cloud resources:** OpenTofu, generated from Nix with terranix and run from the flake, declares:
   - the droplet;
   - the R2 backup bucket, its lock rules and access keys;
@@ -31,7 +31,7 @@ The owner wanted to leave Railway, keep access independent of home power and int
 
 - Nothing listens publicly, including SSH. Caddy serves the custom domain only on the Tailscale interface, with certificates renewed by DNS-01 through Cloudflare DNS. ADR-0002's private-access, no-separate-login and origin/CSRF rules are unchanged.
 - The Tailscale policy lets only the owner's devices reach the server, on HTTPS and SSH. The server is tagged so it cannot initiate connections to those devices.
-- The server applies NixOS updates nightly from the flake's pinned inputs, rolling back automatically if a service fails to activate. The owner bumps pins deliberately, together with application releases ([ADR-0015](0015-desktop-distribution-and-sync-lifecycle.md)).
+- The server never updates itself. The repository is private and its inputs are pinned, so unattended upgrades would need a GitHub token and builds on the server, or a CI job. Instead, the README's weekly dependency review bumps the pins (nixpkgs included) and the owner deploys. deploy-rs rolls back automatically if a deploy breaks its own connection. Nothing listens publicly, so a weekly security cadence is accepted.
 
 ## Trade-offs and lock-in
 
