@@ -84,8 +84,8 @@ throwaway `packages/vite7-host` (depends on `vite: catalog:`). Fresh strict inst
 fails with `unmet peer vite … Installed: 1.4.0 … @probe/vite7-probe@0.0.0` for
 `^7.0.0` and for `^8.0.0`. Both packages were removed afterwards.
 
-An install over an existing lockfile reported "Already up to date" and exited 0
-with the throwaway packages present; only a fresh install validates peers. Frozen
+An install over an existing lockfile (preliminary attempt; no transcript was kept)
+reported "Already up to date" and exited 0 with the throwaway packages present; only a fresh install validates peers. Frozen
 success is still not evidence of strict peer resolution.
 
 ## Identity findings
@@ -105,7 +105,8 @@ each workspace's identity-relevant entries in one Node process per workspace).
 - **vite (core alias): 2 physical copies.** Core has an optional `typescript`
   peer (`^5 || ^6 || ^7`). The root, `vite-plus`, `vitest` and `@vitest/mocker`
   use the TS 7.0.2 context; apps/web, Kit, the Svelte plugin and vitefu use the
-  TS 6.0.3 (`svelte-api`) context. Each runtime process loaded one core copy, but
+  TS 6.0.3 (`svelte-api`) context. Each process that imported core (root and apps/web; the API and CLI processes
+  loaded only Effect) loaded one core copy, but
   a Vite+ command in apps/web would load core from `vite-plus` (TS7) while Kit's
   plugin imports core (TS6). Per the stop rule this is returned to the owner; no
   override, dedupe setting or catalog change was tried.
