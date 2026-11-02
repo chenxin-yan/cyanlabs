@@ -1,0 +1,120 @@
+{
+  "bugs": {
+    "url": "https://github.com/chenxin-yan/crust/issues"
+  },
+  "dist": {
+    "shasum": "d5acd2b52b472d05a6f1f5b1ef9e3df73e81314c",
+    "tarball": "https://registry.npmjs.org/@crustjs/skills/-/skills-0.5.6.tgz",
+    "fileCount": 5,
+    "integrity": "sha512-PPMfB5x8nF95d0XLulxdCcsEyTI6dx0fljCoO+kaMnmYMdmhnHTkZZxcxXDD4Co7H/EpYdaZBzLXLjV24LNJLA==",
+    "signatures": [
+      {
+        "sig": "MEQCIDCfRfvuMRSUahGUqeUaVXgqexdXHYNZsVBYjFIsOUrCAiA2sY7nJx2hYVxj0ltaHZkCy1gtB22tE+Wo/rgmCbPUSQ==",
+        "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+      },
+      {
+        "sig": "MEQCIFCfSBtteTuVFSBQNtMZ2Q+hj5/e86dMlbzVZynEdjHaAiAttKL3929hHYd8K7vcQ1b92gMkBxn+M7oBQtmBxRF62Q==",
+        "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+      }
+    ],
+    "attestations": {
+      "url": "https://registry.npmjs.org/-/npm/v1/attestations/@crustjs%2fskills@0.5.6",
+      "provenance": {
+        "predicateType": "https://slsa.dev/provenance/v1"
+      }
+    },
+    "unpackedSize": 62617
+  },
+  "name": "@crustjs/skills",
+  "type": "module",
+  "_from": "file:/home/runner/work/_temp/release-pack/11.tgz",
+  "author": {
+    "name": "chenxin-yan"
+  },
+  "engines": {
+    "bun": ">=1.4.0",
+    "deno": ">=2.8",
+    "node": ">=24"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "license": "MIT",
+  "scripts": {
+    "dev": "vp pack --watch",
+    "test": "vp run test:task",
+    "build": "vp run build:task",
+    "check:types": "vp run check:types:task"
+  },
+  "_npmUser": {
+    "name": "GitHub Actions",
+    "email": "npm-oidc-no-reply@github.com",
+    "trustedPublisher": {
+      "id": "github",
+      "oidcConfigId": "f5b37007-3ff5-436d-a452-c1c303a42009"
+    }
+  },
+  "homepage": "https://crustjs.com",
+  "keywords": [
+    "cli",
+    "skills",
+    "agent",
+    "generation",
+    "documentation",
+    "bun",
+    "typescript"
+  ],
+  "_resolved": "/home/runner/work/_temp/release-pack/11.tgz",
+  "_integrity": "sha512-PPMfB5x8nF95d0XLulxdCcsEyTI6dx0fljCoO+kaMnmYMdmhnHTkZZxcxXDD4Co7H/EpYdaZBzLXLjV24LNJLA==",
+  "repository": {
+    "url": "git+https://github.com/chenxin-yan/crust.git",
+    "type": "git",
+    "directory": "packages/skills"
+  },
+  "_npmVersion": "11.19.0",
+  "description": "Generate and install agent skills for AI coding assistants from Crust commands",
+  "directories": {},
+  "maintainers": [
+    {
+      "name": "chenxin-yan",
+      "email": "yanchenxin2004@gmail.com"
+    }
+  ],
+  "sideEffects": false,
+  "_nodeVersion": "24.21.0",
+  "dependencies": {
+    "@crustjs/style": "^0.3.6",
+    "@crustjs/utils": "^0.2.2",
+    "@crustjs/prompts": "^0.2.6",
+    "@crustjs/progress": "^0.1.5"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "_hasShrinkwrap": false,
+  "devDependencies": {
+    "vite-plus": "1.2.0",
+    "@crustjs/core": "0.5.6",
+    "@crustjs/config": "0.0.0",
+    "@crustjs/testing": "0.1.6",
+    "@crustjs/extensions": "0.5.6"
+  },
+  "peerDependencies": {
+    "typescript": "^7.0.0",
+    "@crustjs/core": "^0.5.6"
+  },
+  "peerDependenciesMeta": {
+    "typescript": {
+      "optional": true
+    }
+  },
+  "_npmOperationalInternal": {
+    "tmp": "tmp/skills_0.5.6_1792188652316_0.17456555094830084",
+    "host": "s3://npm-registry-packages-npm-production"
+  },
+  "_id": "@crustjs/skills@0.5.6",
+  "version": "0.5.6"
+}

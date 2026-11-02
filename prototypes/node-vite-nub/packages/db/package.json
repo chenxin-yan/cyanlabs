@@ -1,0 +1,8 @@
+{
+  "name": "@probe/db",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "drizzle-kit": "catalog:"
+  }
+}

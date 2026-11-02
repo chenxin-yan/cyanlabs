@@ -8,23 +8,25 @@ import tarfile
 from urllib.request import urlopen
 
 root = Path(__file__).resolve().parent
-out = root / "evidence"
-out.mkdir(exist_ok=True)
+out = root / "evidence" / "2026-11-02"
+out.mkdir(parents=True, exist_ok=True)
 packages = {
-    "vite-plus": "1.0.0-rc.0",
-    "@voidzero-dev/vite-plus-core": "1.0.0-rc.0",
-    "@nubjs/runner": "0.9.3",
-    "@crustjs/core": "latest",
-    "@crustjs/effect": "latest",
-    "@crustjs/skills": "latest",
-    "@crustjs/crust": "latest",
-    "@sveltejs/kit": "next",
-    "@sveltejs/adapter-node": "next",
-    "@sveltejs/vite-plugin-svelte": "latest",
-    "@effect/platform-node": "4.0.0-rc.117",
-    "@effect/vitest": "4.0.0-rc.117",
-    "alchemy": "2.0.0-beta.79",
-    "pnpm": "12.3.4",
+    "vite-plus": "1.4.0",
+    "@voidzero-dev/vite-plus-core": "1.4.0",
+    "@crustjs/core": "0.5.6",
+    "@crustjs/effect": "0.2.3",
+    "@crustjs/extensions": "0.5.6",
+    "@crustjs/skills": "0.5.6",
+    "@crustjs/crust": "0.5.6",
+    "@sveltejs/kit": "3.1.1",
+    "@sveltejs/adapter-node": "6.0.1",
+    "@sveltejs/vite-plugin-svelte": "7.3.1",
+    "effect": "4.1.1",
+    "@effect/platform-node": "4.1.1",
+    "@effect/vitest": "4.1.1",
+    "drizzle-orm": "1.0.0-rc.5",
+    "drizzle-kit": "1.0.0-rc.5",
+    "pnpm": "12.9.0",
 }
 summary = {}
 for name, requested in packages.items():
@@ -35,7 +37,7 @@ for name, requested in packages.items():
     summary[name] = {k: metadata[k] for k in (
         "version", "engines", "dependencies", "peerDependencies", "peerDependenciesMeta", "bin"
     ) if k in metadata}
-    if name in ("vite-plus", "@nubjs/runner", "@crustjs/crust", "@crustjs/skills"):
+    if name in ("vite-plus", "@crustjs/crust", "@crustjs/skills"):
         with urlopen(metadata["dist"]["tarball"]) as response:
             archive = response.read()
         assert hashlib.sha1(archive).hexdigest() == metadata["dist"]["shasum"]

@@ -1,0 +1,106 @@
+{
+  "bin": {
+    "crust": "bin/crust.js"
+  },
+  "bugs": {
+    "url": "https://github.com/chenxin-yan/crust/issues"
+  },
+  "dist": {
+    "shasum": "57bf6b236bfbe9f5748661229c3ee3c248d8b632",
+    "tarball": "https://registry.npmjs.org/@crustjs/crust/-/crust-0.5.6.tgz",
+    "fileCount": 7,
+    "integrity": "sha512-IReL3lBXz6wkBQBvKMFfqjTElQ7zd6tJdSd6y+vtiZnuhgxH358nr+BBTsZgwlzOTOoFrkH4K60VjqWp5wg4Bw==",
+    "signatures": [
+      {
+        "sig": "MEYCIQCL9Jc2T6pxTZVv94DmQWKFL+GfzyG8xQr5OAmZe0+WTAIhAM/7MyAlNaoJdxFT0pk0Sl8HjjeURldmwrqUtcIc7ndz",
+        "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+      },
+      {
+        "sig": "MEYCIQCMr10awAWlrd4cj9GQNVh58J2QRNYiIqDZp7PYPkbkQgIhAI0uXFqCqQkt2Vw7sAnsygBiyhB5BeAMP3UoV4ryCfiP",
+        "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+      }
+    ],
+    "attestations": {
+      "url": "https://registry.npmjs.org/-/npm/v1/attestations/@crustjs%2fcrust@0.5.6",
+      "provenance": {
+        "predicateType": "https://slsa.dev/provenance/v1"
+      }
+    },
+    "unpackedSize": 175548
+  },
+  "name": "@crustjs/crust",
+  "type": "module",
+  "_from": "file:/home/runner/work/_temp/release-pack/22.tgz",
+  "author": {
+    "name": "chenxin-yan"
+  },
+  "engines": {
+    "bun": ">=1.4.0"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "license": "MIT",
+  "_npmUser": {
+    "name": "GitHub Actions",
+    "email": "npm-oidc-no-reply@github.com",
+    "trustedPublisher": {
+      "id": "github",
+      "oidcConfigId": "19b6f147-a15d-467b-9fde-7fc087a69456"
+    }
+  },
+  "homepage": "https://crustjs.com",
+  "keywords": [
+    "cli",
+    "build",
+    "compile",
+    "standalone",
+    "bun",
+    "typescript"
+  ],
+  "_resolved": "/home/runner/work/_temp/release-pack/22.tgz",
+  "_integrity": "sha512-IReL3lBXz6wkBQBvKMFfqjTElQ7zd6tJdSd6y+vtiZnuhgxH358nr+BBTsZgwlzOTOoFrkH4K60VjqWp5wg4Bw==",
+  "repository": {
+    "url": "git+https://github.com/chenxin-yan/crust.git",
+    "type": "git",
+    "directory": "packages/crust"
+  },
+  "_npmVersion": "11.19.0",
+  "description": "CLI to build and publish Crust apps as npm packages or standalone binaries",
+  "directories": {},
+  "maintainers": [
+    {
+      "name": "chenxin-yan",
+      "email": "yanchenxin2004@gmail.com"
+    }
+  ],
+  "_nodeVersion": "24.21.0",
+  "publishConfig": {
+    "access": "public"
+  },
+  "_hasShrinkwrap": false,
+  "peerDependencies": {
+    "@crustjs/core": "^0.5.0"
+  },
+  "optionalDependencies": {
+    "tsdown": "0.23.1",
+    "@tsdown/exe": "0.23.1",
+    "@crustjs/crust-linux-x64": "0.5.6",
+    "@crustjs/crust-darwin-x64": "0.5.6",
+    "@crustjs/crust-linux-arm64": "0.5.6",
+    "@crustjs/crust-windows-x64": "0.5.6",
+    "@crustjs/crust-darwin-arm64": "0.5.6",
+    "@crustjs/crust-windows-arm64": "0.5.6",
+    "@crustjs/crust-linux-x64-musl": "0.5.6",
+    "@crustjs/crust-linux-arm64-musl": "0.5.6"
+  },
+  "_npmOperationalInternal": {
+    "tmp": "tmp/crust_0.5.6_1792188811663_0.12862001150469138",
+    "host": "s3://npm-registry-packages-npm-production"
+  },
+  "_id": "@crustjs/crust@0.5.6",
+  "version": "0.5.6"
+}

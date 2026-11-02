@@ -1,0 +1,319 @@
+{
+  "bin": {
+    "drizzle-kit": "bin.cjs"
+  },
+  "bugs": {
+    "url": "https://github.com/drizzle-team/drizzle-orm/issues"
+  },
+  "dist": {
+    "shasum": "3deccb55a0fae718a4d6c86d817628106d57401c",
+    "tarball": "https://registry.npmjs.org/drizzle-kit/-/drizzle-kit-1.0.0-rc.5.tgz",
+    "fileCount": 68,
+    "integrity": "sha512-8glQN7iFK3e1aOIoRit1NtslcsqE/rnlqNw/1jUC5Ph4RFVh/E5Jricxd6Nu2ugj2HlFZlZ6O4006AwqJ9e24g==",
+    "signatures": [
+      {
+        "sig": "MEYCIQDO9N9WbysjSqzgzPo0j6PnCoYRZVePtkcquG+5t4UOngIhAJiSP8UIz99DHX5XjlmcZHlJ1UhZvRxsTd32IDHNgCe8",
+        "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+      },
+      {
+        "sig": "MEUCIQDECtPL10Si7g5jrantvUkGin0bebCY8u61ffGDbDmF2wIgZ6KzftqOFgqyqNIAyr0I/HoZOPQ0u2fjvEwMXOXNjW8=",
+        "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+      }
+    ],
+    "attestations": {
+      "url": "https://registry.npmjs.org/-/npm/v1/attestations/drizzle-kit@1.0.0-rc.5",
+      "provenance": {
+        "predicateType": "https://slsa.dev/provenance/v1"
+      }
+    },
+    "unpackedSize": 99684003
+  },
+  "name": "drizzle-kit",
+  "_from": "file:artifacts/drizzle-kit/package.tgz",
+  "types": "./index.d.ts",
+  "author": {
+    "name": "Drizzle Team"
+  },
+  "exports": {
+    ".": {
+      "types": "./index.d.mts",
+      "import": {
+        "types": "./index.d.mts",
+        "default": "./index.mjs"
+      },
+      "default": "./index.mjs",
+      "require": {
+        "types": "./index.d.ts",
+        "default": "./index.js"
+      }
+    },
+    "./cli": {
+      "types": "./cli.d.mts",
+      "import": {
+        "types": "./cli.d.mts",
+        "default": "./cli.mjs"
+      },
+      "default": "./cli.mjs",
+      "require": {
+        "types": "./cli.d.ts",
+        "default": "./cli.js"
+      }
+    },
+    "./api-mysql": {
+      "types": "./api-mysql.d.mts",
+      "import": {
+        "types": "./api-mysql.d.mts",
+        "default": "./api-mysql.mjs"
+      },
+      "default": "./api-mysql.mjs",
+      "require": {
+        "types": "./api-mysql.d.ts",
+        "default": "./api-mysql.js"
+      }
+    },
+    "./api-sqlite": {
+      "types": "./api-sqlite.d.mts",
+      "import": {
+        "types": "./api-sqlite.d.mts",
+        "default": "./api-sqlite.mjs"
+      },
+      "default": "./api-sqlite.mjs",
+      "require": {
+        "types": "./api-sqlite.d.ts",
+        "default": "./api-sqlite.js"
+      }
+    },
+    "./api-postgres": {
+      "types": "./api-postgres.d.mts",
+      "import": {
+        "types": "./api-postgres.d.mts",
+        "default": "./api-postgres.mjs"
+      },
+      "default": "./api-postgres.mjs",
+      "require": {
+        "types": "./api-postgres.d.ts",
+        "default": "./api-postgres.js"
+      }
+    },
+    "./payload/mssql": {
+      "types": "./payload-mssql.d.mts",
+      "import": {
+        "types": "./payload-mssql.d.mts",
+        "default": "./payload-mssql.mjs"
+      },
+      "default": "./payload-mssql.mjs",
+      "require": {
+        "types": "./payload-mssql.d.ts",
+        "default": "./payload-mssql.js"
+      }
+    },
+    "./payload/mysql": {
+      "types": "./payload-mysql.d.mts",
+      "import": {
+        "types": "./payload-mysql.d.mts",
+        "default": "./payload-mysql.mjs"
+      },
+      "default": "./payload-mysql.mjs",
+      "require": {
+        "types": "./payload-mysql.d.ts",
+        "default": "./payload-mysql.js"
+      }
+    },
+    "./payload/sqlite": {
+      "types": "./payload-sqlite.d.mts",
+      "import": {
+        "types": "./payload-sqlite.d.mts",
+        "default": "./payload-sqlite.mjs"
+      },
+      "default": "./payload-sqlite.mjs",
+      "require": {
+        "types": "./payload-sqlite.d.ts",
+        "default": "./payload-sqlite.js"
+      }
+    },
+    "./payload/postgres": {
+      "types": "./payload-postgres.d.mts",
+      "import": {
+        "types": "./payload-postgres.d.mts",
+        "default": "./payload-postgres.mjs"
+      },
+      "default": "./payload-postgres.mjs",
+      "require": {
+        "types": "./payload-postgres.d.ts",
+        "default": "./payload-postgres.js"
+      }
+    }
+  },
+  "license": "MIT",
+  "scripts": {
+    "api": "tsx ./dev/api.ts",
+    "cli": "tsx ./src/cli/index.ts",
+    "pack": "cp package.json README.md dist/ && (cd dist && npm pack --pack-destination ..) && rm -f package.tgz && mv *.tgz package.tgz",
+    "test": "TEST_CONFIG_PATH_PREFIX=./tests/cli/ vitest run",
+    "build": "bun --bun run scripts/build.ts",
+    "publish": "npm publish package.tgz",
+    "build:cli": "rm -rf ./dist && tsx build.cli.ts && cp package.json dist/",
+    "build:dev": "rm -rf ./dist && tsx build.dev.ts && tsc -p tsconfig.cli-types.json && chmod +x ./dist/index.cjs",
+    "build:ext": "rm -rf ./dist && vitest run bin.test && vitest run ./tests/postgres/ && vitest run ./tests/sqlite && vitest run ./tests/mysql && tsx build.ext.ts",
+    "test:mssql": "vitest run ./mssql",
+    "test:other": "vitest run ./mysql/ ./sqlite/ ./other",
+    "test:types": "pnpm tsc -p ./tsconfig.typetest.json",
+    "migrate:old": "drizzle-kit generate:mysql",
+    "pack:artifact": "pnpm run pack",
+    "test:postgres": "vitest run ./postgres/",
+    "build:artifact": "pnpm run build",
+    "test:cockroach": "vitest run ./cockroach",
+    "test:singlestore": "vitest run ./singlestore",
+    "skills:revision:check": "tsx scripts/check-skills-revision.ts"
+  },
+  "_npmUser": {
+    "name": "GitHub Actions",
+    "email": "npm-oidc-no-reply@github.com",
+    "trustedPublisher": {
+      "id": "github",
+      "oidcConfigId": "79918451-4dac-4aa9-8aa1-752425e8f7b1"
+    }
+  },
+  "homepage": "https://orm.drizzle.team",
+  "keywords": [
+    "drizzle",
+    "orm",
+    "pg",
+    "mysql",
+    "singlestore",
+    "postgresql",
+    "postgres",
+    "sqlite",
+    "database",
+    "sql",
+    "typescript",
+    "ts",
+    "drizzle-kit",
+    "migrations",
+    "schema",
+    "tanstack-intent",
+    "skills",
+    "agent-skills"
+  ],
+  "_resolved": "/home/runner/work/drizzle-orm/drizzle-orm/artifacts/drizzle-kit/package.tgz",
+  "_integrity": "sha512-8glQN7iFK3e1aOIoRit1NtslcsqE/rnlqNw/1jUC5Ph4RFVh/E5Jricxd6Nu2ugj2HlFZlZ6O4006AwqJ9e24g==",
+  "repository": {
+    "url": "git+https://github.com/drizzle-team/drizzle-orm.git",
+    "type": "git"
+  },
+  "_npmVersion": "11.21.1",
+  "description": "Drizzle Kit is a CLI migrator tool for Drizzle ORM. It is probably the one and only tool that lets you completely automatically generate SQL migrations and covers ~95% of the common cases like deletions and renames by prompting user input. <https://github",
+  "directories": {},
+  "maintainers": [
+    {
+      "name": "dankochetov",
+      "email": "danil.kochetov+npm@gmail.com"
+    },
+    {
+      "name": "sheriman",
+      "email": "andreysherman11@gmail.com"
+    },
+    {
+      "name": "alexblokh",
+      "email": "aleksandrblokh@gmail.com"
+    },
+    {
+      "name": "kyrylo_usichenko",
+      "email": "kyrylo.usichenko@gmail.com"
+    }
+  ],
+  "_nodeVersion": "24.22.0",
+  "publishConfig": {
+    "provenance": true
+  },
+  "_hasShrinkwrap": false,
+  "readmeFilename": "README.md",
+  "devDependencies": {
+    "pg": "^8.11.5",
+    "ws": "^8.18.2",
+    "zx": "^8.8.5",
+    "ava": "^5.1.0",
+    "tsx": "^4.20.6",
+    "zod": "^3.25",
+    "glob": "^8.1.0",
+    "hono": "^4.7.9",
+    "jiti": "^2.6.1",
+    "uuid": "^9.0.1",
+    "chalk": "^5.2.0",
+    "hanji": "^0.0.8",
+    "mssql": "^12.0.0",
+    "dotenv": "^16.0.3",
+    "mysql2": "3.14.1",
+    "ohm-js": "^17.1.0",
+    "orm044": "npm:drizzle-orm@0.44.1",
+    "semver": "^7.7.2",
+    "esbuild": "^0.25.10",
+    "get-port": "^6.1.2",
+    "postgres": "^3.4.4",
+    "prettier": "^3.5.3",
+    "@types/pg": "^8.10.7",
+    "@types/ws": "^8.5.10",
+    "bun-types": "^1.4.0",
+    "camelcase": "^7.0.1",
+    "commander": "^12.1.0",
+    "dockerode": "^4.0.6",
+    "env-paths": "^3.0.0",
+    "json-diff": "1.0.6",
+    "minimatch": "^7.4.3",
+    "pluralize": "^8.0.0",
+    "@types/bun": "^1.4.0",
+    "micromatch": "^4.0.8",
+    "node-fetch": "^3.3.2",
+    "typescript": "6.0.3",
+    "@effect/sql": "^0.48.5",
+    "@types/glob": "^8.1.0",
+    "@types/node": "^24.7.2",
+    "@types/uuid": "^9.0.8",
+    "drizzle-orm": "workspace:./drizzle-orm/dist",
+    "@types/mssql": "^9.1.4",
+    "get-tsconfig": "^4.13.6",
+    "@types/semver": "^7.5.5",
+    "@libsql/client": "^0.10.0",
+    "better-sqlite3": "^13.0.3",
+    "@duckdb/node-api": "1.5.0-r.1",
+    "@types/dockerode": "^3.3.28",
+    "@types/json-diff": "^1.0.3",
+    "@types/minimatch": "^5.1.2",
+    "@types/pluralize": "^0.0.33",
+    "@vercel/postgres": "^0.8.0",
+    "@hono/node-server": "^1.9.0",
+    "@types/micromatch": "^4.0.9",
+    "@hono/zod-validator": "^0.2.1",
+    "@drizzle-team/brocli": "0.12.1",
+    "@drizzle-team/minipg": "0.4.2",
+    "@electric-sql/pglite": "^0.5.8",
+    "@sqlitecloud/drivers": "^1.0.653",
+    "@js-temporal/polyfill": "^0.5.1",
+    "@planetscale/database": "^1.19.0",
+    "@types/better-sqlite3": "^9.6.0",
+    "@tursodatabase/database": "0.7.1",
+    "@aws-sdk/client-rds-data": "^3.556.0",
+    "@neondatabase/serverless": "^1.0.2",
+    "@cloudflare/workers-types": "^4.20230518.0",
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "@tursodatabase/serverless": "^1.4.0",
+    "@electric-sql/pglite-pgvector": "^0.0.9",
+    "@originjs/vite-plugin-commonjs": "^1.0.3",
+    "@aws/aurora-dsql-postgresjs-connector": "^0.3.1",
+    "@aws/aurora-dsql-node-postgres-connector": "^0.1.9"
+  },
+  "peerDependencies": {
+    "drizzle-orm": ">=1.0.0-rc.5"
+  },
+  "peerDependenciesMeta": {
+    "drizzle-orm": {
+      "optional": true
+    }
+  },
+  "_npmOperationalInternal": {
+    "tmp": "tmp/drizzle-kit_1.0.0-rc.5_1792605711250_0.7860841155377154",
+    "host": "s3://npm-registry-packages-npm-production"
+  },
+  "_id": "drizzle-kit@1.0.0-rc.5",
+  "version": "1.0.0-rc.5"
+}

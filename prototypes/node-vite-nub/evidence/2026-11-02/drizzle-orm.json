@@ -1,0 +1,399 @@
+{
+  "bugs": {
+    "url": "https://github.com/drizzle-team/drizzle-orm/issues"
+  },
+  "dist": {
+    "shasum": "641cadbb9737c46ad1428d3b987bda2f3e9a9bfe",
+    "tarball": "https://registry.npmjs.org/drizzle-orm/-/drizzle-orm-1.0.0-rc.5.tgz",
+    "fileCount": 4985,
+    "integrity": "sha512-7BMYTsAZbQ9DcQCtLG4G202Hq6nc/e8o1EBKN6nBweRI8EGPFe/VdyvWQCsU9fuZSiRjNpELolUSi//JFBq+lw==",
+    "signatures": [
+      {
+        "sig": "MEYCIQDReKF+gfgBt4jGrDkk6TN4z+MXX42MSjLPgwNObjRIlwIhAOT9/DlKnuFlJw0184gcK+kkR9AR00IX2C+GkQjlWRnn",
+        "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+      },
+      {
+        "sig": "MEYCIQD2PhX93o2uB2qNuvX+lGz00adeaQNs95TJXUazt52lAwIhANjP/bVfSPbqIEYDyGaeLPhTWs3h1MxGwtAhpO6DN/H4",
+        "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+      }
+    ],
+    "attestations": {
+      "url": "https://registry.npmjs.org/-/npm/v1/attestations/drizzle-orm@1.0.0-rc.5",
+      "provenance": {
+        "predicateType": "https://slsa.dev/provenance/v1"
+      }
+    },
+    "unpackedSize": 17842566
+  },
+  "main": "./index.cjs",
+  "name": "drizzle-orm",
+  "type": "module",
+  "_from": "file:artifacts/drizzle-orm/package.tgz",
+  "types": "./index.d.ts",
+  "author": {
+    "name": "Drizzle Team"
+  },
+  "module": "./index.js",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./index.d.ts",
+        "default": "./index.js"
+      },
+      "require": {
+        "types": "./index.d.cts",
+        "default": "./index.cjs"
+      }
+    },
+    "./*": {
+      "import": {
+        "types": "./*.d.ts",
+        "default": "./*.js"
+      },
+      "require": {
+        "types": "./*.d.cts",
+        "default": "./*.cjs"
+      }
+    }
+  },
+  "license": "Apache-2.0",
+  "scripts": {
+    "b": "pnpm build",
+    "pack": "(cd dist && npm pack --pack-destination ..) && rm -f package.tgz && mv *.tgz package.tgz",
+    "test": "vitest run",
+    "build": "bun --bun run scripts/build.ts",
+    "publish": "npm publish package.tgz",
+    "test:types": "cd type-tests && tsc",
+    "pack:artifact": "pnpm run pack",
+    "build:artifact": "pnpm build"
+  },
+  "_npmUser": {
+    "name": "GitHub Actions",
+    "email": "npm-oidc-no-reply@github.com",
+    "trustedPublisher": {
+      "id": "github",
+      "oidcConfigId": "1fc5cfeb-ddbb-4ab1-8efb-2e806dcb440e"
+    }
+  },
+  "homepage": "https://orm.drizzle.team",
+  "keywords": [
+    "drizzle",
+    "orm",
+    "pg",
+    "mysql",
+    "singlestore",
+    "postgresql",
+    "postgres",
+    "sqlite",
+    "database",
+    "sql",
+    "typescript",
+    "ts",
+    "drizzle-orm"
+  ],
+  "_resolved": "/home/runner/work/drizzle-orm/drizzle-orm/artifacts/drizzle-orm/package.tgz",
+  "_integrity": "sha512-7BMYTsAZbQ9DcQCtLG4G202Hq6nc/e8o1EBKN6nBweRI8EGPFe/VdyvWQCsU9fuZSiRjNpELolUSi//JFBq+lw==",
+  "repository": {
+    "url": "git+https://github.com/drizzle-team/drizzle-orm.git",
+    "type": "git"
+  },
+  "_npmVersion": "11.21.1",
+  "description": "Drizzle ORM package for SQL databases",
+  "directories": {},
+  "maintainers": [
+    {
+      "name": "dankochetov",
+      "email": "danil.kochetov+npm@gmail.com"
+    },
+    {
+      "name": "sheriman",
+      "email": "andreysherman11@gmail.com"
+    },
+    {
+      "name": "alexblokh",
+      "email": "aleksandrblokh@gmail.com"
+    },
+    {
+      "name": "kyrylo_usichenko",
+      "email": "kyrylo.usichenko@gmail.com"
+    }
+  ],
+  "sideEffects": false,
+  "_nodeVersion": "24.21.0",
+  "publishConfig": {
+    "provenance": true
+  },
+  "_hasShrinkwrap": false,
+  "readmeFilename": "README.md",
+  "devDependencies": {
+    "pg": "^8.11.0",
+    "cpy": "^10.1.0",
+    "tsx": "^3.12.7",
+    "zod": "^3.20.2",
+    "glob": "^11.0.1",
+    "react": "^18.2.0",
+    "tslib": "^2.5.2",
+    "effect": "4.0.0",
+    "mysql2": "^3.14.1",
+    "sql.js": "^1.8.0",
+    "arktype": "^2.1.10",
+    "sqlite3": "^5.1.2",
+    "typebox": "1.2.0",
+    "valibot": "1.0.0-beta.7",
+    "postgres": "^3.3.5",
+    "ts-morph": "^25.0.1",
+    "@types/pg": "^8.10.1",
+    "bun-types": "^1.4.0",
+    "@types/node": "^25.4.0",
+    "expo-sqlite": "^14.0.0",
+    "@types/react": "^18.2.45",
+    "@miniflare/d1": "^2.14.4",
+    "@types/sql.js": "^1.4.4",
+    "@effect/sql-d1": "4.0.0",
+    "@effect/sql-pg": "4.0.0",
+    "@libsql/client": "^0.10.0",
+    "@upstash/redis": "^1.34.3",
+    "better-sqlite3": "^13.0.3",
+    "@arktype/attest": "^0.46.0",
+    "@xata.io/client": "^0.29.3",
+    "@vercel/postgres": "^0.8.0",
+    "@sinclair/typebox": "^0.34.48",
+    "@effect/sql-libsql": "4.0.0",
+    "@effect/sql-mysql2": "4.0.0",
+    "@effect/sql-pglite": "4.0.0",
+    "@opentelemetry/api": "^1.4.1",
+    "@libsql/client-wasm": "^0.10.0",
+    "@tursodatabase/sync": "0.7.1",
+    "@drizzle-team/minipg": "0.4.2",
+    "@electric-sql/pglite": "^0.5.8",
+    "@sqlitecloud/drivers": "^1.0.653",
+    "@effect/sql-sqlite-do": "4.0.0",
+    "@planetscale/database": "^1.16.0",
+    "@tidbcloud/serverless": "^0.1.1",
+    "@types/better-sqlite3": "^9.6.0",
+    "@effect/sql-sqlite-bun": "4.0.0",
+    "@effect/sql-sqlite-node": "4.0.0",
+    "@effect/sql-sqlite-wasm": "4.0.0",
+    "@tursodatabase/database": "0.7.1",
+    "@aws-sdk/client-rds-data": "^3.914.0",
+    "@neondatabase/serverless": "^0.10.0",
+    "@cloudflare/workers-types": "^4.20251004.0",
+    "@op-engineering/op-sqlite": "^17.1.3",
+    "@tursodatabase/serverless": "1.4.0",
+    "@tursodatabase/database-wasm": "0.7.1",
+    "@originjs/vite-plugin-commonjs": "^1.0.3",
+    "@tursodatabase/database-common": "0.7.1",
+    "@aws/aurora-dsql-postgresjs-connector": "^0.3.0",
+    "@aws/aurora-dsql-node-postgres-connector": "^0.1.9"
+  },
+  "peerDependencies": {
+    "pg": ">=8",
+    "zod": "^3.25.0 || ^4.0.0",
+    "mssql": "^11.0.1",
+    "effect": ">=4.0.0",
+    "mysql2": ">=2",
+    "sql.js": ">=1",
+    "arktype": ">=2.0.0",
+    "sqlite3": ">=5",
+    "typebox": ">=1.2.0",
+    "valibot": ">=1.0.0-beta.7",
+    "postgres": ">=3",
+    "@types/pg": "*",
+    "bun-types": "*",
+    "expo-sqlite": ">=14.0.0",
+    "@types/mssql": "^9.1.4",
+    "@types/sql.js": "*",
+    "@effect/sql-d1": ">=4.0.0",
+    "@effect/sql-pg": ">=4.0.0",
+    "@libsql/client": ">=0.10.0",
+    "@upstash/redis": ">=1.34.7",
+    "better-sqlite3": ">=9.3.0",
+    "@xata.io/client": "*",
+    "@vercel/postgres": ">=0.8.0",
+    "@sinclair/typebox": ">=0.34.8",
+    "@effect/sql-libsql": ">=4.0.0",
+    "@effect/sql-mysql2": ">=4.0.0",
+    "@effect/sql-pglite": ">=4.0.0",
+    "@opentelemetry/api": "^1.4.1",
+    "@libsql/client-wasm": ">=0.10.0",
+    "@tursodatabase/sync": ">=0.7.1",
+    "@drizzle-team/minipg": ">=0.4.2",
+    "@electric-sql/pglite": ">=0.2.0",
+    "@sqlitecloud/drivers": ">=1.0.653",
+    "@effect/sql-sqlite-do": ">=4.0.0",
+    "@planetscale/database": ">=1.13",
+    "@tidbcloud/serverless": "*",
+    "@types/better-sqlite3": "*",
+    "@effect/sql-sqlite-bun": ">=4.0.0",
+    "@effect/sql-sqlite-node": ">=4.0.0",
+    "@effect/sql-sqlite-wasm": ">=4.0.0",
+    "@tursodatabase/database": ">=0.7.1",
+    "@aws-sdk/client-rds-data": ">=3",
+    "@neondatabase/serverless": ">=0.10.0",
+    "@cloudflare/workers-types": ">=4",
+    "@op-engineering/op-sqlite": ">=17",
+    "@tursodatabase/serverless": ">=1.4.0",
+    "@tursodatabase/database-wasm": ">=0.7.1",
+    "@tursodatabase/database-common": ">=0.7.1",
+    "@aws/aurora-dsql-postgresjs-connector": ">=0.3.0",
+    "@aws/aurora-dsql-node-postgres-connector": ">=0.1.9"
+  },
+  "peerDependenciesMeta": {
+    "pg": {
+      "optional": true
+    },
+    "zod": {
+      "optional": true
+    },
+    "mssql": {
+      "optional": true
+    },
+    "effect": {
+      "optional": true
+    },
+    "mysql2": {
+      "optional": true
+    },
+    "sql.js": {
+      "optional": true
+    },
+    "arktype": {
+      "optional": true
+    },
+    "sqlite3": {
+      "optional": true
+    },
+    "typebox": {
+      "optional": true
+    },
+    "valibot": {
+      "optional": true
+    },
+    "postgres": {
+      "optional": true
+    },
+    "@types/pg": {
+      "optional": true
+    },
+    "bun-types": {
+      "optional": true
+    },
+    "expo-sqlite": {
+      "optional": true
+    },
+    "@types/mssql": {
+      "optional": true
+    },
+    "@types/sql.js": {
+      "optional": true
+    },
+    "@effect/sql-d1": {
+      "optional": true
+    },
+    "@effect/sql-pg": {
+      "optional": true
+    },
+    "@libsql/client": {
+      "optional": true
+    },
+    "@upstash/redis": {
+      "optional": true
+    },
+    "better-sqlite3": {
+      "optional": true
+    },
+    "@xata.io/client": {
+      "optional": true
+    },
+    "@vercel/postgres": {
+      "optional": true
+    },
+    "@sinclair/typebox": {
+      "optional": true
+    },
+    "@effect/sql-libsql": {
+      "optional": true
+    },
+    "@effect/sql-mysql2": {
+      "optional": true
+    },
+    "@effect/sql-pglite": {
+      "optional": true
+    },
+    "@opentelemetry/api": {
+      "optional": true
+    },
+    "@libsql/client-wasm": {
+      "optional": true
+    },
+    "@tursodatabase/sync": {
+      "optional": true
+    },
+    "@drizzle-team/minipg": {
+      "optional": true
+    },
+    "@electric-sql/pglite": {
+      "optional": true
+    },
+    "@sqlitecloud/drivers": {
+      "optional": true
+    },
+    "@effect/sql-sqlite-do": {
+      "optional": true
+    },
+    "@planetscale/database": {
+      "optional": true
+    },
+    "@tidbcloud/serverless": {
+      "optional": true
+    },
+    "@types/better-sqlite3": {
+      "optional": true
+    },
+    "@effect/sql-sqlite-bun": {
+      "optional": true
+    },
+    "@effect/sql-sqlite-node": {
+      "optional": true
+    },
+    "@effect/sql-sqlite-wasm": {
+      "optional": true
+    },
+    "@tursodatabase/database": {
+      "optional": true
+    },
+    "@aws-sdk/client-rds-data": {
+      "optional": true
+    },
+    "@neondatabase/serverless": {
+      "optional": true
+    },
+    "@cloudflare/workers-types": {
+      "optional": true
+    },
+    "@op-engineering/op-sqlite": {
+      "optional": true
+    },
+    "@tursodatabase/serverless": {
+      "optional": true
+    },
+    "@tursodatabase/database-wasm": {
+      "optional": true
+    },
+    "@tursodatabase/database-common": {
+      "optional": true
+    },
+    "@aws/aurora-dsql-postgresjs-connector": {
+      "optional": true
+    },
+    "@aws/aurora-dsql-node-postgres-connector": {
+      "optional": true
+    }
+  },
+  "_npmOperationalInternal": {
+    "tmp": "tmp/drizzle-orm_1.0.0-rc.5_1792605598244_0.885757571570104",
+    "host": "s3://npm-registry-packages-npm-production"
+  },
+  "_id": "drizzle-orm@1.0.0-rc.5",
+  "version": "1.0.0-rc.5"
+}

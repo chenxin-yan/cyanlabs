@@ -1,3 +1,133 @@
+# Gate 1 upgrade — 2026-11-02
+
+**Returned to owner: Vite+ core has two physical copies.** Strict fresh install,
+frozen reinstall and `pnpm peers check` pass with the owner-approved narrow peer
+exception. Effect and Vitest each have one physical and runtime copy. No
+workaround was applied for the core duplicate. Gates 2-6 not started; `apps/*`
+and `packages/db` are manifests only.
+
+Logs are in [2026-11-02/](2026-11-02/); hashes of the checked-in inputs are in
+`2026-11-02/checkpoint.sha256`. Older files in this directory are history.
+
+## Version changes
+
+Newest stable version at least 24 hours old on 2026-11-02 ~06:40Z (registry
+re-checked at run time; `minimumReleaseAge: 1440`).
+
+| Package | Before | Now |
+| --- | --- | --- |
+| Node (Nix) | 24.20.0 (`nodejs_24`, pinned rev) | 26.13.0 Lithium LTS (`nodejs_26`, `nixos-unstable` locked at `1c89083`) |
+| pnpm (Nix) | 12.3.4 (`pnpm`) | 12.9.0 (`pnpm_12`; npm has 12.16.1, nixpkgs lags) |
+| vite-plus / core alias | 1.0.0-rc.0 | 1.4.0 |
+| vitest | 5.0.1 | 5.0.5 (Vite+ 1.4.0 bundled) |
+| effect, @effect/platform-node, sql-pg, vitest | 4.0.0-rc.117 | 4.1.1 (4.1.2 is under 24 h old) |
+| drizzle-orm, drizzle-kit | 1.0.0-rc.5-ab785fc | 1.0.0-rc.5 (tagged) |
+| @sveltejs/kit / adapter-node | 3.0.0-next.27 / 6.0.0-next.12 | 3.1.1 / 6.0.1 |
+| svelte / vite-plugin-svelte | 5.57.1 / 7.3.0 | 5.57.3 / 7.3.1 |
+| svelte-check | 4.7.6 | 4.7.7 (4.7.8 eligible after 2026-11-02 18:04Z) |
+| @tanstack/svelte-query | 6.2.4 | 6.3.6 (6.3.7 eligible after 2026-11-02 10:08Z) |
+| @playwright/test | 1.63.0 | 1.64.1 (= nixpkgs `playwright-driver`) |
+| Crust core / extensions / skills | 0.4.1 | 0.5.6 |
+| @crustjs/effect | 0.1.3 | 0.2.3 |
+| @crustjs/crust | absent | 0.5.6 (apps/cli devDependency) |
+| typescript / svelte-api typescript | 7.0.2 / 6.0.3 | unchanged; `@typescript/native` only in apps/web |
+| Removed | | `@nubjs/runner`, `alchemy` + `infra/`, `pg`, root `@typescript/native`, Crust `minimumReleaseAgeExclude` |
+
+`pg` is removed because `@effect/sql-pg` 4.x ships its own client, drizzle's
+effect-postgres driver does not import `pg`, and no workspace needs it at gate 1.
+`drizzle-kit` moved to the new `packages/db` (`@probe/db`). `@types/node` was not
+added: no workspace typechecks Node code yet.
+
+## Commands and outcomes
+
+All from `prototypes/node-vite-nub/`; installs use `--ignore-scripts`.
+
+| Command | Exit | Log / outcome |
+| --- | --- | --- |
+| `nix flake update --flake 'path:.'` | 0 | `nix-flake-update.log`: nixpkgs `00455b0` → `1c89083` (2026-10-30) |
+| toolchain check before `packageManager` was changed | 0 | `nix-toolchain-before-pin.log`: Nix pnpm 12.9.0 silently ran 12.3.4 from `packageManager` (default `pmOnFail: download`) |
+| toolchain check (`node --version`, LTS, `pnpm --version`, paths, Playwright env) | 0 | `nix-toolchain.log`: Node v26.13.0 Lithium, pnpm 12.9.0, browsers path set, `playwright-driver` 1.64.1 |
+| `pnpm --version` with `packageManager: pnpm@12.3.4` (temp copy) | 1 | `pm-on-fail-negative.log`: `ERR_PNPM_BAD_PM_VERSION`; `pmOnFail: error` enforces the pin |
+| fresh `pnpm install` without the peer exception | 1 | `install-fresh-no-exception.log`: `ERR_PNPM_PEER_DEP_ISSUES`, five consumers (below) |
+| fresh `pnpm install` (lockfile and node_modules deleted) | 0 | `install-fresh.log`: strict peers, 168 packages |
+| `pnpm install --frozen-lockfile` from clean node_modules | 0 | `install-frozen.log` |
+| `pnpm peers check` and `pnpm -r peers check` | 0, 0 | `peers-check.log`: no issues |
+| narrow-exception negative test, fresh install + `pnpm -r peers check`, peer `^7.0.0` | 1, 1 | `narrow-exception-negative.log` |
+| same with peer `^8.0.0` | 1, 1 | same log: unlisted consumers fail even on a Vite-8 range |
+| after removing the throwaway packages: frozen install, `pnpm -r peers check` | 0, 0 | same log; lockfile restored byte-identical (`cmp`) |
+| `node inspect-resolution.mjs` | 1 | `physical-runtime-resolution.log`: fails only on two core copies |
+| `pnpm exec crust --version` in `nix develop -i` (no host `bun` on PATH) | 0 | `crust-embedded-bun.log`: `crust v0.5.6` via embedded Bun |
+| `python3 preflight.py` | 0 | `preflight.log`, registry JSON and `candidate-summary.json` in `2026-11-02/` |
+
+Every command above ran inside `nix develop 'path:.'` except `nix flake update`
+and the `nix eval` / `nix run nixpkgs#file` / `readlink` lines in the logs.
+
+## Narrow peer exception
+
+The fresh install without an exception logged exactly these failures
+(`install-fresh-no-exception.log`), each `unmet peer vite`, `Installed: 1.4.0`:
+
+| Entry in `peerDependencyRules.allowedVersions` | Logged range |
+| --- | --- |
+| `'@sveltejs/kit@3.1.1>vite': 1.4.0` | `^8.0.12: @sveltejs/kit@3.1.1` |
+| `'@sveltejs/vite-plugin-svelte@7.3.1>vite': 1.4.0` | `"^8.0.0-beta.7 \|\| ^8.0.0": @sveltejs/vite-plugin-svelte@7.3.1` |
+| `'@vitest/mocker@5.0.5>vite': 1.4.0` | `"^6.0.0 \|\| ^7.0.0 \|\| ^8.0.0": @vitest/mocker@5.0.5` |
+| `'vitefu@1.1.3>vite': 1.4.0` | `"^3.0.0 \|\| … \|\| ^8.0.0": vitefu@1.1.3` |
+| `'vitest@5.0.5>vite': 1.4.0` | `"^6.4.0 \|\| ^7.0.0 \|\| ^8.0.0": vitest@5.0.5` |
+
+No `vitest` peer failed, so there is no `>vitest` entry. Core 1.4.0 declares
+`bundledVersions.vite` 8.3.5, which satisfies every logged range; the failure is
+the alias-version comparison tracked in vite-plus#2806.
+
+Negative test: throwaway `packages/vite7-probe` (peer `vite`) injected into
+throwaway `packages/vite7-host` (depends on `vite: catalog:`). Fresh strict install
+fails with `unmet peer vite … Installed: 1.4.0 … @probe/vite7-probe@0.0.0` for
+`^7.0.0` and for `^8.0.0`. Both packages were removed afterwards.
+
+An install over an existing lockfile reported "Already up to date" and exited 0
+with the throwaway packages present; only a fresh install validates peers. Frozen
+success is still not evidence of strict peer resolution.
+
+## Identity findings
+
+`inspect-resolution.mjs` now records physical providers (real directory each
+declaring package links to) and runtime copies (a resolve hook while importing
+each workspace's identity-relevant entries in one Node process per workspace).
+
+- **effect: 1 physical copy** (`effect@4.1.1`) for all 10 consumers, including
+  Crust's adapter, platform-node(-shared), sql-pg, `@effect/vitest`, drizzle-orm
+  and all four workspaces. Runtime: one copy in every process.
+- **vitest: 1 physical copy.** Consumers: `@effect/vitest`, `vite-plus`,
+  `@vitest/browser`, `@vitest/browser-preview`, `@vitest/ui` and the root. At
+  runtime `@effect/vitest`, `vite-plus/test` and `vitest` share one `expect`.
+  The old second copy is gone: every Vitest consumer is now in the root's TS7
+  peer context, and nothing in apps/web's TS6 context depends on Vitest.
+- **vite (core alias): 2 physical copies.** Core has an optional `typescript`
+  peer (`^5 || ^6 || ^7`). The root, `vite-plus`, `vitest` and `@vitest/mocker`
+  use the TS 7.0.2 context; apps/web, Kit, the Svelte plugin and vitefu use the
+  TS 6.0.3 (`svelte-api`) context. Each runtime process loaded one core copy, but
+  a Vite+ command in apps/web would load core from `vite-plus` (TS7) while Kit's
+  plugin imports core (TS6). Per the stop rule this is returned to the owner; no
+  override, dedupe setting or catalog change was tried.
+
+## Crust embedded Bun
+
+`@crustjs/crust` 0.5.6 has no install script; its Node launcher spawns
+`@crustjs/crust-linux-x64/bin/crust-bun-linux-x64`, a generic dynamically linked
+ELF (interpreter `/lib64/ld-linux-x86-64.so.2`). It ran here (`crust --version`)
+with no `bun` on PATH because this host's `/lib64/ld-linux-x86-64.so.2` is the
+nix-ld shim. Inside a Nix derivation it will need `autoPatchelfHook` (#35). No
+`crust build` was run: there is no CLI source yet.
+
+## Not checked
+
+No application code, typecheck, lint/format, tests, `vpx`, SQL, browser or Vite
+Task gate ran. Playwright browsers were only listed, not launched. aarch64-darwin
+not covered. pnpm docs mark `peerDependencyRules` deprecated in favour of `:peer`
+overrides (12.17+); it works on 12.9.0.
+
+---
+
 # Prerequisite checkpoint — 2026-09-24
 
 **Blocked on Vite alias peer validation; physical Vitest inventory also has two paths.**

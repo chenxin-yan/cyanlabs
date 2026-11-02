@@ -1,0 +1,119 @@
+{
+  "bugs": {
+    "url": "https://github.com/chenxin-yan/crust/issues"
+  },
+  "dist": {
+    "shasum": "cd62fc188cf53bed80a78e93514912269bb5a3b4",
+    "tarball": "https://registry.npmjs.org/@crustjs/extensions/-/extensions-0.5.6.tgz",
+    "fileCount": 5,
+    "integrity": "sha512-VIeis+AXac3D9XqFoqJCEFsdhvk2eOFa2E0X9GulP9YYPTjPrBcqCC4ub9vL7PC1nFSS2ySupett/x+3A2vPvA==",
+    "signatures": [
+      {
+        "sig": "MEQCIEnF9XnXOObAkHn2Cl1J4UQD8n9rQcibxVrG5lKn1M5kAiBwXBBm6NslxcgBeQmuixy/1HNkVQiKk6hnKyWiMXCxmQ==",
+        "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+      },
+      {
+        "sig": "MEYCIQC1nPnLZemieOwWfc+LgT022h9ERF1JzbcwJ7P2zTx5SgIhAL314eOpzjpDhYdYWkhXs/PXBF8jK1if0HggR4B6M6K8",
+        "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+      }
+    ],
+    "attestations": {
+      "url": "https://registry.npmjs.org/-/npm/v1/attestations/@crustjs%2fextensions@0.5.6",
+      "provenance": {
+        "predicateType": "https://slsa.dev/provenance/v1"
+      }
+    },
+    "unpackedSize": 85551
+  },
+  "name": "@crustjs/extensions",
+  "type": "module",
+  "_from": "file:/home/runner/work/_temp/release-pack/13.tgz",
+  "author": {
+    "name": "chenxin-yan"
+  },
+  "engines": {
+    "bun": ">=1.4.0",
+    "deno": ">=2.8",
+    "node": ">=24"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "license": "MIT",
+  "scripts": {
+    "dev": "vp pack --watch",
+    "test": "vp run test:task",
+    "build": "vp run build:task",
+    "check:types": "vp run check:types:task"
+  },
+  "_npmUser": {
+    "name": "GitHub Actions",
+    "email": "npm-oidc-no-reply@github.com",
+    "trustedPublisher": {
+      "id": "github",
+      "oidcConfigId": "047a0e1e-c2f8-49ec-ac74-a624964f2a05"
+    }
+  },
+  "homepage": "https://crustjs.com",
+  "keywords": [
+    "cli",
+    "extension",
+    "help",
+    "version",
+    "completion",
+    "did-you-mean",
+    "bun",
+    "typescript"
+  ],
+  "_resolved": "/home/runner/work/_temp/release-pack/13.tgz",
+  "_integrity": "sha512-VIeis+AXac3D9XqFoqJCEFsdhvk2eOFa2E0X9GulP9YYPTjPrBcqCC4ub9vL7PC1nFSS2ySupett/x+3A2vPvA==",
+  "repository": {
+    "url": "git+https://github.com/chenxin-yan/crust.git",
+    "type": "git",
+    "directory": "packages/extensions"
+  },
+  "_npmVersion": "11.19.0",
+  "description": "Official Crust Extensions for help, version, completion, typo hints, color, and updates",
+  "directories": {},
+  "maintainers": [
+    {
+      "name": "chenxin-yan",
+      "email": "yanchenxin2004@gmail.com"
+    }
+  ],
+  "sideEffects": false,
+  "_nodeVersion": "24.21.0",
+  "dependencies": {
+    "@crustjs/store": "^0.4.4",
+    "@crustjs/style": "^0.3.6",
+    "@crustjs/utils": "^0.2.2"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "_hasShrinkwrap": false,
+  "devDependencies": {
+    "vite-plus": "1.2.0",
+    "@crustjs/core": "0.5.6",
+    "@crustjs/config": "0.0.0",
+    "@crustjs/testing": "0.1.6"
+  },
+  "peerDependencies": {
+    "typescript": "^7.0.0",
+    "@crustjs/core": "^0.5.6"
+  },
+  "peerDependenciesMeta": {
+    "typescript": {
+      "optional": true
+    }
+  },
+  "_npmOperationalInternal": {
+    "tmp": "tmp/extensions_0.5.6_1792188659067_0.6247308734850041",
+    "host": "s3://npm-registry-packages-npm-production"
+  },
+  "_id": "@crustjs/extensions@0.5.6",
+  "version": "0.5.6"
+}

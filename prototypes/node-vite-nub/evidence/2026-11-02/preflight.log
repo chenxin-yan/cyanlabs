@@ -1,0 +1,556 @@
+$ nix develop 'path:.' -c python3 preflight.py
+{
+  "vite-plus": {
+    "version": "1.4.0",
+    "engines": {
+      "node": "^22.18.0 || ^24.11.0 || >=26.0.0"
+    },
+    "dependencies": {
+      "vite": "npm:@voidzero-dev/vite-plus-core@1.4.0",
+      "oxfmt": "=0.74.0",
+      "oxlint": "=1.89.0",
+      "vitest": "5.0.5",
+      "@vitest/spy": "5.0.5",
+      "@vitest/utils": "5.0.5",
+      "@vitest/mocker": "5.0.5",
+      "@oxlint/plugins": "=1.89.0",
+      "@vitest/browser": "5.0.5",
+      "oxlint-tsgolint": "=7.0.2004",
+      "@vitest/snapshot": "5.0.5",
+      "@oxc-project/types": "=0.155.0",
+      "@oxc-project/runtime": "=0.155.0",
+      "@vitest/pretty-format": "5.0.5",
+      "@vitest/browser-preview": "5.0.5"
+    },
+    "peerDependencies": {
+      "playwright": "*",
+      "@vitest/browser-playwright": "5.0.5",
+      "@vitest/browser-webdriverio": "^5.0.0-beta.5 || >=5.0.0"
+    },
+    "peerDependenciesMeta": {
+      "playwright": {
+        "optional": true
+      },
+      "@vitest/browser-playwright": {
+        "optional": true
+      },
+      "@vitest/browser-webdriverio": {
+        "optional": true
+      }
+    },
+    "bin": {
+      "vp": "./bin/vp",
+      "vpr": "./bin/vpr",
+      "vpx": "./bin/vpx"
+    }
+  },
+  "@voidzero-dev/vite-plus-core": {
+    "version": "1.4.0",
+    "engines": {
+      "node": "^20.19.0 || ^22.18.0 || >=24.11.0"
+    },
+    "dependencies": {
+      "postcss": "^8.5.30",
+      "yuku-parser": "0.19.0",
+      "lightningcss": "^1.33.0",
+      "@oxc-project/types": "=0.155.0",
+      "@oxc-project/runtime": "=0.155.0"
+    },
+    "peerDependencies": {
+      "tsx": "^4.8.1",
+      "jiti": ">=1.21.0",
+      "less": "^4.0.0",
+      "sass": "^1.70.0",
+      "yaml": "^2.4.2",
+      "unrun": "*",
+      "stylus": ">=0.54.8",
+      "terser": "^5.16.0",
+      "esbuild": "^0.27.0 || ^0.28.0",
+      "publint": "^0.3.8",
+      "sugarss": "^5.0.0",
+      "vue-tsc": "~3.2.0 || ~3.3.0",
+      "typescript": "^5.0.0 || ^6.0.0 || ^7.0.0",
+      "@types/node": "^20.19.0 || >=22.12.0",
+      "sass-embedded": "^1.70.0",
+      "unplugin-unused": ">=0.5.0",
+      "@vitejs/devtools": "^0.7.1 || ^0.8.0",
+      "@volar/typescript": "~2.4.0",
+      "@vue/language-core": "~3.2.0 || ~3.3.0",
+      "@arethetypeswrong/core": "^0.18.1",
+      "@typescript/native-preview": "*"
+    },
+    "peerDependenciesMeta": {
+      "tsx": {
+        "optional": true
+      },
+      "jiti": {
+        "optional": true
+      },
+      "less": {
+        "optional": true
+      },
+      "sass": {
+        "optional": true
+      },
+      "yaml": {
+        "optional": true
+      },
+      "unrun": {
+        "optional": true
+      },
+      "stylus": {
+        "optional": true
+      },
+      "terser": {
+        "optional": true
+      },
+      "esbuild": {
+        "optional": true
+      },
+      "publint": {
+        "optional": true
+      },
+      "sugarss": {
+        "optional": true
+      },
+      "vue-tsc": {
+        "optional": true
+      },
+      "typescript": {
+        "optional": true
+      },
+      "@types/node": {
+        "optional": true
+      },
+      "sass-embedded": {
+        "optional": true
+      },
+      "unplugin-unused": {
+        "optional": true
+      },
+      "@vitejs/devtools": {
+        "optional": true
+      },
+      "@volar/typescript": {
+        "optional": true
+      },
+      "@vue/language-core": {
+        "optional": true
+      },
+      "@arethetypeswrong/core": {
+        "optional": true
+      },
+      "@typescript/native-preview": {
+        "optional": true
+      }
+    }
+  },
+  "@crustjs/core": {
+    "version": "0.5.6",
+    "engines": {
+      "bun": ">=1.4.0",
+      "deno": ">=2.8",
+      "node": ">=24"
+    },
+    "dependencies": {
+      "@crustjs/utils": "^0.2.2"
+    },
+    "peerDependencies": {
+      "typescript": "^7.0.0"
+    },
+    "peerDependenciesMeta": {
+      "typescript": {
+        "optional": true
+      }
+    }
+  },
+  "@crustjs/effect": {
+    "version": "0.2.3",
+    "engines": {
+      "bun": ">=1.4.0",
+      "deno": ">=2.8",
+      "node": ">=24"
+    },
+    "peerDependencies": {
+      "effect": "^4.0.0",
+      "typescript": "^7.0.0",
+      "@crustjs/core": "^0.5.4"
+    },
+    "peerDependenciesMeta": {
+      "typescript": {
+        "optional": true
+      }
+    }
+  },
+  "@crustjs/extensions": {
+    "version": "0.5.6",
+    "engines": {
+      "bun": ">=1.4.0",
+      "deno": ">=2.8",
+      "node": ">=24"
+    },
+    "dependencies": {
+      "@crustjs/store": "^0.4.4",
+      "@crustjs/style": "^0.3.6",
+      "@crustjs/utils": "^0.2.2"
+    },
+    "peerDependencies": {
+      "typescript": "^7.0.0",
+      "@crustjs/core": "^0.5.6"
+    },
+    "peerDependenciesMeta": {
+      "typescript": {
+        "optional": true
+      }
+    }
+  },
+  "@crustjs/skills": {
+    "version": "0.5.6",
+    "engines": {
+      "bun": ">=1.4.0",
+      "deno": ">=2.8",
+      "node": ">=24"
+    },
+    "dependencies": {
+      "@crustjs/style": "^0.3.6",
+      "@crustjs/utils": "^0.2.2",
+      "@crustjs/prompts": "^0.2.6",
+      "@crustjs/progress": "^0.1.5"
+    },
+    "peerDependencies": {
+      "typescript": "^7.0.0",
+      "@crustjs/core": "^0.5.6"
+    },
+    "peerDependenciesMeta": {
+      "typescript": {
+        "optional": true
+      }
+    }
+  },
+  "@crustjs/crust": {
+    "version": "0.5.6",
+    "engines": {
+      "bun": ">=1.4.0"
+    },
+    "peerDependencies": {
+      "@crustjs/core": "^0.5.0"
+    },
+    "bin": {
+      "crust": "bin/crust.js"
+    }
+  },
+  "@sveltejs/kit": {
+    "version": "3.1.1",
+    "engines": {
+      "node": ">=22.17"
+    },
+    "dependencies": {
+      "sirv": "^3.0.2",
+      "cookie": "^2.0.1",
+      "mrmime": "^2.0.1",
+      "devalue": "^5.9.4",
+      "esm-env": "^1.2.2",
+      "magic-string": "^1.2.3",
+      "@rolldown/pluginutils": "^1.0.1",
+      "@standard-schema/spec": "^1.1.0"
+    },
+    "peerDependencies": {
+      "vite": "^8.0.12",
+      "svelte": "^5.57.1",
+      "typescript": "^6.0.0",
+      "@opentelemetry/api": "^1.0.0",
+      "@sveltejs/vite-plugin-svelte": "^7.0.0"
+    },
+    "peerDependenciesMeta": {
+      "typescript": {
+        "optional": true
+      },
+      "@opentelemetry/api": {
+        "optional": true
+      }
+    },
+    "bin": {
+      "svelte-kit": "svelte-kit.js"
+    }
+  },
+  "@sveltejs/adapter-node": {
+    "version": "6.0.1",
+    "peerDependencies": {
+      "@sveltejs/kit": "^3.0.0-next.0"
+    }
+  },
+  "@sveltejs/vite-plugin-svelte": {
+    "version": "7.3.1",
+    "engines": {
+      "node": "^20.19 || ^22.12 || >=24"
+    },
+    "dependencies": {
+      "obug": "^2.1.0",
+      "vitefu": "^1.1.2",
+      "deepmerge": "^4.3.1",
+      "magic-string": "^1.0.0"
+    },
+    "peerDependencies": {
+      "vite": "^8.0.0-beta.7 || ^8.0.0",
+      "svelte": "^5.46.4"
+    }
+  },
+  "effect": {
+    "version": "4.1.1"
+  },
+  "@effect/platform-node": {
+    "version": "4.1.1",
+    "engines": {
+      "node": ">=22.19.0"
+    },
+    "dependencies": {
+      "undici": "^8.12.2",
+      "@effect/platform-node-shared": "^4.1.1"
+    },
+    "peerDependencies": {
+      "redis": ">=5.1.0 <7.0.0",
+      "effect": "^4.1.1"
+    }
+  },
+  "@effect/vitest": {
+    "version": "4.1.1",
+    "peerDependencies": {
+      "effect": "^4.1.1",
+      "vitest": ">=5.0.0 <6.0.0"
+    }
+  },
+  "drizzle-orm": {
+    "version": "1.0.0-rc.5",
+    "peerDependencies": {
+      "pg": ">=8",
+      "zod": "^3.25.0 || ^4.0.0",
+      "mssql": "^11.0.1",
+      "effect": ">=4.0.0",
+      "mysql2": ">=2",
+      "sql.js": ">=1",
+      "arktype": ">=2.0.0",
+      "sqlite3": ">=5",
+      "typebox": ">=1.2.0",
+      "valibot": ">=1.0.0-beta.7",
+      "postgres": ">=3",
+      "@types/pg": "*",
+      "bun-types": "*",
+      "expo-sqlite": ">=14.0.0",
+      "@types/mssql": "^9.1.4",
+      "@types/sql.js": "*",
+      "@effect/sql-d1": ">=4.0.0",
+      "@effect/sql-pg": ">=4.0.0",
+      "@libsql/client": ">=0.10.0",
+      "@upstash/redis": ">=1.34.7",
+      "better-sqlite3": ">=9.3.0",
+      "@xata.io/client": "*",
+      "@vercel/postgres": ">=0.8.0",
+      "@sinclair/typebox": ">=0.34.8",
+      "@effect/sql-libsql": ">=4.0.0",
+      "@effect/sql-mysql2": ">=4.0.0",
+      "@effect/sql-pglite": ">=4.0.0",
+      "@opentelemetry/api": "^1.4.1",
+      "@libsql/client-wasm": ">=0.10.0",
+      "@tursodatabase/sync": ">=0.7.1",
+      "@drizzle-team/minipg": ">=0.4.2",
+      "@electric-sql/pglite": ">=0.2.0",
+      "@sqlitecloud/drivers": ">=1.0.653",
+      "@effect/sql-sqlite-do": ">=4.0.0",
+      "@planetscale/database": ">=1.13",
+      "@tidbcloud/serverless": "*",
+      "@types/better-sqlite3": "*",
+      "@effect/sql-sqlite-bun": ">=4.0.0",
+      "@effect/sql-sqlite-node": ">=4.0.0",
+      "@effect/sql-sqlite-wasm": ">=4.0.0",
+      "@tursodatabase/database": ">=0.7.1",
+      "@aws-sdk/client-rds-data": ">=3",
+      "@neondatabase/serverless": ">=0.10.0",
+      "@cloudflare/workers-types": ">=4",
+      "@op-engineering/op-sqlite": ">=17",
+      "@tursodatabase/serverless": ">=1.4.0",
+      "@tursodatabase/database-wasm": ">=0.7.1",
+      "@tursodatabase/database-common": ">=0.7.1",
+      "@aws/aurora-dsql-postgresjs-connector": ">=0.3.0",
+      "@aws/aurora-dsql-node-postgres-connector": ">=0.1.9"
+    },
+    "peerDependenciesMeta": {
+      "pg": {
+        "optional": true
+      },
+      "zod": {
+        "optional": true
+      },
+      "mssql": {
+        "optional": true
+      },
+      "effect": {
+        "optional": true
+      },
+      "mysql2": {
+        "optional": true
+      },
+      "sql.js": {
+        "optional": true
+      },
+      "arktype": {
+        "optional": true
+      },
+      "sqlite3": {
+        "optional": true
+      },
+      "typebox": {
+        "optional": true
+      },
+      "valibot": {
+        "optional": true
+      },
+      "postgres": {
+        "optional": true
+      },
+      "@types/pg": {
+        "optional": true
+      },
+      "bun-types": {
+        "optional": true
+      },
+      "expo-sqlite": {
+        "optional": true
+      },
+      "@types/mssql": {
+        "optional": true
+      },
+      "@types/sql.js": {
+        "optional": true
+      },
+      "@effect/sql-d1": {
+        "optional": true
+      },
+      "@effect/sql-pg": {
+        "optional": true
+      },
+      "@libsql/client": {
+        "optional": true
+      },
+      "@upstash/redis": {
+        "optional": true
+      },
+      "better-sqlite3": {
+        "optional": true
+      },
+      "@xata.io/client": {
+        "optional": true
+      },
+      "@vercel/postgres": {
+        "optional": true
+      },
+      "@sinclair/typebox": {
+        "optional": true
+      },
+      "@effect/sql-libsql": {
+        "optional": true
+      },
+      "@effect/sql-mysql2": {
+        "optional": true
+      },
+      "@effect/sql-pglite": {
+        "optional": true
+      },
+      "@opentelemetry/api": {
+        "optional": true
+      },
+      "@libsql/client-wasm": {
+        "optional": true
+      },
+      "@tursodatabase/sync": {
+        "optional": true
+      },
+      "@drizzle-team/minipg": {
+        "optional": true
+      },
+      "@electric-sql/pglite": {
+        "optional": true
+      },
+      "@sqlitecloud/drivers": {
+        "optional": true
+      },
+      "@effect/sql-sqlite-do": {
+        "optional": true
+      },
+      "@planetscale/database": {
+        "optional": true
+      },
+      "@tidbcloud/serverless": {
+        "optional": true
+      },
+      "@types/better-sqlite3": {
+        "optional": true
+      },
+      "@effect/sql-sqlite-bun": {
+        "optional": true
+      },
+      "@effect/sql-sqlite-node": {
+        "optional": true
+      },
+      "@effect/sql-sqlite-wasm": {
+        "optional": true
+      },
+      "@tursodatabase/database": {
+        "optional": true
+      },
+      "@aws-sdk/client-rds-data": {
+        "optional": true
+      },
+      "@neondatabase/serverless": {
+        "optional": true
+      },
+      "@cloudflare/workers-types": {
+        "optional": true
+      },
+      "@op-engineering/op-sqlite": {
+        "optional": true
+      },
+      "@tursodatabase/serverless": {
+        "optional": true
+      },
+      "@tursodatabase/database-wasm": {
+        "optional": true
+      },
+      "@tursodatabase/database-common": {
+        "optional": true
+      },
+      "@aws/aurora-dsql-postgresjs-connector": {
+        "optional": true
+      },
+      "@aws/aurora-dsql-node-postgres-connector": {
+        "optional": true
+      }
+    }
+  },
+  "drizzle-kit": {
+    "version": "1.0.0-rc.5",
+    "peerDependencies": {
+      "drizzle-orm": ">=1.0.0-rc.5"
+    },
+    "peerDependenciesMeta": {
+      "drizzle-orm": {
+        "optional": true
+      }
+    },
+    "bin": {
+      "drizzle-kit": "bin.cjs"
+    }
+  },
+  "pnpm": {
+    "version": "12.9.0",
+    "engines": {
+      "node": ">=18.*"
+    },
+    "bin": {
+      "pn": "pn",
+      "pnx": "pnx",
+      "pnpm": "pnpm",
+      "pnpx": "pnpx"
+    }
+  }
+}
+exit: 0

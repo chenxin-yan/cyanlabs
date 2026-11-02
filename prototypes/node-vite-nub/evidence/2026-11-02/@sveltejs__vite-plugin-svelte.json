@@ -1,0 +1,110 @@
+{
+  "bugs": {
+    "url": "https://github.com/sveltejs/vite-plugin-svelte/issues"
+  },
+  "dist": {
+    "shasum": "93f642883e09ef234325fb043a50821723f7fffc",
+    "tarball": "https://registry.npmjs.org/@sveltejs/vite-plugin-svelte/-/vite-plugin-svelte-7.3.1.tgz",
+    "fileCount": 39,
+    "integrity": "sha512-ZPsLN8B1e/En+Ak5s4V7srFDT532oS0qieLsQwu63NGKsS+iAjoO2Js1BochlHlglcU+Pt7WAO3C5Ee+4f6gVA==",
+    "signatures": [
+      {
+        "sig": "MEQCIG54N3bN7tmXXmYJlZ2iQ55c+4XOAbAj5JIZo8Eh5o/XAiARQtyEocu0ym97a0KdvYvgVFkYk7HlhHxnV3eJXSulNQ==",
+        "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+      },
+      {
+        "sig": "MEUCIFwyeEj9yee7VIc0aubeiUAocTzEETS6Qg6JXGUW6e52AiEA6ipxgwZejf3biRu7lO7IM+sz+nFG1MANZr0HeZ+AMA4=",
+        "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+      }
+    ],
+    "attestations": {
+      "url": "https://registry.npmjs.org/-/npm/v1/attestations/@sveltejs%2fvite-plugin-svelte@7.3.1",
+      "provenance": {
+        "predicateType": "https://slsa.dev/provenance/v1"
+      }
+    },
+    "unpackedSize": 148026
+  },
+  "name": "@sveltejs/vite-plugin-svelte",
+  "type": "module",
+  "_from": "file:sveltejs-vite-plugin-svelte-7.3.1.tgz",
+  "types": "types/index.d.ts",
+  "engines": {
+    "node": "^20.19 || ^22.12 || >=24"
+  },
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "default": "./src/index.js"
+    }
+  },
+  "license": "MIT",
+  "scripts": {
+    "check:types": "tsc --noEmit",
+    "check:publint": "publint --strict",
+    "generate:types": "dts-buddy -m \"@sveltejs/vite-plugin-svelte:src/public.d.ts\""
+  },
+  "_npmUser": {
+    "name": "GitHub Actions",
+    "email": "npm-oidc-no-reply@github.com",
+    "trustedPublisher": {
+      "id": "github",
+      "oidcConfigId": "oidc:a8446dda-e929-495b-8660-12b5d040e05f"
+    }
+  },
+  "homepage": "https://github.com/sveltejs/vite-plugin-svelte#readme",
+  "keywords": [
+    "vite-plugin",
+    "vite plugin",
+    "vite",
+    "svelte"
+  ],
+  "_resolved": "/tmp/228bc91b851b453ac41e592d246e3a3c/sveltejs-vite-plugin-svelte-7.3.1.tgz",
+  "_integrity": "sha512-ZPsLN8B1e/En+Ak5s4V7srFDT532oS0qieLsQwu63NGKsS+iAjoO2Js1BochlHlglcU+Pt7WAO3C5Ee+4f6gVA==",
+  "repository": {
+    "url": "git+https://github.com/sveltejs/vite-plugin-svelte.git",
+    "type": "git",
+    "directory": "packages/vite-plugin-svelte"
+  },
+  "_npmVersion": "11.19.0",
+  "description": "The official [Svelte](https://svelte.dev) plugin for [Vite](https://vitejs.dev).",
+  "directories": {},
+  "maintainers": [
+    {
+      "name": "rich_harris",
+      "email": "richard.a.harris@gmail.com"
+    },
+    {
+      "name": "svelte-admin",
+      "email": "richard.a.harris+svelte@gmail.com"
+    },
+    {
+      "name": "conduitry",
+      "email": "npm@chor.date"
+    }
+  ],
+  "_nodeVersion": "24.21.0",
+  "dependencies": {
+    "obug": "^2.1.0",
+    "vitefu": "^1.1.2",
+    "deepmerge": "^4.3.1",
+    "magic-string": "^1.0.0"
+  },
+  "_hasShrinkwrap": false,
+  "devDependencies": {
+    "sass": "^1.94.2",
+    "vite": "^8.0.9",
+    "svelte": "^5.45.4",
+    "@types/debug": "^4.1.12"
+  },
+  "peerDependencies": {
+    "vite": "^8.0.0-beta.7 || ^8.0.0",
+    "svelte": "^5.46.4"
+  },
+  "_npmOperationalInternal": {
+    "tmp": "tmp/vite-plugin-svelte_7.3.1_1790159922825_0.8363308839910164",
+    "host": "s3://npm-registry-packages-npm-production"
+  },
+  "_id": "@sveltejs/vite-plugin-svelte@7.3.1",
+  "version": "7.3.1"
+}

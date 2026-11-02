@@ -2,11 +2,15 @@
   "name": "@probe/cli",
   "private": true,
   "type": "module",
+  "crust": { "runtime": "node", "artifact": "package" },
   "dependencies": {
     "@crustjs/core": "catalog:",
     "@crustjs/effect": "catalog:",
     "@crustjs/extensions": "catalog:",
     "@crustjs/skills": "catalog:",
     "effect": "catalog:"
+  },
+  "devDependencies": {
+    "@crustjs/crust": "catalog:"
   }
 }

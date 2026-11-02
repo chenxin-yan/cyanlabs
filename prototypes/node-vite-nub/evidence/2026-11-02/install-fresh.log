@@ -1,0 +1,20 @@
+$ rm -rf node_modules apps/*/node_modules packages/*/node_modules pnpm-lock.yaml
+$ nix develop 'path:.' -c pnpm install --ignore-scripts
+Scope: all 5 workspace projects
+Packages are hard linked from the content-addressable store to the virtual store.
+  Content-addressable store is at: /home/cyan/.local/share/pnpm/store/v11
+  Virtual store is at:             node_modules/.pnpm
+Packages: +168
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 168, reused 167, downloaded 0, added 168, done
+
+devDependencies:
++ @effect/vitest 4.1.1
++ effect 4.1.1
++ typescript 7.0.2
++ vite <- @voidzero-dev/vite-plus-core 1.4.0
++ vite-plus 1.4.0
++ vitest 5.0.5
+
+Done in 234ms using pnpm v12.9.0
+exit: 0

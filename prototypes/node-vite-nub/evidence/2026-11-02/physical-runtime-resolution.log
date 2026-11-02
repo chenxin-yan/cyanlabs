@@ -1,0 +1,129 @@
+$ nix develop 'path:.' -c node inspect-resolution.mjs
+{
+  "name": "effect",
+  "physicalCopies": 1,
+  "providers": [
+    {
+      "path": "/home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/node_modules/.pnpm/effect@4.1.1/node_modules/effect",
+      "consumers": [
+        "@crustjs/effect@0.2.3",
+        "@effect/platform-node-shared@4.1.1",
+        "@effect/platform-node@4.1.1",
+        "@effect/sql-pg@4.1.1",
+        "@effect/vitest@4.1.1",
+        "drizzle-orm@1.0.0-rc.5",
+        "workspace:.",
+        "workspace:apps/api",
+        "workspace:apps/cli",
+        "workspace:apps/web"
+      ]
+    }
+  ]
+}
+{
+  "name": "vitest",
+  "physicalCopies": 1,
+  "providers": [
+    {
+      "path": "/home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/node_modules/.pnpm/vitest@5.0.5_@types+node@26.6.6_@vitest+browser-preview@5.0.5_@vitest+ui@5.0.5_@voidzer_732342d852ece8c940c979838f5bd8d1/node_modules/vitest",
+      "consumers": [
+        "@effect/vitest@4.1.1",
+        "@vitest/browser-preview@5.0.5",
+        "@vitest/browser@5.0.5",
+        "@vitest/ui@5.0.5",
+        "vite-plus@1.4.0",
+        "workspace:."
+      ]
+    }
+  ]
+}
+{
+  "name": "vite",
+  "physicalCopies": 2,
+  "providers": [
+    {
+      "path": "/home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/node_modules/.pnpm/@voidzero-dev+vite-plus-core@1.4.0_@types+node@26.6.6_typescript@7.0.2/node_modules/@voidzero-dev/vite-plus-core",
+      "consumers": [
+        "@vitest/mocker@5.0.5",
+        "vite-plus@1.4.0",
+        "vitest@5.0.5",
+        "workspace:."
+      ]
+    },
+    {
+      "path": "/home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/node_modules/.pnpm/@voidzero-dev+vite-plus-core@1.4.0_@types+node@26.6.6_typescript@6.0.3/node_modules/@voidzero-dev/vite-plus-core",
+      "consumers": [
+        "@sveltejs/kit@3.1.1",
+        "@sveltejs/vite-plugin-svelte@7.3.1",
+        "vitefu@1.1.3",
+        "workspace:apps/web"
+      ]
+    }
+  ]
+}
+{
+  "runtime": ".",
+  "entries": [
+    "effect",
+    "@effect/vitest",
+    "vitest",
+    "vite-plus/test",
+    "vite"
+  ],
+  "copies": [
+    "@voidzero-dev/vite-plus-core @voidzero-dev+vite-plus-core@1.4.0_@types+node@26.6.6_typescript@7.0.2",
+    "effect effect@4.1.1",
+    "vitest vitest@5.0.5_@types+node@26.6.6_@vitest+browser-preview@5.0.5_@vitest+ui@5.0.5_@voidzer_732342d852ece8c940c979838f5bd8d1"
+  ],
+  "expectIdentity": {
+    "effectVitestVsVitePlusTest": true,
+    "vitePlusTestVsVitest": true
+  }
+}
+{
+  "runtime": "apps/api",
+  "entries": [
+    "effect",
+    "@effect/platform-node",
+    "@effect/sql-pg",
+    "drizzle-orm/effect-postgres"
+  ],
+  "copies": [
+    "effect effect@4.1.1"
+  ],
+  "expectIdentity": {
+    "effectVitestVsVitePlusTest": null,
+    "vitePlusTestVsVitest": null
+  }
+}
+{
+  "runtime": "apps/cli",
+  "entries": [
+    "effect",
+    "@crustjs/effect"
+  ],
+  "copies": [
+    "effect effect@4.1.1"
+  ],
+  "expectIdentity": {
+    "effectVitestVsVitePlusTest": null,
+    "vitePlusTestVsVitest": null
+  }
+}
+{
+  "runtime": "apps/web",
+  "entries": [
+    "effect",
+    "vite"
+  ],
+  "copies": [
+    "@voidzero-dev/vite-plus-core @voidzero-dev+vite-plus-core@1.4.0_@types+node@26.6.6_typescript@6.0.3",
+    "effect effect@4.1.1"
+  ],
+  "expectIdentity": {
+    "effectVitestVsVitePlusTest": null,
+    "vitePlusTestVsVitest": null
+  }
+}
+{"effectCopiesAcrossRuntimes":["effect effect@4.1.1"]}
+exit: 1

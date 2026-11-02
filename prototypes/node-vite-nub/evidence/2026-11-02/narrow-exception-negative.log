@@ -1,0 +1,105 @@
+# Narrow-exception negative test (throwaway packages, removed afterwards).
+# packages/vite7-probe peers on a Vite range; packages/vite7-host injects it next to the core alias.
+# Each run is a fresh strict install (lockfile and node_modules deleted first).
+
+$ cat packages/vite7-probe/package.json packages/vite7-host/package.json
+{
+  "name": "@probe/vite7-probe",
+  "version": "0.0.0",
+  "private": true,
+  "peerDependencies": { "vite": "^7.0.0" }
+}
+{
+  "name": "@probe/vite7-host",
+  "private": true,
+  "dependencies": { "@probe/vite7-probe": "workspace:*", "vite": "catalog:" },
+  "dependenciesMeta": { "@probe/vite7-probe": { "injected": true } }
+}
+$ rm -rf node_modules apps/*/node_modules packages/*/node_modules pnpm-lock.yaml
+$ nix develop 'path:.' -c pnpm install --ignore-scripts
+Scope: all 7 workspace projects
+Packages are hard linked from the content-addressable store to the virtual store.
+  Content-addressable store is at: /home/cyan/.local/share/pnpm/store/v11
+  Virtual store is at:             node_modules/.pnpm
+Packages: +168
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 168, reused 167, downloaded 0, added 168, done
+[ERR_PNPM_PEER_DEP_ISSUES] Unmet peer dependencies
+
+packages/vite7-host
+  ✕ unmet peer vite
+    Installed: 1.4.0
+    Wanted:
+      ^7.0.0:
+        @probe/vite7-probe@0.0.0
+hint: To disable failing on peer dependency issues, add the following to pnpm-workspace.yaml in your project root:
+
+  strictPeerDependencies: false
+exit: 1
+$ nix develop 'path:.' -c pnpm -r peers check
+Issues with peer dependencies found
+
+packages/vite7-host
+  ✕ unmet peer vite
+    Installed: 1.4.0
+    Wanted:
+      ^7.0.0:
+        @probe/vite7-probe@0.0.0
+exit: 1
+
+$ cat packages/vite7-probe/package.json packages/vite7-host/package.json
+{
+  "name": "@probe/vite7-probe",
+  "version": "0.0.0",
+  "private": true,
+  "peerDependencies": { "vite": "^8.0.0" }
+}
+{
+  "name": "@probe/vite7-host",
+  "private": true,
+  "dependencies": { "@probe/vite7-probe": "workspace:*", "vite": "catalog:" },
+  "dependenciesMeta": { "@probe/vite7-probe": { "injected": true } }
+}
+$ rm -rf node_modules apps/*/node_modules packages/*/node_modules pnpm-lock.yaml
+$ nix develop 'path:.' -c pnpm install --ignore-scripts
+Scope: all 7 workspace projects
+Packages are hard linked from the content-addressable store to the virtual store.
+  Content-addressable store is at: /home/cyan/.local/share/pnpm/store/v11
+  Virtual store is at:             node_modules/.pnpm
+Packages: +168
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 168, reused 167, downloaded 0, added 168, done
+[ERR_PNPM_PEER_DEP_ISSUES] Unmet peer dependencies
+
+packages/vite7-host
+  ✕ unmet peer vite
+    Installed: 1.4.0
+    Wanted:
+      ^8.0.0:
+        @probe/vite7-probe@0.0.0
+hint: To disable failing on peer dependency issues, add the following to pnpm-workspace.yaml in your project root:
+
+  strictPeerDependencies: false
+exit: 1
+$ nix develop 'path:.' -c pnpm -r peers check
+Issues with peer dependencies found
+
+packages/vite7-host
+  ✕ unmet peer vite
+    Installed: 1.4.0
+    Wanted:
+      ^8.0.0:
+        @probe/vite7-probe@0.0.0
+exit: 1
+
+$ rm -rf packages/vite7-probe packages/vite7-host; restore pre-test pnpm-lock.yaml (byte-identical, checked with cmp)
+cmp: identical
+$ rm -rf node_modules apps/*/node_modules packages/*/node_modules
+$ nix develop 'path:.' -c pnpm install --frozen-lockfile --ignore-scripts
++ vitest 5.0.5
+
+Done in 132ms using pnpm v12.9.0
+exit: 0
+$ nix develop 'path:.' -c pnpm -r peers check
+No peer dependency issues found
+exit: 0

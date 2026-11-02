@@ -1,45 +1,49 @@
 packages:
   - apps/*
   - packages/*
-  - infra
 strictPeerDependencies: true
 minimumReleaseAge: 1440
 minimumReleaseAgeStrict: true
-# Owner-approved exact exceptions for this disposable probe only.
-minimumReleaseAgeExclude:
-  - '@crustjs/core@0.4.1'
-  - '@crustjs/effect@0.1.3'
-  - '@crustjs/extensions@0.4.1'
-  - '@crustjs/skills@0.4.1'
+# Fail instead of downloading a pnpm that differs from the Nix-provided one.
+pmOnFail: error
 catalog:
-  '@crustjs/core': 0.4.1
-  '@crustjs/effect': 0.1.3
-  '@crustjs/extensions': 0.4.1
-  '@crustjs/skills': 0.4.1
-  '@effect/platform-node': 4.0.0-rc.117
-  '@effect/sql-pg': 4.0.0-rc.117
-  '@effect/vitest': 4.0.0-rc.117
-  '@nubjs/runner': 0.9.3
-  '@playwright/test': 1.63.0
-  '@sveltejs/adapter-node': 6.0.0-next.12
-  '@sveltejs/kit': 3.0.0-next.27
-  '@sveltejs/vite-plugin-svelte': 7.3.0
-  '@tanstack/svelte-query': 6.2.4
+  '@crustjs/core': 0.5.6
+  '@crustjs/crust': 0.5.6
+  '@crustjs/effect': 0.2.3
+  '@crustjs/extensions': 0.5.6
+  '@crustjs/skills': 0.5.6
+  '@effect/platform-node': 4.1.1
+  '@effect/sql-pg': 4.1.1
+  '@effect/vitest': 4.1.1
+  '@playwright/test': 1.64.1
+  '@sveltejs/adapter-node': 6.0.1
+  '@sveltejs/kit': 3.1.1
+  '@sveltejs/vite-plugin-svelte': 7.3.1
+  '@tanstack/svelte-query': 6.3.6
   '@typescript/native': npm:typescript@7.0.2
-  alchemy: 2.0.0-beta.79
-  drizzle-kit: 1.0.0-rc.5-ab785fc
-  drizzle-orm: 1.0.0-rc.5-ab785fc
-  effect: 4.0.0-rc.117
-  pg: 8.23.0
-  svelte: 5.57.1
-  svelte-check: 4.7.6
+  drizzle-kit: 1.0.0-rc.5
+  drizzle-orm: 1.0.0-rc.5
+  effect: 4.1.1
+  svelte: 5.57.3
+  svelte-check: 4.7.7
   typescript: 7.0.2
-  vite: npm:@voidzero-dev/vite-plus-core@1.0.0-rc.0
-  vite-plus: 1.0.0-rc.0
-  vitest: 5.0.1
+  vite: npm:@voidzero-dev/vite-plus-core@1.4.0
+  vite-plus: 1.4.0
+  vitest: 5.0.5
 catalogs:
   svelte-api:
     typescript: 6.0.3
+# Owner-approved temporary exception for vite-plus#2806: pnpm compares the core
+# alias version (1.4.0) against Vite ranges. One entry per consumer that failed
+# fresh strict install (evidence/2026-11-02/install-fresh-no-exception.log).
+# Remove when @voidzero-dev/vite-plus-core versions match Vite's major.
+peerDependencyRules:
+  allowedVersions:
+    '@sveltejs/kit@3.1.1>vite': 1.4.0
+    '@sveltejs/vite-plugin-svelte@7.3.1>vite': 1.4.0
+    '@vitest/mocker@5.0.5>vite': 1.4.0
+    'vitefu@1.1.3>vite': 1.4.0
+    'vitest@5.0.5>vite': 1.4.0
 # Official Vite+ integration alignment, not peer-compatibility suppression.
 overrides:
   'vite@*': 'catalog:'

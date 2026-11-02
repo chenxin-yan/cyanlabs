@@ -1,0 +1,11 @@
+$ (temp copy of package.json with packageManager pnpm@12.3.4 + this pnpm-workspace.yaml) pnpm --version
+Error: ERR_PNPM_BAD_PM_VERSION
+
+  × This project is configured to use 12.3.4 of pnpm. Your current pnpm is
+  │ v12.9.0
+  help: If you want to bypass this version check, you can set the "pmOnFail"
+        configuration to "warn" or "ignore" (e.g. via --pm-on-fail=ignore). If
+        using "devEngines.packageManager", you can set its "onFail" to "warn"
+        or "ignore"
+
+exit: 1

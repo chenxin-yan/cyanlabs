@@ -1,51 +1,79 @@
-# Node / Vite+ / Nub probe — issue #32
+# Node / Vite+ probe — issue #32
 
-**Status: blocked on Vite alias peer validation and duplicate Vitest paths.** See
-[evidence/RESULTS.md](evidence/RESULTS.md) for commands, outcomes and owner decisions.
-Crust age exceptions were explicitly approved. Frozen reinstall exits 0 but skips
-resolution; fresh strict installation fails. This is not a passing stack baseline.
+**Status (2026-11-02): gate 1 returned to owner.** Strict fresh install, frozen
+reinstall and `pnpm peers check` pass with the owner-approved narrow Vite peer
+exception. Effect and Vitest each have one physical and runtime copy. Vite+ core
+still has **two physical copies** (TS6 and TS7 peer contexts), so the identity gate
+is not passed. See [evidence/RESULTS.md](evidence/RESULTS.md).
 
-Disposable evidence only, on `probe/node-vite-nub`, based on OS `1b2304b`.
-Nothing here is production scaffolding or a replacement verified baseline.
-The historical Bun probe at `047fb07f6e76cc79e4abfa164dc521ea61f44d97`
-remains untouched. Reuse its fixtures only after the new prerequisite gate passes.
+Disposable evidence only, on `probe/node-vite-nub`. Nothing here is production
+scaffolding or a verified baseline. `apps/*` and `packages/db` hold manifests only.
+The historical Bun probe at `047fb07f6e76cc79e4abfa164dc521ea61f44d97` remains
+untouched. Reuse its fixtures only after gate 1 passes.
+
+## Current stack
+
+- Nix (`nixos-unstable`, revision in `flake.lock`): Node 26 Active LTS
+  (`nodejs_26`), `pnpm_12`, and Playwright browsers from `playwright-driver`.
+  `@playwright/test` equals the nixpkgs driver version; never run `playwright install`.
+- `packageManager` and `engines.pnpm` equal the Nix pnpm exactly; `pmOnFail: error`
+  makes a mismatch fail instead of downloading another pnpm. `engines.node` is `^26`.
+- Vite+ 1.4.0 (stable) with `vite: npm:@voidzero-dev/vite-plus-core@1.4.0` and
+  Vitest at Vite+'s bundled 5.0.5, aligned by the `vite@*` / `vitest@*` overrides.
+- Dev runner: Vite+'s bundled `vpx` (Nub removed). No runner scripts yet.
+- CLI build: `crust build` with the Bun embedded in `@crustjs/crust`; no Bun in the
+  Nix shell. The embedded Bun is a generic dynamically linked ELF; it runs here
+  through nix-ld and will need `autoPatchelfHook` inside a Nix derivation (#35).
+- No Alchemy `infra/` workspace (ADR-0018). `packages/db` owns `drizzle-kit`.
+- `pg` removed: `@effect/sql-pg` 4.x has its own client and no workspace needs `pg`.
+
+## Approved peer exception
+
+`peerDependencyRules.allowedVersions` lists one entry per consumer whose `vite`
+peer failed fresh strict install only because pnpm compares the alias version
+(1.4.0) with Vite ranges: Kit, the Svelte Vite plugin, vitefu, Vitest and its
+mocker, each pinned to its exact version and to core 1.4.0. This is an
+owner-approved temporary exception for
+[vite-plus#2806](https://github.com/voidzero-dev/vite-plus/issues/2806); remove it
+when vite-plus-core versions match Vite's major. Any other consumer still fails
+(negative test in the evidence). The blanket `allowAny` rules and toolchain
+`minimumReleaseAgeExclude` list written by `vp migrate` are not used.
 
 ## Acceptance order and stop rules
 
-1. Nix-provided supported Node LTS and pnpm; exact catalog, official Vite/core
-   alias and Vitest alignment; strict peer installation and frozen reinstall.
-   Verify physical and runtime Effect/Vitest identity, including infrastructure.
-2. Standalone Nub source exports, symlink/tsconfig resolution, maps, watch/restart,
-   both signals and bounded preload propagation. Plain Node production output.
-3. Port the existing native Effect/Postgres and shared HttpApi/CLI/Kit production
-   browser fixtures. Preserve one Module schema collection/root migration history,
-   restore, cancellation, SSR/Query isolation, hydration, refresh and drain checks.
+1. Nix-provided Node LTS and pnpm; exact catalog, core alias and Vitest alignment;
+   strict fresh install, frozen reinstall and peer check. Physical and runtime
+   Effect/Vitest identity.
+2. `vpx` source runs: workspace source exports, symlink/tsconfig resolution, maps,
+   watch/restart, signals and bounded propagation. Plain Node production output.
+3. Port the native Effect/Postgres and shared HttpApi/CLI/Kit browser fixtures.
+   Preserve one Module schema collection/root migration history, restore,
+   cancellation, SSR/Query isolation, hydration, refresh and drain checks.
 4. TS7 plus Svelte's TS6 API companion; negative-to-positive diagnostics and stale
    cleanup; bundled Oxc and browser/architecture negatives.
-5. Vite Task ordering, transitive/new/missing inputs, environment invalidation,
-   restored web/CLI/skill outputs, uncached persistent shutdown and side effects.
-6. Node CLI artifacts outside the dependency tree; publish immutable evidence only
-   for passing gates. No full Nix distribution, cloud/private data or deployment.
+5. Vite Task ordering, inputs, environment invalidation, restored web/CLI/skill
+   outputs, uncached persistent shutdown and side effects.
+6. Node CLI artifacts outside the dependency tree; publish evidence only for
+   passing gates. No full Nix distribution, cloud/private data or deployment.
 
-A selected-candidate failure or unreviewed semantics returns to the owner. No
-peer suppression, incompatible overrides, dependency patches, alternate runner,
+A failure or unreviewed semantics returns to the owner. No peer suppression beyond
+the approved exception, incompatible overrides, dependency patches, alternate
 runtime, framework or orchestrator. No verification pointer update before proof.
 
-## Preflight sources
+## Sources
 
-- `python3 preflight.py` fetches and preserves npm metadata, verifies tarball SHA-1
-  against that metadata and extracts unmodified source under ignored `.sources/`.
-  This is provenance capture, not a frozen installation or authenticity guarantee.
-- [Vite+ local setup](https://viteplus.dev/guide/local-cli): align `vite` with core
-  and Vitest with the bundled version; no global manager needed.
-- [pnpm 12 settings](https://pnpm.io/settings/dependency-resolution): catalogs in
-  overrides are supported; explicitly preserve release age/strict peers. Do not
-  copy settings introduced after the selected pnpm minor.
-- [Nub 0.9.3 runner](https://github.com/nubjs/nub/blob/v0.9.3/npm/runner/README.md):
-  standalone loader; scripts propagate into descendant Node processes.
-- [Node support schedule](https://github.com/nodejs/Release/blob/main/schedule.json):
-  Node 24 LTS supported through 2028-04-30; Node 26 is not LTS on 2026-09-24.
-- [Crust build docs](https://crustjs.com/docs/guide/build-and-distribution):
-  published 0.4.1 build/snapshot tooling still invokes Bun, even for Node output.
-  Runtime support is distinct from builder support. No Bun build exception or
-  local patch is implied by this probe.
+- `python3 preflight.py` saves npm metadata for the pinned versions under
+  `evidence/2026-11-02/`, checks tarball SHA-1 against it and extracts unmodified
+  source into ignored `.sources/`. Provenance capture, not an authenticity guarantee.
+- [Vite+ local setup](https://viteplus.dev/guide/local-cli) and
+  [migrate rules](https://github.com/voidzero-dev/vite-plus/blob/v1.4.0/docs/guide/migrate-rules.md):
+  core alias, bundled Vitest, `@*` override keys.
+- [Vite+ `vpx`](https://viteplus.dev/guide/vpx#running-scripts): TS/JS file runner.
+- [pnpm peer settings](https://pnpm.io/settings/peer-dependencies) and
+  [`pmOnFail`](https://pnpm.io/settings/cli#pmonfail).
+- [Node release schedule](https://github.com/nodejs/Release/blob/main/schedule.json):
+  Node 26 Active LTS since 2026-10-28.
+- [Crust build docs](https://crustjs.com/docs/guide/build-and-distribution) and
+  [crust module](https://crustjs.com/docs/modules/crust#install): the npm `crust`
+  command launches a standalone executable with Bun embedded; `artifact` is
+  required since 0.5.0.

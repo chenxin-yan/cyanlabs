@@ -1,0 +1,6 @@
+$ nix develop 'path:.' -c pnpm peers check
+No peer dependency issues found
+exit: 0
+$ nix develop 'path:.' -c pnpm -r peers check
+No peer dependency issues found
+exit: 0

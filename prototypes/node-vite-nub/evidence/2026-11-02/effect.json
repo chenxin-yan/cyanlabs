@@ -1,0 +1,149 @@
+{
+  "bugs": {
+    "url": "https://github.com/Effect-TS/effect/issues"
+  },
+  "dist": {
+    "shasum": "6f3c6ae2c7fbc06aead30bfe1a1a815c1ed80543",
+    "tarball": "https://registry.npmjs.org/effect/-/effect-4.1.1.tgz",
+    "fileCount": 2993,
+    "integrity": "sha512-XYu65BrcmNqu5i7PPvP4dqL+R5ma37zIsfuSPjcn78mog+6e5PkilNg7Xo+pBpjXJYlWEIpH4j91tMrfW05CMw==",
+    "signatures": [
+      {
+        "sig": "MEUCIBuJdfYrOQAUAcRhILpUKpvqaW5FA+kTYT2PbQJlQTiHAiEAvjApuqNdQu0+yAspeVcjOLiKIlmCm+cTjtNa7IhpXLM=",
+        "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+      },
+      {
+        "sig": "MEUCIQChGF3Vl8oQiD5YyBkcERSZXhZ4d/NW4oI7E2/zDf+tvgIgXMUgPVgQf6QDNp6a1DuOFt3mCqZE5gnXv/jn3TfrQC0=",
+        "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+      }
+    ],
+    "attestations": {
+      "url": "https://registry.npmjs.org/-/npm/v1/attestations/effect@4.1.1",
+      "provenance": {
+        "predicateType": "https://slsa.dev/provenance/v1"
+      }
+    },
+    "unpackedSize": 56473363
+  },
+  "name": "effect",
+  "tags": [
+    "typescript",
+    "error-handling",
+    "concurrency",
+    "observability"
+  ],
+  "type": "module",
+  "exports": {
+    ".": "./dist/index.js",
+    "./*": "./dist/*.js",
+    "./ai": "./dist/ai/index.js",
+    "./cli": "./dist/cli/index.js",
+    "./net": "./dist/net/index.js",
+    "./rpc": "./dist/rpc/index.js",
+    "./sql": "./dist/sql/index.js",
+    "./http": "./dist/http/index.js",
+    "./jose": "./dist/jose/index.js",
+    "./index": null,
+    "./crypto": "./dist/crypto/index.js",
+    "./schema": "./dist/schema/index.js",
+    "./socket": "./dist/socket/index.js",
+    "./*/index": null,
+    "./cluster": "./dist/cluster/index.js",
+    "./graphql": "./dist/graphql/index.js",
+    "./process": "./dist/process/index.js",
+    "./testing": "./dist/testing/index.js",
+    "./workers": "./dist/workers/index.js",
+    "./devtools": "./dist/devtools/index.js",
+    "./encoding": "./dist/encoding/index.js",
+    "./eventlog": "./dist/eventlog/index.js",
+    "./http-api": "./dist/http-api/index.js",
+    "./workflow": "./dist/workflow/index.js",
+    "./internal/*": null,
+    "./reactivity": "./dist/reactivity/index.js",
+    "./persistence": "./dist/persistence/index.js",
+    "./package.json": "./package.json",
+    "./ai/internal/*": null,
+    "./observability": "./dist/observability/index.js",
+    "./cli/internal/*": null,
+    "./rpc/internal/*": null,
+    "./http/internal/*": null,
+    "./jose/internal/*": null,
+    "./crypto/internal/*": null,
+    "./cluster/internal/*": null,
+    "./eventlog/internal/*": null,
+    "./http-api/internal/*": null,
+    "./workflow/internal/*": null,
+    "./observability/internal/*": null,
+    "./http/FindMyWay/internal/*": null,
+    "./http/MultipartParser/internal/*": null
+  },
+  "license": "MIT",
+  "scripts": {
+    "babel": "babel dist --plugins annotate-pure-calls --out-dir dist --source-maps",
+    "build": "tsc -b tsconfig.json && pnpm babel",
+    "check": "tsc -b tsconfig.json",
+    "codegen": "effect-utils codegen"
+  },
+  "_npmUser": {
+    "name": "GitHub Actions",
+    "email": "npm-oidc-no-reply@github.com",
+    "trustedPublisher": {
+      "id": "github",
+      "oidcConfigId": "498eb933-5269-4c89-aaf6-16cf82b64ea0"
+    }
+  },
+  "homepage": "https://effect.website",
+  "keywords": [
+    "typescript",
+    "error-handling",
+    "concurrency",
+    "observability"
+  ],
+  "repository": {
+    "url": "https://github.com/Effect-TS/effect.git",
+    "type": "git",
+    "directory": "packages/effect"
+  },
+  "description": "The missing standard library for TypeScript, for writing production-grade software.",
+  "directories": {},
+  "maintainers": [
+    {
+      "name": "michael.arnaldi",
+      "email": "ma+npm@matechs.com"
+    },
+    {
+      "name": "effect-bot",
+      "email": "ma+effect@matechs.com"
+    }
+  ],
+  "sideEffects": [
+    "./src/schema/SchemaJITCompiler/enable.ts",
+    "./dist/schema/SchemaJITCompiler/enable.js"
+  ],
+  "_nodeVersion": "26.12.1",
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "_hasShrinkwrap": false,
+  "devDependencies": {
+    "ajv": "^8.20.0",
+    "jose": "6.2.12",
+    "immer": "^11.1.21",
+    "esbuild": "^0.28.2",
+    "valibot": "^1.5.0",
+    "ast-types": "^0.16.3",
+    "miniflare": "5.20260925.0-alpha",
+    "tinybench": "^6.2.2",
+    "protobufjs": "^8.8.1",
+    "@types/node": "^26.6.5",
+    "ajv-draft-04": "^1.0.0",
+    "fake-indexeddb": "^6.2.5"
+  },
+  "_npmOperationalInternal": {
+    "tmp": "tmp/effect_4.1.1_1793397219514_0.6244426275916087",
+    "host": "s3://npm-registry-packages-npm-production"
+  },
+  "_id": "effect@4.1.1",
+  "version": "4.1.1"
+}

@@ -1,0 +1,117 @@
+{
+  "bugs": {
+    "url": "https://github.com/chenxin-yan/crust/issues"
+  },
+  "dist": {
+    "shasum": "c5186c1e7893e1cd76ccd3d7d8275c3f20cee1ce",
+    "tarball": "https://registry.npmjs.org/@crustjs/core/-/core-0.5.6.tgz",
+    "fileCount": 9,
+    "integrity": "sha512-aO4lGVjZ+Ix25NBRs5FC81/O2tnGeQANaheN2t3AMwq+FzU082sogLvp/Yg9sAdbk3D9pKb0Ro17w/bILvmvjg==",
+    "signatures": [
+      {
+        "sig": "MEQCIC0EjA+4DsLYQQXLWJSDzUVWkvAYEb6TijU4j2i/GD8eAiBn/pS19GH/4bfwSHkeU/jY7BZ4M2GaI3D8pkYVmVEDaA==",
+        "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+      },
+      {
+        "sig": "MEYCIQD4QG20SnqkX4emGp+AkVU8Ji/2luy2fYxet/akwRi61wIhAORPdxBRLItSxs8b0s0Xbn7UnuRUesCBWnMXI67Nd5vP",
+        "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+      }
+    ],
+    "attestations": {
+      "url": "https://registry.npmjs.org/-/npm/v1/attestations/@crustjs%2fcore@0.5.6",
+      "provenance": {
+        "predicateType": "https://slsa.dev/provenance/v1"
+      }
+    },
+    "unpackedSize": 251241
+  },
+  "name": "@crustjs/core",
+  "type": "module",
+  "_from": "file:/home/runner/work/_temp/release-pack/3.tgz",
+  "types": "./dist/index.d.ts",
+  "author": {
+    "name": "chenxin-yan"
+  },
+  "engines": {
+    "bun": ">=1.4.0",
+    "deno": ">=2.8",
+    "node": ">=24"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./tooling": {
+      "types": "./dist/tooling.d.ts",
+      "import": "./dist/tooling.js"
+    }
+  },
+  "license": "MIT",
+  "scripts": {
+    "dev": "vp pack --watch",
+    "test": "vp run test:task",
+    "build": "vp run build:task",
+    "check:types": "vp run check:types:task"
+  },
+  "_npmUser": {
+    "name": "GitHub Actions",
+    "email": "npm-oidc-no-reply@github.com",
+    "trustedPublisher": {
+      "id": "github",
+      "oidcConfigId": "3b2905ed-543d-4d87-aad8-ba32f778b0b1"
+    }
+  },
+  "homepage": "https://crustjs.com",
+  "keywords": [
+    "cli",
+    "command",
+    "framework",
+    "parser",
+    "bun",
+    "typescript"
+  ],
+  "_resolved": "/home/runner/work/_temp/release-pack/3.tgz",
+  "_integrity": "sha512-aO4lGVjZ+Ix25NBRs5FC81/O2tnGeQANaheN2t3AMwq+FzU082sogLvp/Yg9sAdbk3D9pKb0Ro17w/bILvmvjg==",
+  "repository": {
+    "url": "git+https://github.com/chenxin-yan/crust.git",
+    "type": "git",
+    "directory": "packages/core"
+  },
+  "_npmVersion": "11.19.0",
+  "description": "Define, parse, route, and run type-safe CLI commands with Contexts and Extensions",
+  "directories": {},
+  "maintainers": [
+    {
+      "name": "chenxin-yan",
+      "email": "yanchenxin2004@gmail.com"
+    }
+  ],
+  "sideEffects": false,
+  "_nodeVersion": "24.21.0",
+  "dependencies": {
+    "@crustjs/utils": "^0.2.2"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "_hasShrinkwrap": false,
+  "devDependencies": {
+    "vite-plus": "1.2.0",
+    "@crustjs/config": "0.0.0"
+  },
+  "peerDependencies": {
+    "typescript": "^7.0.0"
+  },
+  "peerDependenciesMeta": {
+    "typescript": {
+      "optional": true
+    }
+  },
+  "_npmOperationalInternal": {
+    "tmp": "tmp/core_0.5.6_1792188638465_0.7123010995010528",
+    "host": "s3://npm-registry-packages-npm-production"
+  },
+  "_id": "@crustjs/core@0.5.6",
+  "version": "0.5.6"
+}

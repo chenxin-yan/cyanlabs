@@ -1,0 +1,488 @@
+{
+  "bin": {
+    "vp": "./bin/vp",
+    "vpr": "./bin/vpr",
+    "vpx": "./bin/vpx"
+  },
+  "bugs": {
+    "url": "https://github.com/voidzero-dev/vite-plus/issues"
+  },
+  "dist": {
+    "shasum": "e9c9766df224b50bd5afda452565a5aca8162e24",
+    "tarball": "https://registry.npmjs.org/vite-plus/-/vite-plus-1.4.0.tgz",
+    "fileCount": 288,
+    "integrity": "sha512-bLyUKNFl0XjbHe20FpDM6OuknOb2E4ueoWKCW4n+wMO2+lQtA9tmAjW+Xs0Xe9rg2+tCgY3W13GOgDh2wjwjAQ==",
+    "signatures": [
+      {
+        "sig": "MEUCIHUTHZ+1kNFoScdc1vtPBvNHvWAg9h39WNhxfABJlyqWAiEA8xn1dYx8SP8q7i1itxQC1vf9dASg0ItL4aAspCarFBw=",
+        "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+      },
+      {
+        "sig": "MEQCIG3RfUPTutF3SnefgcQWaPCH2LvOp6EuVMxH4THfmIymAiBYpHNp3P5Qghkf3yXWGb+gEIp9Sg62YasbfhOa8iC/zg==",
+        "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+      }
+    ],
+    "attestations": {
+      "url": "https://registry.npmjs.org/-/npm/v1/attestations/vite-plus@1.4.0",
+      "provenance": {
+        "predicateType": "https://slsa.dev/provenance/v1"
+      }
+    },
+    "unpackedSize": 2891756
+  },
+  "main": "./dist/index.js",
+  "name": "vite-plus",
+  "napi": {
+    "targets": [
+      "aarch64-apple-darwin",
+      "x86_64-apple-darwin",
+      "aarch64-unknown-linux-gnu",
+      "aarch64-unknown-linux-musl",
+      "x86_64-unknown-linux-gnu",
+      "x86_64-unknown-linux-musl",
+      "x86_64-pc-windows-msvc",
+      "aarch64-pc-windows-msvc"
+    ],
+    "binaryName": "vite-plus",
+    "packageName": "@voidzero-dev/vite-plus"
+  },
+  "type": "module",
+  "types": "./dist/index.d.ts",
+  "author": "VoidZero Inc.",
+  "engines": {
+    "node": "^22.18.0 || ^24.11.0 || >=26.0.0"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./bin": {
+      "import": "./dist/bin.js"
+    },
+    "./fmt": {
+      "types": "./dist/fmt.d.ts",
+      "import": "./dist/fmt.js"
+    },
+    "./lint": {
+      "types": "./dist/lint.d.ts",
+      "import": "./dist/lint.js"
+    },
+    "./pack": {
+      "types": "./dist/pack.d.ts",
+      "import": "./dist/pack.js"
+    },
+    "./test": {
+      "import": {
+        "types": "./dist/test/index.d.ts",
+        "default": "./dist/test/index.js"
+      },
+      "require": {
+        "types": "./dist/test/index.d.cts",
+        "default": "./dist/test/index.cjs"
+      }
+    },
+    "./client": {
+      "types": "./dist/client.d.ts"
+    },
+    "./types/*": {
+      "types": "./dist/types/*"
+    },
+    "./internal": {
+      "types": "./dist/internal.d.ts",
+      "default": "./dist/internal.js"
+    },
+    "./versions": {
+      "types": "./dist/versions.d.ts",
+      "default": "./dist/versions.js"
+    },
+    "./test/node": {
+      "types": "./dist/test/node.d.ts",
+      "default": "./dist/test/node.js"
+    },
+    "./toolchain": {
+      "types": "./dist/toolchain.d.ts",
+      "default": "./dist/toolchain.js"
+    },
+    "./test/jsdom": {
+      "types": "./dist/test/jsdom.d.ts"
+    },
+    "./test/utils": {
+      "default": "./dist/test/utils.js"
+    },
+    "./pack/client": {
+      "types": "./dist/pack-client.d.ts"
+    },
+    "./test/client": {
+      "default": "./dist/test/client.js"
+    },
+    "./test/config": {
+      "types": "./dist/test/config.d.ts",
+      "default": "./dist/test/config.js",
+      "require": "./dist/test/config.cjs"
+    },
+    "./test/mocker": {
+      "types": "./dist/test/mocker.d.ts",
+      "default": "./dist/test/mocker.js"
+    },
+    "./test/worker": {
+      "types": "./dist/test/worker.d.ts",
+      "default": "./dist/test/worker.js"
+    },
+    "./lint/plugins": {
+      "types": "./dist/lint-plugins.d.ts",
+      "import": "./dist/lint-plugins.js",
+      "require": "./dist/lint-plugins.cjs"
+    },
+    "./package.json": "./package.json",
+    "./test/browser": {
+      "types": "./dist/test/browser.d.ts",
+      "default": "./dist/test/browser.js"
+    },
+    "./test/context": {
+      "types": "./dist/test/context.d.ts",
+      "default": "./dist/test/context.js"
+    },
+    "./test/globals": {
+      "types": "./dist/test/globals.d.ts"
+    },
+    "./test/runtime": {
+      "types": "./dist/test/runtime.d.ts",
+      "default": "./dist/test/runtime.js"
+    },
+    "./dist/client/*": "./dist/client/*",
+    "./module-runner": {
+      "types": "./dist/module-runner.d.ts",
+      "default": "./dist/module-runner.js"
+    },
+    "./oxlint-plugin": {
+      "node": "./dist/oxlint-plugin.js",
+      "types": "./dist/oxlint-plugin.d.ts",
+      "import": "./dist/oxlint-plugin.js",
+      "default": "./dist/oxlint-plugin.js",
+      "module-sync": "./dist/oxlint-plugin.js"
+    },
+    "./test/locators": {
+      "types": "./dist/test/locators.d.ts",
+      "default": "./dist/test/locators.js"
+    },
+    "./test/matchers": {
+      "types": "./dist/test/matchers.d.ts",
+      "default": "./dist/test/matchers.js"
+    },
+    "./test/importMeta": {
+      "types": "./dist/test/importMeta.d.ts"
+    },
+    "./lint/plugins-dev": {
+      "types": "./dist/lint-plugins-dev.d.ts",
+      "default": "./dist/lint-plugins-dev.js"
+    },
+    "./test/import-meta": {
+      "types": "./dist/test/import-meta.d.ts"
+    },
+    "./test/plugins/spy": {
+      "types": "./dist/test/plugins/spy.d.ts",
+      "default": "./dist/test/plugins/spy.js"
+    },
+    "./types/internal/*": null,
+    "./test/plugins/utils": {
+      "types": "./dist/test/plugins/utils.d.ts",
+      "default": "./dist/test/plugins/utils.js"
+    },
+    "./test/browser-compat": {
+      "types": "./dist/test/browser-compat.d.ts",
+      "default": "./dist/test/browser-compat.js"
+    },
+    "./test/plugins/mocker": {
+      "types": "./dist/test/plugins/mocker.d.ts",
+      "default": "./dist/test/plugins/mocker.js"
+    },
+    "./test/browser-preview": {
+      "types": "./dist/test/browser-preview.d.ts",
+      "default": "./dist/test/browser-preview.js"
+    },
+    "./test/browser/context": {
+      "types": "./dist/test/browser/context.d.ts",
+      "default": "./dist/test/browser/context.js"
+    },
+    "./test/internal/traces": {
+      "default": "./dist/test/internal/traces.js"
+    },
+    "./test/plugins/browser": {
+      "types": "./dist/test/plugins/browser.d.ts",
+      "default": "./dist/test/plugins/browser.js"
+    },
+    "./test/internal/browser": {
+      "types": "./dist/test/internal/browser.d.ts",
+      "default": "./dist/test/internal/browser.js"
+    },
+    "./test/plugins/snapshot": {
+      "types": "./dist/test/plugins/snapshot.d.ts",
+      "default": "./dist/test/plugins/snapshot.js"
+    },
+    "./test/optional-types.js": {
+      "types": "./dist/test/optional-types.js.d.ts"
+    },
+    "./test/browser-playwright": {
+      "types": "./dist/test/browser-playwright.d.ts",
+      "default": "./dist/test/browser-playwright.js"
+    },
+    "./test/plugins/utils-diff": {
+      "types": "./dist/test/plugins/utils-diff.d.ts",
+      "default": "./dist/test/plugins/utils-diff.js"
+    },
+    "./test/plugins/mocker-node": {
+      "types": "./dist/test/plugins/mocker-node.d.ts",
+      "default": "./dist/test/plugins/mocker-node.js"
+    },
+    "./test/plugins/utils-error": {
+      "types": "./dist/test/plugins/utils-error.d.ts",
+      "default": "./dist/test/plugins/utils-error.js"
+    },
+    "./test/plugins/utils-offset": {
+      "types": "./dist/test/plugins/utils-offset.d.ts",
+      "default": "./dist/test/plugins/utils-offset.js"
+    },
+    "./test/plugins/utils-timers": {
+      "types": "./dist/test/plugins/utils-timers.d.ts",
+      "default": "./dist/test/plugins/utils-timers.js"
+    },
+    "./test/plugins/pretty-format": {
+      "types": "./dist/test/plugins/pretty-format.d.ts",
+      "default": "./dist/test/plugins/pretty-format.js"
+    },
+    "./test/plugins/utils-display": {
+      "types": "./dist/test/plugins/utils-display.d.ts",
+      "default": "./dist/test/plugins/utils-display.js"
+    },
+    "./test/plugins/utils-helpers": {
+      "types": "./dist/test/plugins/utils-helpers.d.ts",
+      "default": "./dist/test/plugins/utils-helpers.js"
+    },
+    "./test/plugins/browser-client": {
+      "default": "./dist/test/plugins/browser-client.js"
+    },
+    "./test/plugins/mocker-browser": {
+      "types": "./dist/test/plugins/mocker-browser.d.ts",
+      "default": "./dist/test/plugins/mocker-browser.js"
+    },
+    "./test/plugins/utils-resolver": {
+      "types": "./dist/test/plugins/utils-resolver.d.ts",
+      "default": "./dist/test/plugins/utils-resolver.js"
+    },
+    "./test/browser-preview/context": {
+      "types": "./dist/test/browser-preview/context.d.ts",
+      "default": "./dist/test/browser-preview/context.js"
+    },
+    "./test/plugins/browser-context": {
+      "types": "./dist/test/plugins/browser-context.d.ts",
+      "default": "./dist/test/plugins/browser-context.js"
+    },
+    "./test/plugins/browser-preview": {
+      "types": "./dist/test/plugins/browser-preview.d.ts",
+      "default": "./dist/test/plugins/browser-preview.js"
+    },
+    "./test/plugins/mocker-automock": {
+      "types": "./dist/test/plugins/mocker-automock.d.ts",
+      "default": "./dist/test/plugins/mocker-automock.js"
+    },
+    "./test/plugins/mocker-redirect": {
+      "types": "./dist/test/plugins/mocker-redirect.d.ts",
+      "default": "./dist/test/plugins/mocker-redirect.js"
+    },
+    "./test/plugins/mocker-register": {
+      "types": "./dist/test/plugins/mocker-register.d.ts",
+      "default": "./dist/test/plugins/mocker-register.js"
+    },
+    "./test/plugins/utils-constants": {
+      "types": "./dist/test/plugins/utils-constants.d.ts",
+      "default": "./dist/test/plugins/utils-constants.js"
+    },
+    "./test/plugins/utils-serialize": {
+      "types": "./dist/test/plugins/utils-serialize.d.ts",
+      "default": "./dist/test/plugins/utils-serialize.js"
+    },
+    "./test/plugins/browser-locators": {
+      "types": "./dist/test/plugins/browser-locators.d.ts",
+      "default": "./dist/test/plugins/browser-locators.js"
+    },
+    "./test/plugins/snapshot-manager": {
+      "types": "./dist/test/plugins/snapshot-manager.d.ts",
+      "default": "./dist/test/plugins/snapshot-manager.js"
+    },
+    "./test/plugins/utils-source-map": {
+      "types": "./dist/test/plugins/utils-source-map.d.ts",
+      "default": "./dist/test/plugins/utils-source-map.js"
+    },
+    "./test/browser/providers/preview": {
+      "types": "./dist/test/browser/providers/preview.d.ts",
+      "default": "./dist/test/browser/providers/preview.js"
+    },
+    "./test/optional-runtime-types.js": {
+      "types": "./dist/test/optional-runtime-types.js.d.ts"
+    },
+    "./test/plugins/mocker-transforms": {
+      "types": "./dist/test/plugins/mocker-transforms.d.ts",
+      "default": "./dist/test/plugins/mocker-transforms.js"
+    },
+    "./test/browser-playwright/context": {
+      "types": "./dist/test/browser-playwright/context.d.ts",
+      "default": "./dist/test/browser-playwright/context.js"
+    },
+    "./test/plugins/browser-playwright": {
+      "types": "./dist/test/plugins/browser-playwright.d.ts",
+      "default": "./dist/test/plugins/browser-playwright.js"
+    },
+    "./test/browser/providers/playwright": {
+      "types": "./dist/test/browser/providers/playwright.d.ts",
+      "default": "./dist/test/browser/providers/playwright.js"
+    },
+    "./test/plugins/snapshot-environment": {
+      "types": "./dist/test/plugins/snapshot-environment.d.ts",
+      "default": "./dist/test/plugins/snapshot-environment.js"
+    },
+    "./test/plugins/utils-source-map-node": {
+      "types": "./dist/test/plugins/utils-source-map-node.d.ts",
+      "default": "./dist/test/plugins/utils-source-map-node.js"
+    },
+    "./test/browser/providers/preview/context": {
+      "types": "./dist/test/browser/providers/preview/context.d.ts",
+      "default": "./dist/test/browser/providers/preview/context.js"
+    },
+    "./test/browser/providers/playwright/context": {
+      "types": "./dist/test/browser/providers/playwright/context.d.ts",
+      "default": "./dist/test/browser/providers/playwright/context.js"
+    }
+  },
+  "license": "MIT",
+  "scripts": {
+    "test": "vitest run",
+    "build": "oxnode -C dev ./build.ts",
+    "build-ts": "oxnode -C dev ./build.ts --skip-native",
+    "build-native": "oxnode -C dev ./build.ts --skip-ts",
+    "publish-native": "node ./publish-native-addons.ts"
+  },
+  "_npmUser": {
+    "name": "GitHub Actions",
+    "email": "npm-oidc-no-reply@github.com",
+    "trustedPublisher": {
+      "id": "github",
+      "oidcConfigId": "9c344f75-0030-467d-bcec-30f516ab4427"
+    }
+  },
+  "homepage": "https://viteplus.dev/guide",
+  "repository": {
+    "url": "git+https://github.com/voidzero-dev/vite-plus.git",
+    "type": "git",
+    "directory": "packages/cli"
+  },
+  "description": "The Unified Toolchain for the Web",
+  "directories": {},
+  "maintainers": [
+    {
+      "name": "boshen",
+      "email": "boshenc@gmail.com"
+    },
+    {
+      "name": "broooooklyn",
+      "email": "lynweklm@gmail.com"
+    },
+    {
+      "name": "cpojer",
+      "email": "christoph.pojer@gmail.com"
+    },
+    {
+      "name": "fengmk2",
+      "email": "fengmk2@gmail.com"
+    },
+    {
+      "name": "vitebot",
+      "email": "vite@voidzero.dev"
+    },
+    {
+      "name": "yyx990803",
+      "email": "yyx990803@gmail.com"
+    }
+  ],
+  "sideEffects": false,
+  "dependencies": {
+    "vite": "npm:@voidzero-dev/vite-plus-core@1.4.0",
+    "oxfmt": "=0.74.0",
+    "oxlint": "=1.89.0",
+    "vitest": "5.0.5",
+    "@vitest/spy": "5.0.5",
+    "@vitest/utils": "5.0.5",
+    "@vitest/mocker": "5.0.5",
+    "@oxlint/plugins": "=1.89.0",
+    "@vitest/browser": "5.0.5",
+    "oxlint-tsgolint": "=7.0.2004",
+    "@vitest/snapshot": "5.0.5",
+    "@oxc-project/types": "=0.155.0",
+    "@oxc-project/runtime": "=0.155.0",
+    "@vitest/pretty-format": "5.0.5",
+    "@vitest/browser-preview": "5.0.5"
+  },
+  "_hasShrinkwrap": false,
+  "devDependencies": {
+    "cac": "^7.0.0",
+    "zod": "^4.4.3",
+    "yaml": "^2.9.1",
+    "bingo": "^0.13.2",
+    "tsdown": "^0.23.1",
+    "verkit": "^0.5.0",
+    "nanotar": "^0.3.0",
+    "pirates": "^4.0.7",
+    "minimatch": "^10.0.3",
+    "picocolors": "^1.1.1",
+    "tinyglobby": "^0.2.15",
+    "cross-spawn": "^7.0.5",
+    "lint-staged": "^17.6.0",
+    "@emnapi/core": "2.0.0-alpha.5",
+    "@napi-rs/cli": "^3.10.0",
+    "jsonc-parser": "^3.3.1",
+    "detect-indent": "^7.0.2",
+    "detect-newline": "^4.0.1",
+    "@emnapi/runtime": "2.0.0-alpha.5",
+    "@types/cross-spawn": "^6.0.6",
+    "@nkzw/safe-word-list": "^3.1.0",
+    "validate-npm-package-name": "^8.0.0",
+    "@vitest/browser-playwright": "5.0.5",
+    "@vitest/browser-webdriverio": "5.0.0",
+    "@voidzero-dev/vite-task-client": "0.2.0",
+    "@voidzero-dev/vite-plus-prompts": "1.4.0",
+    "@types/validate-npm-package-name": "^4.0.2"
+  },
+  "peerDependencies": {
+    "playwright": "*",
+    "@vitest/browser-playwright": "5.0.5",
+    "@vitest/browser-webdriverio": "^5.0.0-beta.5 || >=5.0.0"
+  },
+  "optionalDependencies": {
+    "@voidzero-dev/vite-plus-darwin-x64": "1.4.0",
+    "@voidzero-dev/vite-plus-darwin-arm64": "1.4.0",
+    "@voidzero-dev/vite-plus-linux-x64-gnu": "1.4.0",
+    "@voidzero-dev/vite-plus-linux-x64-musl": "1.4.0",
+    "@voidzero-dev/vite-plus-win32-x64-msvc": "1.4.0",
+    "@voidzero-dev/vite-plus-linux-arm64-gnu": "1.4.0",
+    "@voidzero-dev/vite-plus-linux-arm64-musl": "1.4.0",
+    "@voidzero-dev/vite-plus-win32-arm64-msvc": "1.4.0"
+  },
+  "peerDependenciesMeta": {
+    "playwright": {
+      "optional": true
+    },
+    "@vitest/browser-playwright": {
+      "optional": true
+    },
+    "@vitest/browser-webdriverio": {
+      "optional": true
+    }
+  },
+  "_npmOperationalInternal": {
+    "tmp": "tmp/vite-plus_1.4.0_1792726817732_0.6193816137091754",
+    "host": "s3://npm-registry-packages-npm-production"
+  },
+  "_id": "vite-plus@1.4.0",
+  "version": "1.4.0"
+}
