@@ -1,11 +1,12 @@
 # Node / Vite+ probe — issue #32
 
-**Status (2026-11-08, fix pass): gates 1–6 pass. One fix item is returned to the owner: `vp run`
-downloads pnpm and puts it first on task PATH (below). Two owner-accepted known limits stay
-in place: the two `--tsgo` false negatives (Q31; tripwired so an upstream fix fails the run)
-and the Kit whole-environment fingerprint (Q32; local cache only, never shared).**
-`./verify.sh` runs gates 1–6 from a clean repository state and passed twice in a row (see
-[Final gate table](#final-gate-table)). Strict fresh install, frozen reinstall and
+**Status (2026-11-08, final cleanup pass): gates 1–6 pass. No owner decision is pending: the
+pnpm that `vp run` provisions for tasks is accepted as Vite+'s model (Q37); one observation
+(the Kit `/api` forwarder answers an API connection reset with an unretried 500) is in RESULTS. Two owner-accepted
+known limits stay in place: the two `--tsgo` false negatives (Q31; tripwired so an upstream fix
+fails the run) and the Kit whole-environment fingerprint (Q32; local cache only, never shared).**
+`./verify.sh` runs gates 1–6 from a committed git tree with clean build state (see
+[Final gate table](#final-gate-table)). It needs registry network access. Strict fresh install, frozen reinstall and
 `pnpm peers check` pass with the owner-approved narrow Vite peer exception. Effect has one
 physical and runtime copy. While apps/web keeps the TS6 Svelte companion, the Vite+ core and
 Vitest have one copy per TypeScript context on disk, and every process loads exactly one of
@@ -25,9 +26,16 @@ untouched. Reuse its fixtures only after gate 1 passes.
 - Nix (`nixos-unstable`, revision in `flake.lock`): Node 26 Active LTS
   (`nodejs_26`), `pnpm_12`, and Playwright browsers from `playwright-driver`.
   `@playwright/test` equals the nixpkgs driver version; never run `playwright install`.
-- `packageManager` and `engines.pnpm` equal the Nix pnpm exactly; `pmOnFail: error`
-  makes a mismatch fail instead of downloading another pnpm. `engines.node` is `^26`.
-  Vite+ itself still downloads the declared pnpm for `vp run` (returned to the owner, RESULTS).
+- `packageManager` pins pnpm with its integrity, `pnpm@12.9.0+sha512.<hex>` (corepack's form:
+  the registry `dist.integrity` of pnpm 12.9.0 as hex, equal to the tarball's sha512);
+  `engines.pnpm` is `12.9.0`. `engines.node` is `^26`.
+- Which pnpm runs (owner decision Q37): Nix supplies Node and the pnpm for direct commands
+  (`pnpm install`, `pnpm deploy`, `verify.sh`); `pmOnFail: error` makes the Nix pnpm fail on any
+  other pinned version instead of switching. `vp run` tasks use Vite+'s own pnpm of the same
+  pinned version: `vp run` provisions it into Vite+'s data dir (`~/.local/share/vite-plus`, or
+  `VP_HOME`), checks it against the pinned hash, and puts it first on task PATH. That needs the
+  network once per data dir. For #35: offline Nix derivation builds must call `vp build` /
+  `vp pack` directly, not through `vp run`.
 - Vite+ 1.5.0 (stable) with `vite: npm:@voidzero-dev/vite-plus-core@1.5.0` and
   Vitest at Vite+'s bundled 5.1.0, aligned by the `vite@*` / `vitest@*` overrides.
 - Dev runner: Vite+'s bundled `vpx` (local bin, no global CLI), plus
@@ -80,7 +88,7 @@ untouched. Reuse its fixtures only after gate 1 passes.
   → `web:check` (svelte-check `--tsgo --incremental`) → `web:build` (`vpx vp build`, env
   `PROBE_RELEASE` = Kit version name), `web:test` (Playwright, `browser.spec.ts` only; after
   `web:build` and `@probe/api#build`). Script: `start` (`node build`).
-  `check-diagnostics.sh <log-dir>`.
+  `check-diagnostics.sh <log-dir> [--tsgo-experimental-api]` (the flag: report-only Q36 trial).
 - `tooling/record-loaded.mjs`: `--import` hook the runner tests and the task-cache check use
   to log the Effect and Vite+ core copies and workspace files each process loads.
 - `tooling/task-cache.mjs <log-dir>`: the gate 5 checks, all through `vp run`.
@@ -89,8 +97,12 @@ untouched. Reuse its fixtures only after gate 1 passes.
   `vp fmt`, `vp lint` and `vp check`, the `tooling/` Vitest tests (`vp run test`):
   `architecture.mjs` (workspace import rules, Oxc parser/resolver from the Vite+ core; run on
   its fixture tree only) and the format/lint negatives, and the root tasks (below).
-- `verify.sh <log-dir>`: every gate end to end from a clean repository state, inside
-  `nix develop 'path:.'`; exits non-zero at the first failing step.
+- `verify.sh <log-dir>`: every gate end to end inside `nix develop 'path:.'`; exits non-zero at
+  the first failing step. It refuses a dirty git tree (`git status` outside evidence/ must be
+  empty; `VERIFY_ALLOW_DIRTY=1` allows one for development runs), then deletes dependencies,
+  build output and the task cache. Host state is not reset. It needs registry network access:
+  `pnpm deploy` (step api-artifact) verifies registry metadata for its supply-chain policy, and
+  `vp run` provisions the pinned pnpm when Vite+'s data dir lacks it.
 
 ## Vite Task graph
 
@@ -157,7 +169,10 @@ The blanket `allowAny` rules and toolchain `minimumReleaseAgeExclude` list writt
    _Passes 2026-11-08 (`evidence/2026-11-08/gate4/`). Two `--tsgo` false negatives
    (missing `.svelte` import, `#lib` component props, language-tools#3142) are accepted
    upstream limits (Q31), tripwired in `check-diagnostics.sh` (`fix/q31/`). The
-   architecture gate runs on its fixture tree only._
+   architecture gate runs on its fixture tree only. Non-gating trial (Q36): the same cases
+   under svelte-check's `--tsgo-experimental-api` (an experimental API that "might break without
+   warning"; it cannot run with `--incremental`) catch all of them, both gaps included
+   (`fix2/q36/`, verify step web-diagnostics-trial). Selecting it is the owner's later decision._
 5. Vite Task ordering, inputs, environment invalidation, restored web/CLI/skill
    outputs, uncached persistent shutdown and side effects.
    _Passes 2026-11-08 (`evidence/2026-11-08/gate5/`, re-proved after the move to package
@@ -179,17 +194,17 @@ From `nix develop 'path:.' -c ./verify.sh <log-dir>`, run twice from a clean rep
 `evidence/2026-11-08/fix/final/run1.log` and `run2.log`, each `exit 0`, 18 steps.
 
 | Gate | Result | verify.sh steps |
-| 1 toolchain, install, peers, identity | pass | toolchain, clean, install-frozen, peers-check, identity |
+| 1 toolchain, install, peers, identity | pass | toolchain, repo-clean, clean, install-frozen, peers-check, identity |
 | 2 `vpx` runner, plain Node production | pass | api-runner, cli-runner, api-artifact |
-| 3 Postgres, API, CLI, Kit in Chromium | pass (incl. ADR-0014 query policy) | tasks-ci (portable), api-runtime, cli-runtime, web-browser, db-generate-no-change |
-| 4 TS7/TS6, diagnostics, Oxc, architecture | pass; two accepted `--tsgo` gaps (tripwired); architecture on fixtures only | tasks-ci (typecheck, static, test, web:check), web-diagnostics |
+| 3 Postgres, API, CLI, Kit in Chromium | pass (incl. ADR-0014 query policy: freshness, poll, abort, one retry for 502/503/504 and transport failures, none for 400 or SSR; the hidden/offline poll pause is Query's default and not tested) | tasks-ci (portable), api-runtime, cli-runtime, web-browser, db-generate-no-change |
+| 4 TS7/TS6, diagnostics, Oxc, architecture | pass; two accepted `--tsgo` gaps (tripwired); architecture on fixtures only; `--tsgo-experimental-api` trial reported, not gating (Q36) | tasks-ci (typecheck, static, test, web:check), web-diagnostics, web-diagnostics-trial |
 | 5 Vite Task graph and cache | pass; Kit whole-environment fingerprint accepted (local cache only) | task-cache |
 | 6 CLI artifact outside the repo | pass | tasks-ci (@probe/cli#build), cli-artifact |
 | – | sources and repository status unchanged by the checks | sources-restored, repo-status-unchanged |
 
-Returned to the owner: `vp run` downloads the declared pnpm into Vite+'s data directory and
-puts it first on every task PATH; no documented Vite+ 1.5.0 setting prevents it
-(`evidence/2026-11-08/fix/item4/`).
+Resolved by owner decision Q37: `vp run` provisions the pinned pnpm (same version, hash-checked)
+into Vite+'s data directory and puts it first on every task PATH; this is Vite+'s intended model
+(`evidence/2026-11-08/fix2/pm-integrity.log`).
 
 Authoritative catalog: `pnpm-workspace.yaml` (last changed in `929567d`, sha256
 `c970f8e7…124f`). Lockfile: `pnpm-lock.yaml` from this fix commit (apps/api workspace
@@ -202,7 +217,7 @@ check the frozen install leaves it byte-identical.
   `evidence/2026-11-02/`, checks tarball SHA-1 against it and extracts unmodified
   source into ignored `.sources/`. Provenance capture, not an authenticity guarantee.
 - [Vite+ local setup](https://viteplus.dev/guide/local-cli) and
-  [migrate rules](https://github.com/voidzero-dev/vite-plus/blob/v1.4.0/docs/guide/migrate-rules.md):
+  [migrate rules](https://github.com/voidzero-dev/vite-plus/blob/v1.5.0/docs/guide/migrate-rules.md):
   core alias, bundled Vitest, `@*` override keys.
 - [Vite+ `vpx`](https://viteplus.dev/guide/vpx#running-scripts): TS/JS file runner.
 - [Vite Task run config](https://viteplus.dev/config/run), [caching](https://viteplus.dev/guide/cache)
@@ -212,6 +227,9 @@ check the frozen install leaves it byte-identical.
   [package management](https://viteplus.dev/guide/package-management) (`onFail` values
   "accepted but not yet differentiated"), [global CLI](https://viteplus.dev/guide/global-cli)
   (`VP_HOME` and data directories).
+- [corepack `packageManager`](https://github.com/nodejs/corepack#when-authoring-packages):
+  `<name>@<version>+<algorithm>.<hex hash>`; Vite+ checks the same tarball hash when it
+  provisions pnpm.
 - [pnpm deploy](https://pnpm.io/cli/deploy) (pnpm 12.2+: no `injectWorkspacePackages`
   requirement), [pnpm peer settings](https://pnpm.io/settings/peer-dependencies) and
   [`pmOnFail`](https://pnpm.io/settings/cli#pmonfail).

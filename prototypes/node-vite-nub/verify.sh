@@ -1,7 +1,11 @@
 #!/usr/bin/env bash
-# End-to-end check of gates 1-6 from a clean repository state (no node_modules, build output or
-# task cache). Host state is not reset: the pnpm store, ~/.local/share/vite-plus (which `vp run`
-# fills with a pnpm and puts first on task PATH; evidence/RESULTS.md) and the inherited environment.
+# End-to-end check of gates 1-6 from a committed git tree (git status empty outside evidence/;
+# VERIFY_ALLOW_DIRTY=1 allows a dirty tree for development runs) and clean build state (no
+# node_modules, build output or task cache). Needs registry network access: pnpm deploy (step
+# api-artifact) verifies registry metadata for its supply-chain policy, and `vp run` provisions
+# the pinned pnpm when Vite+'s data dir lacks it. Host state is not reset: the pnpm store,
+# ~/.local/share/vite-plus (where `vp run` provisions the `packageManager` pnpm and puts it first
+# on task PATH; owner decision Q37, evidence/RESULTS.md) and the inherited environment.
 # Usage, from anywhere: nix develop 'path:<probe>' -c <probe>/verify.sh <log-dir>
 # Each step writes <log-dir>/NN-<step>.log with the command and its exit status; the first
 # failing step stops the run with its exit status. Step functions chain with `|| return 1`
@@ -44,18 +48,6 @@ toolchain() {
 }
 step toolchain toolchain
 
-# Clean repository state: dependencies, generated Kit files, build output, Playwright results, task cache.
-clean() {
-  local dir
-  rm -rf node_modules apps/*/node_modules packages/*/node_modules apps/web/build apps/web/.svelte-kit \
-    apps/web/test-results apps/cli/.crust apps/api/dist tooling/.format-lint-* || return 1
-  for dir in node_modules apps/{api,cli,web}/node_modules apps/web/build apps/web/.svelte-kit apps/cli/.crust apps/api/dist; do
-    [[ ! -e $dir ]] || return 1
-  done
-  echo 'removed node_modules (root, apps, packages), apps/web/{build,.svelte-kit,test-results}, apps/cli/.crust, apps/api/dist'
-}
-step clean clean
-
 # Source manifest and repository status (evidence/ excluded), compared at the end: every check
 # that edits sources must restore them and leave no new, deleted or modified tracked file.
 manifest() {
@@ -67,6 +59,27 @@ manifest() {
 repo_status() { "$git" status --porcelain --untracked-files=all -- . ':(exclude)evidence'; }
 manifest > "$logs/sources-before.sha256"
 repo_status > "$logs/repo-status-before.txt"
+# The run proves the committed tree, so it starts from an empty status unless explicitly allowed.
+repo_clean() {
+  cat "$logs/repo-status-before.txt"
+  if [[ ! -s $logs/repo-status-before.txt ]]; then echo 'git status empty (evidence/ excluded)'; return 0; fi
+  if [[ ${VERIFY_ALLOW_DIRTY:-} == 1 ]]; then echo 'dirty tree allowed by VERIFY_ALLOW_DIRTY=1 (development run)'; return 0; fi
+  echo 'dirty git tree: commit first, or set VERIFY_ALLOW_DIRTY=1 for a development run'
+  return 1
+}
+step repo-clean repo_clean
+
+# Clean build state: dependencies, generated Kit files, build output, Playwright results, task cache.
+clean() {
+  local dir
+  rm -rf node_modules apps/*/node_modules packages/*/node_modules apps/web/build apps/web/.svelte-kit \
+    apps/web/test-results apps/cli/.crust apps/api/dist tooling/.format-lint-* || return 1
+  for dir in node_modules apps/{api,cli,web}/node_modules apps/web/build apps/web/.svelte-kit apps/cli/.crust apps/api/dist; do
+    [[ ! -e $dir ]] || return 1
+  done
+  echo 'removed node_modules (root, apps, packages), apps/web/{build,.svelte-kit,test-results}, apps/cli/.crust, apps/api/dist'
+}
+step clean clean
 
 # Gate 1: frozen install (lockfile untouched), strict peers, physical and runtime identity.
 frozen() {
@@ -108,6 +121,14 @@ step cli-artifact "$vp" run @probe/cli#test:artifact
 step api-artifact "$vp" run @probe/api#test:artifact
 # Gate 4: svelte-check --tsgo negative-to-positive diagnostics, stale cleanup, known-gap tripwires.
 step web-diagnostics apps/web/check-diagnostics.sh "$logs/diagnostics"
+# Not a gate (owner decision Q36): the same cases under svelte-check's experimental tsgo API,
+# reported as caught or missed in diagnostics-trial/trial.txt; the step passes whatever it finds.
+diagnostics_trial() {
+  local trial_status=0
+  apps/web/check-diagnostics.sh "$logs/diagnostics-trial" --tsgo-experimental-api || trial_status=$?
+  echo "trial script exit $trial_status (report only)"
+}
+step web-diagnostics-trial diagnostics_trial
 # Gate 5: Vite Task ordering, invalidation, restore, env, side effects, dev shutdown.
 step task-cache node tooling/task-cache.mjs "$logs/task-cache"
 

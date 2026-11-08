@@ -51,15 +51,25 @@ function startServer(args: string[], env: NodeJS.ProcessEnv = {}) {
   return { child, ready, exited, logs: () => logs };
 }
 
-// Loopback proxy between the Kit server and the API host (the forwarder accepts 127.0.0.1 only):
-// records every `GET /value` the API sees and fails or delays the next ones on request.
-async function faultProxy(target: string) {
-  const reads: { at: number; status: number }[] = [];
+// Loopback proxy in front of `target`: records every `GET <readPath>` and fails or delays the next
+// ones on request, or resets every read connection while `resets.on`. Between the Kit server and
+// the API host (the forwarder accepts 127.0.0.1 only) it sees server reads; between the browser
+// and Kit it sees browser reads.
+async function faultProxy(target: string, readPath = '/value') {
+  const reads: { at: number; status: number | 'reset' }[] = [];
   const faults: ({ status: number } | { delay: number })[] = [];
+  // A switch, not a queued fault: Chromium may resend a reset request once on its own (pooled
+  // connection), so connections do not map one-to-one to the page's reads.
+  const resets = { on: false };
   const server = createServer((req, res) => {
-    const read = req.method === 'GET' && req.url === '/value';
-    const fault = read ? faults.shift() : undefined;
+    const read = req.method === 'GET' && req.url === readPath;
     const at = Date.now();
+    if (read && resets.on) {
+      reads.push({ at, status: 'reset' });
+      req.socket.resetAndDestroy();
+      return;
+    }
+    const fault = read ? faults.shift() : undefined;
     if (fault && 'status' in fault) {
       reads.push({ at, status: fault.status });
       res.writeHead(fault.status, { 'content-type': 'text/plain' }).end('injected');
@@ -80,21 +90,26 @@ async function faultProxy(target: string) {
   });
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
-  return { url: `http://127.0.0.1:${(server.address() as AddressInfo).port}`, reads, faults, server };
+  return { url: `http://127.0.0.1:${(server.address() as AddressInfo).port}`, reads, faults, resets, server };
 }
 
 // ADR-0014: 5 s freshness from the server fetch, 5 s poll, AbortSignal cancellation on navigation,
-// one 250 ms retry for transient read failures in the browser, none for a 400 or during SSR.
+// one 250 ms retry for transient read failures (502/503/504, transport) in the browser, none for
+// a 400 or during SSR.
 test('query policy: hydration freshness, poll, abort on navigation, read retry', async ({ browser, request }) => {
-  test.setTimeout(45_000);
+  test.setTimeout(60_000);
   const context = await browser.newContext({ extraHTTPHeaders: { 'x-forwarded-proto': 'http' } });
   const backend = startServer(['../api/dist/main.mjs']);
   let server: ReturnType<typeof startServer> | undefined;
   let proxy: Awaited<ReturnType<typeof faultProxy>> | undefined;
+  let front: Awaited<ReturnType<typeof faultProxy>> | undefined;
   try {
     proxy = await faultProxy(await backend.ready);
     server = startServer(['build'], { PROBE_API_URL: proxy.url });
     const base = await server.ready;
+    // The page loads through a second proxy so that a reset reaches the browser as a transport
+    // failure (Kit turns a reset upstream connection into its own error response).
+    front = await faultProxy(base, '/api/value');
 
     // SSR: a 503 fails the request-scoped load after exactly one read.
     proxy.faults.push({ status: 503 });
@@ -103,20 +118,20 @@ test('query policy: hydration freshness, poll, abort on navigation, read retry',
 
     const page = await context.newPage();
     const reads: { at: number; request: Request }[] = [];
-    const aborted: string[] = [];
     const isRead = (r: Request) => r.method() === 'GET' && new URL(r.url()).pathname === '/api/value';
     page.on('request', r => {
       if (isRead(r)) reads.push({ at: Date.now(), request: r });
     });
-    page.on('requestfailed', r => {
-      if (isRead(r)) aborted.push(r.failure()?.errorText ?? 'unknown');
-    });
-    const statuses = () => Promise.all(reads.map(async read => (await read.request.response())?.status()));
-    await page.goto(base);
+    // HTTP status, or Chromium's error text for a read that got no response.
+    const outcome = async (read: { request: Request }) =>
+      (await read.request.response())?.status() ?? read.request.failure()?.errorText;
+    const statuses = () => Promise.all(reads.map(outcome));
+    await page.goto(front.url);
     await expect(page.getByTestId('hydrated')).toHaveText('true');
     const serverFetch = proxy.reads.at(-1)!;
     expect(serverFetch.status).toBe(200);
-    // Hydrated data is fresh: no browser read on mount.
+    // Hydrated data is fresh: no browser read on mount (a mount refetch would start within 1 s).
+    await page.waitForTimeout(1_000);
     expect(reads).toHaveLength(0);
 
     // One poll read, 5 s after mount and so more than 5 s after the server fetch.
@@ -131,34 +146,59 @@ test('query policy: hydration freshness, poll, abort on navigation, read retry',
     expect(await statuses()).toEqual([200, 503, 200]);
     expect(reads[2]!.at - reads[1]!.at).toBeGreaterThanOrEqual(250);
 
+    // Each transient kind fails twice in a row: one retry at least 250 ms later, then no third read.
+    // A reset is a transport failure: the browser's read gets no response.
+    const transport: string[] = [];
+    for (const kind of [502, 503, 504, 'reset'] as const) {
+      const before = reads.length;
+      if (kind === 'reset') front.resets.on = true;
+      else proxy.faults.push({ status: kind }, { status: kind });
+      await page.getByRole('button', { name: 'Set API 42' }).click();
+      await expect.poll(() => reads.length, { timeout: 3_000 }).toBe(before + 2);
+      await page.waitForTimeout(1_000);
+      expect(reads).toHaveLength(before + 2);
+      front.resets.on = false;
+      const outcomes = (await statuses()).slice(before);
+      if (kind === 'reset') {
+        expect(outcomes).toEqual([expect.stringMatching(/^net::ERR_/), expect.stringMatching(/^net::ERR_/)]);
+        transport.push(...(outcomes as string[]));
+      } else expect(outcomes).toEqual([kind, kind]);
+      expect(reads[before + 1]!.at - reads[before]!.at).toBeGreaterThanOrEqual(250);
+    }
+    const resetConnections = front.reads.filter(read => read.status === 'reset').length;
+    expect(resetConnections).toBeGreaterThanOrEqual(2);
+
     // A 400 is not retried.
+    const beforeBadRequest = reads.length;
     proxy.faults.push({ status: 400 });
     await page.getByRole('button', { name: 'Set API 42' }).click();
-    await expect(page.getByRole('alert')).toBeVisible();
+    await expect.poll(() => reads.length, { timeout: 3_000 }).toBe(beforeBadRequest + 1);
     await page.waitForTimeout(1_000);
-    expect(await statuses()).toEqual([200, 503, 200, 400]);
+    expect((await statuses()).slice(beforeBadRequest)).toEqual([400]);
 
     // Navigation while the next poll read is still pending aborts it through Query's AbortSignal.
     proxy.faults.push({ delay: 3_000 });
-    await expect.poll(() => reads.length, { timeout: 8_000 }).toBe(5);
+    await expect.poll(() => reads.length, { timeout: 8_000 }).toBe(beforeBadRequest + 2);
     await page.getByRole('link', { name: 'Other page' }).click();
     await expect(page.getByRole('heading', { name: 'Other page' })).toBeVisible();
-    await expect.poll(() => aborted, { timeout: 2_000 }).toEqual(['net::ERR_ABORTED']);
+    await expect.poll(() => reads.at(-1)!.request.failure()?.errorText, { timeout: 2_000 }).toBe('net::ERR_ABORTED');
     console.log(
       JSON.stringify({
         queryPolicy: {
           ssrReads: 1,
           hydrationReads: 0,
           polls: 1,
-          retried503: 1,
+          recovered503: 1,
+          retriedOnce: { 502: 1, 503: 1, 504: 1, transport, resetConnections },
           retried400: 0,
-          abortedOnNavigation: aborted,
+          abortedOnNavigation: reads.at(-1)!.request.failure()?.errorText,
         },
       }),
     );
   } finally {
     await context.close();
     proxy?.server.close();
+    front?.server.close();
     for (const running of [server, backend])
       if (running && running.child.exitCode === null) running.child.kill('SIGKILL');
   }

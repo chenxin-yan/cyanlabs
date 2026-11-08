@@ -1,12 +1,147 @@
+# Final cleanup pass (fix2) — 2026-11-08
+
+Closes the fix-pass review's leftovers (its findings 1, 2, 4, 5, 6 and 10 and its overclaims) and
+applies owner decisions Q37 (Vite+'s package-manager model) and Q36 (`--tsgo-experimental-api`
+trial). Nothing blocks; one observation goes to the owner (Kit forwarder, end of the retry section). Logs: [2026-11-08/fix2/](2026-11-08/fix2/); each
+starts with the exact command and ends with `exit <status>`. Everything ran inside
+`nix develop 'path:.'`: Nix Node 26.13.0 and Nix pnpm 12.9.0 for direct commands, Vite+'s
+provisioned pnpm 12.9.0 for `vp run` tasks (Q37).
+
+## Q37: pnpm pinned with its integrity; `vp run` provisions the same pnpm
+
+`package.json` `packageManager` is now
+`pnpm@12.9.0+sha512.8f64efa0…830ddd`: corepack's `<name>@<version>+<algorithm>.<hex>` form, the
+hex being the registry `dist.integrity` of pnpm 12.9.0 (`sha512-j2Tv…MN3Q==`) re-encoded. No other
+manifest, lockfile or setting changed.
+
+| Command | Exit | Log / result |
+| `evidence/2026-11-08/fix2/pm-integrity.sh` | 0 | `pm-integrity.log`, `PM_INTEGRITY_CHECKS_PASSED` (details below) |
+
+What `pm-integrity.log` shows:
+- The registry integrity equals the lockfile's `pnpm@12.9.0` resolution, and its hex equals the
+  `sha512sum` of the downloaded tarball; `package.json` carries exactly that pin.
+- The Nix pnpm (`/nix/store/…-pnpm-12.9.0`) accepts it with `pmOnFail: error`: frozen and plain
+  installs exit 0 and leave `pnpm-lock.yaml` byte-identical (`a2d66704…a202`).
+- A mismatched version (`pnpm@12.8.0+sha512.<its own hash>`) fails: `ERR_PNPM_BAD_PM_VERSION`,
+  exit 1.
+- `vp run` with the host data dir: the task's first pnpm is
+  `~/.local/share/vite-plus/package_manager/pnpm/12.9.0/pnpm/bin/pnpm`, version 12.9.0. With an
+  empty `VP_HOME` (network on), `vp run` provisions `12.9.0` there and the task runs that binary.
+- Observation: with a wrong hash for 12.9.0, the Nix pnpm still installs (it checks only the
+  version), while `vp run` refuses with "Hash mismatch for pnpm@12.9.0" and provisions nothing.
+
+Accepted as Vite+'s intended model (Q37): Nix supplies Node and the pnpm for direct commands; `vp
+run` tasks use Vite+'s provisioned pnpm of the same pinned version. Fix-pass item 4 is resolved
+by this decision. For #35: provisioning needs the network once per data dir, so offline Nix
+derivation builds must call `vp build` / `vp pack` directly, not through `vp run`.
+
+## verify.sh requires a committed tree (review finding 1/2)
+
+New step 02 `repo-clean`, before the clean step: `git status --porcelain --untracked-files=all`
+outside evidence/ must be empty, unless `VERIFY_ALLOW_DIRTY=1` (development runs). The final
+`repo-status-unchanged` check (after == before) stays. The header and README now say that
+verify.sh needs registry network access (`pnpm deploy` supply-chain metadata, and `vp run`
+provisioning pnpm when the data dir lacks it).
+
+| Command | Exit | Log / result |
+| `./verify.sh …/verify-dirty-red` on the uncommitted tree | 1 | `verify-dirty-red.log`: stops at `02 repo-clean`, listing the 3 modified files |
+| `VERIFY_ALLOW_DIRTY=1 ./verify.sh …/verify-dirty-allowed` on the uncommitted tree | 0 | `verify-dirty-allowed.log`: 20 steps, `ALL_GATES_PASSED` (development run) |
+
+## Red and green runs reproduce at the final commit (review finding 4)
+
+`fix/item1/red.sh` now runs the current task, `vp run web:test --grep 'query policy'` (which
+rebuilds apps/web and the API release build first), instead of the removed apps/web `build`
+script, and takes the old policy from `becc42d`, not `HEAD`. A `green` mode runs the same
+command without an edit. `fix/item5/red.sh` takes the control tsconfig from `becc42d`. Both
+scripts, and `fix/q31/red.sh`, take an optional log directory; the fix-pass logs stay as they were.
+
+| Command | Exit | Log / result |
+| `fix/item1/red.sh green evidence/2026-11-08/fix2/item1` | 0 | `item1/green.log`: 1 passed |
+| `fix/item1/red.sh head-policy …` | 1 | `item1/red-head-policy.log`: no poll read (expected 1, got 0) |
+| `… ssr-retry` | 1 | `red-ssr-retry.log`: SSR status 200, not 500 |
+| `… no-signal` | 1 | `red-no-signal.log`: the navigation read is not aborted |
+| `… no-retry` | 1 | `red-no-retry.log`: value stays 0 after the 503 |
+| `… retry-any` | 1 | `red-retry-any.log`: the 400 is retried (`[400, 200]`) |
+| `fix/item5/red.sh tooling-type-error evidence/2026-11-08/fix2/item5` | 1 | `item5/red-tooling-type-error.log`: TS2322 |
+| `fix/item5/red.sh tooling-type-error-head-tsconfig …` (control, `becc42d` tsconfig) | 0 | `item5/red-tooling-type-error-head-tsconfig.log`: not caught before |
+
+## Query retry coverage (review finding 5)
+
+`apps/web/browser.spec.ts`, test `query policy: …`:
+- 502, 503, 504 and a transport failure each fail twice in a row. The browser makes exactly two
+  reads, the second at least 250 ms after the first, and no third read within the next second
+  (`times: 1`). Before that, a single 503 still recovers to 200.
+- The transport failure: the page now loads through a second loopback fault proxy in front of
+  Kit, which resets every read connection (`socket.resetAndDestroy()`) while switched on. The
+  browser's reads fail with `net::ERR_CONNECTION_RESET`. Chromium may resend a reset request once
+  on its own (pooled connection: 3 resets for 2 page reads in the green run), so the switch is not
+  a counted fault.
+- 0 browser reads after hydration is now asserted after a 1 s wait, so a mount refetch cannot
+  race the check.
+- The hidden/offline poll pause is not tested; the claim is removed from this file (it is
+  Query's default, `refetchIntervalInBackground: false`).
+
+| Command | Exit | Log / result |
+| `fix/item1/red.sh green …` | 0 | `item1/green.log`: `retriedOnce: {502: 1, 503: 1, 504: 1, transport: [net::ERR_CONNECTION_RESET ×2], resetConnections: 3}` |
+| `… stale-zero` (`staleTime: 0`) | 1 | `red-stale-zero.log`: 1 browser read after hydration, expected 0 |
+| `… retry-twice` (`times: 2`) | 1 | `red-retry-twice.log`: a third read for the 502 case |
+| `… only-503` (502/504 not transient) | 1 | `red-only-503.log`: no retry for the 502 case |
+| `… no-transport` (`TransportError` not transient) | 1 | `red-no-transport.log`: no retry for the reset case |
+
+Observation (`kit-upstream-reset.log`, exit 0): when the API connection itself resets, the Kit
+`/api` forwarder answers 500, which the policy does not retry (only 502/503/504 and browser
+transport failures are retried). Mapping that case to 502 in the forwarder would be a product
+change; left as is and reported.
+
+## Q36: `--tsgo-experimental-api` trial, not a gate
+
+`svelte-check --tsgo --incremental` (`web:check`) stays the gate. `check-diagnostics.sh <dir>
+--tsgo-experimental-api` runs the same cases with `svelte-check --tsgo-experimental-api
+--tsconfig ./tsconfig.json --fail-on-warnings` instead (it cannot be combined with
+`--incremental` or `--tsgo`). Each case is recorded as caught or missed in `trial.txt`, and the
+script exits 0. verify.sh step `web-diagnostics-trial` runs it and passes whatever it finds.
+svelte-check labels the flag "Experimental feature, might break without warning". Selecting it
+is the owner's later decision.
+
+| Case | Expected | Gate (`--tsgo --incremental`) | Trial (`--tsgo-experimental-api`) |
+| TS error (`src/type-error.ts`) | fail with TS2322 | caught | caught (exit 1, TS2322) |
+| Svelte type error | fail with TS2322 in the component | caught | caught (exit 1) |
+| a11y warning | fail with `a11y_missing_attribute` | caught | caught (exit 1, warning) |
+| compiler error | fail in the component | caught | caught (exit 1) |
+| renamed component | new name only | caught | caught (exit 1) |
+| deleted component | no stale diagnostic | pass | pass (exit 0) |
+| relative component prop error | fail with TS2322 | caught | caught (exit 1) |
+| missing `.svelte` import (renamed, importer not updated) | "Cannot find module" | **missed** (accepted gap, Q31) | caught (exit 1, "Cannot find module '../../lib/Badge.svelte'") |
+| `#lib` component prop error (language-tools#3142) | fail with TS2322 | **missed** (accepted gap, Q31) | caught (exit 1, TS2322 at `<Badge count="one" />`) |
+
+| Command | Exit | Log / result |
+| `apps/web/check-diagnostics.sh …/q36/gate` | 0 | `q36/gate.log`: the gate sequence, both gap tripwires hold |
+| `apps/web/check-diagnostics.sh …/q36/trial --tsgo-experimental-api` | 0 | `q36/trial.log`, `trial/trial.txt`: 13 cases, missed 0 |
+| `q36/trial-red.sh` (trial checker replaced by `true`) | 0 | `q36/trial-red.log`: 18 MISSED lines (8 failing cases, 10 diagnostic checks), still exit 0: `TRIAL_REPORTS_MISSES` |
+| `fix/q31/red.sh gate-catches|comparison-silent evidence/2026-11-08/fix2/q36` | 1 / 1 | `q36/red-*.log`: the Q31 tripwires still fire after the refactor |
+
+## Stale text fixed (review finding 10, overclaims)
+
+- "Everything ran with Nix pnpm" now names the `vp run` pnpm (fix-pass, gate 5 and gate 2/6
+  sections).
+- "Clean repository state" in the fix-pass section now says build state; the git state is
+  enforced by `repo-clean`.
+- README Sources links the v1.5.0 migrate-rules doc.
+- The fix-pass section says its numbers are the fix brief's items 1–6, not the review's.
+
+
 # Fix pass (review findings) and final end-to-end run — 2026-11-08
 
 Fixes the spec review's blocking findings B1 (ADR-0014 query policy) and B2 (API release
-artifact) and its non-blocking items 2–13, and applies the owner decisions Q31 and Q32. Every
-item passes except **item 4 (Vite+-downloaded pnpm on task PATH), returned to the owner**.
-`verify.sh` ran from a clean repository state twice in a row and exited 0 both times
-(`fix/final/run1.log`, `run2.log`, 18 steps each). Logs: [2026-11-08/fix/](2026-11-08/fix/). Each
-log starts with the exact command and ends with `exit <status>`. Everything ran inside
-`nix develop 'path:.'` with Nix Node 26.13.0 and pnpm 12.9.0.
+artifact) and its non-blocking findings, and applies the owner decisions Q31 and Q32. The
+numbered sections below are the fix brief's items 1–6, not the review's finding numbers. Every
+item passed except **item 4 (Vite+-downloaded pnpm on task PATH), then returned to the owner and
+since resolved by owner decision Q37** (top section).
+`verify.sh` ran from clean build state (node_modules, build output, task cache) twice in a row and
+exited 0 both times (`fix/final/run1.log`, `run2.log`, 18 steps each); the git tree was not
+clean then (`repo-status-before.txt` lists the uncommitted fix), which the top section's runs
+fix. Logs: [2026-11-08/fix/](2026-11-08/fix/). Each log starts with the exact command and ends
+with `exit <status>`. Everything ran inside `nix develop 'path:.'` with Nix Node 26.13.0; Nix supplied Node and the pnpm for direct commands; `vp run` tasks saw Vite+'s provisioned pnpm 12.9.0 first on PATH (accepted, Q37).
 
 One supervisor decision during the pass (item 3, option B): the apps/web tasks stay root tasks
 (below).
@@ -14,8 +149,7 @@ One supervisor decision during the pass (item 3, option B): the apps/web tasks s
 ## 1. ADR-0014 query policy in apps/web (review B1)
 
 `apps/web/src/lib/counter.ts`: `staleTime: 5_000` (counted from `dataUpdatedAt`, which hydration
-carries from the server fetch), `refetchInterval: 5_000` (Query pauses it on hidden pages and
-offline), the query `signal` passed to `Effect.runPromise` (Query aborts unobserved reads), and
+carries from the server fetch), `refetchInterval: 5_000`, the query `signal` passed to `Effect.runPromise` (Query aborts unobserved reads), and
 in the browser exactly one retry after 250 ms for `TransportError` or 502/503/504 inside one 5 s
 `Effect.timeout` across both attempts. Query's own `retry` is off, so both attempts share the
 deadline; SSR (`+page.server.ts`, `ssr: true`) never retries. New Playwright test
@@ -28,6 +162,9 @@ deadline; SSR (`+page.server.ts`, `ssr: true`) never retries. New Playwright tes
 | `item1/red.sh no-signal` | 1 | `red-no-signal.log`: the read is not aborted |
 | `item1/red.sh no-retry` | 1 | `red-no-retry.log`: value stays 0 after the 503 |
 | `item1/red.sh retry-any` | 1 | `red-retry-any.log`: the 400 is retried (no error shown) |
+
+These runs used the apps/web `build` script of an intermediate tree and `git show HEAD:` at
+`becc42d`; the top section re-runs them at the final commit with the current task.
 
 ## 2. API release artifact (review B2)
 
@@ -86,7 +223,7 @@ API build (outputs, restore, transitive edits) and the new input classes (item 5
 | `item3/red.sh root-vp` | 1 | `red-root-vp.log` |
 | `item3/red.sh restore-listing` | 1 | `red-restore-listing.log` |
 
-## 4. Downloaded pnpm on task PATH — returned to the owner
+## 4. Downloaded pnpm on task PATH — returned to the owner, resolved by Q37 (top section)
 
 Source and docs (Vite+ 1.5.0): the data directory is `~/.local/share/vite-plus`
 (`XDG_DATA_HOME`), or `VP_HOME`, which "also applies at runtime" (`docs/guide/global-cli.md`);
@@ -134,8 +271,9 @@ bare `pnpm`; the API artifact test selects the Nix pnpm by path.
 - `verify.sh`: the source manifest adds root `tsconfig.json`, `flake.nix`, `with-postgres.sh`,
   `inspect-resolution.mjs` and `verify.sh`; a final `repo-status-unchanged` step compares
   `git status --porcelain --untracked-files=all` (evidence/ excluded) before and after the
-  checks. "Clean state" is now "clean repository state"; host state (pnpm store,
-  `~/.local/share/vite-plus`, inherited environment) is not reset.
+  checks. Host state (pnpm store, `~/.local/share/vite-plus`, inherited environment) is not
+  reset. The step compares rather than requiring an empty status; the top section adds the
+  empty-status requirement (`repo-clean`).
 - README gate table: the architecture check runs on its fixture tree only.
 - Effect `runMain` exits 130 when SIGTERM interrupts the API host (tests expect 130). A systemd
   unit needs `SuccessExitStatus=130` or a custom teardown (#35).
@@ -182,7 +320,8 @@ not kept).
 | repo-status-unchanged (`git status`, evidence/ excluded) | – | 0 | 0 |
 
 Per gate: 1 pass, 2 pass, 3 pass, 4 pass (two accepted `--tsgo` gaps, tripwired), 5 pass (Kit
-environment fingerprint accepted for the local cache), 6 pass. Returned to the owner: item 4.
+environment fingerprint accepted for the local cache), 6 pass. Returned to the owner: item 4
+(resolved by Q37).
 
 Authoritative catalog: `pnpm-workspace.yaml` (sha256 `c970f8e7…124f`, last changed in
 `929567d`, unchanged). Lockfile: `pnpm-lock.yaml` from this commit (sha256 `a2d66704…a202`); the only
@@ -196,7 +335,7 @@ environment** (below). `verify.sh` ran every gate from a clean state twice in a 
 exited 0 both times (`final/run1.log`, `final/run2.log`, 16 steps, 182 s each). Logs:
 [2026-11-08/gate5/](2026-11-08/gate5/) and [2026-11-08/final/](2026-11-08/final/). Each
 log starts with the exact command and ends with `exit <status>`. Everything ran inside
-`nix develop 'path:.'` with Nix Node 26.13.0 and pnpm 12.9.0, with `bun` removed from PATH.
+`nix develop 'path:.'` with Nix Node 26.13.0, with `bun` removed from PATH; Nix supplied Node and the pnpm for direct commands; `vp run` tasks saw Vite+'s provisioned pnpm 12.9.0 first on PATH (accepted, Q37).
 
 Added or changed:
 - Root `vite.config.ts` `run.tasks`: the task graph (README "Vite Task graph"). Root
@@ -341,7 +480,8 @@ CLI behaviour was fixed with the supervisor's approval: Crust 0.5.6 only handles
 default, so a CLI run by a supervisor has to pass in its own cancellation signal (below).
 Logs are in [2026-11-08/gate2/](2026-11-08/gate2/) and [2026-11-08/gate6/](2026-11-08/gate6/).
 Each log starts with the exact command and ends with `exit <status>`. Everything ran inside
-`nix develop 'path:.'` with Nix Node 26.13.0 and pnpm 12.9.0 (`toolchain.log`).
+`nix develop 'path:.'` with Nix Node 26.13.0 and Nix pnpm 12.9.0 for direct commands
+(`toolchain.log`); `vp run` tasks saw Vite+'s provisioned pnpm 12.9.0 first on PATH (Q37).
 
 Added:
 - apps/api: `"dev": "vpx --watch src/main.ts"`. `src/main.ts` prints `API_STOPPED` from a
