@@ -1,0 +1,6 @@
+$ repo_clean
+ M prototypes/node-vite-nub/apps/web/browser.spec.ts
+ M prototypes/node-vite-nub/package.json
+ M prototypes/node-vite-nub/verify.sh
+dirty git tree: commit first, or set VERIFY_ALLOW_DIRTY=1 for a development run
+exit 1

@@ -7,6 +7,30 @@ starts with the exact command and ends with `exit <status>`. Everything ran insi
 `nix develop 'path:.'`: Nix Node 26.13.0 and Nix pnpm 12.9.0 for direct commands, Vite+'s
 provisioned pnpm 12.9.0 for `vp run` tasks (Q37).
 
+## Final runs (fresh clone)
+
+Source commit `a30b2fb`, cloned with `git clone --branch probe/node-vite-nub <worktree>
+/tmp/os-32-final-clone` and run there twice; logs copied to
+[2026-11-08/fix2/final/](2026-11-08/fix2/final/).
+
+| Command (in the clone's probe dir) | Exit | Log / result |
+| `nix develop 'path:.' -c ./verify.sh evidence/2026-11-08/fix2/final/run1` | 0 | `final/run1.log`: 20 steps, `ALL_GATES_PASSED`, about 250 s |
+| same, `run2` | 0 | `final/run2.log`: 20 steps, `ALL_GATES_PASSED`, about 250 s |
+
+Both runs, every step exit 0:
+- `repo-clean`: `repo-status-before.txt` is empty ("git status empty"), no opt-out.
+- `tasks-ci`: 0/9 cache hits, 9/9 successful. Tests: api-runtime 5, cli-runtime 1, web-browser
+  3 (query policy JSON: `retriedOnce` 502/503/504 and two `net::ERR_CONNECTION_RESET`, 3 reset
+  connections, `hydrationReads` 0, `retried400` 0, `net::ERR_ABORTED` on navigation),
+  api-runner 10, cli-runner 6, cli-artifact 6, api-artifact 4.
+- `web-diagnostics`: both gap tripwires hold. `web-diagnostics-trial`: 13 cases, missed 0.
+- `task-cache`: `TASK_CACHE_CHECKS_PASSED`.
+- `sources-restored` and `repo-status-unchanged`. The two source manifests are identical (72
+  files, lockfile `a2d66704…a202`).
+
+Per gate: 1–6 pass; gate 4 with the two accepted `--tsgo` gaps (tripwired) and the
+non-gating Q36 trial; gate 5 with the Kit environment fingerprint accepted for the local cache.
+
 ## Q37: pnpm pinned with its integrity; `vp run` provisions the same pnpm
 
 `package.json` `packageManager` is now

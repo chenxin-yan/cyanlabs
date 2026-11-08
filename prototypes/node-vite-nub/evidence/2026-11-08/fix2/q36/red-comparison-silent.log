@@ -1,0 +1,9 @@
+# temporary edit (comparison-silent):
+68c68
+<     pnpm exec svelte-check --tsconfig ./tsconfig.json --fail-on-warnings || standard=$?; echo "exit $standard"
+---
+>     true || standard=$?; echo "exit $standard"
+$ apps/web/check-diagnostics.sh /home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/evidence/2026-11-08/fix2/q36/red-comparison-silent
+GAP 10-component-renamed-importer-gap.log: --tsgo check exit 0, TS6 standard engine exit 0
+10-component-renamed-importer-gap.log: known --tsgo gap changed (expected check exit 0, TS6 engine non-zero); update the sequence
+exit 1

@@ -1,0 +1,28 @@
+$ node_modules/.bin/vp run @probe/cli#test:artifact
+~/apps/cli$ crust build ◉ cache hit, replaying
+Runtime: node (from package.json)
+Artifact: package
+Preparing Command Snapshot for stack-probe...
+  crust:skills  9 files  skills/stack-probe/SKILL.md, skills/stack-probe/commands/stack-probe.md, skills/stack-probe/commands/get.md, +6 more
+Staging a root-only npm package in /tmp/os-32-final-clone/prototypes/node-vite-nub/apps/cli/.crust...
+  → root: /tmp/os-32-final-clone/prototypes/node-vite-nub/apps/cli/.crust/root/bin/stack-probe.js
+
+✓ Staged 1 npm package(s) successfully:
+  /tmp/os-32-final-clone/prototypes/node-vite-nub/apps/cli/.crust/root
+
+Manifest: /tmp/os-32-final-clone/prototypes/node-vite-nub/apps/cli/.crust/manifest.json
+
+~/apps/cli$ vp test run --project artifact ⊘ cache disabled
+
+ RUN  v5.1.0 /tmp/os-32-final-clone/prototypes/node-vite-nub/apps/cli
+
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  02:03:21
+   Duration  1.69s (tests 96%, transform 2%, import 2%)
+
+
+---
+vp run: 1/1 cache hit (100%), 2/2 successful, 322ms saved. (Run `vp run --last-details` for full details)
+exit 0

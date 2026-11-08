@@ -1,0 +1,14 @@
+$ node_modules/.bin/vp run @probe/api#test:runtime
+~/apps/api$ ../../with-postgres.sh vp test run --project runtime ⊘ cache disabled
+with-postgres: postgres (PostgreSQL) 18.6 on 127.0.0.1:36079 (/tmp/nix-shell.2iWXms/os-probe-pg.CJGBFu)
+
+ RUN  v5.1.0 /tmp/os-32-final-clone/prototypes/node-vite-nub/apps/api
+
+
+ Test Files  3 passed (3)
+      Tests  5 passed (5)
+   Start at  02:02:22
+   Duration  7.00s (tests 87%, import 11%, transform 1%)
+
+
+exit 0

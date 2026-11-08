@@ -1,0 +1,5 @@
+# temporary edit: control: the same type error, checked with the becc42d tsconfig.json plus only the new resolve-fixture exclude (tooling not included); exit 0 = not caught
+56a57
+> export const mustFail: number = 'tooling type error';
+$ bash -c git show becc42d:prototypes/node-vite-nub/tsconfig.json | node -e "const t = JSON.parse(require(\"node:fs\").readFileSync(0, \"utf8\")); t.exclude.push(\"apps/api/test/runner/resolve\"); console.log(JSON.stringify(t))" > tsconfig.head.json && tsc --noEmit -p tsconfig.head.json; status=$?; rm -f tsconfig.head.json; exit $status
+exit 0

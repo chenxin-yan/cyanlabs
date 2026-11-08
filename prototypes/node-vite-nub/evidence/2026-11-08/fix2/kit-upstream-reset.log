@@ -1,0 +1,3 @@
+$ cd apps/web && node ../../evidence/2026-11-08/fix2/kit-upstream-reset.mjs
+browser-side status for an upstream reset: 500
+exit 0

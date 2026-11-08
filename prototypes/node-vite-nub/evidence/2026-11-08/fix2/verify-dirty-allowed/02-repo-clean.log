@@ -1,0 +1,7 @@
+$ repo_clean
+ M prototypes/node-vite-nub/apps/web/browser.spec.ts
+ M prototypes/node-vite-nub/apps/web/check-diagnostics.sh
+ M prototypes/node-vite-nub/package.json
+ M prototypes/node-vite-nub/verify.sh
+dirty tree allowed by VERIFY_ALLOW_DIRTY=1 (development run)
+exit 0

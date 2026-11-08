@@ -1,0 +1,10 @@
+$ ./verify.sh evidence/2026-11-08/fix2/verify-dirty-red
+01 toolchain: exit 0
+02 repo-clean: exit 1
+$ repo_clean
+ M prototypes/node-vite-nub/apps/web/browser.spec.ts
+ M prototypes/node-vite-nub/package.json
+ M prototypes/node-vite-nub/verify.sh
+dirty git tree: commit first, or set VERIFY_ALLOW_DIRTY=1 for a development run
+exit 1
+exit 1

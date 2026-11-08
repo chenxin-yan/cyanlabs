@@ -5,8 +5,9 @@ pnpm that `vp run` provisions for tasks is accepted as Vite+'s model (Q37); one 
 (the Kit `/api` forwarder answers an API connection reset with an unretried 500) is in RESULTS. Two owner-accepted
 known limits stay in place: the two `--tsgo` false negatives (Q31; tripwired so an upstream fix
 fails the run) and the Kit whole-environment fingerprint (Q32; local cache only, never shared).**
-`./verify.sh` runs gates 1–6 from a committed git tree with clean build state (see
-[Final gate table](#final-gate-table)). It needs registry network access. Strict fresh install, frozen reinstall and
+`./verify.sh` runs gates 1–6 from a committed git tree with clean build state; it passed twice in
+a row in a fresh clone of `a30b2fb` (see [Final gate table](#final-gate-table)). It needs
+registry network access. Strict fresh install, frozen reinstall and
 `pnpm peers check` pass with the owner-approved narrow Vite peer exception. Effect has one
 physical and runtime copy. While apps/web keeps the TS6 Svelte companion, the Vite+ core and
 Vitest have one copy per TypeScript context on disk, and every process loads exactly one of
@@ -189,9 +190,10 @@ runtime, framework or orchestrator. No verification pointer update before proof.
 
 ## Final gate table
 
-From `nix develop 'path:.' -c ./verify.sh <log-dir>`, run twice from a clean repository state
-(node_modules, build output, task cache; not host state) on 2026-11-08:
-`evidence/2026-11-08/fix/final/run1.log` and `run2.log`, each `exit 0`, 18 steps.
+From `nix develop 'path:.' -c ./verify.sh <log-dir>`, run twice in a fresh clone of `a30b2fb`
+(`git clone --branch probe/node-vite-nub <worktree> /tmp/os-32-final-clone`; empty git status, so
+`repo-clean` passed without `VERIFY_ALLOW_DIRTY`; clean build state; host state not reset) on
+2026-11-08: `evidence/2026-11-08/fix2/final/run1.log` and `run2.log`, each `exit 0`, 20 steps.
 
 | Gate | Result | verify.sh steps |
 | 1 toolchain, install, peers, identity | pass | toolchain, repo-clean, clean, install-frozen, peers-check, identity |

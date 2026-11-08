@@ -1,0 +1,2 @@
+$ diff /home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/evidence/2026-11-08/fix2/verify-dirty-allowed/repo-status-before.txt /home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/evidence/2026-11-08/fix2/verify-dirty-allowed/repo-status-after.txt
+exit 0

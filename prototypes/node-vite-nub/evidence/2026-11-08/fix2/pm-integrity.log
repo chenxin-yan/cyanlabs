@@ -1,0 +1,82 @@
+$ evidence/2026-11-08/fix2/pm-integrity.sh
+## 1. pin derived from the registry
+registry dist.integrity: sha512-j2TvoLeSmGypiuVoeRvNdyKAfidMTwwdmFPGIRZJXFhBGduYdioqU0OxaE02G5rib90W1VFmbXY1NG0/roMN3Q==
+lockfile pnpm@12.9.0:    sha512-j2TvoLeSmGypiuVoeRvNdyKAfidMTwwdmFPGIRZJXFhBGduYdioqU0OxaE02G5rib90W1VFmbXY1NG0/roMN3Q==
+hex:                     8f64efa0b792986ca98ae568791bcd7722807e274c4f0c1d9853c62116495c584119db98762a2a5343b1684d361b9ae26fdd16d551666d7635346d3fae830ddd
+tarball sha512sum:       8f64efa0b792986ca98ae568791bcd7722807e274c4f0c1d9853c62116495c584119db98762a2a5343b1684d361b9ae26fdd16d551666d7635346d3fae830ddd
+package.json:            pnpm@12.9.0+sha512.8f64efa0b792986ca98ae568791bcd7722807e274c4f0c1d9853c62116495c584119db98762a2a5343b1684d361b9ae26fdd16d551666d7635346d3fae830ddd
+ok: test sha512-j2TvoLeSmGypiuVoeRvNdyKAfidMTwwdmFPGIRZJXFhBGduYdioqU0OxaE02G5rib90W1VFmbXY1NG0/roMN3Q== = sha512-j2TvoLeSmGypiuVoeRvNdyKAfidMTwwdmFPGIRZJXFhBGduYdioqU0OxaE02G5rib90W1VFmbXY1NG0/roMN3Q==
+ok: test 8f64efa0b792986ca98ae568791bcd7722807e274c4f0c1d9853c62116495c584119db98762a2a5343b1684d361b9ae26fdd16d551666d7635346d3fae830ddd = 8f64efa0b792986ca98ae568791bcd7722807e274c4f0c1d9853c62116495c584119db98762a2a5343b1684d361b9ae26fdd16d551666d7635346d3fae830ddd
+ok: test pnpm@12.9.0+sha512.8f64efa0b792986ca98ae568791bcd7722807e274c4f0c1d9853c62116495c584119db98762a2a5343b1684d361b9ae26fdd16d551666d7635346d3fae830ddd = pnpm@12.9.0+sha512.8f64efa0b792986ca98ae568791bcd7722807e274c4f0c1d9853c62116495c584119db98762a2a5343b1684d361b9ae26fdd16d551666d7635346d3fae830ddd
+## 2. the Nix pnpm accepts the pin (pmOnFail: error)
+$ grep ^pmOnFail pnpm-workspace.yaml
+pmOnFail: error
+exit 0
+$ command -v pnpm
+/nix/store/gybc79yk730jyxglk9iac87sv3lynplx-pnpm-12.9.0/bin/pnpm
+exit 0
+ok: test 12.9.0 = 12.9.0
+$ pnpm install --frozen-lockfile --ignore-scripts
+Scope: all 8 workspace projects
+✓ Lockfile passes supply-chain policies (verified 1h ago)
+Lockfile is up to date, resolution step is skipped
+Done in 23ms using pnpm v12.9.0
+exit 0
+$ pnpm install --ignore-scripts
+Scope: all 8 workspace projects
+Already up to date
+Done in 3ms using pnpm v12.9.0
+exit 0
+ok: test a2d66704630ee6bc0395a7e4bd627edac0354a5a94e1e22604f574a62ddaa202  pnpm-lock.yaml = a2d66704630ee6bc0395a7e4bd627edac0354a5a94e1e22604f574a62ddaa202  pnpm-lock.yaml
+## 3. a mismatched version fails
+# temporary packageManager: pnpm@12.8.0+sha512.3916e9559cdfbddf7dc921e8999076584425161de773f6cabf7f47467f0d9452bfa89a689ec245753ad3d55abcb3cf706e667ac12062dbc9c625fbd72bca20dc
+$ pnpm install --frozen-lockfile --ignore-scripts
+Error: ERR_PNPM_BAD_PM_VERSION
+
+  × This project is configured to use 12.8.0 of pnpm. Your current pnpm is
+  │ v12.9.0
+  help: If you want to bypass this version check, you can set the "pmOnFail"
+        configuration to "warn" or "ignore" (e.g. via --pm-on-fail=ignore). If
+        using "devEngines.packageManager", you can set its "onFail" to "warn"
+        or "ignore"
+
+exit 1
+ok: mismatched pin rejected
+## 4. vp run provisions 12.9.0 and puts it first on task PATH
+# temporary uncached root task pm-which: node <probe.mjs> (prints the first pnpm on PATH)
+$ node_modules/.bin/vp run pm-which
+$ node /tmp/nix-shell.TzOEHw/tmp.ectEOpwUX8.mjs ⊘ cache disabled
+task first pnpm: /home/cyan/.local/share/vite-plus/package_manager/pnpm/12.9.0/pnpm/bin/pnpm
+task first pnpm realpath: /home/cyan/.local/share/vite-plus/package_manager/pnpm/12.9.0/pnpm/bin/pnpm
+task first pnpm --version: 12.9.0
+
+exit 0
+ok: grep -q task first pnpm: /home/cyan/.local/share/vite-plus/package_manager/pnpm/12.9.0/
+ok: grep -q task first pnpm --version: 12.9.0$
+# VP_HOME=<empty dir /tmp/nix-shell.TzOEHw/tmp.zMjeBc9doZ>
+$ node_modules/.bin/vp run pm-which
+$ node /tmp/nix-shell.TzOEHw/tmp.ectEOpwUX8.mjs ⊘ cache disabled
+task first pnpm: /tmp/nix-shell.TzOEHw/tmp.zMjeBc9doZ/package_manager/pnpm/12.9.0/pnpm/bin/pnpm
+task first pnpm realpath: /tmp/nix-shell.TzOEHw/tmp.zMjeBc9doZ/package_manager/pnpm/12.9.0/pnpm/bin/pnpm
+task first pnpm --version: 12.9.0
+
+exit 0
+ok: grep -q task first pnpm: /tmp/nix-shell.TzOEHw/tmp.zMjeBc9doZ/package_manager/pnpm/12.9.0/
+ok: grep -q task first pnpm --version: 12.9.0$
+# provisioned under VP_HOME: 12.9.0 12.9.0.lock 
+## observation: a wrong hash for the right version (not asserted)
+# temporary packageManager: pnpm@12.9.0+sha512.00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+$ pnpm install --frozen-lockfile --ignore-scripts
+Scope: all 8 workspace projects
+✓ Lockfile passes supply-chain policies (verified 1h ago)
+Lockfile is up to date, resolution step is skipped
+Done in 26ms using pnpm v12.9.0
+exit 0
+# VP_HOME=<empty dir>
+$ node_modules/.bin/vp run pm-which
+error: Hash mismatch for pnpm@12.9.0: expected sha512.00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000, got sha512.8f64efa0b792986ca98ae568791bcd7722807e274c4f0c1d9853c62116495c584119db98762a2a5343b1684d361b9ae26fdd16d551666d7635346d3fae830ddd
+The `packageManager` hash covers the npm package tarball. Corepack hashes the same artifact.
+exit 1
+# provisioned under VP_HOME: 
+PM_INTEGRITY_CHECKS_PASSED
+exit 0

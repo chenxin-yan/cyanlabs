@@ -1,0 +1,31 @@
+01-baseline.log: expected pass, exit 0
+02-ts-error.log: expected fail, exit 0
+  MISSED: 02-ts-error.log: expected a failing check
+  MISSED: 02-ts-error.log: missing 'src/type-error.ts'
+  MISSED: 02-ts-error.log: missing 'Type 'string' is not assignable to type 'number''
+03-svelte-type-error.log: expected fail, exit 0
+  MISSED: 03-svelte-type-error.log: expected a failing check
+  MISSED: 03-svelte-type-error.log: missing 'DiagnosticProbe.svelte'
+  MISSED: 03-svelte-type-error.log: missing 'Type 'string' is not assignable to type 'number''
+04-a11y-warning.log: expected fail, exit 0
+  MISSED: 04-a11y-warning.log: expected a failing check
+  MISSED: 04-a11y-warning.log: missing 'a11y_missing_attribute'
+05-compiler-error.log: expected fail, exit 0
+  MISSED: 05-compiler-error.log: expected a failing check
+  MISSED: 05-compiler-error.log: missing 'DiagnosticProbe.svelte'
+06-renamed-component.log: expected fail, exit 0
+  MISSED: 06-renamed-component.log: expected a failing check
+  MISSED: 06-renamed-component.log: missing 'DiagnosticRenamed.svelte'
+07-deleted-component.log: expected pass, exit 0
+08-component-used.log: expected pass, exit 0
+09-component-prop-error.log: expected fail, exit 0
+  MISSED: 09-component-prop-error.log: expected a failing check
+  MISSED: 09-component-prop-error.log: missing 'Type 'string' is not assignable to type 'number''
+10-component-renamed-importer-gap.log: expected fail, exit 0
+  MISSED: 10-component-renamed-importer-gap.log: expected a failing check
+  MISSED: 10-component-renamed-importer-gap.log: missing 'Cannot find module '../../lib/Badge.svelte''
+11-component-importer-updated.log: expected pass, exit 0
+12-lib-import-prop-error-gap.log: expected fail, exit 0
+  MISSED: 12-lib-import-prop-error-gap.log: expected a failing check
+  MISSED: 12-lib-import-prop-error-gap.log: missing 'Type 'string' is not assignable to type 'number''
+13-final.log: expected pass, exit 0

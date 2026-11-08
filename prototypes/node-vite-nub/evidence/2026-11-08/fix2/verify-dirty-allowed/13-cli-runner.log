@@ -1,0 +1,13 @@
+$ node_modules/.bin/vp run @probe/cli#test:runner
+~/apps/cli$ vp test run --project runner ⊘ cache disabled
+
+ RUN  v5.1.0 /home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/apps/cli
+
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  01:56:48
+   Duration  4.30s (tests 99%)
+
+
+exit 0

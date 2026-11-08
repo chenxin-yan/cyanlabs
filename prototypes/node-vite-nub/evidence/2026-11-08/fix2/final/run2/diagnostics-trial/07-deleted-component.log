@@ -1,0 +1,6 @@
+$ pnpm exec svelte-check --tsgo-experimental-api --tsconfig ./tsconfig.json --fail-on-warnings
+Loading svelte-check in workspace: /tmp/os-32-final-clone/prototypes/node-vite-nub/apps/web
+Getting Svelte diagnostics...
+
+svelte-check found 0 errors and 0 warnings
+exit 0

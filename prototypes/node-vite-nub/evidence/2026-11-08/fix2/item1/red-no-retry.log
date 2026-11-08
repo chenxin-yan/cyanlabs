@@ -1,0 +1,137 @@
+# temporary edit: no browser retry
+24c24
+<       const attempts = ssr ? read : Effect.retry(read, { times: 1, schedule: Schedule.spaced(250), while: transient });
+---
+>       const attempts = ssr ? read : Effect.retry(read, { times: 0, schedule: Schedule.spaced(250), while: transient });
+$ node_modules/.bin/vp run web:test --grep 'query policy' --reporter=list
+~/apps/api$ vp pack ◉ cache hit, replaying
+ℹ entry: src/main.ts, src/migrate.ts
+ℹ tsconfig: ../../tsconfig.json
+ℹ Build start
+ℹ Cleaning 9 files
+ℹ dist/main.mjs     2.41 kB │ gzip: 1.05 kB
+ℹ dist/migrate.mjs  1.17 kB │ gzip: 0.63 kB
+ℹ 2 files, total: 3.58 kB
+✔ Build complete in 24ms
+
+~/apps/web$ vpx svelte-kit sync ○ cache miss: env 'name' changed, executing
+
+~/apps/web$ vpx svelte-check --tsgo --incremental --tsconfig ./tsconfig.json --fail-on-warnings ○ cache miss: 'apps/web/src/lib/counter.ts' modified, executing
+Loading svelte-check in workspace: /home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/apps/web
+Getting Svelte diagnostics...
+
+svelte-check found 0 errors and 0 warnings
+
+~/apps/web$ vpx vp build ○ cache miss: 'apps/web/src/lib/counter.ts' modified, executing
+transforming...
+✓ 215 modules transformed.
+rendering chunks...
+computing gzip size...
+.svelte-kit/output/server/.vite/manifest.json                     8.49 kB │ gzip:  1.05 kB
+.svelte-kit/output/server/handler.js                              0.05 kB │ gzip:  0.07 kB
+.svelte-kit/output/server/adapter-env.js                          0.06 kB │ gzip:  0.08 kB
+.svelte-kit/output/server/env.js                                  0.13 kB │ gzip:  0.12 kB
+.svelte-kit/output/server/chunks/server.js                        0.21 kB │ gzip:  0.14 kB │ map:   0.71 kB
+.svelte-kit/output/server/entries/pages/other/_page.svelte.js     0.23 kB │ gzip:  0.19 kB │ map:   0.19 kB
+.svelte-kit/output/server/chunks/config.js                        0.32 kB │ gzip:  0.20 kB │ map:   0.58 kB
+.svelte-kit/output/server/entries/endpoints/slow/_server.ts.js    0.40 kB │ gzip:  0.26 kB │ map:   0.81 kB
+.svelte-kit/output/server/chunks/index-server.js                  0.42 kB │ gzip:  0.26 kB │ map:   1.65 kB
+.svelte-kit/output/server/entries/endpoints/echo/_server.ts.js    0.48 kB │ gzip:  0.33 kB │ map:   0.89 kB
+.svelte-kit/output/server/entries/pages/_page.server.ts.js        0.56 kB │ gzip:  0.34 kB │ map:   1.02 kB
+.svelte-kit/output/server/entries/hooks.server.js                 0.61 kB │ gzip:  0.41 kB │ map:   1.22 kB
+.svelte-kit/output/server/chunks/functions.js                     0.76 kB │ gzip:  0.45 kB │ map:   1.10 kB
+.svelte-kit/output/server/entries/pages/_layout.svelte.js         1.08 kB │ gzip:  0.45 kB │ map:   1.37 kB
+.svelte-kit/output/server/entries/fallbacks/error.svelte.js       1.35 kB │ gzip:  0.51 kB │ map:   2.87 kB
+.svelte-kit/output/server/chunks/context.js                       2.09 kB │ gzip:  0.86 kB │ map:   2.87 kB
+.svelte-kit/output/server/adapter-node-env.js                     2.22 kB │ gzip:  1.01 kB │ map:   3.66 kB
+.svelte-kit/output/server/chunks/shared.js                        2.38 kB │ gzip:  1.06 kB │ map:   3.25 kB
+.svelte-kit/output/server/index.js                                2.46 kB │ gzip:  1.00 kB │ map:   3.47 kB
+.svelte-kit/output/server/adapter-index.js                        3.19 kB │ gzip:  1.23 kB │ map:   5.86 kB
+.svelte-kit/output/server/chunks/counter.js                      11.51 kB │ gzip:  3.67 kB │ map:  17.43 kB
+.svelte-kit/output/server/chunks/uneval.js                       19.37 kB │ gzip:  5.36 kB │ map:  40.88 kB
+.svelte-kit/output/server/adapter-node-handler.js                20.93 kB │ gzip:  7.21 kB │ map:  37.64 kB
+.svelte-kit/output/server/chunks/exports.js                      22.77 kB │ gzip:  5.96 kB │ map:  54.45 kB
+.svelte-kit/output/server/chunks/server-errors.js                25.02 kB │ gzip:  4.74 kB │ map:  35.10 kB
+.svelte-kit/output/server/entries/pages/_page.svelte.js          38.68 kB │ gzip: 10.28 kB │ map:  73.09 kB
+.svelte-kit/output/server/chunks/server2.js                      44.29 kB │ gzip: 12.21 kB │ map: 127.24 kB
+.svelte-kit/output/server/chunks/queryClient.js                  44.75 kB │ gzip: 10.09 kB │ map:  58.45 kB
+.svelte-kit/output/server/remote-entry.js                        55.30 kB │ gzip: 11.93 kB │ map:  90.78 kB
+.svelte-kit/output/server/chunks/mutation.js                     72.67 kB │ gzip: 18.73 kB │ map: 109.59 kB
+.svelte-kit/output/server/chunks/internal.js                    102.85 kB │ gzip: 27.52 kB │ map: 213.26 kB
+.svelte-kit/output/server/chunks/instance.js                    128.45 kB │ gzip: 33.81 kB │ map: 257.61 kB
+
+✓ built in 174ms
+Analysing routes
+Building app
+transforming...
+✓ 546 modules transformed.
+rendering chunks...
+computing gzip size...
+.svelte-kit/output/client/_app/version.json                           0.01 kB │ gzip:  0.03 kB
+.svelte-kit/output/client/.vite/manifest.json                         5.49 kB │ gzip:  0.74 kB
+.svelte-kit/output/client/probe-browser-modules.json                 33.34 kB │ gzip:  2.61 kB
+.svelte-kit/output/client/_app/immutable/entry/payload.DSmR2FwN.js    0.06 kB │ gzip:  0.07 kB
+.svelte-kit/output/client/_app/immutable/chunks/DYrviY11.js           0.08 kB │ gzip:  0.09 kB
+.svelte-kit/output/client/_app/immutable/nodes/3.CjJShPTr.js          0.18 kB │ gzip:  0.16 kB
+.svelte-kit/output/client/_app/immutable/nodes/1.BL19mY8o.js          0.32 kB │ gzip:  0.24 kB
+.svelte-kit/output/client/_app/immutable/entry/start.-Q5FjGk0.js      0.54 kB │ gzip:  0.31 kB
+.svelte-kit/output/client/_app/immutable/entry/app.Di045j-E.js        1.24 kB │ gzip:  0.59 kB
+.svelte-kit/output/client/_app/immutable/chunks/Bjy-W4x2.js           1.36 kB │ gzip:  0.65 kB
+.svelte-kit/output/client/_app/immutable/chunks/CRzLMJPS.js           1.53 kB │ gzip:  0.80 kB
+.svelte-kit/output/client/_app/immutable/chunks/Cj27Dt8v.js           4.35 kB │ gzip:  1.97 kB
+.svelte-kit/output/client/_app/immutable/nodes/0.BeD8-0zZ.js          7.30 kB │ gzip:  2.35 kB
+.svelte-kit/output/client/_app/immutable/chunks/BlflA75i.js          18.51 kB │ gzip:  5.89 kB
+.svelte-kit/output/client/_app/immutable/chunks/D8Nql1XD.js          33.05 kB │ gzip: 12.84 kB
+.svelte-kit/output/client/_app/immutable/chunks/Ds8Yqzv5.js          42.31 kB │ gzip: 15.63 kB
+.svelte-kit/output/client/_app/immutable/nodes/2.GvvFGvu6.js        197.62 kB │ gzip: 65.20 kB
+
+✓ built in 343ms
+
+Run npm run preview to preview your production build locally.
+
+> Using @sveltejs/adapter-node
+Copying assets
+Compressing and hashing assets
+✔ done
+
+~/apps/web$ vpx playwright test --grep 'query policy' --reporter=list ⊘ cache disabled
+
+Running 1 test using 1 worker
+
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+  ✘  1 browser.spec.ts:99:1 › query policy: hydration freshness, poll, abort on navigation, read retry (11.9s)
+
+
+  1) browser.spec.ts:99:1 › query policy: hydration freshness, poll, abort on navigation, read retry 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  getByTestId('api-value')
+    Expected: "42"
+    Received: "0"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveText" getByTestId('api-value') with timeout 5000ms
+      - waiting for getByTestId('api-value')
+        14 × locator resolved to <p data-testid="api-value">0</p>
+           - unexpected value "0"
+
+
+      143 |     proxy.faults.push({ status: 503 });
+      144 |     await page.getByRole('button', { name: 'Set API 42' }).click();
+    > 145 |     await expect(page.getByTestId('api-value')).toHaveText('42');
+          |                                                 ^
+      146 |     expect(await statuses()).toEqual([200, 503, 200]);
+      147 |     expect(reads[2]!.at - reads[1]!.at).toBeGreaterThanOrEqual(250);
+      148 |
+        at /home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/apps/web/browser.spec.ts:145:49
+
+    Error Context: test-results/browser-query-policy-hydra-3ca9f-rt-on-navigation-read-retry/error-context.md
+
+  1 failed
+    browser.spec.ts:99:1 › query policy: hydration freshness, poll, abort on navigation, read retry 
+
+---
+vp run: 1/4 cache hit (25%), 4/5 successful, 236ms saved. (Run `vp run --last-details` for full details)
+exit 1

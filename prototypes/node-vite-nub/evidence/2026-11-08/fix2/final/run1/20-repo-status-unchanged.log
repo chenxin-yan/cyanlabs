@@ -1,0 +1,2 @@
+$ diff /tmp/os-32-final-clone/prototypes/node-vite-nub/evidence/2026-11-08/fix2/final/run1/repo-status-before.txt /tmp/os-32-final-clone/prototypes/node-vite-nub/evidence/2026-11-08/fix2/final/run1/repo-status-after.txt
+exit 0
