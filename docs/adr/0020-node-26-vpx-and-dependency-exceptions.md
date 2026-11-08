@@ -18,6 +18,7 @@ Refresh the [ADR-0012](0012-runtime-and-development-tooling.md) toolchain agains
   - Upstream's [migrator](https://github.com/voidzero-dev/vite-plus/blob/v1.4.0/docs/guide/migrate-rules.md) disables Vite/Vitest peer checking entirely with `allowAny`.
   - We instead allow the exact core version only for each named consumer that fails solely because of the alias. A consumer that needs a different Vite major still fails.
   - Remove the exception when [vite-plus#2806](https://github.com/voidzero-dev/vite-plus/issues/2806) versions the core to Vite's major. Update the entries with every Vite+ bump.
+- **Package manager: Vite+'s model.** `vp run` provisions the pnpm named in `packageManager` (pinned with its integrity hash) and puts it first on task PATH. Direct commands use the Nix pnpm of the same version, enforced by `pmOnFail: error`. Offline Nix builds call `vp build`/`vp pack` directly.
 - **CLI build: `crust build` with Crust's embedded Bun.**
   - No Bun is added to the toolchain; the builder ships its own.
   - That binary is a generic dynamically linked Linux executable. It runs on hosts with nix-ld, and a Nix derivation must patch it (`autoPatchelfHook`), which is owned by [Nix desktop packaging verification](https://github.com/chenxin-yan/os/issues/35).
