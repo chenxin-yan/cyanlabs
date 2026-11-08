@@ -3,6 +3,7 @@ import { appendFileSync } from 'node:fs';
 import { Crust } from '@crustjs/core';
 import { handler, layer } from '@crustjs/effect';
 import { help } from '@crustjs/extensions';
+import { skill } from '@crustjs/skills';
 import { Context, Effect, Layer } from 'effect';
 import { makeClient } from '@probe/api-client';
 
@@ -28,6 +29,7 @@ const client = Effect.suspend(() => {
 
 export const app = new Crust('stack-probe', { description: 'Disposable stack check', version: '0.0.0' })
   .extend(help())
+  .extend(skill({}))
   .provide(resource())
   .command('get', c =>
     c.action(
@@ -64,4 +66,9 @@ export const app = new Crust('stack-probe', { description: 'Disposable stack che
     ),
   );
 
-if (import.meta.main) process.exitCode = await app.execute();
+if (import.meta.main) {
+  // Crust 0.5.6 handles only SIGINT; a supervisor's SIGTERM must cancel through the caller signal.
+  const stop = new AbortController();
+  process.once('SIGTERM', () => stop.abort());
+  process.exitCode = await app.execute({ signal: stop.signal });
+}

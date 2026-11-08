@@ -1,0 +1,20 @@
+$ pnpm run test --reporter=verbose
+$ vp test run --reporter=verbose
+
+ RUN  v5.1.0 /home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub
+
+stdout | tooling/architecture.test.ts > architecture gate parses and rejects each prohibited edge, including Svelte and types
+{"allowedFilesParsed":9,"forbiddenFixturesRejected":12}
+
+ ✓ tooling/architecture.test.ts > architecture gate parses and rejects each prohibited edge, including Svelte and types 61ms
+stdout | tooling/format-lint.test.ts > vp fmt formats enabled Svelte red to green; vp lint rejects TS and Svelte script errors only
+VP_FMT_SVELTE_RED_GREEN_VP_LINT_SCRIPT_REJECTION_TEMPLATE_NOT_LINTED
+
+ ✓ tooling/format-lint.test.ts > vp fmt formats enabled Svelte red to green; vp lint rejects TS and Svelte script errors only 2412ms
+
+ Test Files  2 passed (2)
+      Tests  2 passed (2)
+   Start at  23:21:53
+   Duration  2.53s (tests 92%, import 7%)
+
+exit 0

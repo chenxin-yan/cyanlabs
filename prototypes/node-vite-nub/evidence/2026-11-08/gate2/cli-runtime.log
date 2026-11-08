@@ -1,0 +1,13 @@
+$ cd apps/cli && pnpm run test:runtime --reporter=verbose
+$ vp test run --project runtime --reporter=verbose
+
+ RUN  v5.1.0 /home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/apps/cli
+
+ ✓ |runtime| test/runtime/cli.test.ts > typed CLI over the shared HttpApi: invalid input, inert help, streams and SIGINT finalizers 2762ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  23:22:13
+   Duration  2.90s (tests 99%, transform 1%)
+
+exit 0

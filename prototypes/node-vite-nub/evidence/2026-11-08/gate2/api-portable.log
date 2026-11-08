@@ -1,0 +1,12 @@
+$ cd apps/api && pnpm run test
+$ vp test run --project portable
+
+ RUN  v5.1.0 /home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/apps/api
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  23:22:09
+   Duration  328ms (import 86%, transform 9%, tests 3%, worker 1%)
+
+exit 0

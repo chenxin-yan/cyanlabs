@@ -1,0 +1,26 @@
+$ cd apps/api && node ../../evidence/2026-11-08/gate2/pnpm-dev-signals.mjs
+processes before SIGINT (pnpm pid 29488):
+29488 pnpm run dev --probe-run=pnpm-dev-SIGINT-29479
+29523 sh -c trap 'if [ "$?" -eq 130 ]; then trap - INT; kill -s INT $$; fi; trap "trap - INT; kill -s INT $$" 
+29525 node /home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/apps/api
+29540 /nix/store/z00clixvf009lpzwz7z6mbha2yy7h6gv-nodejs-slim-26.13.0/bin/node --require /home/cyan/dev/github
+SIGINT -> pnpm: exit code=null signal=SIGINT; survivors=""
+$ vpx --watch src/main.ts --probe-run=pnpm-dev-SIGINT-29479
+23:18:48 [vpx] watching for changes
+API_READY http://127.0.0.1:34575
+API_STOPPED
+[ELIFECYCLE] Command failed with signal SIGINT.
+
+processes before SIGTERM (pnpm pid 29746):
+29746 pnpm run dev --probe-run=pnpm-dev-SIGTERM-29479
+29781 sh -c trap 'if [ "$?" -eq 130 ]; then trap - INT; kill -s INT $$; fi; trap "trap - INT; kill -s INT $$" 
+29783 node /home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/apps/api
+29799 /nix/store/z00clixvf009lpzwz7z6mbha2yy7h6gv-nodejs-slim-26.13.0/bin/node --require /home/cyan/dev/github
+SIGTERM -> pnpm: exit code=null signal=SIGTERM; survivors=""
+$ vpx --watch src/main.ts --probe-run=pnpm-dev-SIGTERM-29479
+23:18:50 [vpx] watching for changes
+API_READY http://127.0.0.1:40731
+API_STOPPED
+[ELIFECYCLE] Command failed with signal SIGTERM.
+
+exit 0

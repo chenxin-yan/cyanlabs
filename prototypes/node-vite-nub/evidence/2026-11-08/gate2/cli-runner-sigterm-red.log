@@ -1,0 +1,53 @@
+$ cd apps/cli && pnpm run test:runner --reporter=verbose
+$ vp test run --project runner --reporter=verbose
+
+ RUN  v5.1.0 /home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/apps/cli
+
+ ✓ |runner| test/runner/dev.test.ts > dev script runs the CLI from TS source: inert help, typed calls, one Effect copy 1533ms
+ ✓ |runner| test/runner/dev.test.ts > dev script (vpx): SIGINT interrupts a running command and releases its resource 491ms
+ × |runner| test/runner/dev.test.ts > dev script (vpx): SIGTERM interrupts a running command and releases its resource 466ms
+   → READY_FOR_SIGINT
+: expected { code: null, signal: 'SIGTERM', …(1) } to deeply equal { code: 130, signal: null, …(1) }
+ ✓ |runner| test/runner/dev.test.ts > plain node: SIGINT interrupts a running command and releases its resource 351ms
+ × |runner| test/runner/dev.test.ts > plain node: SIGTERM interrupts a running command and releases its resource 335ms
+   → READY_FOR_SIGINT
+: expected { code: null, signal: 'SIGTERM', …(1) } to deeply equal { code: 130, signal: null, …(1) }
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |runner| test/runner/dev.test.ts > dev script (vpx): SIGTERM interrupts a running command and releases its resource
+ FAIL  |runner| test/runner/dev.test.ts > plain node: SIGTERM interrupts a running command and releases its resource
+AssertionError: READY_FOR_SIGINT
+: expected { code: null, signal: 'SIGTERM', …(1) } to deeply equal { code: 130, signal: null, …(1) }
+
+- Expected
++ Received
+
+  {
+-   "code": 130,
++   "code": null,
+    "resources": "acquired
+- released
+  ",
+-   "signal": null,
++   "signal": "SIGTERM",
+  }
+
+ ❯ test/runner/dev.test.ts:106:86
+    104|       const result = await waiting.exited;
+    105|       const resources = readFileSync(marker, 'utf8');
+    106|       expect({ code: result.code, signal: result.signal, resources }, …
+       |                                                                                      ^
+    107|         code: 130,
+    108|         signal: null,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 3 passed (5)
+   Start at  23:18:17
+   Duration  3.85s (tests 99%, transform 1%)
+
+[ELIFECYCLE] Command failed with exit code 1.
+exit 1

@@ -1,13 +1,14 @@
 # Node / Vite+ probe — issue #32
 
-**Status (2026-11-08): gates 1 and 3 pass; gate 4 passes except two `--tsgo`
+**Status (2026-11-08): gates 1, 2, 3 and 6 pass; gate 4 passes except two `--tsgo`
 false negatives, returned to the owner.** Strict fresh install, frozen reinstall
 and `pnpm peers check` pass with the owner-approved narrow Vite peer exception.
 Effect has one physical and runtime copy. While apps/web keeps the TS6 Svelte
 companion, the Vite+ core and Vitest have one copy per TypeScript context on disk,
 and every process loads exactly one of each (owner-approved criterion). Gate 3
 (Postgres, Node API host, Crust CLI, Kit 3 adapter-node output in Chromium) passes.
-Gates 2, 5 and 6 are not done here. See [evidence/RESULTS.md](evidence/RESULTS.md).
+Gate 2 (`vpx` source runs, maps, watch, signals, bounded loader) and gate 6 (`crust build`
+package and skills run from a copy outside the repo) pass. Gate 5 is not done here. See [evidence/RESULTS.md](evidence/RESULTS.md).
 
 Disposable evidence only, on `probe/node-vite-nub`. Nothing here is production
 scaffolding or a verified baseline.
@@ -23,8 +24,9 @@ untouched. Reuse its fixtures only after gate 1 passes.
   makes a mismatch fail instead of downloading another pnpm. `engines.node` is `^26`.
 - Vite+ 1.5.0 (stable) with `vite: npm:@voidzero-dev/vite-plus-core@1.5.0` and
   Vitest at Vite+'s bundled 5.1.0, aligned by the `vite@*` / `vitest@*` overrides.
-- Dev runner: Vite+'s bundled `vpx`, plus `node --import vite-plus/register` (1.5)
-  for tools that start Node themselves. Nub removed. No runner scripts yet.
+- Dev runner: Vite+'s bundled `vpx` (local bin, no global CLI), plus
+  `node --import vite-plus/register` (1.5) for tools that start Node themselves. Nub
+  removed. `dev` scripts: apps/api `vpx --watch src/main.ts`, apps/cli `vpx src/cli.ts`.
 - CLI build: `crust build` with the Bun embedded in `@crustjs/crust`; no Bun in the
   Nix shell. The embedded Bun is a generic dynamically linked ELF; it runs here
   through nix-ld and will need `autoPatchelfHook` inside a Nix derivation (#35).
@@ -45,11 +47,16 @@ untouched. Reuse its fixtures only after gate 1 passes.
   (`.` client, `./contract`), all source-exported.
 - `packages/db`: one Drizzle config selecting both Module schemas, one history in
   `packages/db/migrations/`. Its `generate` and `up` scripts run from the probe root.
-- `apps/api`: Node host (`src/main.ts`), release migration step (`src/migrate.ts`),
-  portable tests (`pnpm run test`) and runtime tests (`pnpm run test:runtime`, inside
-  `with-postgres.sh`), discovered as separate Vitest projects.
-- `apps/cli`: Crust CLI (`src/cli.ts`) over `@probe/api-client`; `pnpm run test:runtime`
-  spawns the API host and the CLI as real Node processes.
+- `apps/api`: Node host (`src/main.ts`, prints `API_READY`/`API_STOPPED`), release
+  migration step (`src/migrate.ts`), portable tests (`pnpm run test`), runtime tests
+  (`pnpm run test:runtime`, inside `with-postgres.sh`) and runner tests
+  (`pnpm run test:runner`), discovered as separate Vitest projects.
+- `apps/cli`: Crust CLI (`src/cli.ts`, with `skill()`; SIGTERM cancels through
+  `execute({ signal })`) over `@probe/api-client`. `pnpm run build` (`crust build`) stages
+  `.crust/root` (bundle + skills). `test:runtime` and `test:runner` spawn the API host and
+  the CLI as real processes; `test:artifact` runs the built package from a temp copy.
+- `tooling/record-loaded.mjs`: `--import` hook the runner tests use to log the Effect copy
+  and workspace files each process loads.
 - `apps/web`: Kit 3 + adapter-node (`vite.config.ts`, no `svelte.config.js`), `#lib/*`
   subpath imports, `/api/*` forwarded to the loopback API host by `src/hooks.server.ts`.
   `pnpm run build` (`vp build`), `pnpm run start` (`node build`), `pnpm run check`
@@ -79,6 +86,7 @@ when vite-plus-core versions match Vite's major. Any other consumer still fails
    Effect/Vitest identity.
 2. `vpx` source runs: workspace source exports, symlink/tsconfig resolution, maps,
    watch/restart, signals and bounded propagation. Plain Node production output.
+   _Passes 2026-11-08 (`evidence/2026-11-08/gate2/`); tsconfig `paths` not used._
 3. Port the native Effect/Postgres and shared HttpApi/CLI/Kit browser fixtures.
    _Passes 2026-11-08 (`evidence/2026-11-08/gate3-server/`, `gate3-web/`)._
    Preserve one Module schema collection/root migration history, restore,
@@ -91,6 +99,7 @@ when vite-plus-core versions match Vite's major. Any other consumer still fails
    outputs, uncached persistent shutdown and side effects.
 6. Node CLI artifacts outside the dependency tree; publish evidence only for
    passing gates. No full Nix distribution, cloud/private data or deployment.
+   _Passes 2026-11-08 (`evidence/2026-11-08/gate6/`): embedded Bun via nix-ld, no `bun` on PATH._
 
 A failure or unreviewed semantics returns to the owner. No peer suppression beyond
 the approved exception, incompatible overrides, dependency patches, alternate

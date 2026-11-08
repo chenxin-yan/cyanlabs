@@ -1,0 +1,10 @@
+$ command -v node pnpm; node --version; pnpm --version; (cd apps/api && pnpm exec vpx --version && readlink -f node_modules/.bin/vpx; grep -n vpx node_modules/.bin/vpx | tail -1); (cd apps/cli && node_modules/.bin/vpx --version)
+/nix/store/ywwchijlngjj756gqp3izz8xw6q8cca2-nodejs-26.13.0/bin/node
+/nix/store/gybc79yk730jyxglk9iac87sv3lynplx-pnpm-12.9.0/bin/pnpm
+v26.13.0
+12.9.0
+vite-plus v1.5.0
+/home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/apps/api/node_modules/.bin/vpx
+100:# cmd-shim-target=../../../../node_modules/.pnpm/vite-plus@1.5.0_@types+node@26.6.6_@vitest+ui@5.1.0_playwright@1.64.1_svelte@5.57.3_typescript@7.0.2/node_modules/vite-plus/bin/vpx
+vite-plus v1.5.0
+exit 0

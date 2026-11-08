@@ -4,8 +4,12 @@ import { Effect, Layer } from 'effect';
 import { HttpRouter, HttpServer } from 'effect/http';
 import { makeApi } from './api.ts';
 
+// API_STOPPED comes from a finalizer, so it shows that shutdown released the host's layers.
 const ready = Layer.effectDiscard(
-  HttpServer.addressFormattedWith(url => Effect.sync(() => console.log(`API_READY ${url}`))),
+  Effect.acquireRelease(
+    HttpServer.addressFormattedWith(url => Effect.sync(() => console.log(`API_READY ${url}`))),
+    () => Effect.sync(() => console.log('API_STOPPED')),
+  ),
 );
 
 HttpRouter.serve(makeApi(), { disableLogger: true, disableListenLog: true }).pipe(

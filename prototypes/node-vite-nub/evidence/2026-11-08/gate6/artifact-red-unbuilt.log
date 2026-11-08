@@ -1,0 +1,41 @@
+$ cd apps/cli && test ! -e .crust && echo "no .crust (not built)"; pnpm run test:artifact --reporter=verbose
+no .crust (not built)
+$ vp test run --project artifact --reporter=verbose
+
+ RUN  v5.1.0 /home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/apps/cli
+
+ ↓ |artifact| test/artifact/artifact.test.ts > the copy is outside the repository and any node_modules, and cannot resolve dependencies
+ ↓ |artifact| test/artifact/artifact.test.ts > help is inert and lists the packaged skills where the runtime skill() extension resolves them
+ ↓ |artifact| test/artifact/artifact.test.ts > typed calls against the running API, with resources acquired and released per command
+ ↓ |artifact| test/artifact/artifact.test.ts > SIGINT interrupts the bundled CLI and releases its resource
+ ↓ |artifact| test/artifact/artifact.test.ts > SIGTERM interrupts the bundled CLI and releases its resource
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |artifact| test/artifact/artifact.test.ts [ test/artifact/artifact.test.ts ]
+AssertionError: run `pnpm run build` first: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ test/artifact/artifact.test.ts:46:86
+     44|
+     45| beforeAll(async () => {
+     46|   expect(existsSync('.crust/root/bin/stack-probe.js'), 'run `pnpm run …
+       |                                                                                      ^
+     47|   cpSync('.crust/root', root, { recursive: true });
+     48|   mkdirSync(home);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  5 skipped (5)
+   Start at  23:20:08
+   Duration  153ms (transform 49%, import 24%, tests 18%, worker 8%)
+
+[ELIFECYCLE] Command failed with exit code 1.
+exit 1

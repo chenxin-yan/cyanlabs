@@ -1,0 +1,9 @@
+$ set -u; b=$(readlink -f apps/cli/node_modules/@crustjs/crust/../../.pnpm/node_modules/@crustjs/crust-linux-x64/bin/crust-bun-linux-x64 2>/dev/null || true); [ -n "$b" ] || b=$(readlink -f node_modules/.pnpm/@crustjs+crust-linux-x64@0.5.6_typescript@7.0.2/node_modules/@crustjs/crust-linux-x64/bin/crust-bun-linux-x64); echo "embedded Bun: $b"; file -L "$b"; echo "host interpreter: $(readlink /lib64/ld-linux-x86-64.so.2)"; echo "file: $(command -v file)"; . evidence/2026-11-08/gate6/no-bun-path.sh; echo "bun on PATH: $(command -v bun || echo none)"; "$b" --version 2>&1 | head -2 || true; (cd apps/cli && pnpm exec crust --version)
+embedded Bun: /home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/node_modules/.pnpm/@crustjs+crust-linux-x64@0.5.6_typescript@7.0.2/node_modules/@crustjs/crust-linux-x64/bin/crust-bun-linux-x64
+/home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/node_modules/.pnpm/@crustjs+crust-linux-x64@0.5.6_typescript@7.0.2/node_modules/@crustjs/crust-linux-x64/bin/crust-bun-linux-x64: ELF 64-bit LSB executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, for GNU/Linux 3.2.0, BuildID[sha1]=a9ea3707c32f242dc5ec7fee3c5fdd9bc99893b3, not stripped
+host interpreter: /nix/store/qw8qma7058vny0qfff7dlnh23ks9xn6z-nix-ld-2.0.7/libexec/nix-ld
+file: /nix/store/2qpmak7162vhqxjwfik4aqs9lff6sn7w-file-5.48/bin/file
+bun on PATH: none
+crust v0.5.6
+crust v0.5.6
+exit 0

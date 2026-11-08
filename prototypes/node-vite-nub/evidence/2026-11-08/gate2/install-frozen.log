@@ -1,0 +1,6 @@
+$ pnpm install --frozen-lockfile --ignore-scripts && git diff --exit-code --stat -- pnpm-lock.yaml
+Scope: all 8 workspace projects
+✓ Lockfile passes supply-chain policies (verified 20m ago)
+Lockfile is up to date, resolution step is skipped
+Done in 34ms using pnpm v12.9.0
+exit 0

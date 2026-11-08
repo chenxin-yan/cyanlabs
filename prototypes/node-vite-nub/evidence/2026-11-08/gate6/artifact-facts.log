@@ -1,0 +1,54 @@
+$ cd apps/cli && find .crust -type f | sort; cat .crust/root/package.json; echo; head -1 .crust/root/bin/stack-probe.js; file .crust/root/bin/stack-probe.js; wc -c .crust/root/bin/stack-probe.js; echo "static imports and import() of non-relative specifiers (minified: no space after from):"; grep -o -E "(from|import\()\"[^\"./][^\"]*\"" .crust/root/bin/stack-probe.js | sort | uniq -c; echo "lines mentioning node_modules or the repo path:"; grep -c -E "node_modules|os-prototypes" .crust/root/bin/stack-probe.js || true
+.crust/artifacts/skills/stack-probe/commands/get.md
+.crust/artifacts/skills/stack-probe/commands/set.md
+.crust/artifacts/skills/stack-probe/commands/skills/install.md
+.crust/artifacts/skills/stack-probe/commands/skills.md
+.crust/artifacts/skills/stack-probe/commands/skills/repair.md
+.crust/artifacts/skills/stack-probe/commands/skills/uninstall.md
+.crust/artifacts/skills/stack-probe/commands/stack-probe.md
+.crust/artifacts/skills/stack-probe/commands/wait.md
+.crust/artifacts/skills/stack-probe/SKILL.md
+.crust/manifest.json
+.crust/root/bin/stack-probe.js
+.crust/root/package.json
+.crust/root/skills/stack-probe/commands/get.md
+.crust/root/skills/stack-probe/commands/set.md
+.crust/root/skills/stack-probe/commands/skills/install.md
+.crust/root/skills/stack-probe/commands/skills.md
+.crust/root/skills/stack-probe/commands/skills/repair.md
+.crust/root/skills/stack-probe/commands/skills/uninstall.md
+.crust/root/skills/stack-probe/commands/stack-probe.md
+.crust/root/skills/stack-probe/commands/wait.md
+.crust/root/skills/stack-probe/SKILL.md
+{
+	"name": "@probe/cli",
+	"version": "0.0.0",
+	"type": "module",
+	"files": [
+		"bin",
+		"skills"
+	],
+	"bin": {
+		"stack-probe": "bin/stack-probe.js"
+	}
+}
+
+#!/usr/bin/env node
+.crust/root/bin/stack-probe.js: Node.js script executable, Unicode text, UTF-8 text, with very long lines (13823)
+315094 .crust/root/bin/stack-probe.js
+static imports and import() of non-relative specifiers (minified: no space after from):
+      1 from"node:assert/strict"
+      1 from"node:async_hooks"
+      5 from"node:fs"
+      3 from"node:fs/promises"
+      1 from"node:module"
+      3 from"node:os"
+      8 from"node:path"
+      1 from"node:readline"
+      1 from"node:stream"
+      2 from"node:url"
+      3 from"node:util"
+      1 from"node:util/types"
+lines mentioning node_modules or the repo path:
+0
+exit 0

@@ -1,0 +1,6 @@
+$ cd apps/cli && command -v bun || echo "no bun on PATH"; pnpm run build
+/etc/profiles/per-user/cyan/bin/bun
+$ crust build
+Error: package.json version field must be a non-empty string.
+[ELIFECYCLE] Command failed with exit code 1.
+exit 1

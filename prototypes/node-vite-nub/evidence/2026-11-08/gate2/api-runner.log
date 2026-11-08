@@ -1,0 +1,21 @@
+$ cd apps/api && pnpm run test:runner --reporter=verbose
+$ vp test run --project runner --reporter=verbose
+
+ RUN  v5.1.0 /home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/apps/api
+
+ ✓ |runner| test/runner/dev.test.ts > vpx runs the API from TS source over workspace exports, one Effect copy; SIGINT runs finalizers 815ms
+ ✓ |runner| test/runner/dev.test.ts > vpx runs the API from TS source over workspace exports, one Effect copy; SIGTERM runs finalizers 822ms
+ ✓ |runner| test/runner/dev.test.ts > node --import vite-plus/register runs the API from TS source over workspace exports, one Effect copy; SIGINT runs finalizers 721ms
+ ✓ |runner| test/runner/dev.test.ts > node --import vite-plus/register runs the API from TS source over workspace exports, one Effect copy; SIGTERM runs finalizers 719ms
+ ✓ |runner| test/runner/dev.test.ts > stack traces point at the true .ts line through the loader source map 1228ms
+ ✓ |runner| test/runner/dev.test.ts > loader propagation is bounded: spawned `node child.js` has no loader, fork() inherits it 239ms
+ ✓ |runner| test/runner/dev.test.ts > dev script restarts on edits to packages/counter and the entry; SIGINT stops watcher and app 4683ms
+ ✓ |runner| test/runner/dev.test.ts > dev script restarts on edits to packages/counter and the entry; SIGTERM stops watcher and app 4521ms
+ ✓ |runner| test/runner/dev.test.ts > plain Node runs the API source without the loader (production form) 627ms
+
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+   Start at  23:22:56
+   Duration  14.74s (tests 98%, import 2%)
+
+exit 0

@@ -1,3 +1,121 @@
+# Gate 2 (dev runner) and gate 6 (CLI artifacts) — 2026-11-08
+
+**Gate 2 passes. Gate 6 passes.** Nothing is returned to the owner from this stage. One
+CLI behaviour was fixed with the supervisor's approval: Crust 0.5.6 only handles SIGINT by
+default, so a CLI run by a supervisor has to pass in its own cancellation signal (below).
+Logs are in [2026-11-08/gate2/](2026-11-08/gate2/) and [2026-11-08/gate6/](2026-11-08/gate6/).
+Each log starts with the exact command and ends with `exit <status>`. Everything ran inside
+`nix develop 'path:.'` with Nix Node 26.13.0 and pnpm 12.9.0 (`toolchain.log`).
+
+Added:
+- apps/api: `"dev": "vpx --watch src/main.ts"`. `src/main.ts` prints `API_STOPPED` from a
+  finalizer (`Effect.acquireRelease`), so tests can see that shutdown released the layers.
+  The runner tests are `test/runner/dev.test.ts` (run with `pnpm run test:runner`, Vitest
+  project `runner`); their fixtures are `test/runner/{stack.ts,spawn.ts,child.js}`.
+- apps/cli: `"dev": "vpx src/cli.ts"`, `"build": "crust build"`, `version` and
+  `bin.stack-probe` (`crust build` requires both), and `skill({})` from `@crustjs/skills`.
+  `src/cli.ts` now passes an AbortController signal that SIGTERM aborts:
+  `app.execute({ signal })`, Crust's documented caller-owned cancellation. Tests:
+  `test/runner/dev.test.ts` (`test:runner`) and `test/artifact/artifact.test.ts`
+  (`test:artifact`, run after `pnpm run build`).
+- `tooling/record-loaded.mjs`: a `node --import` hook. On exit it logs which Effect copy
+  and which workspace files the process loaded. `.crust/` is gitignored.
+- No dependency, catalog, lockfile or peer-rule change.
+
+Gate 2 (`vpx` is the local bin from vite-plus 1.5.0, `apps/*/node_modules/.bin/vpx`):
+
+| Command | Exit | Log / result |
+| apps/api `pnpm run test:runner` before `dev` and `API_STOPPED` existed | 1 | `api-runner-red.log`: no finalizer output; dev script missing |
+| apps/api `pnpm run test:runner --reporter=verbose` | 0 | `api-runner.log`, 9 tests (below) |
+| apps/cli `pnpm run test:runner` before `dev` existed | 1 | `cli-runner-red.log` |
+| same with `dev`, before the SIGTERM wiring | 1 | `cli-runner-sigterm-red.log`: on SIGTERM, both vpx and plain node die by the signal (`code: null`) with the resource log reading `acquired` and no `released` |
+| apps/cli `pnpm run test:runner --reporter=verbose` | 0 | `cli-runner.log`, 6 tests (below) |
+| apps/api `node …/pnpm-dev-signals.mjs` (SIGINT / SIGTERM to the PID of `pnpm run dev`) | 0 | `pnpm-dev-signals.log`: pnpm forwards both, the app prints `API_STOPPED`, no process left |
+| `pnpm install --frozen-lockfile --ignore-scripts` (existing node_modules), lockfile `git diff --exit-code` | 0 | `install-frozen.log` |
+| `pnpm peers check && pnpm -r peers check` | 0 | `peers-check.log` |
+| `node inspect-resolution.mjs` | 0 | `physical-runtime-resolution.log`: one Effect (`effect@4.1.2`) |
+| `pnpm run typecheck` / `pnpm exec vp check` | 0 / 0 | `typecheck.log`, `vp-check.log` (54 files formatted, 41 linted) |
+| regressions: root `pnpm run test`, apps/api `test` and `test:runtime`, apps/cli `test:runtime`, apps/web `build` + `test:web` | 0 each | `tooling-tests.log`, `api-portable.log`, `api-runtime.log`, `cli-runtime.log`, `web-browser.log` |
+
+What the runner tests establish:
+- **Source runs.** `vpx src/main.ts` and `node --import vite-plus/register src/main.ts`
+  serve the typed client. The CLI also runs through its `dev` script and through
+  `node --import vite-plus/register`, giving inert `--help` and typed `set`/`get`.
+  `@probe/api-client` → `@probe/counter` are `.ts` source exports and resolve through
+  the pnpm symlinks to the real `packages/*/src` files. tsconfig `paths` are not used.
+- **One Effect copy.** Every runner process, including each watch restart, loads exactly
+  one Effect copy, the same one in all of them.
+- **Source maps.** Under `vpx` and under `vite-plus/register`, the stack frame points at
+  the true `stack.ts` line. If the fixture turns source maps off, the same loader reports
+  a different line (the emitted JavaScript), so the source map is what makes the line correct.
+- **Watch.** The `dev` script (`vpx --watch`) restarts when `packages/counter/src/http.ts`
+  is edited and restored, and again for `src/main.ts`. Each old instance prints
+  `API_STOPPED` before the next `API_READY`. The test restores both files in `finally`.
+- **Signals.** `vpx` exec's into `node --require …/script-preload.cjs --import
+  …/script-register.js <file>` (`process.execve`), so the PID is the app.
+  - API: SIGINT and SIGTERM exit 130 with `API_STOPPED`, the port closes, and no process
+    carrying the run marker remains. This holds for `vpx`, `vite-plus/register` and the
+    watcher; the watcher also exits 130 and leaves no child.
+  - CLI `wait`: SIGINT and SIGTERM exit 130 with `acquired\nreleased\n`, under `vpx` and
+    under plain node.
+- **Bounded propagation.** Under `vpx`, a spawned `node child.js` gets no loader
+  (`execArgv: []`, no `NODE_OPTIONS`). `fork()` inherits the loader through execArgv,
+  as Vite+ documents.
+- **Production form.** Plain `node src/main.ts` (Node's built-in type stripping) serves
+  the API without the loader. The production CLI is the gate 6 bundle.
+
+Gate 6 (`crust build`, `runtime: node`, `artifact: package`):
+
+| Command | Exit | Log / result |
+| apps/cli `pnpm run build` without a `version` field | 1 | `crust-build-no-version.log`: `package.json version field must be a non-empty string` (`bun` was still on PATH in this run) |
+| apps/cli `pnpm run test:artifact` with no `.crust/` | 1 | `artifact-red-unbuilt.log` |
+| apps/cli `. no-bun-path.sh; pnpm run build` | 0 | `crust-build.log`: no `bun` on PATH; snapshot plus the `crust:skills` hook (9 files); staged `.crust/root` |
+| embedded Bun facts | 0 | `embedded-bun-facts.log` (below) |
+| artifact layout and imports | 0 | `artifact-facts.log` |
+| apps/cli `pnpm run test:artifact --reporter=verbose` | 0 | `artifact.log`, 5 tests (below) |
+
+- **Embedded Bun.** The host has `bun` at `/etc/profiles/per-user/cyan/bin/bun`, and
+  `nix develop` keeps PATH, so `no-bun-path.sh` removes every PATH entry that contains a
+  `bun`. Crust then has to use the Bun embedded in `@crustjs/crust-linux-x64`. That file is
+  an ELF 64-bit x86-64 executable, dynamically linked, interpreter
+  `/lib64/ld-linux-x86-64.so.2`. On this host that path is the nix-ld shim
+  (`nix-ld-2.0.7/libexec/nix-ld`), which is the only reason it runs here. A Nix
+  derivation must patch it (#35). No local workaround was needed.
+- **Artifact.** `.crust/root/package.json` has `bin/stack-probe.js` and
+  `files: [bin, skills]`. The bundle (315 KB, `#!/usr/bin/env node`) imports only `node:*`
+  builtins and contains no `node_modules` or repo path. The skills are in
+  `.crust/root/skills/stack-probe/` (SKILL.md plus 8 command pages). The build also leaves
+  the hook output in `.crust/artifacts/skills`.
+- **Artifact test.** It copies `.crust/root` to a temp dir that has no `node_modules` or
+  workspace above it, and runs it with the Nix Node, with scratch `HOME` and cwd.
+  - `import('effect')` from the copy fails, so the bundle runs on its own.
+  - `--help` exits 0 with empty stderr and acquires no resource. It lists
+    `Source: <copy>/skills/stack-probe`, which is where the runtime `skill()` extension
+    resolves skills in a Crust bundle (`resolveArtifactDir`: `<package root>/skills`).
+  - The skill files match the build manifest.
+  - Against a running API, typed `set 9` / `get` work, with one acquire/release per
+    command; invalid input acquires nothing.
+  - SIGINT and SIGTERM on `wait` exit 130 with the resource released.
+
+Notes for the owner (not blockers):
+- The planning README says skills live at the "documented `.crust/artifacts/skills` build
+  location". That directory only holds Crust's hook output. The release artifact is
+  `.crust/root`, with the bundle in `bin/` and skills in `skills/`. Gate 5 outputs should
+  declare `.crust/root` (or the whole `.crust/`).
+- `skill()` defaults to `autoUpdate: true`: a bundled CLI repairs dangling links it owns in
+  agent directories (project and global scope) before ordinary commands. The tests isolate
+  `HOME` and cwd. Whether a Nix-installed CLI keeps this default belongs to #29/#35.
+- Crust 0.5.6 wires only SIGINT to cancellation. A supervised CLI must pass
+  `execute({ signal })`, as `src/cli.ts` now does. The supervisor will raise default
+  SIGTERM handling upstream with the owner.
+- Plain `node src/main.ts` depends on Node's type stripping, which Node refuses for files
+  under `node_modules`. A deployed API that installs workspace packages into
+  `node_modules` would need a build or bundle step. Not tested; packaging belongs to
+  deployment/#35.
+- One earlier root `pnpm run test`, run inside a long chained command, hung after `RUN` for
+  about 15 minutes and was killed by the tool timeout. It left `tooling/.format-lint-*`
+  behind, which was deleted. Two reruns passed in 2.5 s (`tooling-tests.log`). Cause unknown.
+
 # Gate 3 web half and gate 4 — 2026-11-08
 
 **Gate 3 passes.** The Kit 3.1.1 / adapter-node 6.0.1 production build runs as plain

@@ -1,0 +1,18 @@
+$ cd apps/cli && pnpm run test:runner --reporter=verbose
+$ vp test run --project runner --reporter=verbose
+
+ RUN  v5.1.0 /home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/apps/cli
+
+ ✓ |runner| test/runner/dev.test.ts > dev script runs the CLI from TS source: inert help, typed calls, one Effect copy 1591ms
+ ✓ |runner| test/runner/dev.test.ts > node --import vite-plus/register runs the CLI source with one Effect copy 486ms
+ ✓ |runner| test/runner/dev.test.ts > dev script (vpx): SIGINT interrupts a running command and releases its resource 499ms
+ ✓ |runner| test/runner/dev.test.ts > dev script (vpx): SIGTERM interrupts a running command and releases its resource 505ms
+ ✓ |runner| test/runner/dev.test.ts > plain node: SIGINT interrupts a running command and releases its resource 370ms
+ ✓ |runner| test/runner/dev.test.ts > plain node: SIGTERM interrupts a running command and releases its resource 367ms
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  23:23:11
+   Duration  4.51s (tests 99%)
+
+exit 0

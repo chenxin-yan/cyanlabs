@@ -3,10 +3,12 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "dev": "vpx --watch src/main.ts",
     "start": "node src/main.ts",
     "migrate": "node src/migrate.ts",
     "test": "vp test run --project portable",
-    "test:runtime": "../../with-postgres.sh vp test run --project runtime"
+    "test:runtime": "../../with-postgres.sh vp test run --project runtime",
+    "test:runner": "vp test run --project runner"
   },
   "dependencies": {
     "@effect/platform-node": "catalog:",

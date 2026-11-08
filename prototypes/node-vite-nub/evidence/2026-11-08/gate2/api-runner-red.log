@@ -1,0 +1,83 @@
+$ cd apps/api && pnpm run test:runner --reporter=verbose
+$ vp test run --project runner --reporter=verbose
+
+ RUN  v5.1.0 /home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/apps/api
+
+ × |runner| test/runner/dev.test.ts > vpx runs the API from TS source over workspace exports, one Effect copy; SIGINT runs finalizers 882ms
+   → API_READY http://127.0.0.1:35899
+: expected +0 to be 1 // Object.is equality
+ × |runner| test/runner/dev.test.ts > vpx runs the API from TS source over workspace exports, one Effect copy; SIGTERM runs finalizers 845ms
+   → API_READY http://127.0.0.1:45209
+: expected +0 to be 1 // Object.is equality
+ ✓ |runner| test/runner/dev.test.ts > stack traces point at the true .ts line through the loader source map 1344ms
+ ✓ |runner| test/runner/dev.test.ts > loader propagation is bounded: spawned `node child.js` has no loader, fork() inherits it 247ms
+ × |runner| test/runner/dev.test.ts > dev script restarts on edits to packages/counter and the entry; SIGINT stops watcher and app 2ms
+   → .toMatch() expects to receive a string, but got undefined
+ × |runner| test/runner/dev.test.ts > dev script restarts on edits to packages/counter and the entry; SIGTERM stops watcher and app 6ms
+   → .toMatch() expects to receive a string, but got undefined
+ ✓ |runner| test/runner/dev.test.ts > plain Node runs the API source without the loader (production form) 630ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |runner| test/runner/dev.test.ts > vpx runs the API from TS source over workspace exports, one Effect copy; SIGINT runs finalizers
+AssertionError: API_READY http://127.0.0.1:35899
+: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ test/runner/dev.test.ts:77:52
+     75|     run.child.kill(signal);
+     76|     expect(await run.exited, run.output()).toEqual({ code: 130, signal…
+     77|     expect(run.count('API_STOPPED'), run.output()).toBe(1);
+       |                                                    ^
+     78|     await expect(fetch(`${baseUrl}/value`)).rejects.toThrow();
+     79|     expect(run.survivors()).toBe('');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  |runner| test/runner/dev.test.ts > vpx runs the API from TS source over workspace exports, one Effect copy; SIGTERM runs finalizers
+AssertionError: API_READY http://127.0.0.1:45209
+: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ test/runner/dev.test.ts:77:52
+     75|     run.child.kill(signal);
+     76|     expect(await run.exited, run.output()).toEqual({ code: 130, signal…
+     77|     expect(run.count('API_STOPPED'), run.output()).toBe(1);
+       |                                                    ^
+     78|     await expect(fetch(`${baseUrl}/value`)).rejects.toThrow();
+     79|     expect(run.survivors()).toBe('');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  |runner| test/runner/dev.test.ts > dev script restarts on edits to packages/counter and the entry; SIGINT stops watcher and app
+ FAIL  |runner| test/runner/dev.test.ts > dev script restarts on edits to packages/counter and the entry; SIGTERM stops watcher and app
+TypeError: .toMatch() expects to receive a string, but got undefined
+ ❯ devArgs test/runner/dev.test.ts:15:47
+     13| const devArgs = () => {
+     14|   const script: string | undefined = JSON.parse(readFileSync('package.…
+     15|   expect(script, 'apps/api has a dev script').toMatch(/^vpx /);
+       |                                               ^
+     16|   return script!.split(' ').slice(1);
+     17| };
+ ❯ test/runner/dev.test.ts:118:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 3 passed (7)
+   Start at  23:17:08
+   Duration  4.41s (tests 92%, import 6%, transform 1%)
+
+[ELIFECYCLE] Command failed with exit code 1.
+exit 1

@@ -1,0 +1,17 @@
+$ cd apps/cli && pnpm run test:artifact --reporter=verbose
+$ vp test run --project artifact --reporter=verbose
+
+ RUN  v5.1.0 /home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/apps/cli
+
+ ✓ |artifact| test/artifact/artifact.test.ts > the copy is outside the repository and any node_modules, and cannot resolve dependencies 44ms
+ ✓ |artifact| test/artifact/artifact.test.ts > help is inert and lists the packaged skills where the runtime skill() extension resolves them 96ms
+ ✓ |artifact| test/artifact/artifact.test.ts > typed calls against the running API, with resources acquired and released per command 375ms
+ ✓ |artifact| test/artifact/artifact.test.ts > SIGINT interrupts the bundled CLI and releases its resource 95ms
+ ✓ |artifact| test/artifact/artifact.test.ts > SIGTERM interrupts the bundled CLI and releases its resource 92ms
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  23:20:19
+   Duration  1.37s (tests 99%, import 1%)
+
+exit 0

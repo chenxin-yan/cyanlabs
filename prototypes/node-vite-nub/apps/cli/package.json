@@ -1,13 +1,21 @@
 {
   "name": "@probe/cli",
+  "version": "0.0.0",
   "private": true,
   "type": "module",
+  "bin": {
+    "stack-probe": "src/cli.ts"
+  },
   "crust": {
     "runtime": "node",
     "artifact": "package"
   },
   "scripts": {
-    "test:runtime": "vp test run --project runtime"
+    "dev": "vpx src/cli.ts",
+    "build": "crust build",
+    "test:runtime": "vp test run --project runtime",
+    "test:runner": "vp test run --project runner",
+    "test:artifact": "vp test run --project artifact"
   },
   "dependencies": {
     "@crustjs/core": "catalog:",
