@@ -1,3 +1,30 @@
+# Gate 1 refresh — 2026-11-08
+
+**Gate 1 passes.** Logs are in [2026-11-08/](2026-11-08/).
+
+Changes from 2026-11-02, all newest stable at least 24h old at 2026-11-08 06:44Z:
+- Vite+ 1.4.0 → 1.5.0 (core alias 1.5.0, still versioned 1.x; vite-plus#2806 open), Vitest 5.0.5 → 5.1.0.
+- effect/@effect/* 4.1.1 → 4.1.2 (a fresh install had started resolving
+  `@effect/platform-node-shared@4.1.2`, which needs `effect ^4.1.2`), svelte-check 4.7.8, @tanstack/svelte-query 6.4.1.
+- nixpkgs `1c89083` → `f9a75f4`; Node 26.13.0, pnpm 12.9.0 and playwright-driver 1.64.1 unchanged, so `@playwright/test` stays 1.64.1.
+- apps/web declares `vite-plus` (owner decision): its processes resolve Vite+, Kit,
+  the Svelte plugin and vitefu to the same TS6-context core.
+- `inspect-resolution.mjs` requires one Effect copy on disk and one copy of each of
+  Effect, Vitest and the core per process. Core and Vitest keep one copy per
+  TypeScript context on disk until the TS6 companion is removed.
+
+| Command | Exit | Result |
+|---|---|---|
+| `nix flake update` | 0 | nixpkgs `f9a75f4` |
+| fresh `pnpm install` without the peer exception | 1 | the same 5 consumers fail: vitest@5.1.0, @vitest/mocker@5.1.0, vitefu@1.1.3, @sveltejs/vite-plugin-svelte@7.3.1, @sveltejs/kit@3.1.1 |
+| fresh `pnpm install` with re-derived entries (`>vite`: 1.5.0) | 0 | strict peers |
+| `pnpm install --frozen-lockfile` from clean node_modules | 0 | |
+| `pnpm peers check` / `pnpm -r peers check` | 0 / 0 | |
+| throwaway consumer peering `vite@^7` (fresh install) | 1 | still rejected; cleanup frozen install + peers check exit 0 |
+| `node inspect-resolution.mjs` | 0 | effect 1 physical copy; root process: core TS7, vitest, effect, shared `expect`; apps/web process: core TS6, vitest, effect; api/cli: effect only |
+
+Not run here: `pmOnFail` and Crust embedded-Bun checks (unchanged since 2026-11-02), browsers, builds, gates 2-6.
+
 # Gate 1 upgrade — 2026-11-02
 
 **Returned to owner: Vite+ core has two physical copies.** Strict fresh install,

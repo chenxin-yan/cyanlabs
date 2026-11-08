@@ -1,0 +1,20 @@
+Scope: all 7 workspace projects
+Packages are hard linked from the content-addressable store to the virtual store.
+  Content-addressable store is at: /home/cyan/.local/share/pnpm/store/v11
+  Virtual store is at:             node_modules/.pnpm
+Packages: +175
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 175, reused 167, downloaded 0, added 175, done
+[ERR_PNPM_PEER_DEP_ISSUES] Unmet peer dependencies
+
+packages/vite7-host
+  ✕ unmet peer vite
+    Installed: 1.5.0
+    Wanted:
+      ^7.0.0:
+        @probe/vite7-probe@0.0.0
+hint: To disable failing on peer dependency issues, add the following to pnpm-workspace.yaml in your project root:
+
+  strictPeerDependencies: false
+exit 1
+cleanup-exit 0

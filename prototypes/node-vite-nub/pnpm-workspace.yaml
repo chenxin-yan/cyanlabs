@@ -12,38 +12,38 @@ catalog:
   '@crustjs/effect': 0.2.3
   '@crustjs/extensions': 0.5.6
   '@crustjs/skills': 0.5.6
-  '@effect/platform-node': 4.1.1
-  '@effect/sql-pg': 4.1.1
-  '@effect/vitest': 4.1.1
+  '@effect/platform-node': 4.1.2
+  '@effect/sql-pg': 4.1.2
+  '@effect/vitest': 4.1.2
   '@playwright/test': 1.64.1
   '@sveltejs/adapter-node': 6.0.1
   '@sveltejs/kit': 3.1.1
   '@sveltejs/vite-plugin-svelte': 7.3.1
-  '@tanstack/svelte-query': 6.3.6
+  '@tanstack/svelte-query': 6.4.1
   '@typescript/native': npm:typescript@7.0.2
   drizzle-kit: 1.0.0-rc.5
   drizzle-orm: 1.0.0-rc.5
-  effect: 4.1.1
+  effect: 4.1.2
   svelte: 5.57.3
-  svelte-check: 4.7.7
+  svelte-check: 4.7.8
   typescript: 7.0.2
-  vite: npm:@voidzero-dev/vite-plus-core@1.4.0
-  vite-plus: 1.4.0
-  vitest: 5.0.5
+  vite: npm:@voidzero-dev/vite-plus-core@1.5.0
+  vite-plus: 1.5.0
+  vitest: 5.1.0
 catalogs:
   svelte-api:
     typescript: 6.0.3
 # Owner-approved temporary exception for vite-plus#2806: pnpm compares the core
-# alias version (1.4.0) against Vite ranges. One entry per consumer that failed
-# fresh strict install (evidence/2026-11-02/install-fresh-no-exception.log).
+# alias version (1.5.0) against Vite ranges. One entry per consumer that failed
+# fresh strict install (evidence/2026-11-08/install-fresh-no-exception.log).
 # Remove when @voidzero-dev/vite-plus-core versions match Vite's major.
 peerDependencyRules:
   allowedVersions:
-    '@sveltejs/kit@3.1.1>vite': 1.4.0
-    '@sveltejs/vite-plugin-svelte@7.3.1>vite': 1.4.0
-    '@vitest/mocker@5.0.5>vite': 1.4.0
-    'vitefu@1.1.3>vite': 1.4.0
-    'vitest@5.0.5>vite': 1.4.0
+    '@sveltejs/kit@3.1.1>vite': 1.5.0
+    '@sveltejs/vite-plugin-svelte@7.3.1>vite': 1.5.0
+    '@vitest/mocker@5.1.0>vite': 1.5.0
+    'vitefu@1.1.3>vite': 1.5.0
+    'vitest@5.1.0>vite': 1.5.0
 # Official Vite+ integration alignment, not peer-compatibility suppression.
 overrides:
   'vite@*': 'catalog:'

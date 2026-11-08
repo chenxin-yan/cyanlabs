@@ -1,10 +1,11 @@
 # Node / Vite+ probe — issue #32
 
-**Status (2026-11-02): gate 1 returned to owner.** Strict fresh install, frozen
-reinstall and `pnpm peers check` pass with the owner-approved narrow Vite peer
-exception. Effect and Vitest each have one physical and runtime copy. Vite+ core
-still has **two physical copies** (TS6 and TS7 peer contexts), so the identity gate
-is not passed. See [evidence/RESULTS.md](evidence/RESULTS.md).
+**Status (2026-11-08): gate 1 passes.** Strict fresh install, frozen reinstall
+and `pnpm peers check` pass with the owner-approved narrow Vite peer exception.
+Effect has one physical and runtime copy. While apps/web keeps the TS6 Svelte
+companion, the Vite+ core and Vitest have one copy per TypeScript context on disk,
+and every process loads exactly one of each (owner-approved criterion). Gates 2-6
+are not started. See [evidence/RESULTS.md](evidence/RESULTS.md).
 
 Disposable evidence only, on `probe/node-vite-nub`. Nothing here is production
 scaffolding or a verified baseline. `apps/*` and `packages/db` hold manifests only.
@@ -18,12 +19,15 @@ untouched. Reuse its fixtures only after gate 1 passes.
   `@playwright/test` equals the nixpkgs driver version; never run `playwright install`.
 - `packageManager` and `engines.pnpm` equal the Nix pnpm exactly; `pmOnFail: error`
   makes a mismatch fail instead of downloading another pnpm. `engines.node` is `^26`.
-- Vite+ 1.4.0 (stable) with `vite: npm:@voidzero-dev/vite-plus-core@1.4.0` and
-  Vitest at Vite+'s bundled 5.0.5, aligned by the `vite@*` / `vitest@*` overrides.
-- Dev runner: Vite+'s bundled `vpx` (Nub removed). No runner scripts yet.
+- Vite+ 1.5.0 (stable) with `vite: npm:@voidzero-dev/vite-plus-core@1.5.0` and
+  Vitest at Vite+'s bundled 5.1.0, aligned by the `vite@*` / `vitest@*` overrides.
+- Dev runner: Vite+'s bundled `vpx`, plus `node --import vite-plus/register` (1.5)
+  for tools that start Node themselves. Nub removed. No runner scripts yet.
 - CLI build: `crust build` with the Bun embedded in `@crustjs/crust`; no Bun in the
   Nix shell. The embedded Bun is a generic dynamically linked ELF; it runs here
   through nix-ld and will need `autoPatchelfHook` inside a Nix derivation (#35).
+- apps/web declares `vite-plus` itself so Vite+, Kit and the Svelte plugin share
+  the TS6-context core in web processes.
 - No Alchemy `infra/` workspace (ADR-0018). `packages/db` owns `drizzle-kit`.
 - `pg` removed: `@effect/sql-pg` 4.x has its own client and no workspace needs `pg`.
 

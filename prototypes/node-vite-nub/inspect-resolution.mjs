@@ -44,7 +44,8 @@ const runtimeEntries = {
   '.': ['effect', '@effect/vitest', 'vitest', 'vite-plus/test', 'vite'],
   'apps/api': ['effect', '@effect/platform-node', '@effect/sql-pg', 'drizzle-orm/effect-postgres'],
   'apps/cli': ['effect', '@crustjs/effect'],
-  'apps/web': ['effect', 'vite'],
+  // vite-plus, Kit's plugin and the Svelte plugin must share one core in a web process.
+  'apps/web': ['effect', 'vite', 'vite-plus', '@sveltejs/kit/vite', '@sveltejs/vite-plugin-svelte'],
 };
 const child = `
 import { registerHooks } from 'node:module';
@@ -73,7 +74,11 @@ let failed = false;
 for (const [name, providers] of Object.entries(physical)) {
   console.log(JSON.stringify({ name, physicalCopies: providers.size,
     providers: [...providers].map(([path, consumers]) => ({ path, consumers: [...consumers].sort() })) }, null, 2));
-  if (providers.size !== 1) failed = true;
+  // Effect is shared by every workspace an API/CLI process loads, so it needs one
+  // copy on disk. The Vite+ core and Vitest split by TypeScript peer context while
+  // apps/web keeps the TS6 Svelte companion (owner-approved); the runtime checks
+  // below require exactly one copy of each per process instead.
+  if (name === 'effect' && providers.size !== 1) failed = true;
 }
 const runtimeEffect = new Set();
 for (const [cwd, result] of Object.entries(runtime)) {
