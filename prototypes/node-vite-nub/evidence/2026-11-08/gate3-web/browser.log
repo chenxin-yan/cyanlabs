@@ -1,0 +1,13 @@
+$ pnpm run test:web --reporter=list
+$ playwright test --reporter=list
+
+Running 2 tests using 1 worker
+
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+{"node":"v26.13.0","chromium":"156.0.8078.4","signal":"SIGINT","drained":true,"sharedApi":true,"duplicateHydrationReads":0}
+  ✓  1 browser.spec.ts:52:3 › production Node SSR, hydration, navigation, POST and draining SIGINT (2.8s)
+{"node":"v26.13.0","chromium":"156.0.8078.4","signal":"SIGTERM","drained":true,"sharedApi":true,"duplicateHydrationReads":0}
+  ✓  2 browser.spec.ts:52:3 › production Node SSR, hydration, navigation, POST and draining SIGTERM (2.7s)
+
+  2 passed (6.0s)
+exit 0

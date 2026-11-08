@@ -11,8 +11,12 @@ function start(file: string, args: string[], env: NodeJS.ProcessEnv = process.en
   children.push(child);
   let stdout = '';
   let stderr = '';
-  child.stdout.on('data', chunk => { stdout += chunk; });
-  child.stderr.on('data', chunk => { stderr += chunk; });
+  child.stdout.on('data', chunk => {
+    stdout += chunk;
+  });
+  child.stderr.on('data', chunk => {
+    stderr += chunk;
+  });
   const exited = once(child, 'exit').then(([code]) => ({ code: code as number | null, stdout, stderr }));
   const waitFor = async (stream: 'stdout' | 'stderr', text: string) => {
     while (!(stream === 'stdout' ? stdout : stderr).includes(text)) {
@@ -48,7 +52,11 @@ it('typed CLI over the shared HttpApi: invalid input, inert help, streams and SI
     expect(existsSync(marker), 'invalid input must not acquire resources').toBe(false);
     expect(await requests()).toBe(0);
 
-    for (const [args, value] of [[['get'], 0], [['set', '42'], 42], [['get'], 42]] as const) {
+    for (const [args, value] of [
+      [['get'], 0],
+      [['set', '42'], 42],
+      [['get'], 42],
+    ] as const) {
       const result = await cli(...args);
       expect(result.code, result.stderr).toBe(0);
       expect(result.stderr).toBe('');

@@ -1,15 +1,16 @@
 # Node / Vite+ probe — issue #32
 
-**Status (2026-11-08): gate 1 passes.** Strict fresh install, frozen reinstall
+**Status (2026-11-08): gates 1 and 3 pass; gate 4 passes except two `--tsgo`
+false negatives, returned to the owner.** Strict fresh install, frozen reinstall
 and `pnpm peers check` pass with the owner-approved narrow Vite peer exception.
 Effect has one physical and runtime copy. While apps/web keeps the TS6 Svelte
 companion, the Vite+ core and Vitest have one copy per TypeScript context on disk,
-and every process loads exactly one of each (owner-approved criterion). The server
-half of gate 3 (Postgres, Node API host, Crust CLI) passes; its Kit/browser half
-and gates 2, 4-6 are not done here. See [evidence/RESULTS.md](evidence/RESULTS.md).
+and every process loads exactly one of each (owner-approved criterion). Gate 3
+(Postgres, Node API host, Crust CLI, Kit 3 adapter-node output in Chromium) passes.
+Gates 2, 5 and 6 are not done here. See [evidence/RESULTS.md](evidence/RESULTS.md).
 
 Disposable evidence only, on `probe/node-vite-nub`. Nothing here is production
-scaffolding or a verified baseline. `apps/web` holds a manifest only.
+scaffolding or a verified baseline.
 The historical Bun probe at `047fb07f6e76cc79e4abfa164dc521ea61f44d97` remains
 untouched. Reuse its fixtures only after gate 1 passes.
 
@@ -37,7 +38,7 @@ untouched. Reuse its fixtures only after gate 1 passes.
 - `@types/node` (catalog, already in the graph) for Node code; root `pnpm run typecheck`
   runs TS 7 `tsc --noEmit` over apps/api, apps/cli and packages.
 
-## Layout (gate 3 server half)
+## Layout
 
 - `packages/counter` (`./http` HttpApi group, private `src/schema.ts`), `packages/auxiliary`
   (`./schema`, incl. the `probe_records` codec fixture), `packages/api-client`
@@ -49,6 +50,15 @@ untouched. Reuse its fixtures only after gate 1 passes.
   `with-postgres.sh`), discovered as separate Vitest projects.
 - `apps/cli`: Crust CLI (`src/cli.ts`) over `@probe/api-client`; `pnpm run test:runtime`
   spawns the API host and the CLI as real Node processes.
+- `apps/web`: Kit 3 + adapter-node (`vite.config.ts`, no `svelte.config.js`), `#lib/*`
+  subpath imports, `/api/*` forwarded to the loopback API host by `src/hooks.server.ts`.
+  `pnpm run build` (`vp build`), `pnpm run start` (`node build`), `pnpm run check`
+  (svelte-check `--tsgo --incremental`), `pnpm run test:web` (Playwright, `browser.spec.ts`
+  only; Vitest includes `src/**/*.test.ts`), `check-diagnostics.sh <log-dir>`.
+- Root `vite.config.ts`: Oxfmt (`fmt`, Svelte enabled) and Oxlint (`lint`) blocks for
+  `vp fmt`, `vp lint` and `vp check`, and the `tooling/` Vitest tests (`pnpm run test`):
+  `architecture.mjs` (workspace import rules, Oxc parser/resolver from the Vite+ core)
+  and the format/lint negatives.
 
 ## Approved peer exception
 
@@ -70,11 +80,13 @@ when vite-plus-core versions match Vite's major. Any other consumer still fails
 2. `vpx` source runs: workspace source exports, symlink/tsconfig resolution, maps,
    watch/restart, signals and bounded propagation. Plain Node production output.
 3. Port the native Effect/Postgres and shared HttpApi/CLI/Kit browser fixtures.
-   *Server half passes 2026-11-08 (`evidence/2026-11-08/gate3-server/`); Kit/browser half open.*
+   _Passes 2026-11-08 (`evidence/2026-11-08/gate3-server/`, `gate3-web/`)._
    Preserve one Module schema collection/root migration history, restore,
    cancellation, SSR/Query isolation, hydration, refresh and drain checks.
 4. TS7 plus Svelte's TS6 API companion; negative-to-positive diagnostics and stale
    cleanup; bundled Oxc and browser/architecture negatives.
+   _Passes 2026-11-08 (`evidence/2026-11-08/gate4/`) except two `--tsgo` false negatives
+   (missing `.svelte` import, `#lib` component props, language-tools#3142), returned to owner._
 5. Vite Task ordering, inputs, environment invalidation, restored web/CLI/skill
    outputs, uncached persistent shutdown and side effects.
 6. Node CLI artifacts outside the dependency tree; publish evidence only for

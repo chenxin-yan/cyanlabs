@@ -1,0 +1,77 @@
+# temporary edit in src/routes/+page.server.ts:
+5a6
+> const client = new QueryClient();
+7d7
+<   const client = new QueryClient();
+$ pnpm run build >/dev/null && pnpm run test:web --reporter=list --grep SIGTERM
+$ playwright test --reporter=list --grep SIGTERM
+
+Running 1 test using 1 worker
+
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+  ✘  1 browser.spec.ts:52:3 › production Node SSR, hydration, navigation, POST and draining SIGTERM (959ms)
+
+
+  1) browser.spec.ts:52:3 › production Node SSR, hydration, navigation, POST and draining SIGTERM ──
+
+    Error: expect(received).toContain(expected) // indexOf
+
+    Expected substring: "data-testid=\"api-owner\">beta"
+    Received string:    "<!doctype html>
+    <html lang=\"en\">
+      <head>
+        <meta charset=\"utf-8\" />
+        <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />
+        <link href=\"./_app/immutable/entry/start.-Q5FjGk0.js\" rel=\"modulepreload\">
+    		<link href=\"./_app/immutable/entry/payload.DSmR2FwN.js\" rel=\"modulepreload\">
+    		<link href=\"./_app/immutable/chunks/CRzLMJPS.js\" rel=\"modulepreload\">
+    		<link href=\"./_app/immutable/chunks/Ds8Yqzv5.js\" rel=\"modulepreload\">
+    		<link href=\"./_app/immutable/chunks/D8Nql1XD.js\" rel=\"modulepreload\">
+    		<link href=\"./_app/immutable/chunks/Cj27Dt8v.js\" rel=\"modulepreload\">
+    		<link href=\"./_app/immutable/chunks/DYrviY11.js\" rel=\"modulepreload\">
+    		<link href=\"./_app/immutable/entry/app.3CMOaHfw.js\" rel=\"modulepreload\">
+    		<link href=\"./_app/immutable/nodes/0.BeD8-0zZ.js\" rel=\"modulepreload\">
+    		<link href=\"./_app/immutable/chunks/BlflA75i.js\" rel=\"modulepreload\">
+    		<link href=\"./_app/immutable/nodes/2.o8i5sXZg.js\" rel=\"modulepreload\">···
+      </head>
+      <body data-sveltekit-preload-data=\"hover\">
+        <div style=\"display: contents\"><!--[--><!--[--><!--[0--><!--[--><!--[--><!--[-1--><!--[--><h1>Kit 3 on Node</h1> <p data-testid=\"owner\">beta</p> <p data-testid=\"hydrated\">false</p> <p data-testid=\"api-owner\"></p> <p data-testid=\"api-value\"></p> <p data-testid=\"mutation-status\">idle</p> <button>Set API 42</button> <!--[-1--><!--]--> <button>Count 0</button> <button>Send JSON</button> <p data-testid=\"echoed\">not sent</p> <a href=\"/other\">Other page</a><!--]--><!--]--><!--]--><!----><!----><!--]--><!--]--><!--]--><!----> <!--[-1--><!--]--><!--]-->····
+    			<script>
+    				{
+    					__sveltekit_1rn152o = {
+    						base: new URL(\".\", location).pathname.slice(0, -1),
+    						version: \"1794121336596\"
+    					};·
+    					const element = document.currentScript.parentElement;·
+    					import(\"./_app/immutable/entry/start.-Q5FjGk0.js\").then(async (kit) => {
+    						kit.init(__sveltekit_1rn152o);
+    						const app = await import(\"./_app/immutable/entry/app.3CMOaHfw.js\");
+    						kit.start(app, element, {
+    							node_ids: [0, 2],
+    							data: [null,{type:\"data\",data:{owner:\"beta\",apiUrl:\"http://127.0.0.1:32867/api\",dehydrated:{mutations:[],queries:[]}},uses:{}}],
+    							form: null,
+    							error: null
+    						});
+    					});
+    				}
+    			</script>
+    		</div>
+      </body>
+    </html>
+    "
+
+      78 |       expect(alpha).toContain('data-testid="hydrated">false');
+      79 |       expect(alpha).toContain('data-testid="api-owner">alpha');
+    > 80 |       expect(beta).toContain('data-testid="api-owner">beta');
+         |                    ^
+      81 |       expect(alpha).toContain('data-testid="api-value">11');
+      82 |       expect(beta).toContain('data-testid="api-value">22');
+      83 |
+        at /home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/apps/web/browser.spec.ts:80:20
+
+    Error Context: test-results/browser-production-Node-SS-d59b5-n-POST-and-draining-SIGTERM/error-context.md
+
+  1 failed
+    browser.spec.ts:52:3 › production Node SSR, hydration, navigation, POST and draining SIGTERM ───
+[ELIFECYCLE] Command failed with exit code 1.
+exit 1

@@ -19,15 +19,23 @@ export function makeApi() {
           requests++;
           reads.set(owner, (reads.get(owner) ?? 0) + 1);
           return { owner, value: values.get(owner) ?? 0 };
-        }))
+        }),
+      )
       .handle('set', ({ payload }) =>
         Effect.map(owner, owner => {
           requests++;
           values.set(owner, payload.value);
           return { owner, value: payload.value };
-        })));
+        }),
+      ),
+  );
   // Diagnostic route outside the shared contract, for request-count assertions.
-  const stats = HttpRouter.add('GET', '/__probe/stats',
-    Effect.sync(() => HttpServerResponse.jsonUnsafe({ requests, reads: Object.fromEntries(reads), node: process.version })));
+  const stats = HttpRouter.add(
+    'GET',
+    '/__probe/stats',
+    Effect.sync(() =>
+      HttpServerResponse.jsonUnsafe({ requests, reads: Object.fromEntries(reads), node: process.version }),
+    ),
+  );
   return Layer.mergeAll(HttpApiBuilder.layer(api).pipe(Layer.provide(handlers)), stats);
 }

@@ -1,3 +1,110 @@
+# Gate 3 web half and gate 4 — 2026-11-08
+
+**Gate 3 passes.** The Kit 3.1.1 / adapter-node 6.0.1 production build runs as plain
+`node build` next to the separate Node API host, driven by project-local Playwright 1.64.1
+with the nixpkgs Chromium 156 (`PLAYWRIGHT_BROWSERS_PATH`, no `playwright install`).
+**Gate 4 passes except two `--tsgo` false negatives, returned to the owner** (below).
+Logs: [2026-11-08/gate3-web/](2026-11-08/gate3-web/) and [2026-11-08/gate4/](2026-11-08/gate4/);
+each starts with the exact command and ends with `exit <status>`.
+
+Ported from `047fb07` (behaviour, not Bun mechanics):
+- `kit3-bun/*` → `apps/web`. Kit options go to `sveltekit({ adapter })` in a `vite.config.ts`
+  that imports `defineConfig` from `vite-plus`; `$lib`-style imports use `#lib/*`
+  (`package.json` `imports`). `probe-server.mjs` is gone: `src/hooks.server.ts` registers the
+  `sveltekit:shutdown` listener, so the test runs `node build` unchanged. The loopback-only
+  `/api/*` forwarder (`fetch(new Request(target, event.request))`) works on Node as written.
+- `kit3-bun/browser.spec.ts` → `apps/web/browser.spec.ts`: spawns `node ../api/src/main.ts`,
+  `node build` and `node ../cli/src/cli.ts`. The API host now exits 130 on SIGTERM
+  (gate 3 server half), so the test expects 130 there; the Kit server exits 0.
+- `kit3-bun/check-diagnostics.sh` → `apps/web/check-diagnostics.sh`, extended with rename,
+  used-component and `#lib` cases. `tooling/architecture.mjs` + test → Node/Vitest, using
+  `parseSync` (`vite/rolldown/utils`) and `ResolverFactory` (`vite/rolldown/experimental`)
+  from the Vite+ core instead of `oxc-parser` and `Bun.resolveSync`, and `fs.globSync`.
+  `tooling/format-lint.test.ts` now drives `vp fmt` / `vp lint`. `.oxfmtrc.json` /
+  `.oxlintrc.json` → `fmt` / `lint` blocks in the root `vite.config.ts`.
+
+Dependency changes: apps/web gains `@probe/api-client` and `@types/node`; the root gains
+`svelte` (for `svelte/compiler` in `tooling/architecture.mjs`). Fresh strict install,
+frozen reinstall and peer checks pass; the lockfile diff is those three entries only.
+`inspect-resolution.mjs` now also loads `@probe/api-client` in the apps/web process.
+
+Gate 3 (web), from `apps/web` unless noted:
+
+| Command | Exit | Log / result |
+| fresh `pnpm install --ignore-scripts` (root; lock and node_modules deleted) | 0 | `install-fresh.log` |
+| `pnpm install --frozen-lockfile --ignore-scripts` from clean node_modules | 0 | `install-frozen.log` |
+| `pnpm peers check && pnpm -r peers check` | 0 | `peers-check.log` |
+| `node inspect-resolution.mjs` (root) | 0 | `physical-runtime-resolution.log`: apps/web process loads one TS6-context core, one vitest, one effect |
+| `pnpm run build` with a temporary `node:fs` import in a client page | 1 | `build-boundary-red.log`: `Server modules in browser: __vite-browser-external` |
+| `pnpm run build` (`vp build`, adapter-node) | 0 | `build.log` |
+| inventory check of `build/client/probe-browser-modules.json` | 0 | `bundle-inventory.log`: 319 client modules, shared client source present, no platform-node/sql-pg/drizzle/`packages/db`/`node:` module |
+| grep of bare imports in `build/**/*.js` | 0 | `build-externals.log`: only `effect`, `effect/http`, `effect/http-api` stay external |
+| `pnpm run test:web --reporter=list` | 0 | `browser.log`: 2 passed (SIGINT, SIGTERM) |
+| `pnpm exec playwright test --list && pnpm exec vp test run --passWithNoTests` | 0 | `discovery.log`: Playwright lists the 2 browser tests; Vitest finds no files (`include: src/**/*.test.ts`) |
+| browser test (SIGTERM case) with one QueryClient shared across requests | 1 | `red-shared-query-client.log`: concurrent SSR for `beta` lacks `api-owner">beta` |
+| same with `staleTime: 0` | 1 | `red-duplicate-read.log`: one browser read of `/api/value` after hydration (expected none) |
+| same without `useHydrate` | 1 | `red-no-hydrate-ssr.log`: SSR lacks the API data |
+| same with the `/slow` response outlasting `SHUTDOWN_TIMEOUT` | 1 | `red-drain-timeout.log`: `other side closed` |
+| same with the forwarder requiring `localhost` | 1 | `red-forwarder-loopback.log`: SSR 500 |
+| apps/api `pnpm run test` / `pnpm run test:runtime`, apps/cli `pnpm run test:runtime` after `vp fmt` | 0 / 0 / 0 | `api-portable-after-fmt.log`, `api-runtime-after-fmt.log`, `cli-runtime-after-fmt.log` |
+
+`browser.spec.ts` checks: concurrent cookie-scoped SSR (alpha 11, beta 22) through Kit's
+request-specific `fetch` and a per-request QueryClient; hydration with zero browser reads
+and one server read per owner; mutation then refresh (one browser read, value 42); CLI and
+web share the HttpApi through the Kit forwarder; client navigation keeps the document;
+`/api/value` and `/echo` reject invalid payloads with 400; an in-flight `/slow` response
+finishes after SIGINT/SIGTERM, the server exits 0 and logs `DRAINED_<signal>`. The `red-*`
+runs each apply one temporary edit (shown at the top of the log) and ran before `vp fmt`
+reformatted the sources.
+
+Gate 4, from `apps/web` unless noted:
+
+| Command | Exit | Log / result |
+| versions | 0 | `toolchain-web.log`: Node 26.13.0, `typescript` 6.0.3 (companion), `@typescript/native` 7.0.2, svelte-check 4.7.8, Oxfmt 0.76.0, Oxlint 1.91.0 |
+| svelte-check `--tsgo` (incremental, plain, cache deleted) and the standard engine on a missing `.svelte` import | 0 / 0 / 0 / 1 | `tsgo-missing-import-modes.log` |
+| `./check-diagnostics.sh <dir>`, twice | 0 / 0 | `diagnostics-run1.log`, `diagnostics-run2.log`; per-step logs in `diagnostics-run{1,2}/` |
+| root `pnpm run typecheck` (TS 7 over apps/api, apps/cli, packages) | 0 | `typecheck.log` |
+| root `pnpm exec vp fmt --check` before formatting | 1 | `fmt-check-red.log`: 15 files, incl. the ported `+page.svelte` / `+layout.svelte` and the server-half sources |
+| root `pnpm exec vp fmt` then `pnpm exec vp fmt --check` | 0 / 0 | `fmt-write.log`, `fmt-check.log`: 47 files |
+| root `pnpm exec vp lint` | 0 | `lint.log` |
+| root `pnpm exec vp check` | 0 | `vp-check.log`: 47 files formatted, 34 linted |
+| `pnpm run check` after all edits | 0 | `web-check-final.log` |
+| root `pnpm run test tooling/architecture.test.ts` with the unmodified Bun `architecture.mjs` | 1 | `architecture-red.log`: `oxc-parser` not installed (and it uses `Bun.Glob`) |
+| root `pnpm run test tooling/format-lint.test.ts` before `categories.correctness: 'error'` | 1 | `format-lint-red.log`: Oxlint reports `no-const-assign` as a warning and exits 0 |
+| root `pnpm run test --reporter=verbose` | 0 | `tooling-tests.log`: architecture (9 allowed files, 12 fixtures rejected: server import from TS/Svelte instance/module scripts, re-export, dynamic and `import()` type, relative and tsconfig-path shortcuts, computed import, `require`, Svelte syntax error, type-only cycle); format/lint (Svelte red → `vp fmt` → green; `vp lint` rejects a TS error, a type-only cycle and a Svelte `<script>` error) |
+
+Diagnostic sequence (`--tsgo --incremental`, `--fail-on-warnings`), each red then green:
+TS error (02), Svelte script type error (03), a11y `a11y_missing_attribute` (04), compiler
+syntax error (05), renamed file reports only the new name (06), deleted file leaves no stale
+diagnostic (07), relatively imported component prop error (09, green at 08/11), final green (13).
+
+Returned to owner (gate 4), not worked around; logs `10-…-gap.log` and `12-…-gap.log`:
+- A relative import of a `.svelte` file that no longer exists (component renamed, importer
+  not updated) passes `--tsgo`, with or without `--incremental` and with the cache deleted
+  (`tsgo-missing-import-modes.log`, exits 0 / 0 / 0). The TS6 standard engine reports
+  `Cannot find module '../../lib/Badge.svelte'`. The import
+  appears to fall back to the ambient `*.svelte` shim; same family as language-tools#3142,
+  #3170 and #3174 (b). No exact upstream issue found by title search.
+- language-tools#3142 reproduces: a component imported through `#lib/*.svelte` with a wrong
+  prop type passes `--tsgo`; the standard engine reports `Type 'string' is not assignable to
+  type 'number'`. The fixture imports
+  components relatively, as recommended while #3142 is open.
+The standard-engine runs are comparison only; TS6 is not used as a second checker.
+
+Not hit: #3157 (deleted components under non-incremental `--tsgo`; the gate uses
+`--incremental`) and #3185 (step 05 exits 1). Oxlint lints Svelte `<script>` blocks only;
+the format/lint test shows a template `const` reassignment passes `vp lint`, so no Svelte
+template-lint coverage is claimed (svelte-check covers templates). Type-aware linting
+(`typeAware`/`typeCheck`) is not enabled.
+
+Notes:
+- adapter-node 6 bundles devDependencies and Svelte libraries, not other `dependencies`:
+  `build/` imports `effect` at runtime, so `node build` needs apps/web's node_modules.
+  Packaging the web artifact belongs to deployment/#35.
+- The architecture gate is exercised on its fixture tree only. On the real probe it would
+  need Kit's virtual modules (`$app/*`, `./$types`) to resolve; not attempted.
+- Not run here: gate 2 (`vpx`), Vite Task caching (gate 5), `crust build` and skills (gate 6).
+
 # Gate 3, server half — 2026-11-08
 
 **Passes.** Native Effect/Postgres checks, the Node API host and the Crust CLI run on

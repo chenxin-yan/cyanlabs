@@ -9,13 +9,19 @@ import { url } from '../../src/db.ts';
 const restoreUrl = Object.assign(new URL(url), { pathname: '/os_stack_restore' }).href;
 const psql = (target: string, query: string) =>
   execFileSync('psql', ['-X', '-v', 'ON_ERROR_STOP=1', '-Atc', query, target], { encoding: 'utf8' });
-const snapshot = (target: string) => psql(target,
-  'select row_to_json(r) from probe_records r order by id; select row_to_json(m) from drizzle.__drizzle_migrations m order by id;');
+const snapshot = (target: string) =>
+  psql(
+    target,
+    'select row_to_json(r) from probe_records r order by id; select row_to_json(m) from drizzle.__drizzle_migrations m order by id;',
+  );
 
 it('pg_dump/pg_restore round-trips rows and migration history', () => {
   const out = execFileSync(process.execPath, ['src/migrate.ts'], { encoding: 'utf8' });
   expect(out).toContain('MIGRATIONS_OK_RELEASE_MAY_CONTINUE');
-  psql(url, `insert into probe_records (id, title, optional, at, data, tags) values (7, 'restore', null, '2026-01-02T03:04:05.678Z', '{"nested":["雪",null]}', '{"a,b",""}') on conflict do nothing`);
+  psql(
+    url,
+    `insert into probe_records (id, title, optional, at, data, tags) values (7, 'restore', null, '2026-01-02T03:04:05.678Z', '{"nested":["雪",null]}', '{"a,b",""}') on conflict do nothing`,
+  );
   const scratch = mkdtempSync(join(tmpdir(), 'os-stack-restore-'));
   try {
     const dump = join(scratch, 'probe.dump');

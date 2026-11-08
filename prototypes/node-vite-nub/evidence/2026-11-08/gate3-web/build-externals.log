@@ -1,0 +1,5 @@
+$ grep -rhoE "^import [^;]*from ?\"[^\".][^\"]*\"" build --include=*.js | grep -oE "\"[^\"]+\"$" | grep -v "^\"node:" | sort | uniq -c
+      1 "effect"
+      1 "effect/http"
+      1 "effect/http-api"
+exit 0

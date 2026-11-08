@@ -46,10 +46,14 @@ it.live('native SQL codecs, parameters, rollback, migration history, interruptio
       // The same hostile text through Effect SQL's tagged template stays a bound parameter.
       expect(yield* sql`select ${row.title}::text as title`).toEqual([{ title: row.title }]);
 
-      const rolledBack = yield* Effect.exit(db.transaction(tx => Effect.gen(function* () {
-        yield* tx.insert(records).values({ ...row, id: 2 });
-        yield* tx.insert(records).values({ ...row, id: 1 });
-      })));
+      const rolledBack = yield* Effect.exit(
+        db.transaction(tx =>
+          Effect.gen(function* () {
+            yield* tx.insert(records).values({ ...row, id: 2 });
+            yield* tx.insert(records).values({ ...row, id: 1 });
+          }),
+        ),
+      );
       expect(Exit.isFailure(rolledBack)).toBe(true);
       expect(yield* db.select().from(records)).toHaveLength(1);
 
@@ -62,13 +66,17 @@ it.live('native SQL codecs, parameters, rollback, migration history, interruptio
       const active = yield* observe`select count(*)::int as n from pg_stat_activity
         where application_name = 'os-stack-probe' and state = 'active' and pid <> pg_backend_pid()`;
       expect(active[0]?.n).toBe(0);
-      expect((yield* observe`select count(*)::int as n from pg_stat_activity
-        where query like '%pg_sleep(10)%' and pid <> pg_backend_pid()`)[0]?.n).toBe(0);
+      expect(
+        (yield* observe`select count(*)::int as n from pg_stat_activity
+        where query like '%pg_sleep(10)%' and pid <> pg_backend_pid()`)[0]?.n,
+      ).toBe(0);
     }).pipe(Effect.provide(database));
 
-    const remaining = yield* observe`select count(*)::int as n from pg_stat_activity where application_name = 'os-stack-probe'`;
+    const remaining =
+      yield* observe`select count(*)::int as n from pg_stat_activity where application_name = 'os-stack-probe'`;
     expect(remaining[0]?.n, 'closing the Layer must close all physical connections').toBe(0);
-  }).pipe(Effect.provide(observer)));
+  }).pipe(Effect.provide(observer)),
+);
 
 it.live('failed migration exits non-zero and applies nothing', () =>
   Effect.gen(function* () {
@@ -78,12 +86,15 @@ it.live('failed migration exits non-zero and applies nothing', () =>
     cpSync(migrationsFolder, dir, { recursive: true });
     const failing = join(dir, '20990101000000_failure');
     mkdirSync(failing);
-    writeFileSync(join(failing, 'migration.sql'),
-      'CREATE TABLE must_rollback(id int);\n--> statement-breakpoint\nSELECT * FROM missing_probe_table;');
+    writeFileSync(
+      join(failing, 'migration.sql'),
+      'CREATE TABLE must_rollback(id int);\n--> statement-breakpoint\nSELECT * FROM missing_probe_table;',
+    );
     const result = spawnSync(process.execPath, ['src/migrate.ts', dir], { encoding: 'utf8' });
     expect(result.status, result.stderr).not.toBe(0);
     expect(result.stdout).not.toContain('MIGRATIONS_OK_RELEASE_MAY_CONTINUE');
     expect(result.stderr).toContain('missing_probe_table');
     expect((yield* observe`select to_regclass('must_rollback')::text as name`)[0]?.name).toBe(null);
     expect((yield* observe`select count(*)::int as n from drizzle.__drizzle_migrations`)[0]?.n).toBe(historyLength);
-  }).pipe(Effect.provide(observer)));
+  }).pipe(Effect.provide(observer)),
+);

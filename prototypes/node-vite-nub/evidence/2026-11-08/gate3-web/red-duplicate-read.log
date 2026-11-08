@@ -1,0 +1,41 @@
+# temporary edit in src/lib/counter.ts:
+8c8
+<     staleTime: 30_000,
+---
+>     staleTime: 0,
+$ pnpm run build >/dev/null && pnpm run test:web --reporter=list --grep SIGTERM
+$ playwright test --reporter=list --grep SIGTERM
+
+Running 1 test using 1 worker
+
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+  ✘  1 browser.spec.ts:52:3 › production Node SSR, hydration, navigation, POST and draining SIGTERM (1.1s)
+
+
+  1) browser.spec.ts:52:3 › production Node SSR, hydration, navigation, POST and draining SIGTERM ──
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "http://127.0.0.1:46803/api/value",
+    + ]
+
+       96 |       await expect(page.getByTestId('api-owner')).toHaveText('browser');
+       97 |       // Hydration reuses the SSR payload: no browser read, one server read per owner.
+    >  98 |       expect(browserReads).toEqual([]);
+          |                            ^
+       99 |       expect((await (await request.get(apiUrl + '/__probe/stats')).json()).reads).toEqual({ alpha: 1, beta: 1, browser: 1 });
+      100 |       await page.getByRole('button', { name: 'Set API 42' }).click();
+      101 |       await expect(page.getByTestId('mutation-status')).toHaveText('success');
+        at /home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/apps/web/browser.spec.ts:98:28
+
+    Error Context: test-results/browser-production-Node-SS-d59b5-n-POST-and-draining-SIGTERM/error-context.md
+
+  1 failed
+    browser.spec.ts:52:3 › production Node SSR, hydration, navigation, POST and draining SIGTERM ───
+[ELIFECYCLE] Command failed with exit code 1.
+exit 1

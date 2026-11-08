@@ -1,0 +1,2 @@
+GAP 10-component-renamed-importer-gap.log: --tsgo check exit 0, TS6 standard engine exit 1
+GAP 12-lib-import-prop-error-gap.log: --tsgo check exit 0, TS6 standard engine exit 1

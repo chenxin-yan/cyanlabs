@@ -1,0 +1,81 @@
+# temporary edit: src/routes/other/+page.svelte imports node:fs in client code
+<script lang="ts">
+  import { existsSync } from 'node:fs';
+  const probe = existsSync('/');
+</script>
+
+<h1>Other page {probe}</h1>
+<a href="/">Home</a>
+$ pnpm run build
+$ vp build
+transforming...
+✓ 215 modules transformed.
+rendering chunks...
+computing gzip size...
+.svelte-kit/output/server/.vite/manifest.json                     8.49 kB │ gzip:  1.05 kB
+.svelte-kit/output/server/handler.js                              0.05 kB │ gzip:  0.07 kB
+.svelte-kit/output/server/adapter-env.js                          0.06 kB │ gzip:  0.08 kB
+.svelte-kit/output/server/env.js                                  0.13 kB │ gzip:  0.12 kB
+.svelte-kit/output/server/chunks/server.js                        0.21 kB │ gzip:  0.14 kB │ map:   0.71 kB
+.svelte-kit/output/server/chunks/config.js                        0.32 kB │ gzip:  0.20 kB │ map:   0.58 kB
+.svelte-kit/output/server/entries/endpoints/slow/_server.ts.js    0.40 kB │ gzip:  0.26 kB │ map:   0.82 kB
+.svelte-kit/output/server/entries/pages/other/_page.svelte.js     0.40 kB │ gzip:  0.28 kB │ map:   0.42 kB
+.svelte-kit/output/server/chunks/index-server.js                  0.42 kB │ gzip:  0.26 kB │ map:   1.65 kB
+.svelte-kit/output/server/entries/endpoints/echo/_server.ts.js    0.48 kB │ gzip:  0.33 kB │ map:   0.89 kB
+.svelte-kit/output/server/entries/pages/_page.server.ts.js        0.55 kB │ gzip:  0.34 kB │ map:   1.01 kB
+.svelte-kit/output/server/entries/hooks.server.js                 0.61 kB │ gzip:  0.41 kB │ map:   1.22 kB
+.svelte-kit/output/server/chunks/functions.js                     0.76 kB │ gzip:  0.45 kB │ map:   1.10 kB
+.svelte-kit/output/server/entries/pages/_layout.svelte.js         1.08 kB │ gzip:  0.45 kB │ map:   1.38 kB
+.svelte-kit/output/server/entries/fallbacks/error.svelte.js       1.35 kB │ gzip:  0.51 kB │ map:   2.87 kB
+.svelte-kit/output/server/chunks/context.js                       2.09 kB │ gzip:  0.86 kB │ map:   2.87 kB
+.svelte-kit/output/server/adapter-node-env.js                     2.22 kB │ gzip:  1.01 kB │ map:   3.66 kB
+.svelte-kit/output/server/chunks/shared.js                        2.38 kB │ gzip:  1.06 kB │ map:   3.25 kB
+.svelte-kit/output/server/index.js                                2.46 kB │ gzip:  1.00 kB │ map:   3.47 kB
+.svelte-kit/output/server/adapter-index.js                        3.19 kB │ gzip:  1.23 kB │ map:   5.86 kB
+.svelte-kit/output/server/chunks/counter.js                      11.07 kB │ gzip:  3.47 kB │ map:  16.13 kB
+.svelte-kit/output/server/chunks/uneval.js                       19.37 kB │ gzip:  5.36 kB │ map:  40.88 kB
+.svelte-kit/output/server/adapter-node-handler.js                20.93 kB │ gzip:  7.21 kB │ map:  37.64 kB
+.svelte-kit/output/server/chunks/exports.js                      22.77 kB │ gzip:  5.96 kB │ map:  54.45 kB
+.svelte-kit/output/server/chunks/server-errors.js                25.02 kB │ gzip:  4.74 kB │ map:  35.10 kB
+.svelte-kit/output/server/entries/pages/_page.svelte.js          38.68 kB │ gzip: 10.28 kB │ map:  73.11 kB
+.svelte-kit/output/server/chunks/server2.js                      44.29 kB │ gzip: 12.21 kB │ map: 127.24 kB
+.svelte-kit/output/server/chunks/queryClient.js                  44.75 kB │ gzip: 10.09 kB │ map:  58.45 kB
+.svelte-kit/output/server/remote-entry.js                        55.30 kB │ gzip: 11.93 kB │ map:  90.78 kB
+.svelte-kit/output/server/chunks/mutation.js                     72.67 kB │ gzip: 18.73 kB │ map: 109.59 kB
+.svelte-kit/output/server/chunks/internal.js                    102.86 kB │ gzip: 27.53 kB │ map: 213.26 kB
+.svelte-kit/output/server/chunks/instance.js                    128.46 kB │ gzip: 33.83 kB │ map: 257.61 kB
+
+✓ built in 209ms
+Analysing routes
+Building app
+transforming...
+[plugin rolldown:vite-resolve] Module "node:fs" has been externalized for browser compatibility, imported by "/home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/apps/web/src/routes/other/+page.svelte". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+[plugin rolldown:vite-resolve] Module "node:fs" has been externalized for browser compatibility, imported by "/home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/apps/web/src/routes/other/+page.svelte". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+✓ 547 modules transformed.
+rendering chunks...
+✗ Build failed in 441ms
+error during build:
+Build failed with 1 error:
+
+[plugin probe-browser-boundary]
+RolldownError: Server modules in browser: __vite-browser-external
+    at error (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/node_modules/.pnpm/@voidzero-dev+vite-plus-core@1.5.0_@types+node@26.6.6_typescript@6.0.3/node_modules/@voidzero-dev/vite-plus-core/dist/rolldown/shared/logs-DyTyzzWG.mjs:164:24)
+    at PluginContextImpl.error (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/node_modules/.pnpm/@voidzero-dev+vite-plus-core@1.5.0_@types+node@26.6.6_typescript@6.0.3/node_modules/@voidzero-dev/vite-plus-core/dist/rolldown/shared/bindingify-input-options-C9OqrqAw.mjs:286:10)
+    at PluginContextImpl.generateBundle (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/apps/web/node_modules/.vite-temp/vite.config.ts.timestamp-1794121384427-4b75cc9c478b38.mjs:12:31)
+    at PluginContextImpl.handler (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/node_modules/.pnpm/@voidzero-dev+vite-plus-core@1.5.0_@types+node@26.6.6_typescript@6.0.3/node_modules/@voidzero-dev/vite-plus-core/dist/vite/node/chunks/node.js:40203:13)
+    at plugin (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/node_modules/.pnpm/@voidzero-dev+vite-plus-core@1.5.0_@types+node@26.6.6_typescript@6.0.3/node_modules/@voidzero-dev/vite-plus-core/dist/rolldown/shared/bindingify-input-options-C9OqrqAw.mjs:1928:17)
+    at file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/node_modules/.pnpm/@voidzero-dev+vite-plus-core@1.5.0_@types+node@26.6.6_typescript@6.0.3/node_modules/@voidzero-dev/vite-plus-core/dist/rolldown/shared/bindingify-input-options-C9OqrqAw.mjs:2146:21
+    at plugin.<computed> (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/node_modules/.pnpm/@voidzero-dev+vite-plus-core@1.5.0_@types+node@26.6.6_typescript@6.0.3/node_modules/@voidzero-dev/vite-plus-core/dist/rolldown/shared/bindingify-input-options-C9OqrqAw.mjs:2343:18)
+    at aggregateBindingErrorsIntoJsError (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/node_modules/.pnpm/@voidzero-dev+vite-plus-core@1.5.0_@types+node@26.6.6_typescript@6.0.3/node_modules/@voidzero-dev/vite-plus-core/dist/rolldown/shared/error-BJ9uQLIS.mjs:50:18)
+    at unwrapBindingResult (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/node_modules/.pnpm/@voidzero-dev+vite-plus-core@1.5.0_@types+node@26.6.6_typescript@6.0.3/node_modules/@voidzero-dev/vite-plus-core/dist/rolldown/shared/error-BJ9uQLIS.mjs:20:128)
+    at #build (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/node_modules/.pnpm/@voidzero-dev+vite-plus-core@1.5.0_@types+node@26.6.6_typescript@6.0.3/node_modules/@voidzero-dev/vite-plus-core/dist/rolldown/shared/rolldown-CDrrYvxe.mjs:146:34)
+    at async buildEnvironment (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/node_modules/.pnpm/@voidzero-dev+vite-plus-core@1.5.0_@types+node@26.6.6_typescript@6.0.3/node_modules/@voidzero-dev/vite-plus-core/dist/vite/node/chunks/node.js:39944:66)
+    at async Object.build (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/node_modules/.pnpm/@voidzero-dev+vite-plus-core@1.5.0_@types+node@26.6.6_typescript@6.0.3/node_modules/@voidzero-dev/vite-plus-core/dist/vite/node/chunks/node.js:40365:19)
+    at async process_ssr_build (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/node_modules/.pnpm/@sveltejs+kit@3.1.1_@sveltejs+vite-plugin-svelte@7.3.1_@voidzero-dev+vite-plus-core@1.5_71bb92739ea43c7e18fbdab41f018370/node_modules/@sveltejs/kit/src/exports/vite/build/index.js:569:27)
+    at async BasicMinimalPluginContext.buildApp (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/node_modules/.pnpm/@sveltejs+kit@3.1.1_@sveltejs+vite-plugin-svelte@7.3.1_@voidzero-dev+vite-plus-core@1.5_71bb92739ea43c7e18fbdab41f018370/node_modules/@sveltejs/kit/src/exports/vite/build/index.js:937:12)
+    at async Object.buildApp (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/node_modules/.pnpm/@voidzero-dev+vite-plus-core@1.5.0_@types+node@26.6.6_typescript@6.0.3/node_modules/@voidzero-dev/vite-plus-core/dist/vite/node/chunks/node.js:40359:5)
+    at async CAC.<anonymous> (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/node_modules/.pnpm/@voidzero-dev+vite-plus-core@1.5.0_@types+node@26.6.6_typescript@6.0.3/node_modules/@voidzero-dev/vite-plus-core/dist/vite/node/cli.js:789:3) {
+  errors: [Getter/Setter]
+}
+[ELIFECYCLE] Command failed with exit code 1.
+exit 1

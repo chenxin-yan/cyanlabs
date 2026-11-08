@@ -1,0 +1,11 @@
+$ node -e "const m=require(\"./build/client/probe-browser-modules.json\"); const bad=m.filter(id=>/@effect\/(platform-node|sql-pg)|drizzle-orm|packages\/db\/|__vite-browser-external|node:/.test(id)); console.log({clientModules:m.length, sharedClient:m.filter(id=>id.includes(\"packages/\")).map(id=>id.replace(/.*\/packages\//,\"packages/\")), forbidden:bad}); process.exit(bad.length?1:0)"
+{
+  clientModules: 319,
+  sharedClient: [
+    'packages/counter/src/http.ts',
+    'packages/api-client/src/contract.ts',
+    'packages/api-client/src/index.ts'
+  ],
+  forbidden: []
+}
+exit 0

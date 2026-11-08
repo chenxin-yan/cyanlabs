@@ -1,0 +1,3 @@
+$ pnpm exec vp fmt
+Finished in 348ms on 44 files using 16 threads.
+exit 0

@@ -1,0 +1,2 @@
+$ pnpm exec vp lint
+exit 0

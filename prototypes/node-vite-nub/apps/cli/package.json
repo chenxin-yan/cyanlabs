@@ -2,7 +2,10 @@
   "name": "@probe/cli",
   "private": true,
   "type": "module",
-  "crust": { "runtime": "node", "artifact": "package" },
+  "crust": {
+    "runtime": "node",
+    "artifact": "package"
+  },
   "scripts": {
     "test:runtime": "vp test run --project runtime"
   },

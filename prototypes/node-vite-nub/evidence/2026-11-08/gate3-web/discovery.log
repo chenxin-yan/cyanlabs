@@ -1,0 +1,14 @@
+$ pnpm exec playwright test --list && pnpm exec vp test run --passWithNoTests
+Listing tests:
+  browser.spec.ts:52:3 › production Node SSR, hydration, navigation, POST and draining SIGINT
+  browser.spec.ts:52:3 › production Node SSR, hydration, navigation, POST and draining SIGTERM
+Total: 2 tests in 1 file
+
+ RUN  v5.1.0 /home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/apps/web
+
+No test files found, exiting with code 0
+
+include: src/**/*.test.ts
+exclude:  **/node_modules/**, **/.git/**
+
+exit 0

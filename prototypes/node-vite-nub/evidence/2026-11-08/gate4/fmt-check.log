@@ -1,0 +1,6 @@
+$ pnpm exec vp fmt --check
+Checking formatting...
+
+All matched files use the correct format.
+Finished in 340ms on 47 files using 16 threads.
+exit 0

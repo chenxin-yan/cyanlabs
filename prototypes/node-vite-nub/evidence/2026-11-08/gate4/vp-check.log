@@ -1,0 +1,4 @@
+$ pnpm exec vp check
+pass: All 47 files are correctly formatted (319ms, 16 threads)
+pass: Found no warnings or lint errors in 34 files (209ms, 16 threads)
+exit 0

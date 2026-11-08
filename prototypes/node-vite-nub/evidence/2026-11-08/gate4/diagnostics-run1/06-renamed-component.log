@@ -1,0 +1,23 @@
+$ pnpm run check
+$ svelte-kit sync && svelte-check --tsgo --incremental --tsconfig ./tsconfig.json --fail-on-warnings
+Loading svelte-check in workspace: /home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/apps/web
+Getting Svelte diagnostics...
+
+/home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/apps/web/src/DiagnosticRenamed.svelte:1:15
+Error: Unexpected token
+https://svelte.dev/e/js_parse_error
+
+If you expect this syntax to work, here are some suggestions: 
+If you use typescript with `svelte-preprocess`, did you add `lang="ts"` to your `script` tag? 
+Did you setup a `svelte.config.js` or `vite.config.js`? 
+See https://github.com/sveltejs/language-tools/tree/master/docs#using-with-preprocessors for more info. (svelte)
+<script>const = broken;</script>
+
+/home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/apps/web/src/DiagnosticRenamed.svelte:1:15
+Error: Variable declaration expected. (js)
+<script>const = broken;</script>
+
+====================================
+svelte-check found 2 errors and 0 warnings in 1 file
+[ELIFECYCLE] Command failed with exit code 1.
+exit 1

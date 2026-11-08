@@ -1,0 +1,38 @@
+# tooling/architecture.mjs temporarily replaced by the unmodified Bun fixture (047fb07)
+$ pnpm run test --reporter=verbose tooling/architecture.test.ts
+$ vp test run --reporter=verbose tooling/architecture.test.ts
+
+ RUN  v5.1.0 /home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub
+
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tooling/architecture.test.ts [ tooling/architecture.test.ts ]
+Error: Cannot find package 'oxc-parser' imported from /home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/tooling/architecture.mjs
+ ❯ reviveInvokeError node_modules/.pnpm/@voidzero-dev+vite-plus-core@1.5.0_@types+node@26.6.6_typescript@7.0.2/node_modules/@voidzero-dev/vite-plus-core/dist/vite/node/module-runner.js:546:14
+ ❯ Object.invoke node_modules/.pnpm/@voidzero-dev+vite-plus-core@1.5.0_@types+node@26.6.6_typescript@7.0.2/node_modules/@voidzero-dev/vite-plus-core/dist/vite/node/module-runner.js:562:33
+ ❯ VitestModuleRunner.getModuleInformation node_modules/.pnpm/@voidzero-dev+vite-plus-core@1.5.0_@types+node@26.6.6_typescript@7.0.2/node_modules/@voidzero-dev/vite-plus-core/dist/vite/node/module-runner.js:1202:7
+ ❯ request node_modules/.pnpm/@voidzero-dev+vite-plus-core@1.5.0_@types+node@26.6.6_typescript@7.0.2/node_modules/@voidzero-dev/vite-plus-core/dist/vite/node/module-runner.js:1219:83
+ ❯ tooling/architecture.mjs:3:1
+      1| import { readFileSync, realpathSync } from "node:fs";
+      2| import { dirname, resolve, relative } from "node:path";
+      3| import { parseSync } from "oxc-parser";
+       | ^
+      4| import { parse } from "svelte/compiler";
+      5|
+ ❯ VitestModuleRunner.directRequest node_modules/.pnpm/@voidzero-dev+vite-plus-core@1.5.0_@types+node@26.6.6_typescript@7.0.2/node_modules/@voidzero-dev/vite-plus-core/dist/vite/node/module-runner.js:1262:59
+ ❯ VitestModuleRunner.cachedRequest node_modules/.pnpm/@voidzero-dev+vite-plus-core@1.5.0_@types+node@26.6.6_typescript@7.0.2/node_modules/@voidzero-dev/vite-plus-core/dist/vite/node/module-runner.js:1169:73
+ ❯ tooling/architecture.test.ts:5:1
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: 'ERR_MODULE_NOT_FOUND' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  23:07:44
+   Duration  157ms (worker 96%, environment 4%)
+
+[ELIFECYCLE] Test failed. See above for more details.
+exit 1

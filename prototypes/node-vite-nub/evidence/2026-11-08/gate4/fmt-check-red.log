@@ -1,0 +1,22 @@
+$ pnpm exec vp fmt --check
+Checking formatting...
+
+apps/api/src/api.ts (12ms)
+apps/api/src/main.ts (0ms)
+apps/api/test/runtime/restore.test.ts (5ms)
+apps/api/test/runtime/serve.test.ts (12ms)
+apps/api/test/runtime/sql.test.ts (11ms)
+apps/cli/package.json (0ms)
+apps/cli/src/cli.ts (0ms)
+apps/cli/test/runtime/cli.test.ts (0ms)
+apps/web/browser.spec.ts (0ms)
+apps/web/src/lib/counter.ts (0ms)
+apps/web/src/routes/+layout.svelte (222ms)
+apps/web/src/routes/+page.svelte (225ms)
+apps/web/src/routes/slow/+server.ts (8ms)
+inspect-resolution.mjs (1ms)
+vite.config.ts (0ms)
+
+Format issues found in above 15 files. Run without `--check` to fix.
+Finished in 373ms on 44 files using 16 threads.
+exit 1

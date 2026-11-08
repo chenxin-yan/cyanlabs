@@ -258,6 +258,9 @@ importers:
       effect:
         specifier: 'catalog:'
         version: 4.1.2
+      svelte:
+        specifier: 'catalog:'
+        version: 5.57.3
       typescript:
         specifier: 'catalog:'
         version: 7.0.2
@@ -338,6 +341,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@probe/api-client':
+        specifier: workspace:*
+        version: link:../../packages/api-client
       '@tanstack/svelte-query':
         specifier: 'catalog:'
         version: 6.4.1(svelte@5.57.3)
@@ -360,6 +366,9 @@ importers:
       '@sveltejs/vite-plugin-svelte':
         specifier: 'catalog:'
         version: 7.3.1(@voidzero-dev/vite-plus-core@1.5.0(@types/node@26.6.6)(typescript@6.0.3))(svelte@5.57.3)
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.6
       '@typescript/native':
         specifier: 'catalog:'
         version: typescript@7.0.2
