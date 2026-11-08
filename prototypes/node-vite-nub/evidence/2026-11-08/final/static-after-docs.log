@@ -1,0 +1,6 @@
+$ node_modules/.bin/vp run static
+$ vp check ○ cache miss: 'README.md' modified, executing
+pass: All 56 files are correctly formatted (318ms, 16 threads)
+pass: Found no warnings or lint errors in 43 files (213ms, 16 threads)
+
+exit 0

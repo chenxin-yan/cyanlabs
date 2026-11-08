@@ -1,0 +1,5 @@
+$ apps/web/check-diagnostics.sh /home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/evidence/2026-11-08/final/run1/diagnostics
+GAP 10-component-renamed-importer-gap.log: --tsgo check exit 0, TS6 standard engine exit 1
+GAP 12-lib-import-prop-error-gap.log: --tsgo check exit 0, TS6 standard engine exit 1
+diagnostic sequence passed; logs in /home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/evidence/2026-11-08/final/run1/diagnostics
+exit 0

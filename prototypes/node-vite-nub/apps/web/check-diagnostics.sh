@@ -77,11 +77,11 @@ absent 'Diagnostic' 07-deleted-component.log
 
 # A used component, imported relatively (language-tools#3142): typed props are checked.
 printf '%s\n' '<script lang="ts">let { count }: { count: number } = $props();</script>' '<span>{count}</span>' > "$badge"
-python3 - "$page" <<'PY'
-import sys
-f = sys.argv[1]
-open(f, 'w').write('<script lang="ts">\n  import Badge from \'../../lib/Badge.svelte\';\n</script>\n\n<Badge count={1} />\n' + open(f).read())
-PY
+# Plain shell: the Nix dev shell has no python3.
+{
+  printf '%s\n' '<script lang="ts">' "  import Badge from '../../lib/Badge.svelte';" '</script>' '' '<Badge count={1} />'
+  cat "$logs/.page.orig"
+} > "$page"
 check 08-component-used.log pass
 sed -i 's/count={1}/count="one"/' "$page"
 check 09-component-prop-error.log fail

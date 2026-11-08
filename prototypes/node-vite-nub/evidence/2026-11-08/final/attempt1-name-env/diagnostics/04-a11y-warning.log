@@ -1,0 +1,14 @@
+$ pnpm run check
+$ svelte-kit sync && svelte-check --tsgo --incremental --tsconfig ./tsconfig.json --fail-on-warnings
+Loading svelte-check in workspace: /home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/apps/web
+Getting Svelte diagnostics...
+
+/home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/apps/web/src/DiagnosticProbe.svelte:1:1
+Warn: `<img>` element should have an alt attribute
+https://svelte.dev/e/a11y_missing_attribute (svelte)
+<img src="/probe.png" />
+
+====================================
+svelte-check found 0 errors and 1 warning in 1 file
+[ELIFECYCLE] Command failed with exit code 1.
+exit 1

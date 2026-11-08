@@ -1,0 +1,20 @@
+$ evidence/2026-11-08/gate5/task-path.sh
+134:      'path-probe': { command: 'node /tmp/nix-shell.peQDzd/tmp.a3zxQoVofT.mjs', cache: false },
+# host vite-plus pnpm downloads (mtime, dir):
+#   2026-10-31 17:45:09.432201586 /home/cyan/.local/share/vite-plus/package_manager/pnpm/12.16.1/
+#   2026-09-25 11:02:46.186266642 /home/cyan/.local/share/vite-plus/package_manager/pnpm/12.6.0/
+#   2026-11-07 22:53:15.977556151 /home/cyan/.local/share/vite-plus/package_manager/pnpm/12.9.0/
+$ node_modules/.bin/vp run path-probe
+$ node /tmp/nix-shell.peQDzd/tmp.a3zxQoVofT.mjs ⊘ cache disabled
+PATH[0..2]: /home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/node_modules/.bin | /home/cyan/.local/share/vite-plus/package_manager/pnpm/12.9.0/pnpm/bin | /nix/store/ywwchijlngjj756gqp3izz8xw6q8cca2-nodejs-26.13.0/bin
+pnpm: /home/cyan/.local/share/vite-plus/package_manager/pnpm/12.9.0/pnpm/bin/pnpm
+
+exit 0
+$ unshare -rn env HOME=<empty> XDG_DATA_HOME=<empty>/data XDG_CACHE_HOME=<empty>/cache node_modules/.bin/vp run path-probe
+$ node /tmp/nix-shell.peQDzd/tmp.a3zxQoVofT.mjs ⊘ cache disabled
+PATH[0..2]: /home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/node_modules/.bin | /nix/store/ywwchijlngjj756gqp3izz8xw6q8cca2-nodejs-26.13.0/bin | /nix/store/gybc79yk730jyxglk9iac87sv3lynplx-pnpm-12.9.0/bin
+pnpm: /nix/store/gybc79yk730jyxglk9iac87sv3lynplx-pnpm-12.9.0/bin/pnpm
+
+exit 0
+# files created under the empty HOME: 0
+exit 0

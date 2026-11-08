@@ -1,0 +1,27 @@
+# temporary edit: drop '!apps/web' from web:build inputs
+94c94
+<           input: [...inputs, '!apps/web', '!apps/web/.svelte-kit/**'],
+---
+>           input: [...inputs, '!apps/web/.svelte-kit/**'],
+$ node tooling/task-cache.mjs evidence/2026-11-08/gate5/red-restore-listing
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: restore: web:build was miss {"InputChanged":{"kind":"Removed","path":"apps/web/build"}}
+    at expect (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/tooling/task-cache.mjs:90:29)
+    at file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/tooling/task-cache.mjs:162:3
+    at ModuleJob.run (node:internal/modules/esm/module_job:569:25)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async node:internal/modules/esm/loader:650:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:105:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v26.13.0
+exit 1

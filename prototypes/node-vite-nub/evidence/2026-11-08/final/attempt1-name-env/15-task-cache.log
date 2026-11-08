@@ -1,0 +1,16 @@
+$ node tooling/task-cache.mjs /home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/evidence/2026-11-08/final/run1/task-cache
+config: 10 uncached tasks, 8 cached, ordering edges, no package build scripts
+cold: 8/8 miss; order typecheck > static > test > api:test > web:sync > web:check > web:build > cli:build
+settle: typecheck, static, web:sync, web:check miss on new output dirs; warm: 8/8 hit
+restore: web:build, cli:build hit, 6 artifact files byte-identical, restored CLI --help exit 0; listing misses: typecheck, static, web:sync, web:check
+transitive edit: typecheck, static, web:check, web:build, cli:build miss on counter/src/http.ts
+new route: web:sync, web:check, web:build miss; removed route: same; others hit
+flake.lock edit: 8/8 miss
+PROBE_RELEASE=r2: web:build miss, version.json r2; same value hits; unset rebuilds dev
+secret rotation: 5 non-Kit tasks hit; 3 Kit tasks miss on env PROBE_CACHE_* (returned to owner)
+scan: 4 secret values and credential patterns absent from 227 files (4 decompressed archives)
+side-effect: 2 runs, 2 executions, cache disabled
+web identity: 7 processes, one core each; all web task processes share @voidzero-dev+vite-plus-core@1.5.0_@types+node@26.6.6_typescript@6.0.3
+dev SIGINT (process group): API_STOPPED, vp exit 130, port closed, 0 processes left; SIGINT to the vp PID only: vp still running true
+TASK_CACHE_CHECKS_PASSED
+exit 0

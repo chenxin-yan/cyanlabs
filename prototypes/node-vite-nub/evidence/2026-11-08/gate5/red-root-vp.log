@@ -1,0 +1,29 @@
+# temporary edit: web:build runs the root 'vp build' instead of 'vpx vp build'
+86c86
+<         command: 'vpx vp build',
+---
+>         command: 'vp build',
+$ node tooling/task-cache.mjs evidence/2026-11-08/gate5/red-root-vp
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: cores in /home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/node_modules/.pnpm/@voidzero-dev+vite-plus-core@1.5.0_@types+node@26.6.6_typescript@7.0.2/node_modules/@voidzero-dev/vite-plus-core/dist/vite/bin/vite.js build
+
+2 !== 1
+
+    at file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/tooling/task-cache.mjs:288:40
+    at ModuleJob.run (node:internal/modules/esm/module_job:569:25)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async node:internal/modules/esm/loader:650:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:105:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 2,
+  expected: 1,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v26.13.0
+exit 1

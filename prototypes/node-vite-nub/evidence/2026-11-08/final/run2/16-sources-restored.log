@@ -1,0 +1,2 @@
+$ cmp /home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/evidence/2026-11-08/final/run2/sources-before.sha256 /home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/evidence/2026-11-08/final/run2/sources-after.sha256
+exit 0

@@ -1,0 +1,14 @@
+$ evidence/2026-11-08/gate5/observe.sh untracked-env
+73a74
+>           untrackedEnv: ['*'],
+$ PROBE_OBSERVE_TOKEN=a vp run web:sync
+~/apps/web$ vpx svelte-kit sync ○ cache miss: untracked env config changed, executing
+exit 0
+$ PROBE_OBSERVE_TOKEN=a vp run web:sync
+~/apps/web$ vpx svelte-kit sync ◉ cache hit, replaying
+vp run: cache hit, 711ms saved.
+exit 0
+$ PROBE_OBSERVE_TOKEN=b vp run web:sync
+~/apps/web$ vpx svelte-kit sync ○ cache miss: env 'PROBE_OBSERVE_TOKEN' changed, executing
+exit 0
+exit 0

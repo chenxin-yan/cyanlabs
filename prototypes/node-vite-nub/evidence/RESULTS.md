@@ -1,3 +1,145 @@
+# Gate 5 (Vite Task) and final end-to-end run — 2026-11-08
+
+**Gate 5 passes except one item, returned to the owner: Kit tasks fingerprint the whole
+environment** (below). `verify.sh` ran every gate from a clean state twice in a row and
+exited 0 both times (`final/run1.log`, `final/run2.log`, 16 steps, 182 s each). Logs:
+[2026-11-08/gate5/](2026-11-08/gate5/) and [2026-11-08/final/](2026-11-08/final/). Each
+log starts with the exact command and ends with `exit <status>`. Everything ran inside
+`nix develop 'path:.'` with Nix Node 26.13.0 and pnpm 12.9.0, with `bun` removed from PATH.
+
+Added or changed:
+- Root `vite.config.ts` `run.tasks`: the task graph (README "Vite Task graph"). Root
+  `package.json` loses its `typecheck`/`test` scripts; they are now the `typecheck`/`test`
+  tasks (a name cannot be both a script and a task).
+- `apps/web/vite.config.ts`: Kit `version.name` comes from `PROBE_RELEASE` (default `dev`)
+  instead of the build time, which a cached build would replay.
+- `tooling/task-cache.mjs` (gate 5 checks), `tooling/side-effect.mjs` (ported from
+  `stack`'s `side-effect.ts`), `tooling/record-loaded.mjs` also records Vite+ core copies.
+- `verify.sh` at the probe root. `apps/web/check-diagnostics.sh` no longer calls `python3`,
+  which the Nix shell does not provide (`final/attempt0-python3.log` stopped there).
+- Root Vitest `testTimeout: 30_000`: once, under `vp run`, `format-lint.test.ts` took 5.6 s
+  against the 5 s default. That log was overwritten when the red runs were redone.
+- No dependency, catalog, lockfile or peer-rule change (the frozen install in both verify
+  runs leaves `pnpm-lock.yaml` byte-identical; `inspect-resolution.mjs` exits 0).
+
+Gate 5 (`node tooling/task-cache.mjs <dir>`; it clears the task cache first):
+
+| Command | Exit | Log / result |
+| --- | --- | --- |
+| `node tooling/task-cache.mjs evidence/2026-11-08/gate5/task-cache` | 0 | `task-cache.log`, per-run logs in `task-cache/` (summary below) |
+| `red.sh cli-inputs` (cli:build without declared sources) | 1 | `red-cli-inputs.log`: after the `packages/counter` edit, `cli:build` is a cache hit |
+| `red.sh env-undeclared` (no `env: ['PROBE_RELEASE']`) | 1 | `red-env-undeclared.log`: `web:build` reruns but `version.json` says `dev`, not `r2` |
+| `red.sh root-vp` (`vp build` instead of `vpx vp build`) | 1 | `red-root-vp.log`: the build process loads the TS7 and the TS6 core |
+| `red.sh restore-listing` (no `'!apps/web'`) | 1 | `red-restore-listing.log`: deleted `build/` reruns instead of restoring (`'build' removed in 'apps/web'`) |
+| `observe.sh untracked-env` | 0 | `observe-untracked-env.log`: `untrackedEnv: ['*']` does not stop the Kit env miss |
+| `observe.sh vp-exec` | 0 | `observe-vp-exec.log`: `vp exec` makes the task `cache disabled` |
+| `task-path.sh` | 0 | `task-path.log`: which pnpm a task sees (owner note below) |
+
+What `task-cache.mjs` establishes (each from the runner's own `last-summary.json`):
+- **Ordering.** Cold run: 8/8 miss, in the order typecheck, static, test, api:test, web:sync,
+  web:check, web:build, cli:build. Config asserts `web:sync → web:check → web:build →
+  web:test` and `cli:build → cli:test:artifact`, 10 uncached tasks and no package build scripts.
+- **Warm and restore.** A second run is 8/8 hit (after one settle run, see below). After
+  deleting `apps/web/build`, `.svelte-kit/output` and `apps/cli/.crust`, `web:build` and
+  `cli:build` hit and restore 6 checked files byte-identically (server entry, `version.json`,
+  CLI bundle, skills in `.crust/root/skills` and `.crust/artifacts/skills`); the restored CLI
+  copy runs `--help` with exit 0.
+- **Transitive source.** Appending a comment to `packages/counter/src/http.ts` makes
+  typecheck, static, web:check, web:build and cli:build miss on that file; web:sync, test and
+  api:test hit. `cli:build` only misses because its inputs declare `apps/cli/src/**`,
+  `packages/*/src/**` and `packages/*/package.json`: the Bun embedded in Crust bundles
+  without its reads being tracked (red run above).
+- **New and missing files.** A new route and a removed route each make the three Kit tasks
+  miss; typecheck, test, api:test and cli:build hit.
+- **Toolchain identity.** Every cached task declares `flake.lock` and `pnpm-lock.yaml`;
+  tracking does not see the Nix store. A `flake.lock` edit: 8/8 miss.
+- **Declared env.** `PROBE_RELEASE=r2`: web:build misses on it and `version.json` is `r2`;
+  the same value hits; unset rebuilds `dev`. Non-Kit tasks hit.
+- **Undeclared secret.** Synthetic `PROBE_CACHE_TOKEN` (default untracked passthrough) and
+  `PROBE_CACHE_SECRET` (not passed). Rotating both: typecheck, static, test, api:test and
+  cli:build hit. The three Kit tasks miss (returned to owner, below).
+- **No secrets or credentials in caches or artifacts.** None of the 4 secret values, and no
+  private-key, npm token, AWS key or password-URL pattern, appears in the task cache
+  (`cache.db`, `last-summary.json`, every `.tar.zst` decompressed) or in the build outputs;
+  227 files scanned.
+- **Uncached side effect.** Two `vp run side-effect` runs: both `cache disabled`, the trace
+  has two lines.
+- **One core per process.** `vp run --no-cache web:build` with the load hook: 7 processes,
+  one core each; every web task process uses the TS6-context core, the runner the root one.
+- **Persistent dev task.** `vp run api:dev` in its own process group, SIGINT to the group
+  (what a terminal Ctrl-C does): `API_STOPPED`, `vp` exits 130, the port closes, no
+  process carrying the run marker remains. A SIGINT to the `vp` PID alone is not forwarded;
+  `vp` keeps running until the group is signalled.
+
+Behaviour found while building the graph (all in the logs above):
+- `vp run` puts only the root `node_modules/.bin` on PATH, so app-local bins run through
+  `vpx`. In apps/web that includes `vp` itself; the root `vp` loads a second core.
+- Uncached tasks get the full environment; cached tasks get a clean one plus Vite Task's
+  default passthrough list (`*_TOKEN`, `PATH`, `HOME`, `PLAYWRIGHT_*`, ...).
+- One cache entry per task: reverting an edit is another miss, not a hit on the older entry
+  (`task-cache/08-transitive-revert.log`).
+- Directory listings are inputs and negative globs cannot drop a parent's listing. When a
+  build directory appears or disappears, tasks that scan `apps/web` or `apps/cli` (typecheck,
+  static, web:sync, web:check) miss once more (`02-settle.log`, `04-restore.log`). This is
+  extra work, never a stale hit. `web:build` excludes the `apps/web` listing (`'!apps/web'`)
+  and all of `.svelte-kit`, which Kit regenerates from tracked sources, so a deleted build is
+  restored. Producing tasks exclude their own outputs (Kit and adapter-node read what they
+  write); every task excludes `evidence/**`.
+
+Returned to owner (gate 5): **Kit tasks fingerprint the entire environment.** SvelteKit
+calls `vite.loadEnv(mode, dir, '')` (`@sveltejs/kit/src/exports/vite/plugins/env-vars.js:69`,
+`build/index.js:131`; sync and svelte-check load the same config). In the Vite+ core,
+`loadEnv` calls `getEnvs({ prefix })` (`vite-plus-core/dist/vite/node/chunks/node.js:8092`),
+which the runner records as a tracked query. With the empty prefix that covers every variable
+in the runner's environment, passed through or not. Effects:
+- web:sync, web:check and web:build miss whenever any variable changes, e.g. a rotated
+  secret (`task-cache/21-secret-rotated.log`), `NIX_BUILD_TOP` in each new `nix develop`
+  shell, or `name` exported by `nix develop` (`final/attempt1-name-env.log`, fixed in
+  `verify.sh`). Across shells Kit tasks never hit.
+- Variable names are stored in `cache.db` in plain text, values only as hashes (no secret
+  value found). Kit also receives every value through `getEnvs`, so code importing
+  `$env/static/private` could inline a variable the task was never given.
+- `untrackedEnv: ['*']` does not help (`observe-untracked-env.log`). Not worked around;
+  options are upstream (Vite+ or Kit) or accepting Kit tasks as effectively per-shell.
+
+Owner notes (not blockers):
+- **Downloaded pnpm on task PATH.** `~/.local/share/vite-plus/package_manager/pnpm/12.9.0`
+  was written at 2026-11-07 22:53 -08:00, during the gate 3 server stage, by an unknown
+  `vp` command. `vp run` puts it before the Nix pnpm on every task's PATH (`task-path.log`).
+  With an empty, offline HOME, `vp run` uses the Nix pnpm and writes nothing. No task in
+  this graph runs `pnpm`; `verify.sh` runs `pnpm` itself, outside `vp run`. The directory was
+  not touched.
+- **Supervisors must signal the process group** of `vp run` (or skip `vp run` for services).
+- Planning README says to declare `.crust/artifacts/skills` beside `dist/`. Here `cli:build`
+  declares all of `apps/cli/.crust` (release package in `.crust/root`).
+- README "Approved peer exception" still names core 1.4.0; the catalog and rules are 1.5.0.
+
+Final run (`nix develop 'path:.' -c ./verify.sh evidence/2026-11-08/final/runN`):
+
+| Step | Gate | run1 | run2 |
+| --- | --- | --- | --- |
+| toolchain (Nix node v26.13.0, pnpm 12.9.0, no `bun`) | 1 | 0 | 0 |
+| clean (node_modules, Kit output, builds, task cache) | – | 0 | 0 |
+| install-frozen (lockfile hash unchanged) | 1 | 0 | 0 |
+| peers-check | 1 | 0 | 0 |
+| identity (`inspect-resolution.mjs`) | 1 | 0 | 0 |
+| tasks-ci (`vp run ci`: 8/8 miss, all pass) | 3, 4, 6 | 0 | 0 |
+| api-runtime (with-postgres, 4 tests) | 3 | 0 | 0 |
+| cli-runtime (1 test) | 3 | 0 | 0 |
+| web-browser (`vp run web:test`, 2 Playwright tests) | 3 | 0 | 0 |
+| db-generate-no-change | 3 | 0 | 0 |
+| api-runner (9 tests) / cli-runner (6 tests) | 2 | 0 / 0 | 0 / 0 |
+| cli-artifact (5 tests) | 6 | 0 | 0 |
+| web-diagnostics (two `--tsgo` gaps logged) | 4 | 0 | 0 |
+| task-cache | 5 | 0 | 0 |
+| sources-restored (source manifest identical) | – | 0 | 0 |
+
+Per gate: 1 pass, 2 pass, 3 pass, 4 pass with two `--tsgo` false negatives returned to the
+owner, 5 pass with the Kit environment fingerprint returned to the owner, 6 pass.
+Authoritative catalog: `pnpm-workspace.yaml` (sha256 `c970f8e7…124f`, last changed in
+`929567d`). Lockfile: `pnpm-lock.yaml` at `cf0efa9b52db553cf1e691e41ddba2e8f3a454ea`
+(sha256 `6ba16e17…8306`), unchanged here.
+
 # Gate 2 (dev runner) and gate 6 (CLI artifacts) — 2026-11-08
 
 **Gate 2 passes. Gate 6 passes.** Nothing is returned to the owner from this stage. One

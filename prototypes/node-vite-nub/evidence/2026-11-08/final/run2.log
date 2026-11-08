@@ -1,0 +1,20 @@
+$ nix develop 'path:.' -c ./verify.sh evidence/2026-11-08/final/run2
+01 toolchain: exit 0
+02 clean: exit 0
+03 install-frozen: exit 0
+04 peers-check: exit 0
+05 identity: exit 0
+06 tasks-ci: exit 0
+07 api-runtime: exit 0
+08 cli-runtime: exit 0
+09 web-browser: exit 0
+10 db-generate-no-change: exit 0
+11 api-runner: exit 0
+12 cli-runner: exit 0
+13 cli-artifact: exit 0
+14 web-diagnostics: exit 0
+15 task-cache: exit 0
+16 sources-restored: exit 0
+ALL_GATES_PASSED
+# duration 182 s
+exit 0

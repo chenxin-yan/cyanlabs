@@ -1,0 +1,3 @@
+$ apps/web/check-diagnostics.sh /home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/evidence/2026-11-08/final/run1/diagnostics
+apps/web/check-diagnostics.sh: line 80: python3: command not found
+exit 127

@@ -20,7 +20,12 @@ const browserBoundary: Plugin = {
 };
 
 export default defineConfig({
-  plugins: [sveltekit({ adapter: adapter() }), browserBoundary],
+  plugins: [
+    // Kit's default version name is the build time, a hidden input a cached build would replay.
+    // The release identity is PROBE_RELEASE instead, declared in the root web:build task cache.
+    sveltekit({ adapter: adapter(), version: { name: process.env.PROBE_RELEASE ?? 'dev' } }),
+    browserBoundary,
+  ],
   // Playwright owns browser.spec.ts; Vitest must not discover it.
   test: { include: ['src/**/*.test.ts'] },
 });
