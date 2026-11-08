@@ -1,8 +1,10 @@
 ---
-status: accepted
+status: accepted; refreshed by ADR-0020
 ---
 
 # Node LTS and an integrated Vite+ development toolchain
+
+**[ADR-0020](0020-node-26-vpx-and-dependency-exceptions.md) selects Node 26, replaces the Nub runner candidate with Vite+'s `vpx`, narrows prerelease exceptions to Drizzle and records a narrow Vite peer exception.**
 
 The owner prioritizes lifetime maintenance, integrated developer experience and modern tooling. Choose Node LTS for applications, pnpm for dependencies, and project-local Vite+ with Vite Task as the sole orchestrator. This supersedes the Bun runtime/workspaces and Turborepo selections in [ADR-0003](0003-tech-stack.md) and [ADR-0008](0008-monorepo-contract.md), not their domain, SQL, Surface or source-workspace boundaries. The [repository contract](../../README.md#development-and-release-contract) is the single specification for tool ownership, checks, caching and upgrade policy.
 
