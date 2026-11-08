@@ -2,10 +2,24 @@
   "name": "@probe/api",
   "private": true,
   "type": "module",
+  "scripts": {
+    "start": "node src/main.ts",
+    "migrate": "node src/migrate.ts",
+    "test": "vp test run --project portable",
+    "test:runtime": "../../with-postgres.sh vp test run --project runtime"
+  },
   "dependencies": {
     "@effect/platform-node": "catalog:",
     "@effect/sql-pg": "catalog:",
+    "@probe/api-client": "workspace:*",
+    "@probe/auxiliary": "workspace:*",
     "drizzle-orm": "catalog:",
     "effect": "catalog:"
+  },
+  "devDependencies": {
+    "@effect/vitest": "catalog:",
+    "@types/node": "catalog:",
+    "vite-plus": "catalog:",
+    "vitest": "catalog:"
   }
 }

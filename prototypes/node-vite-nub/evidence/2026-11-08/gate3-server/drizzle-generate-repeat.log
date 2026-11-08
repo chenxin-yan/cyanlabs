@@ -1,0 +1,5 @@
+$ cd packages/db && pnpm run generate
+$ cd ../.. && drizzle-kit generate --config=packages/db/drizzle.config.ts
+Reading config file '/home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/packages/db/drizzle.config.ts'
+No schema changes, nothing to migrate 😴
+exit 0

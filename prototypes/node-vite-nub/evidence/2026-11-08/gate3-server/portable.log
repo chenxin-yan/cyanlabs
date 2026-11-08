@@ -1,0 +1,13 @@
+$ cd apps/api && pnpm run test --reporter=verbose
+$ vp test run --project portable --reporter=verbose
+
+ RUN  v5.1.0 /home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/apps/api
+
+ ✓ |portable| test/portable/clock.test.ts > scoped clock test runs its finalizer before returning to Vitest 7ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  22:57:02
+   Duration  329ms (import 85%, transform 10%, tests 3%, worker 1%)
+
+exit 0

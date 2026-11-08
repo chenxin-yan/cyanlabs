@@ -42,8 +42,10 @@ for (const entry of readdirSync('node_modules/.pnpm')) {
 // per workspace (bare specifiers resolve from cwd) and record every loaded copy.
 const runtimeEntries = {
   '.': ['effect', '@effect/vitest', 'vitest', 'vite-plus/test', 'vite'],
-  'apps/api': ['effect', '@effect/platform-node', '@effect/sql-pg', 'drizzle-orm/effect-postgres'],
-  'apps/cli': ['effect', '@crustjs/effect'],
+  // apps/api and apps/cli also load the source-exported workspace client and their test entries.
+  'apps/api': ['effect', '@effect/platform-node', '@effect/sql-pg', 'drizzle-orm/effect-postgres',
+    '@probe/api-client', '@effect/vitest', 'vitest', 'vite-plus/test'],
+  'apps/cli': ['effect', '@crustjs/effect', '@probe/api-client', 'vite-plus/test'],
   // vite-plus, Kit's plugin and the Svelte plugin must share one core in a web process.
   'apps/web': ['effect', 'vite', 'vite-plus', '@sveltejs/kit/vite', '@sveltejs/vite-plugin-svelte'],
 };

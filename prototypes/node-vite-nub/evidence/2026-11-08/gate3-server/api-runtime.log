@@ -1,0 +1,17 @@
+$ cd apps/api && pnpm run test:runtime --reporter=verbose
+$ ../../with-postgres.sh vp test run --project runtime --reporter=verbose
+with-postgres: postgres (PostgreSQL) 18.6 on 127.0.0.1:38529 (/tmp/nix-shell.vatkbC/os-probe-pg.eIiXBj)
+
+ RUN  v5.1.0 /home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/apps/api
+
+ ✓ |runtime| test/runtime/sql.test.ts > native SQL codecs, parameters, rollback, migration history, interruption and pool cleanup 231ms
+ ✓ |runtime| test/runtime/sql.test.ts > failed migration exits non-zero and applies nothing 358ms
+ ✓ |runtime| test/runtime/serve.test.ts > Node host serves the shared HttpApi to the typed client and shuts down gracefully 600ms
+ ✓ |runtime| test/runtime/restore.test.ts > pg_dump/pg_restore round-trips rows and migration history 520ms
+
+ Test Files  3 passed (3)
+      Tests  4 passed (4)
+   Start at  22:57:07
+   Duration  2.85s (tests 67%, import 27%, transform 6%)
+
+exit 0

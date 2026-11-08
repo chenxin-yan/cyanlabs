@@ -203,6 +203,9 @@ catalogs:
     '@tanstack/svelte-query':
       specifier: 6.4.1
       version: 6.4.1
+    '@types/node':
+      specifier: 26.6.6
+      version: 26.6.6
     '@typescript/native':
       specifier: npm:typescript@7.0.2
       version: 7.0.2
@@ -249,6 +252,9 @@ importers:
       '@effect/vitest':
         specifier: 'catalog:'
         version: 4.1.2(effect@4.1.2)(vitest@5.1.0)
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.6
       effect:
         specifier: 'catalog:'
         version: 4.1.2
@@ -273,12 +279,31 @@ importers:
       '@effect/sql-pg':
         specifier: 'catalog:'
         version: 4.1.2(effect@4.1.2)
+      '@probe/api-client':
+        specifier: workspace:*
+        version: link:../../packages/api-client
+      '@probe/auxiliary':
+        specifier: workspace:*
+        version: link:../../packages/auxiliary
       drizzle-orm:
         specifier: 'catalog:'
         version: 1.0.0-rc.5(@effect/sql-pg@4.1.2(effect@4.1.2))(effect@4.1.2)
       effect:
         specifier: 'catalog:'
         version: 4.1.2
+    devDependencies:
+      '@effect/vitest':
+        specifier: 'catalog:'
+        version: 4.1.2(effect@4.1.2)(vitest@5.1.0)
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.6
+      vite-plus:
+        specifier: 'catalog:'
+        version: 1.5.0(@types/node@26.6.6)(@vitest/ui@5.1.0)(playwright@1.64.1)(svelte@5.57.3)(typescript@7.0.2)
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.0(@types/node@26.6.6)(@vitest/browser-preview@5.1.0)(@vitest/ui@5.1.0)(@voidzero-dev/vite-plus-core@1.5.0(@types/node@26.6.6)(typescript@7.0.2))
 
   apps/cli:
     dependencies:
@@ -294,6 +319,9 @@ importers:
       '@crustjs/skills':
         specifier: 'catalog:'
         version: 0.5.6(@crustjs/core@0.5.6(typescript@7.0.2))(typescript@7.0.2)
+      '@probe/api-client':
+        specifier: workspace:*
+        version: link:../../packages/api-client
       effect:
         specifier: 'catalog:'
         version: 4.1.2
@@ -301,6 +329,12 @@ importers:
       '@crustjs/crust':
         specifier: 'catalog:'
         version: 0.5.6(@crustjs/core@0.5.6(typescript@7.0.2))(typescript@7.0.2)
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.6
+      vite-plus:
+        specifier: 'catalog:'
+        version: 1.5.0(@types/node@26.6.6)(@vitest/ui@5.1.0)(playwright@1.64.1)(svelte@5.57.3)(typescript@7.0.2)
 
   apps/web:
     dependencies:
@@ -342,11 +376,38 @@ importers:
         specifier: 'catalog:'
         version: 1.5.0(@types/node@26.6.6)(@vitest/ui@5.1.0)(playwright@1.64.1)(svelte@5.57.3)(typescript@6.0.3)
 
+  packages/api-client:
+    dependencies:
+      '@probe/counter':
+        specifier: workspace:*
+        version: link:../counter
+      effect:
+        specifier: 'catalog:'
+        version: 4.1.2
+
+  packages/auxiliary:
+    dependencies:
+      drizzle-orm:
+        specifier: 'catalog:'
+        version: 1.0.0-rc.5(@effect/sql-pg@4.1.2(effect@4.1.2))(effect@4.1.2)
+
+  packages/counter:
+    dependencies:
+      drizzle-orm:
+        specifier: 'catalog:'
+        version: 1.0.0-rc.5(@effect/sql-pg@4.1.2(effect@4.1.2))(effect@4.1.2)
+      effect:
+        specifier: 'catalog:'
+        version: 4.1.2
+
   packages/db:
     devDependencies:
       drizzle-kit:
         specifier: 'catalog:'
         version: 1.0.0-rc.5(drizzle-orm@1.0.0-rc.5(@effect/sql-pg@4.1.2(effect@4.1.2))(effect@4.1.2))
+      drizzle-orm:
+        specifier: 'catalog:'
+        version: 1.0.0-rc.5(@effect/sql-pg@4.1.2(effect@4.1.2))(effect@4.1.2)
 
 packages:
 
@@ -2833,7 +2894,7 @@ snapshots:
       '@testing-library/dom': 10.4.2
       '@testing-library/user-event': 14.6.8(@testing-library/dom@10.4.2)
       '@vitest/browser': 5.1.0(@voidzero-dev/vite-plus-core@1.5.0(@types/node@26.6.6)(typescript@6.0.3))(vitest@5.1.0)
-      vitest: 5.1.0(@types/node@26.6.6)(@vitest/browser-preview@5.1.0)(@vitest/ui@5.1.0)(@voidzero-dev/vite-plus-core@1.5.0(@types/node@26.6.6)(typescript@6.0.3))
+      vitest: 5.1.0(@types/node@26.6.6)(@vitest/browser-preview@5.1.0)(@vitest/ui@5.1.0)(@voidzero-dev/vite-plus-core@1.5.0(@types/node@26.6.6)(typescript@7.0.2))
     transitivePeerDependencies:
       - bufferutil
       - msw
@@ -2862,7 +2923,7 @@ snapshots:
       pngjs: 7.0.0
       sirv: 3.0.2
       tinyrainbow: 3.2.0
-      vitest: 5.1.0(@types/node@26.6.6)(@vitest/browser-preview@5.1.0)(@vitest/ui@5.1.0)(@voidzero-dev/vite-plus-core@1.5.0(@types/node@26.6.6)(typescript@6.0.3))
+      vitest: 5.1.0(@types/node@26.6.6)(@vitest/browser-preview@5.1.0)(@vitest/ui@5.1.0)(@voidzero-dev/vite-plus-core@1.5.0(@types/node@26.6.6)(typescript@7.0.2))
       ws: 8.22.1
     transitivePeerDependencies:
       - bufferutil
@@ -3680,7 +3741,7 @@ snapshots:
       why-is-node-running: 3.2.1
     optionalDependencies:
       '@types/node': 26.6.6
-      '@vitest/browser-preview': 5.1.0(@voidzero-dev/vite-plus-core@1.5.0(@types/node@26.6.6)(typescript@6.0.3))(vitest@5.1.0)
+      '@vitest/browser-preview': 5.1.0(@voidzero-dev/vite-plus-core@1.5.0(@types/node@26.6.6)(typescript@7.0.2))(vitest@5.1.0)
       '@vitest/ui': 5.1.0(vitest@5.1.0)
     transitivePeerDependencies:
       - msw

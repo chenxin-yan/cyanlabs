@@ -1,0 +1,6 @@
+$ cd packages/db && pnpm run up
+$ cd ../.. && drizzle-kit up --config=packages/db/drizzle.config.ts
+Reading config file '/home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/packages/db/drizzle.config.ts'
+[✓] packages/db/migrations/20260924014410_brief_devos/snapshot.json
+Everything's fine 🐶🔥
+exit 0

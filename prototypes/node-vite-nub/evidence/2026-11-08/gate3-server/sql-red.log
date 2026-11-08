@@ -1,0 +1,128 @@
+$ cd apps/api && pnpm run test:runtime
+$ ../../with-postgres.sh vp test run --project runtime
+with-postgres: postgres (PostgreSQL) 18.6 on 127.0.0.1:41021 (/tmp/nix-shell.CNDTfr/os-probe-pg.B3dgBn)
+
+ RUN  v5.1.0 /home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/apps/api
+
+stdout | test/runtime/sql.test.ts > native SQL codecs, parameters, rollback, migration history, interruption and pool cleanup
+[22:53:16.681] ERROR (#1): Error [EffectDrizzleQueryError]: Failed query: delete from 
+    at file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/node_modules/.pnpm/drizzle-orm@1.0.0-rc.5_@effect+sql-pg@4.1.2_effect@4.1.2__effect@4.1.2/node_modules/drizzle-orm/pg-core/effect/session.js:73:23
+    at file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/node_modules/.pnpm/effect@4.1.2/node_modules/effect/dist/internal/effect.js:1440:107 {
+  _tag: 'EffectDrizzleQueryError',
+  query: 'delete from ',
+  params: undefined,
+  [cause]: [Error: Cause([Fail(effect/sql/SqlError: PgConnection: Query failed (cause: effect/sql/SqlError/SqlSyntaxError: PgConnection: Query failed (cause: Error: syntax error at end of input)))])] {
+    '~effect/Cause': '~effect/Cause',
+    reasons: [
+      Fail(effect/sql/SqlError: PgConnection: Query failed (cause: effect/sql/SqlError/SqlSyntaxError: PgConnection: Query failed (cause: Error: syntax error at end of input)))
+    ],
+    [cause]: undefined
+  }
+}
+
+ ❯ |runtime| test/runtime/sql.test.ts (2 tests | 1 failed) 406ms
+   × native SQL codecs, parameters, rollback, migration history, interruption and pool cleanup 45ms
+ERROR:  relation "probe_records" does not exist
+LINE 1: insert into probe_records (id, title, optional, at, data, ta...
+                    ^
+ ❯ |runtime| test/runtime/restore.test.ts (1 test | 1 failed) 363ms
+   × pg_dump/pg_restore round-trips rows and migration history 362ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |runtime| test/runtime/restore.test.ts > pg_dump/pg_restore round-trips rows and migration history
+Error: Command failed: psql -X -v ON_ERROR_STOP=1 -Atc insert into probe_records (id, title, optional, at, data, tags) values (7, 'restore', null, '2026-01-02T03:04:05.678Z', '{"nested":["雪",null]}', '{"a,b",""}') on conflict do nothing postgres://postgres@127.0.0.1:41021/os_stack_probe
+ERROR:  relation "probe_records" does not exist
+LINE 1: insert into probe_records (id, title, optional, at, data, ta...
+                    ^
+
+ ❯ psql test/runtime/restore.test.ts:11:3
+      9| const restoreUrl = Object.assign(new URL(url), { pathname: '/os_stack_…
+     10| const psql = (target: string, query: string) =>
+     11|   execFileSync('psql', ['-X', '-v', 'ON_ERROR_STOP=1', '-Atc', query, …
+       |   ^
+     12| const snapshot = (target: string) => psql(target,
+     13|   'select row_to_json(r) from probe_records r order by id; select row_…
+ ❯ test/runtime/restore.test.ts:18:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |runtime| test/runtime/sql.test.ts > native SQL codecs, parameters, rollback, migration history, interruption and pool cleanup
+EffectDrizzleQueryError: Failed query: delete from 
+ ❯ ../../node_modules/.pnpm/drizzle-orm@1.0.0-rc.5_@effect+sql-pg@4.1.2_effect@4.1.2__effect@4.1.2/node_modules/src/pg-core/effect/session.ts:135:6
+ ❯ ../../node_modules/.pnpm/effect@4.1.2/node_modules/effect/src/internal/effect.ts:2741:106
+ ❯ OnFailureImpl.~effect/Effect/failureCont ../../node_modules/.pnpm/effect@4.1.2/node_modules/effect/src/internal/effect.ts:2723:61
+ ❯ ~effect/Effect/evaluate ../../node_modules/.pnpm/effect@4.1.2/node_modules/effect/src/internal/core.ts:629:20
+ ❯ FiberImpl.runLoop ../../node_modules/.pnpm/effect@4.1.2/node_modules/effect/src/internal/effect.ts:700:41
+ ❯ FiberImpl.evaluate ../../node_modules/.pnpm/effect@4.1.2/node_modules/effect/src/internal/effect.ts:635:23
+ ❯ FiberImpl.evaluate ../../node_modules/.pnpm/effect@4.1.2/node_modules/effect/src/internal/effect.ts:624:29
+ ❯ ../../node_modules/.pnpm/effect@4.1.2/node_modules/effect/src/internal/effect.ts:1210:17
+ ❯ QueryMachine.finish ../../node_modules/.pnpm/@effect+sql-pg@4.1.2_effect@4.1.2/node_modules/@effect/sql-pg/src/PgConnection.ts:1612:7
+
+{
+  _id: 'Cause',
+  reasons: [ { _tag: 'Fail', error: [Object] } ],
+  name: 'Caused by',
+  stacks: []
+}
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { _id: 'Cause', reasons: [ { _tag: 'Fail', error: { _tag: 'SqlError', reason: { _tag: 'SqlSyntaxError', cause: { stack: 'Error: syntax error at end of input
+    at classifyFields (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/node_modules/.pnpm/@effect+sql-pg@4.1.2_effect@4.1.2/node_modules/@effect/sql-pg/dist/PgConnection.js:1733:31)
+    at QueryMachine.onMessage (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/node_modules/.pnpm/@effect+sql-pg@4.1.2_effect@4.1.2/node_modules/@effect/sql-pg/dist/PgConnection.js:1045:21)
+    at dispatch (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/node_modules/.pnpm/@effect+sql-pg@4.1.2_effect@4.1.2/node_modules/@effect/sql-pg/dist/PgConnection.js:185:59)
+    at Object.pushEach (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/node_modules/.pnpm/@effect+sql-pg@4.1.2_effect@4.1.2/node_modules/@effect/sql-pg/dist/PgProtocol.js:124:13)
+    at Socket.onData (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/node_modules/.pnpm/@effect+sql-pg@4.1.2_effect@4.1.2/node_modules/@effect/sql-pg/dist/PgConnection.js:145:27)
+    at Socket.emit (node:events:514:20)
+    at addChunk (node:internal/streams/readable:605:12)
+    at readableAddChunkPushByteMode (node:internal/streams/readable:556:3)
+    at Readable.push (node:internal/streams/readable:436:5)
+    at TCP.onStreamRead (node:internal/stream_base_commons:194:23)', message: 'syntax error at end of input', severity: 'ERROR', severityUnlocalized: 'ERROR', code: '42601', position: '13', file: 'scan.l', line: '1232', routine: 'scanner_yyerror', constructor: 'Function<Error>', name: 'Error', toString: 'Function<toString>' }, message: 'PgConnection: Query failed', operation: 'query', '~effect/sql/SqlError/Reason': '~effect/sql/SqlError/Reason', stack: 'effect/sql/SqlError/SqlSyntaxError: PgConnection: Query failed
+    at classifySqlState (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/node_modules/.pnpm/@effect+sql-pg@4.1.2_effect@4.1.2/node_modules/@effect/sql-pg/dist/internal/sqlError.js:31:14)
+    at classifyFields (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/node_modules/.pnpm/@effect+sql-pg@4.1.2_effect@4.1.2/node_modules/@effect/sql-pg/dist/PgConnection.js:1734:10)
+    at QueryMachine.onMessage (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/node_modules/.pnpm/@effect+sql-pg@4.1.2_effect@4.1.2/node_modules/@effect/sql-pg/dist/PgConnection.js:1045:21)
+    at dispatch (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/node_modules/.pnpm/@effect+sql-pg@4.1.2_effect@4.1.2/node_modules/@effect/sql-pg/dist/PgConnection.js:185:59)
+    at Object.pushEach (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/node_modules/.pnpm/@effect+sql-pg@4.1.2_effect@4.1.2/node_modules/@effect/sql-pg/dist/PgProtocol.js:124:13)
+    at Socket.onData (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/node_modules/.pnpm/@effect+sql-pg@4.1.2_effect@4.1.2/node_modules/@effect/sql-pg/dist/PgConnection.js:145:27)
+    at Socket.emit (node:events:514:20)
+    at addChunk (node:internal/streams/readable:605:12)
+    at readableAddChunkPushByteMode (node:internal/streams/readable:556:3)
+    at Readable.push (node:internal/streams/readable:436:5)', name: 'effect/sql/SqlError/SqlSyntaxError' }, '~effect/sql/SqlError': '~effect/sql/SqlError', cause: { _tag: 'SqlSyntaxError', cause: { stack: 'Error: syntax error at end of input
+    at classifyFields (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/node_modules/.pnpm/@effect+sql-pg@4.1.2_effect@4.1.2/node_modules/@effect/sql-pg/dist/PgConnection.js:1733:31)
+    at QueryMachine.onMessage (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/node_modules/.pnpm/@effect+sql-pg@4.1.2_effect@4.1.2/node_modules/@effect/sql-pg/dist/PgConnection.js:1045:21)
+    at dispatch (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/node_modules/.pnpm/@effect+sql-pg@4.1.2_effect@4.1.2/node_modules/@effect/sql-pg/dist/PgConnection.js:185:59)
+    at Object.pushEach (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/node_modules/.pnpm/@effect+sql-pg@4.1.2_effect@4.1.2/node_modules/@effect/sql-pg/dist/PgProtocol.js:124:13)
+    at Socket.onData (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/node_modules/.pnpm/@effect+sql-pg@4.1.2_effect@4.1.2/node_modules/@effect/sql-pg/dist/PgConnection.js:145:27)
+    at Socket.emit (node:events:514:20)
+    at addChunk (node:internal/streams/readable:605:12)
+    at readableAddChunkPushByteMode (node:internal/streams/readable:556:3)
+    at Readable.push (node:internal/streams/readable:436:5)
+    at TCP.onStreamRead (node:internal/stream_base_commons:194:23)', message: 'syntax error at end of input', severity: 'ERROR', severityUnlocalized: 'ERROR', code: '42601', position: '13', file: 'scan.l', line: '1232', routine: 'scanner_yyerror', constructor: 'Function<Error>', name: 'Error', toString: 'Function<toString>' }, message: 'PgConnection: Query failed', operation: 'query', '~effect/sql/SqlError/Reason': '~effect/sql/SqlError/Reason', stack: 'effect/sql/SqlError/SqlSyntaxError: PgConnection: Query failed
+    at classifySqlState (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/node_modules/.pnpm/@effect+sql-pg@4.1.2_effect@4.1.2/node_modules/@effect/sql-pg/dist/internal/sqlError.js:31:14)
+    at classifyFields (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/node_modules/.pnpm/@effect+sql-pg@4.1.2_effect@4.1.2/node_modules/@effect/sql-pg/dist/PgConnection.js:1734:10)
+    at QueryMachine.onMessage (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/node_modules/.pnpm/@effect+sql-pg@4.1.2_effect@4.1.2/node_modules/@effect/sql-pg/dist/PgConnection.js:1045:21)
+    at dispatch (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/node_modules/.pnpm/@effect+sql-pg@4.1.2_effect@4.1.2/node_modules/@effect/sql-pg/dist/PgConnection.js:185:59)
+    at Object.pushEach (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/node_modules/.pnpm/@effect+sql-pg@4.1.2_effect@4.1.2/node_modules/@effect/sql-pg/dist/PgProtocol.js:124:13)
+    at Socket.onData (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/node_modules/.pnpm/@effect+sql-pg@4.1.2_effect@4.1.2/node_modules/@effect/sql-pg/dist/PgConnection.js:145:27)
+    at Socket.emit (node:events:514:20)
+    at addChunk (node:internal/streams/readable:605:12)
+    at readableAddChunkPushByteMode (node:internal/streams/readable:556:3)
+    at Readable.push (node:internal/streams/readable:436:5)', name: 'effect/sql/SqlError/SqlSyntaxError' }, message: 'PgConnection: Query failed', stack: 'effect/sql/SqlError: PgConnection: Query failed
+    at QueryMachine.onMessage (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/node_modules/.pnpm/@effect+sql-pg@4.1.2_effect@4.1.2/node_modules/@effect/sql-pg/dist/PgConnection.js:1044:26)
+    at dispatch (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/node_modules/.pnpm/@effect+sql-pg@4.1.2_effect@4.1.2/node_modules/@effect/sql-pg/dist/PgConnection.js:185:59)
+    at Object.pushEach (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/node_modules/.pnpm/@effect+sql-pg@4.1.2_effect@4.1.2/node_modules/@effect/sql-pg/dist/PgProtocol.js:124:13)
+    at Socket.onData (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/node_modules/.pnpm/@effect+sql-pg@4.1.2_effect@4.1.2/node_modules/@effect/sql-pg/dist/PgConnection.js:145:27)
+    at Socket.emit (node:events:514:20)
+    at addChunk (node:internal/streams/readable:605:12)
+    at readableAddChunkPushByteMode (node:internal/streams/readable:556:3)
+    at Readable.push (node:internal/streams/readable:436:5)
+    at TCP.onStreamRead (node:internal/stream_base_commons:194:23)', name: 'effect/sql/SqlError' } } ] }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  2 failed | 1 passed (3)
+   Start at  22:53:16
+   Duration  1.50s (tests 60%, import 36%, transform 4%)
+
+[ELIFECYCLE] Command failed with exit code 1.
+exit 1

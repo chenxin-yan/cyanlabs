@@ -1,0 +1,6 @@
+$ pnpm peers check
+No peer dependency issues found
+exit 0
+$ pnpm -r peers check
+No peer dependency issues found
+exit 0

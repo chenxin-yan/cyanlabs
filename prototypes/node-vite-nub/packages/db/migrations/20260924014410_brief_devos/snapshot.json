@@ -1,0 +1,135 @@
+{
+  "type": "base",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "eca8a89d-196c-4572-a7d2-c508209e7abd",
+  "prevIds": [
+    "00000000-0000-0000-0000-000000000000"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "collection_probe_counters"
+      ],
+      "writes": [
+        "s|tbl|public.collection_probe_counters",
+        "n|tbl|public.collection_probe_counters",
+        "e|tbl|public.collection_probe_counters",
+        "n|rel|public.collection_probe_counters",
+        "n|type|public.collection_probe_counters",
+        "n|rel|public.collection_probe_counters_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "collection_probe_labels"
+      ],
+      "writes": [
+        "s|tbl|public.collection_probe_labels",
+        "n|tbl|public.collection_probe_labels",
+        "e|tbl|public.collection_probe_labels",
+        "n|rel|public.collection_probe_labels",
+        "n|type|public.collection_probe_labels",
+        "n|rel|public.collection_probe_labels_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    }
+  ],
+  "ddl": [
+    {
+      "schema": "public",
+      "name": "collection_probe_counters",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "collection_probe_labels",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "table": "collection_probe_counters",
+      "name": "id",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "collection_probe_counters",
+      "name": "value",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "collection_probe_labels",
+      "name": "id",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "collection_probe_labels",
+      "name": "title",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "collection_probe_counters",
+      "name": "collection_probe_counters_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "collection_probe_labels",
+      "name": "collection_probe_labels_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    }
+  ]
+}

@@ -1,3 +1,65 @@
+# Gate 3, server half — 2026-11-08
+
+**Passes.** Native Effect/Postgres checks, the Node API host and the Crust CLI run on
+Nix Node 26.13 through `vp test` (Vitest 5.1.0, `@effect/vitest` 4.1.2) and plain `node`.
+Logs are in [2026-11-08/gate3-server/](2026-11-08/gate3-server/); each starts with the
+exact command and ends with `exit <status>`. The Kit/browser half of gate 3 is not done.
+
+Ported from `047fb07` (behaviour, not Bun mechanics):
+- `packages/{counter,auxiliary,api-client,db}` under `@probe/*`. Imports moved to
+  `effect/http` and `effect/http-api`.
+- One schema collection and one history. The stack fixture's separate `migrations/`
+  is gone: `probe_records` now lives in `packages/auxiliary/src/schema.ts`. After
+  `drizzle-kit up` (v8 → v9 snapshot), generate reported no change; adding the table
+  produced `20261108065341_probe_records` (same SQL as the old stack migration); a
+  repeat generate reported no change.
+- `stack/runtime/sql.test.ts`, `restore.sh`, `migrate.ts`, `db.ts` → `apps/api`
+  (`test/runtime/sql.test.ts`, `test/runtime/restore.test.ts`, `src/migrate.ts`,
+  `src/db.ts`). `stack/api.ts` + `serve.ts` → `apps/api/src/{api,main}.ts` on
+  `NodeHttpServer` + `HttpRouter.serve`. `stack/cli.ts` + `runtime/cli.test.ts` →
+  `apps/cli`. `portable/clock.test.ts` → `apps/api/test/portable/`.
+- Postgres is a throwaway Nix `postgresql_18` 18.6 cluster from `with-postgres.sh`
+  (temp dir, 127.0.0.1, random port, deleted on exit; `pg-cleanup.log`), not Docker.
+
+Differences from the Bun fixture, all observed here:
+- No `pg`: the out-of-band observer is a second `PgClient` layer with its own
+  `application_name`.
+- Runtime SQL tests use `it.live`. Under `it.effect` the TestClock never fires
+  `Effect.timeout`, so the interruption check waited the full 10 s `pg_sleep`.
+- `Effect.never` holds no Node handle: `await Effect.runPromise(Effect.never)` exits 13
+  (unsettled top-level await, `effect-never-node.log`). The CLI `wait` command now
+  sleeps on a real timer (`Effect.sleep('1 hour')`) until SIGINT.
+- The API host exits 130 on SIGTERM (Effect `runMain` default teardown for an
+  interrupted main fiber). A service unit must treat 130 as a clean stop or the host
+  needs a custom teardown; that choice belongs to deployment.
+- Not ported in this stage: skill generation and the CLI build (later stage), and
+  `runtime/identity.test.ts` (covered by `inspect-resolution.mjs`, whose apps/api and
+  apps/cli entries now also load `@probe/api-client` and their test entries).
+
+| Command (in `nix develop 'path:.'`) | Exit | Log / result |
+| fresh `pnpm install --ignore-scripts` (lock and node_modules deleted) | 0 | `install-fresh.log`: 8 workspaces, strict peers |
+| `pnpm install --frozen-lockfile` from clean node_modules | 0 | `install-frozen.log` |
+| `pnpm peers check` / `pnpm -r peers check` | 0 / 0 | `peers-check.log` |
+| `node inspect-resolution.mjs` | 0 | `physical-runtime-resolution.log`: effect 1 physical copy; api/cli processes load one TS7 core, one vitest, one effect; `expect` identity true in apps/api |
+| `pnpm run generate` (packages/db) before `up` | 1 | `drizzle-generate-before-up.log`: snapshot not latest, run `drizzle-kit up` |
+| `pnpm run up` (packages/db) | 0 | `drizzle-up.log` |
+| `pnpm run generate` after up / after adding `probe_records` / repeat | 0 / 0 / 0 | `drizzle-generate-after-up.log` no change; `drizzle-generate-records.log` new migration; `drizzle-generate-repeat.log` no change |
+| `pnpm run test:runtime` (apps/api) before `probe_records` existed | 1 | `sql-red.log`: red; `records` undefined and table missing (the test still used `it.effect` then) |
+| `pnpm run test --reporter=verbose` (apps/api, portable project) | 0 | `portable.log`: scoped TestClock finalizer |
+| `pnpm run test:runtime --reporter=verbose` (apps/api) | 0 | `api-runtime.log`: codecs (null/timestamptz/jsonb/text[]) + Effect Schema decode, bound hostile parameters, rollback, repeat migration = same history, interruption (150 ms timeout, connection healthy < 2.5 s, no active `pg_sleep`), zero app connections after Layer close; failed migration exits non-zero, no table, history unchanged; typed client per-request fetch/cookie isolation, invalid payload 400, SIGTERM exit 130 in < 3 s with an idle keep-alive, port closed; pg_dump/pg_restore rows + history identical |
+| `pnpm run test:runtime` (apps/cli) before `src/cli.ts` existed | 1 | `cli-red.log` |
+| `pnpm run test:runtime --reporter=verbose` (apps/cli) | 0 | `cli-runtime.log`: inert help (no resource, no API request), invalid input (stderr only, no resource, 0 requests), typed get/set/get, clean stdout/stderr, acquire/release per command, SIGINT exit 130 with finalizer |
+| `pnpm run typecheck` (root, `tsc` 7.0.2 `--noEmit`) | 0 | `typecheck.log` |
+| same with a temporary wrong payload type | 1 | `typecheck-negative.log`: TS2322 |
+| `node src/migrate.ts` with a non-local URL / with no URL | 1 / 1 | `db-guard-negative.log`, `db-guard-unset.log` |
+
+Lockfile note: the fresh install re-resolved the TS7-context `@vitest/browser` and
+`@vitest/browser-preview` to the TS7-context Vitest (they referenced the TS6-context
+Vitest before). Runtime identity still passes in every process.
+
+Not run here: gate 2 (`vpx`), the Kit/adapter-node browser half, Oxlint/Oxfmt and
+architecture negatives, Vite Task caching, `crust build` and skills.
+
 # Gate 1 refresh — 2026-11-08
 
 **Gate 1 passes.** Logs are in [2026-11-08/](2026-11-08/).

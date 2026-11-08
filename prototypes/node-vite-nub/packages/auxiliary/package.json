@@ -1,0 +1,11 @@
+{
+  "name": "@probe/auxiliary",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./schema": "./src/schema.ts"
+  },
+  "dependencies": {
+    "drizzle-orm": "catalog:"
+  }
+}

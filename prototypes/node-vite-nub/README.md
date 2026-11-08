@@ -4,11 +4,12 @@
 and `pnpm peers check` pass with the owner-approved narrow Vite peer exception.
 Effect has one physical and runtime copy. While apps/web keeps the TS6 Svelte
 companion, the Vite+ core and Vitest have one copy per TypeScript context on disk,
-and every process loads exactly one of each (owner-approved criterion). Gates 2-6
-are not started. See [evidence/RESULTS.md](evidence/RESULTS.md).
+and every process loads exactly one of each (owner-approved criterion). The server
+half of gate 3 (Postgres, Node API host, Crust CLI) passes; its Kit/browser half
+and gates 2, 4-6 are not done here. See [evidence/RESULTS.md](evidence/RESULTS.md).
 
 Disposable evidence only, on `probe/node-vite-nub`. Nothing here is production
-scaffolding or a verified baseline. `apps/*` and `packages/db` hold manifests only.
+scaffolding or a verified baseline. `apps/web` holds a manifest only.
 The historical Bun probe at `047fb07f6e76cc79e4abfa164dc521ea61f44d97` remains
 untouched. Reuse its fixtures only after gate 1 passes.
 
@@ -30,6 +31,24 @@ untouched. Reuse its fixtures only after gate 1 passes.
   the TS6-context core in web processes.
 - No Alchemy `infra/` workspace (ADR-0018). `packages/db` owns `drizzle-kit`.
 - `pg` removed: `@effect/sql-pg` 4.x has its own client and no workspace needs `pg`.
+- Postgres 18 (`postgresql_18`) from Nix for tests only. `with-postgres.sh <cmd>` runs
+  one command against a throwaway cluster in a temp dir on 127.0.0.1 and a random port,
+  then stops and deletes it. `apps/api/src/db.ts` refuses any other database.
+- `@types/node` (catalog, already in the graph) for Node code; root `pnpm run typecheck`
+  runs TS 7 `tsc --noEmit` over apps/api, apps/cli and packages.
+
+## Layout (gate 3 server half)
+
+- `packages/counter` (`./http` HttpApi group, private `src/schema.ts`), `packages/auxiliary`
+  (`./schema`, incl. the `probe_records` codec fixture), `packages/api-client`
+  (`.` client, `./contract`), all source-exported.
+- `packages/db`: one Drizzle config selecting both Module schemas, one history in
+  `packages/db/migrations/`. Its `generate` and `up` scripts run from the probe root.
+- `apps/api`: Node host (`src/main.ts`), release migration step (`src/migrate.ts`),
+  portable tests (`pnpm run test`) and runtime tests (`pnpm run test:runtime`, inside
+  `with-postgres.sh`), discovered as separate Vitest projects.
+- `apps/cli`: Crust CLI (`src/cli.ts`) over `@probe/api-client`; `pnpm run test:runtime`
+  spawns the API host and the CLI as real Node processes.
 
 ## Approved peer exception
 
@@ -51,6 +70,7 @@ when vite-plus-core versions match Vite's major. Any other consumer still fails
 2. `vpx` source runs: workspace source exports, symlink/tsconfig resolution, maps,
    watch/restart, signals and bounded propagation. Plain Node production output.
 3. Port the native Effect/Postgres and shared HttpApi/CLI/Kit browser fixtures.
+   *Server half passes 2026-11-08 (`evidence/2026-11-08/gate3-server/`); Kit/browser half open.*
    Preserve one Module schema collection/root migration history, restore,
    cancellation, SSR/Query isolation, hydration, refresh and drain checks.
 4. TS7 plus Svelte's TS6 API companion; negative-to-positive diagnostics and stale

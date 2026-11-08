@@ -1,0 +1,6 @@
+# Temporary file apps/cli/src/typecheck-negative.ts passed { value: "five" } to counter.set; deleted after this run.
+$ cd . && pnpm run typecheck
+$ tsc --noEmit -p tsconfig.json
+apps/cli/src/typecheck-negative.ts(4,103): error TS2322: Type 'string' is not assignable to type 'number'.
+[ELIFECYCLE] Command failed with exit code 1.
+exit 1

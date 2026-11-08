@@ -3,14 +3,20 @@
   "private": true,
   "type": "module",
   "crust": { "runtime": "node", "artifact": "package" },
+  "scripts": {
+    "test:runtime": "vp test run --project runtime"
+  },
   "dependencies": {
     "@crustjs/core": "catalog:",
     "@crustjs/effect": "catalog:",
     "@crustjs/extensions": "catalog:",
     "@crustjs/skills": "catalog:",
+    "@probe/api-client": "workspace:*",
     "effect": "catalog:"
   },
   "devDependencies": {
-    "@crustjs/crust": "catalog:"
+    "@crustjs/crust": "catalog:",
+    "@types/node": "catalog:",
+    "vite-plus": "catalog:"
   }
 }
