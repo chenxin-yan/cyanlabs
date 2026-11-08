@@ -1,0 +1,18 @@
+$ node tooling/task-cache.mjs /home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/evidence/2026-11-08/fix/final/run1/task-cache
+config: root tasks typecheck, static, test, web:sync, web:check, web:build, web:test, build, ci, side-effect; @probe/api and @probe/cli tasks in their configs; 9 cached; uncached tasks and package scripts; ordering edges incl. web:test > @probe/api#build; no package builds
+cold: 9/9 miss; order typecheck > static > test > @probe/api#test > web:sync > web:check > web:build > @probe/cli#build > @probe/api#build
+settle: typecheck, static, web:sync, web:check miss on new output dirs; warm: 9/9 hit
+restore: web:build, @probe/cli#build, @probe/api#build hit, 8 artifact files byte-identical, restored CLI --help exit 0; listing misses: typecheck, static, web:sync, web:check
+transitive edit: typecheck, static, web:check, web:build, @probe/cli#build, @probe/api#build miss on counter/src/http.ts
+new route: web:sync, web:check, web:build miss; removed route: same; typecheck, test, @probe/api#test, @probe/cli#build, @probe/api#build hit
+root vite.config.ts edit: typecheck, static, test miss, the others hit (typecheck miss, static miss, test miss, @probe/api#test hit, web:sync hit, web:check hit, web:build hit, @probe/cli#build hit, @probe/api#build hit)
+apps/api/package.json edit: @probe/api#build miss (typecheck miss, static miss, test hit, @probe/api#test miss, web:sync hit, web:check hit, web:build hit, @probe/cli#build hit, @probe/api#build miss)
+flake.lock edit: 9/9 miss
+PROBE_RELEASE=r2: web:build miss, version.json r2; same value hits; unset rebuilds dev
+secret rotation: 6 non-Kit tasks hit; 3 Kit tasks miss on env PROBE_CACHE_* (accepted, local cache only)
+scan: 4 secret values and credential patterns absent from 234 files (5 decompressed archives)
+side-effect: 2 runs, 2 executions, cache disabled
+web identity: 7 processes, one core each; all web task processes share @voidzero-dev+vite-plus-core@1.5.0_@types+node@26.6.6_typescript@6.0.3
+dev SIGINT (process group): API_STOPPED, vp exit 130, port closed, 0 processes left; SIGINT to the vp PID only: vp still running true
+TASK_CACHE_CHECKS_PASSED
+exit 0

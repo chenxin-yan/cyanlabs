@@ -1,3 +1,194 @@
+# Fix pass (review findings) and final end-to-end run — 2026-11-08
+
+Fixes the spec review's blocking findings B1 (ADR-0014 query policy) and B2 (API release
+artifact) and its non-blocking items 2–13, and applies the owner decisions Q31 and Q32. Every
+item passes except **item 4 (Vite+-downloaded pnpm on task PATH), returned to the owner**.
+`verify.sh` ran from a clean repository state twice in a row and exited 0 both times
+(`fix/final/run1.log`, `run2.log`, 18 steps each). Logs: [2026-11-08/fix/](2026-11-08/fix/). Each
+log starts with the exact command and ends with `exit <status>`. Everything ran inside
+`nix develop 'path:.'` with Nix Node 26.13.0 and pnpm 12.9.0.
+
+One supervisor decision during the pass (item 3, option B): the apps/web tasks stay root tasks
+(below).
+
+## 1. ADR-0014 query policy in apps/web (review B1)
+
+`apps/web/src/lib/counter.ts`: `staleTime: 5_000` (counted from `dataUpdatedAt`, which hydration
+carries from the server fetch), `refetchInterval: 5_000` (Query pauses it on hidden pages and
+offline), the query `signal` passed to `Effect.runPromise` (Query aborts unobserved reads), and
+in the browser exactly one retry after 250 ms for `TransportError` or 502/503/504 inside one 5 s
+`Effect.timeout` across both attempts. Query's own `retry` is off, so both attempts share the
+deadline; SSR (`+page.server.ts`, `ssr: true`) never retries. New Playwright test
+`query policy: ...` puts a loopback fault proxy between the Kit server and the API.
+
+| Command | Exit | Log / result |
+| `cd apps/web && pnpm run build && pnpm exec playwright test` | 0 | `item1/green.log`: 3 passed; SSR 503 → 500 after 1 read; 0 browser reads after hydration; 1 poll read > 5 s after the server fetch; 503 → retry ≥ 250 ms later → 200; 400 not retried; slow poll read `net::ERR_ABORTED` on client navigation |
+| `item1/red.sh head-policy` (HEAD policy: 30 s, no poll) | 1 | `red-head-policy.log`: no poll read (expected 1, got 0) |
+| `item1/red.sh ssr-retry` | 1 | `red-ssr-retry.log`: SSR status 200 instead of 500 |
+| `item1/red.sh no-signal` | 1 | `red-no-signal.log`: the read is not aborted |
+| `item1/red.sh no-retry` | 1 | `red-no-retry.log`: value stays 0 after the 503 |
+| `item1/red.sh retry-any` | 1 | `red-retry-any.log`: the 400 is retried (no error shown) |
+
+## 2. API release artifact (review B2)
+
+`apps/api` builds with `vp pack` (Vite+'s bundled tsdown 0.23) to `dist/main.mjs`,
+`dist/migrate.mjs` and `dist/migrations/` (the Module history). `@probe/api-client` and
+`@probe/auxiliary` moved to devDependencies, so tsdown inlines them; `deps.onlyImport` lists the
+four npm dependencies, so any other import, including a workspace package left external, fails
+the build. `files: ["dist"]`; `start` is `node dist/main.mjs`. Release copy: pnpm 12's documented
+`pnpm --filter @probe/api --prod deploy <dir>`; since pnpm 12.2 it no longer requires
+`injectWorkspacePackages` (pnpm.io/cli/deploy), so no setting, peer rule or override changed.
+Tasks: `@probe/api#build` (cached, `dist/**`) and `@probe/api#test:artifact` (uncached, after
+`build`, inside `with-postgres.sh`). `web:test` now depends on `@probe/api#build` and Playwright
+runs the API from `dist`. The runner test's source run is relabelled "source form".
+
+| Command | Exit | Log / result |
+| fresh `pnpm install --ignore-scripts` (lock and node_modules deleted) | 0 | `item2/install-fresh.log` |
+| frozen install from clean node_modules, lockfile byte-identical | 0 | `item2/install-frozen.log` |
+| `pnpm peers check && pnpm -r peers check` | 0 | `item2/peers-check.log` |
+| `node inspect-resolution.mjs` | 0 | `item2/physical-runtime-resolution.log`: one Effect copy |
+| `git diff HEAD -- pnpm-lock.yaml` | 0 | `item2/lockfile-diff.log`: only the two apps/api importer entries move to devDependencies; no resolution change |
+| artifact tests with `dist` removed | 1 | `item2/artifact-red-unbuilt.log`: 4 failed |
+| `item2/pack-red.sh` (workspace packages left external) | 1 | `pack-red.log`: `@probe/api-client/contract is imported in main.mjs but is not included in deps.onlyImport` |
+| `vp run @probe/api#test:artifact` | 0 | `item2/artifact.log`: 4 passed: imports are node builtins and the 4 dependencies, contract inlined; plain Node runs `dist` in place (no loader, `NODE_OPTIONS` removed); the Nix pnpm deploys to a temp dir with no node_modules or workspace above it, containing `dist`, `package.json` and exactly the 4 dependencies; from there `migrate.mjs` migrates the disposable cluster twice and `main.mjs` serves typed calls and exits 130 on SIGTERM |
+
+The artifact test picks the `/nix/store` pnpm explicitly, because `vp run` puts a downloaded
+pnpm first on task PATH (item 4).
+
+## 3. Packages own their tasks (review non-blocking 2)
+
+apps/api and apps/cli define their cached or ordered tasks in their own `vite.config.ts`
+(`run.tasks`, workspace-based `flake.lock`/`pnpm-lock.yaml` inputs); their uncached commands stay
+package scripts (`dev`, `migrate`, `test:runtime`, `test:runner`), which Vite Task does not cache
+by default; `@probe/db` keeps its `generate` script (`vp run @probe/db#generate`). No command is
+defined twice. The root keeps `typecheck`, `static`, `test`, the aggregates `build`/`ci` and
+`side-effect`.
+
+**Exception (supervisor decision, option B): the apps/web tasks stay root tasks.** With them in
+`apps/web/vite.config.ts`, the `vp run` runner evaluates that config to find tasks, and its
+`vite-plus` import (`export * from "vite"`) loads apps/web's TS6-context core next to the root
+TS7-context one: the runner process loads 2 cores, every task process 1
+(`item3/web-tasks-in-package/31-web-identity-records.log`, failing at the identity assertion).
+`lazyPlugins` cannot avoid it. The web tasks (`web:sync`, `web:check`, `web:build`, `web:test`)
+are each defined once, at the root, and move to apps/web when the TS6 companion goes. The
+first move attempt also showed that a bare `vp build` resolves to the root bin inside `vp run`
+(2 cores in the build process), so `vpx vp build` stays.
+
+`tooling/task-cache.mjs` now asserts this layout (root task list, package tasks, scripts, no
+apps/web scripts or tasks, ordering edges incl. `web:test` → `@probe/api#build`), covers the
+API build (outputs, restore, transitive edits) and the new input classes (item 5).
+
+| Command | Exit | Log / result |
+| `node tooling/task-cache.mjs evidence/2026-11-08/fix/item3/task-cache` | 0 | `item3/task-cache.log`, `task-cache/01..33`: summary in `33-summary.log` |
+| same, apps/web tasks in apps/web/vite.config.ts | 1 | `item3/web-tasks-in-package.log`: runner loads 2 cores |
+| `item3/red.sh cli-inputs` | 1 | `red-cli-inputs.log` |
+| `item3/red.sh env-undeclared` | 1 | `red-env-undeclared.log` |
+| `item3/red.sh root-vp` | 1 | `red-root-vp.log` |
+| `item3/red.sh restore-listing` | 1 | `red-restore-listing.log` |
+
+## 4. Downloaded pnpm on task PATH — returned to the owner
+
+Source and docs (Vite+ 1.5.0): the data directory is `~/.local/share/vite-plus`
+(`XDG_DATA_HOME`), or `VP_HOME`, which "also applies at runtime" (`docs/guide/global-cli.md`);
+the native binding's strings include `failed to prepend managed package manager bin to direct
+command PATH`. `vp run` itself resolves the declared package manager (`packageManager:
+pnpm@12.9.0`), downloads it into `<data>/package_manager/pnpm/<version>` when it is missing, and
+prepends its bin to every task PATH. `docs/guide/package-management.md`: "Vite+ currently
+downloads the declared package manager (the `onFail: "download"` behavior); the other `onFail`
+values are accepted but not yet differentiated." `VP_PNPM_MANAGER`/`VP_PM_MANAGER` are
+documented as saved installer choices of the global CLI; the local CLI cannot run `vp env off`.
+
+`item4/pm-download.log` (`fix/pm-download.sh`, exit 0): with the host data dir, the task's first
+pnpm is the downloaded 12.9.0; with an empty `VP_HOME` and network on, `vp run` downloads pnpm
+12.9.0 into it and puts it first; `VP_PNPM_MANAGER=no`, `VP_PM_MANAGER=no` and
+`devEngines.packageManager.onFail: "error"` change nothing. The Nix pnpm follows on PATH. Earlier
+(`gate5/task-path.log`) an offline run fell back to the Nix pnpm without writing anything.
+
+So an isolated data dir only moves the download, and no documented setting prevents it.
+Passing would need a workaround (offline network namespace for `vp run`, a registry
+redirect, or deleting the download), so the item stops here. `verify.sh` is unchanged in this
+respect and documents the host state; the host directory was not deleted. No task runs a
+bare `pnpm`; the API artifact test selects the Nix pnpm by path.
+
+## 5. Coverage gaps
+
+| Check | Exit | Log / result |
+| vpx fixture `apps/api/test/runner/resolve/` (tsconfig `paths`, `.js` → `.ts`, extensionless); plain Node control fails with `ERR_MODULE_NOT_FOUND` | 0 | runner test `vpx resolves ...` (final `api-runner`) |
+| `item5/red.sh vpx-no-paths` | 1 | `red-vpx-no-paths.log`: `Cannot find package '@fixture/paths'` |
+| root `vite.config.ts` edit as input | 0 | `item3/task-cache/*-root-config-edit.log`: typecheck, static, test miss on `vite.config.ts`; package tasks hit (they load their own config) |
+| `apps/api/package.json` edit as input | 0 | `*-package-manifest-edit.log`: `@probe/api#build` (and typecheck, static, `@probe/api#test`) miss on it |
+| `tooling/*.ts` in the TS7 typecheck (root `tsconfig.json` includes `tooling`, `allowJs`) | 0 | final `tasks-ci` |
+| `item5/red.sh tooling-type-error` | 1 | `red-tooling-type-error.log`: TS2322 in `tooling/format-lint.test.ts` |
+| same error with the HEAD tsconfig (control) | 0 | `red-tooling-type-error-head-tsconfig.log`: not caught before |
+| skill content: `set.md` documents `value`; `crust build` in place under a counting API and a resource marker: no request, no resource, byte-identical `.crust` | 0 | `item5/cli-artifact.log` (6 passed) |
+| `item5/red.sh skill-arg` / `build-acquires` | 1 / 1 | `red-skill-arg.log` (`value` missing from set.md), `red-build-acquires.log` (generation acquires the resource) |
+| API in-flight drain: SIGTERM while `/__probe/slow` is in flight → 200 `finished`, then exit 130 and `API_STOPPED` | 0 | runtime test in `serve.test.ts` (final `api-runtime`, 5 tests) |
+| `item5/drain-red.sh` (graceful shutdown timeout 1 ms) | 1 | `drain-red.log`: the in-flight request gets 503 |
+| gate 1 negatives on the current lockfile (`item5/gate1-negatives.sh`, scratch copy) | 0 | `item5/gate1-negatives/`: without the exception, the frozen install still succeeds (it does not re-check peers) but `pnpm peers check` and a fresh install fail with exactly the 5 consumers; with it, a `vite@^7` consumer fails install and `pnpm -r peers check` |
+
+## 6. Cleanups
+
+- `probe-browser-modules.json` lists module ids relative to the probe root; the build fails if
+  an absolute or `..` path remains.
+- README "Approved peer exception": core 1.5.0.
+- `verify.sh`: the source manifest adds root `tsconfig.json`, `flake.nix`, `with-postgres.sh`,
+  `inspect-resolution.mjs` and `verify.sh`; a final `repo-status-unchanged` step compares
+  `git status --porcelain --untracked-files=all` (evidence/ excluded) before and after the
+  checks. "Clean state" is now "clean repository state"; host state (pnpm store,
+  `~/.local/share/vite-plus`, inherited environment) is not reset.
+- README gate table: the architecture check runs on its fixture tree only.
+- Effect `runMain` exits 130 when SIGTERM interrupts the API host (tests expect 130). A systemd
+  unit needs `SuccessExitStatus=130` or a custom teardown (#35).
+
+## Owner decisions applied
+
+- **Q31.** The two `--tsgo` false negatives are accepted known upstream limits.
+  `check-diagnostics.sh` `gap()` is now a tripwire: it fails unless the gate check exits 0 and
+  the TS6 comparison exits non-zero. `q31/diagnostics.log` 0; `q31/red-gate-catches.log` 1
+  (step 12 keeps the relative import, so `--tsgo` reports the prop error: "known --tsgo gap
+  changed"); `q31/red-comparison-silent.log` 1 (comparison no longer reports step 10).
+- **Q32.** The Kit whole-environment fingerprint is accepted for the local cache only, never
+  shared; tasks are not wrapped in `env -i`. Corrected the gate 5 sentence below: Kit does not
+  receive or inline undeclared variables. The spec review's experiment 2 imported an
+  undeclared, non-passthrough variable from `$env/static/private` and the build failed with
+  `MISSING_EXPORT`; the value reached neither the output nor the cache. Passthrough `*_TOKEN`
+  variables were not tested.
+
+## Final run
+
+`nix develop 'path:.' -c ./verify.sh evidence/2026-11-08/fix/final/runN` (`fix/final/run1.log`
+244 s, `run2.log` 267 s; both runs start from the same source manifest). One earlier attempt
+stopped right after step 02 with exit 127 because the PATH filter for a host `bun` also dropped the host
+`git` that the new status check needs; `verify.sh` now resolves `git` before filtering (log
+not kept).
+
+| Step | Gate | run1 | run2 |
+| toolchain (Nix node v26.13.0, pnpm 12.9.0, no `bun`) | 1 | 0 | 0 |
+| clean (node_modules, Kit output, builds, `apps/api/dist`, task cache) | – | 0 | 0 |
+| install-frozen (lockfile hash unchanged) | 1 | 0 | 0 |
+| peers-check | 1 | 0 | 0 |
+| identity (`inspect-resolution.mjs`) | 1 | 0 | 0 |
+| tasks-ci (`vp run ci`: 9/9 miss, all pass) | 3, 4, 6, 2 | 0 | 0 |
+| api-runtime (with-postgres, 5 tests incl. in-flight drain) | 3 | 0 | 0 |
+| cli-runtime (1 test) | 3 | 0 | 0 |
+| web-browser (`vp run web:test`, 3 Playwright tests incl. query policy; API from `dist`) | 3 | 0 | 0 |
+| db-generate-no-change (`vp run @probe/db#generate`) | 3 | 0 | 0 |
+| api-runner (10 tests incl. vpx resolution) / cli-runner (6 tests) | 2 | 0 / 0 | 0 / 0 |
+| cli-artifact (6 tests incl. skill content and inert rebuild) | 6 | 0 | 0 |
+| api-artifact (4 tests: dist, plain Node, pnpm deploy, deployed migrate + serve) | 2 | 0 | 0 |
+| web-diagnostics (two `--tsgo` gaps, tripwires hold) | 4 | 0 | 0 |
+| task-cache (33 logs) | 5 | 0 | 0 |
+| sources-restored (source manifest identical) | – | 0 | 0 |
+| repo-status-unchanged (`git status`, evidence/ excluded) | – | 0 | 0 |
+
+Per gate: 1 pass, 2 pass, 3 pass, 4 pass (two accepted `--tsgo` gaps, tripwired), 5 pass (Kit
+environment fingerprint accepted for the local cache), 6 pass. Returned to the owner: item 4.
+
+Authoritative catalog: `pnpm-workspace.yaml` (sha256 `c970f8e7…124f`, last changed in
+`929567d`, unchanged). Lockfile: `pnpm-lock.yaml` from this commit (sha256 `a2d66704…a202`); the only
+change from `cf0efa9` is the apps/api importer move.
+
+
 # Gate 5 (Vite Task) and final end-to-end run — 2026-11-08
 
 **Gate 5 passes except one item, returned to the owner: Kit tasks fingerprint the whole
@@ -97,8 +288,11 @@ in the runner's environment, passed through or not. Effects:
   shell, or `name` exported by `nix develop` (`final/attempt1-name-env.log`, fixed in
   `verify.sh`). Across shells Kit tasks never hit.
 - Variable names are stored in `cache.db` in plain text, values only as hashes (no secret
-  value found). Kit also receives every value through `getEnvs`, so code importing
-  `$env/static/private` could inline a variable the task was never given.
+  value found). _Corrected in the fix pass (Q32):_ this line used to say that Kit receives
+  every value through `getEnvs` and could inline a variable the task was never given. The spec
+  review disproved that: importing an undeclared, non-passthrough variable from
+  `$env/static/private` fails the build with `MISSING_EXPORT`, and the value reaches neither
+  the output nor the cache. Passthrough `*_TOKEN` variables were not tested.
 - `untrackedEnv: ['*']` does not help (`observe-untracked-env.log`). Not worked around;
   options are upstream (Vite+ or Kit) or accepting Kit tasks as effectively per-shell.
 

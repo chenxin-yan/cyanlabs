@@ -1,0 +1,74 @@
+# temporary edit: the previous policy from HEAD (staleTime 30 s, no poll, retry: false)
+3,4c3
+< import { Effect, Schedule } from 'effect';
+< import { HttpClientError } from 'effect/http';
+---
+> import { Effect } from 'effect';
+6,13c5
+< // ADR-0014 read retry: network failures and 502/503/504 only, never validation or cancellation.
+< const transient = (error: unknown) =>
+<   HttpClientError.isHttpClientError(error) &&
+<   (error.reason._tag === 'TransportError' || [502, 503, 504].includes(error.response?.status ?? 0));
+< 
+< // ADR-0014 query policy. Query's own retry is off: the one retry (250 ms, browser only) lives in
+< // the read so that both attempts share the 5 s OS-local deadline. SSR passes `ssr: true`.
+< export function counterOptions(baseUrl: string, fetcher = globalThis.fetch, ssr = false) {
+---
+> export function counterOptions(baseUrl: string, fetcher = globalThis.fetch) {
+16,19c8
+<     // Counted from dataUpdatedAt, which hydration carries over from the server fetch.
+<     staleTime: 5_000,
+<     // Query pauses the poll on hidden pages (refetchIntervalInBackground: false) and offline.
+<     refetchInterval: 5_000,
+---
+>     staleTime: 30_000,
+21,26c10,14
+<     // Reading `signal` lets Query abort the request when the last observer goes away.
+<     queryFn: ({ signal }) => {
+<       const read = Effect.flatMap(makeClient(baseUrl, fetcher), client => client.counter.get());
+<       const attempts = ssr ? read : Effect.retry(read, { times: 1, schedule: Schedule.spaced(250), while: transient });
+<       return Effect.runPromise(Effect.timeout(attempts, 5_000), { signal });
+<     },
+---
+>     queryFn: ({ signal }) =>
+>       Effect.runPromise(
+>         Effect.flatMap(makeClient(baseUrl, fetcher), client => client.counter.get()),
+>         { signal },
+>       ),
+10c10
+<     await client.query(counterOptions(apiUrl, fetch, true));
+---
+>     await client.query(counterOptions(apiUrl, fetch));
+$ cd apps/web && pnpm run build > /dev/null && pnpm exec playwright test --grep "query policy" --reporter=list
+$ vp build
+
+Running 1 test using 1 worker
+
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+  ✘  1 browser.spec.ts:88:1 › query policy: hydration freshness, poll, abort on navigation, read retry (9.0s)
+
+
+  1) browser.spec.ts:88:1 › query policy: hydration freshness, poll, abort on navigation, read retry 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 0
+
+    Call Log:
+    - Timeout 8000ms exceeded while waiting on the predicate
+
+      121 |
+      122 |     // One poll read, 5 s after mount and so more than 5 s after the server fetch.
+    > 123 |     await expect.poll(() => reads.length, { timeout: 8_000 }).toBe(1);
+          |                                                               ^
+      124 |     expect(reads[0]!.at - serverFetch.at).toBeGreaterThan(5_000);
+      125 |     expect(await statuses()).toEqual([200]);
+      126 |
+        at /home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/apps/web/browser.spec.ts:123:63
+
+    Error Context: test-results/browser-query-policy-hydra-3ca9f-rt-on-navigation-read-retry/error-context.md
+
+  1 failed
+    browser.spec.ts:88:1 › query policy: hydration freshness, poll, abort on navigation, read retry 
+exit 1

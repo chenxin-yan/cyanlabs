@@ -7,7 +7,7 @@ export const load: PageServerLoad = async ({ fetch, url, cookies }) => {
   const client = new QueryClient();
   const apiUrl = url.origin + '/api';
   try {
-    await client.query(counterOptions(apiUrl, fetch));
+    await client.query(counterOptions(apiUrl, fetch, true));
     return { owner: cookies.get('probe') ?? 'anonymous', apiUrl, dehydrated: dehydrate(client) };
   } finally {
     client.clear();

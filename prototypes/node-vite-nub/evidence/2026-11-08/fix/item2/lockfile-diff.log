@@ -1,0 +1,32 @@
+$ git diff HEAD -- pnpm-lock.yaml
+diff --git a/prototypes/node-vite-nub/pnpm-lock.yaml b/prototypes/node-vite-nub/pnpm-lock.yaml
+index 2b59f31..2e1385c 100644
+--- a/prototypes/node-vite-nub/pnpm-lock.yaml
++++ b/prototypes/node-vite-nub/pnpm-lock.yaml
+@@ -282,12 +282,6 @@ importers:
+       '@effect/sql-pg':
+         specifier: 'catalog:'
+         version: 4.1.2(effect@4.1.2)
+-      '@probe/api-client':
+-        specifier: workspace:*
+-        version: link:../../packages/api-client
+-      '@probe/auxiliary':
+-        specifier: workspace:*
+-        version: link:../../packages/auxiliary
+       drizzle-orm:
+         specifier: 'catalog:'
+         version: 1.0.0-rc.5(@effect/sql-pg@4.1.2(effect@4.1.2))(effect@4.1.2)
+@@ -298,6 +292,12 @@ importers:
+       '@effect/vitest':
+         specifier: 'catalog:'
+         version: 4.1.2(effect@4.1.2)(vitest@5.1.0)
++      '@probe/api-client':
++        specifier: workspace:*
++        version: link:../../packages/api-client
++      '@probe/auxiliary':
++        specifier: workspace:*
++        version: link:../../packages/auxiliary
+       '@types/node':
+         specifier: 'catalog:'
+         version: 26.6.6
+exit 0

@@ -1,0 +1,21 @@
+$ node tooling/task-cache.mjs evidence/2026-11-08/fix/item3/task-cache   (this run: apps/web tasks in apps/web/vite.config.ts; log dir renamed to web-tasks-in-package/ after the run)
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: cores in /home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/node_modules/.pnpm/vite-plus@1.5.0_@types+node@26.6.6_@vitest+ui@5.1.0_playwright@1.64.1_svelte@5.57.3_typescript@7.0.2/node_modules/vite-plus/bin/vp run --no-cache @probe/web#build
+
+2 !== 1
+
+    at file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/tooling/task-cache.mjs:373:40
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 2,
+  expected: 1,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v26.13.0
+exit 1

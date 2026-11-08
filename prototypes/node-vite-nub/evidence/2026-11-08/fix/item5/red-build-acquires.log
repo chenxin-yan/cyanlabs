@@ -1,0 +1,128 @@
+# temporary edit: loading the CLI module acquires the resource
+12a13
+> mark('acquired');
+$ node_modules/.bin/vp run @probe/cli#test:artifact
+~/apps/cli$ crust build ○ cache miss: 'apps/cli/src/cli.ts' modified, executing
+Runtime: node (from package.json)
+Artifact: package
+Preparing Command Snapshot for stack-probe...
+  crust:skills  9 files  skills/stack-probe/SKILL.md, skills/stack-probe/commands/stack-probe.md, skills/stack-probe/commands/get.md, +6 more
+Staging a root-only npm package in /home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/apps/cli/.crust...
+  → root: /home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/apps/cli/.crust/root/bin/stack-probe.js
+
+✓ Staged 1 npm package(s) successfully:
+  /home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/apps/cli/.crust/root
+
+Manifest: /home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/apps/cli/.crust/manifest.json
+
+~/apps/cli$ vp test run --project artifact ⊘ cache disabled
+
+ RUN  v5.1.0 /home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/apps/cli
+
+ ❯ |artifact| test/artifact/artifact.test.ts (6 tests | 5 failed) 1817ms
+   × help is inert and lists the packaged skills where the runtime skill() extension resolves them 94ms
+   × typed calls against the running API, with resources acquired and released per command 281ms
+   × SIGINT interrupts the bundled CLI and releases its resource 97ms
+   × SIGTERM interrupts the bundled CLI and releases its resource 97ms
+   × crust build is inert and reproducible: no API request, no resource, byte-identical .crust 616ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |artifact| test/artifact/artifact.test.ts > help is inert and lists the packaged skills where the runtime skill() extension resolves them
+AssertionError: help must not acquire resources: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ test/artifact/artifact.test.ts:85:65
+     83|   // Bundled CLI: resolveArtifactDir('skills') is <package root>/skill…
+     84|   expect(help.stdout).toContain(`Source: ${join(root, 'skills/stack-pr…
+     85|   expect(existsSync(marker), 'help must not acquire resources').toBe(f…
+       |                                                                 ^
+     86|   const manifest = JSON.parse(readFileSync('.crust/manifest.json', 'ut…
+     87|   const generated = manifest.build['stack-probe'].extensions.find((e: …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  |artifact| test/artifact/artifact.test.ts > typed calls against the running API, with resources acquired and released per command
+AssertionError: expected 'acquired\nacquired\nreleased\nacquire…' to be 'acquired\nreleased\nacquired\nrelease…' // Object.is equality
+
+- Expected
++ Received
+
+  acquired
+- released
++ acquired
++ released
++ acquired
+  acquired
+  released
+
+
+ ❯ test/artifact/artifact.test.ts:108:40
+    106|     expect(JSON.parse(result.stdout)).toEqual({ value, owner: 'anonymo…
+    107|   }
+    108|   expect(readFileSync(marker, 'utf8')).toBe('acquired\nreleased\n'.rep…
+       |                                        ^
+    109|   const invalid = await start(bin(), ['set', 'nine'], env).exited;
+    110|   expect(invalid.code).not.toBe(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  |artifact| test/artifact/artifact.test.ts > SIGINT interrupts the bundled CLI and releases its resource
+ FAIL  |artifact| test/artifact/artifact.test.ts > SIGTERM interrupts the bundled CLI and releases its resource
+AssertionError: expected { code: 130, …(1) } to deeply equal { code: 130, …(1) }
+
+- Expected
++ Received
+
+  {
+    "code": 130,
+    "resources": "acquired
++ acquired
+  released
+  ",
+  }
+
+ ❯ test/artifact/artifact.test.ts:122:76
+    120|     waiting.child.kill(signal);
+    121|     const result = await waiting.exited;
+    122|     expect({ code: result.code, resources: readFileSync(marker, 'utf8'…
+       |                                                                            ^
+    123|       code: 130,
+    124|       resources: 'acquired\nreleased\n',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  |artifact| test/artifact/artifact.test.ts > crust build is inert and reproducible: no API request, no resource, byte-identical .crust
+AssertionError: generation must not acquire resources: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ test/artifact/artifact.test.ts:166:71
+    164|   }
+    165|   expect(requests).toEqual([]);
+    166|   expect(existsSync(marker), 'generation must not acquire resources').…
+       |                                                                       ^
+    167|   expect(digest()).toEqual(before);
+    168| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  5 failed | 1 passed (6)
+   Start at  00:53:41
+   Duration  1.98s (tests 98%, import 2%)
+
+
+---
+vp run: 0/1 cache hit (0%), 1/2 successful. (Run `vp run --last-details` for full details)
+exit 1

@@ -1,0 +1,148 @@
+$ evidence/2026-11-08/fix/item2/artifact-red-unbuilt.sh
+with-postgres: postgres (PostgreSQL) 18.6 on 127.0.0.1:40577 (/tmp/nix-shell.fL1Ptg/os-probe-pg.WOLcB1)
+
+ RUN  v5.1.0 /home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/apps/api
+
+stdout | test/artifact/artifact.test.ts > pnpm deploy --prod copies dist and only production dependencies outside the repository
+$ /nix/store/gybc79yk730jyxglk9iac87sv3lynplx-pnpm-12.9.0/bin/pnpm --filter @probe/api --prod deploy <scratch>/api
+✓ Lockfile at ../../../../../../../../../tmp/nix-shell.fL1Ptg/os-probe-api-artifact-tOY5Cm/api/pnpm-lock.yaml passes supply-chain policies (verified 6m ago)
+Packages are hard linked from the content-addressable store to the virtual store.
+  Content-addressable store is at: /home/cyan/.local/share/pnpm/store/v11
+  Virtual store is at:             ../../../../../../../../../tmp/nix-shell.fL1Ptg/os-probe-api-artifact-tOY5Cm/api/node_modules/.pnpm
+.../os-probe-api-artifact-tOY5Cm/api     | Progress: resolved 16, reused 16, downloaded 0, added 16, done
+Done in 129ms using pnpm v12.9.0
+
+
+ ❯ |artifact| test/artifact/artifact.test.ts (4 tests | 4 failed) 347ms
+   × dist inlines the workspace packages and imports only node builtins and declared dependencies 5ms
+   × plain Node runs dist in place without a loader 44ms
+   × pnpm deploy --prod copies dist and only production dependencies outside the repository 165ms
+   × the deployed copy migrates the disposable database and serves the API 43ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |artifact| test/artifact/artifact.test.ts > dist inlines the workspace packages and imports only node builtins and declared dependencies
+AssertionError: run `vp run build` first: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ test/artifact/artifact.test.ts:70:67
+     68|
+     69| it('dist inlines the workspace packages and imports only node builtins…
+     70|   expect(existsSync('dist/main.mjs'), 'run `vp run build` first').toBe…
+       |                                                                   ^
+     71|   const allowed = new Set([...Object.keys(manifest.dependencies), ...b…
+     72|   for (const file of ['dist/main.mjs', 'dist/migrate.mjs']) {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  |artifact| test/artifact/artifact.test.ts > plain Node runs dist in place without a loader
+Error: exited before API_READY: node:internal/modules/cjs/loader:1607
+  throw err;
+  ^
+
+Error: Cannot find module '/home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/apps/api/dist/main.mjs'
+    at Module._resolveFilename (node:internal/modules/cjs/loader:1603:15)
+    at wrapResolveFilename (node:internal/modules/cjs/loader:1145:27)
+    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1169:10)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1196:12)
+    at Module._load (node:internal/modules/cjs/loader:1370:5)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:33:47 {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: []
+}
+
+Node.js v26.13.0
+
+ ❯ Object.ready test/artifact/artifact.test.ts:42:42
+     40|   const ready = async () => {
+     41|     while (!/API_READY \S+\n/.test(stdout)) {
+     42|       if (child.exitCode !== null) throw new Error(`exited before API_…
+       |                                          ^
+     43|       await Promise.race([once(child.stdout!, 'data'), exited]);
+     44|     }
+ ❯ serveAndStop test/artifact/artifact.test.ts:53:19
+ ❯ test/artifact/artifact.test.ts:95:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  |artifact| test/artifact/artifact.test.ts > pnpm deploy --prod copies dist and only production dependencies outside the repository
+AssertionError: expected [ Array(4) ] to deeply equal [ 'dist', 'node_modules', …(3) ]
+
+- Expected
++ Received
+
+  [
+-   "dist",
+    "node_modules",
+    "package.json",
+    "pnpm-lock.yaml",
+    "pnpm-workspace.yaml",
+  ]
+
+ ❯ test/artifact/artifact.test.ts:112:40
+    110|   }
+    111|   // package.json and the files list; pnpm also writes the deploy's ow…
+    112|   expect(readdirSync(deployed).sort()).toEqual([
+       |                                        ^
+    113|     'dist',
+    114|     'node_modules',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  |artifact| test/artifact/artifact.test.ts > the deployed copy migrates the disposable database and serves the API
+AssertionError: expected { code: 1, stdout: '', …(1) } to deeply equal { code: +0, …(2) }
+
+- Expected
++ Received
+
+  {
+-   "code": 0,
+-   "stderr": "",
+-   "stdout": "MIGRATIONS_OK_RELEASE_MAY_CONTINUE
++   "code": 1,
++   "stderr": "node:internal/modules/cjs/loader:1607
++   throw err;
++   ^
++
++ Error: Cannot find module '/tmp/nix-shell.fL1Ptg/os-probe-api-artifact-tOY5Cm/api/dist/migrate.mjs'
++     at Module._resolveFilename (node:internal/modules/cjs/loader:1603:15)
++     at wrapResolveFilename (node:internal/modules/cjs/loader:1145:27)
++     at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1169:10)
++     at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1196:12)
++     at Module._load (node:internal/modules/cjs/loader:1370:5)
++     at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
++     at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
++     at node:internal/main/run_main_module:33:47 {
++   code: 'MODULE_NOT_FOUND',
++   requireStack: []
++ }
++
++ Node.js v26.13.0
+  ",
++   "stdout": "",
+  }
+
+ ❯ test/artifact/artifact.test.ts:130:87
+    128|   for (let run = 0; run < 2; run++) {
+    129|     const migrated = await start('dist/migrate.mjs', ['dist/migrations…
+    130|     expect({ code: migrated.code, stdout: migrated.stdout, stderr: mig…
+       |                                                                                       ^
+    131|       code: 0,
+    132|       stdout: 'MIGRATIONS_OK_RELEASE_MAY_CONTINUE\n',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed (4)
+   Start at  00:49:02
+   Duration  726ms (tests 57%, import 38%, transform 5%, worker 1%)
+
+exit 1

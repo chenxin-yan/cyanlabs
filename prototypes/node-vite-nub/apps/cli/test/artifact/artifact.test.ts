@@ -1,11 +1,14 @@
 import { afterAll, beforeAll, expect, it } from 'vite-plus/test';
 import { execFileSync, spawn, type ChildProcess } from 'node:child_process';
 import { once } from 'node:events';
+import { createHash } from 'node:crypto';
 import { cpSync, existsSync, globSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
-// Gate 6: the `crust build` package (.crust/root, from `pnpm run build`) copied outside the
+// Gate 6: the `crust build` package (.crust/root, from `vp run build`) copied outside the
 // repository and every node_modules, run with plain Node. HOME and cwd are scratch
 // directories so skill link checks never look at a real agent configuration.
 const scratch = mkdtempSync(join(tmpdir(), 'os-probe-artifact-'));
@@ -43,7 +46,7 @@ function start(file: string, args: string[], env: NodeJS.ProcessEnv, where = cwd
 const bin = () => join(root, 'bin/stack-probe.js');
 
 beforeAll(async () => {
-  expect(existsSync('.crust/root/bin/stack-probe.js'), 'run `pnpm run build` first').toBe(true);
+  expect(existsSync('.crust/root/bin/stack-probe.js'), 'run `vp run build` first').toBe(true);
   cpSync('.crust/root', root, { recursive: true });
   mkdirSync(home);
   mkdirSync(cwd);
@@ -84,6 +87,10 @@ it('help is inert and lists the packaged skills where the runtime skill() extens
   const generated = manifest.build['stack-probe'].extensions.find((e: { id: string }) => e.id === 'crust:skills').files;
   expect(globSync('skills/**/*.md', { cwd: root }).sort()).toEqual([...generated].sort());
   expect(readFileSync(join(root, 'skills/stack-probe/SKILL.md'), 'utf8')).toContain('stack-probe');
+  // Command metadata reaches the skill: `set` documents its `value` argument.
+  expect(readFileSync(join(root, 'skills/stack-probe/commands/set.md'), 'utf8')).toMatch(
+    /^\| `value` \| number \| Yes \|/m,
+  );
 });
 
 it('typed calls against the running API, with resources acquired and released per command', async () => {
@@ -118,3 +125,44 @@ for (const signal of ['SIGINT', 'SIGTERM'] as const) {
     });
   });
 }
+
+it('crust build is inert and reproducible: no API request, no resource, byte-identical .crust', async () => {
+  const digest = () =>
+    Object.fromEntries(
+      globSync('.crust/**/*', { withFileTypes: true })
+        .filter(entry => entry.isFile())
+        .map(entry => join(entry.parentPath, entry.name))
+        .sort()
+        .map(file => [file, createHash('sha256').update(readFileSync(file)).digest('hex')]),
+    );
+  const before = digest();
+  const requests: string[] = [];
+  const api = createServer((request, response) => {
+    requests.push(`${request.method} ${request.url}`);
+    response.writeHead(500).end();
+  }).listen(0, '127.0.0.1');
+  await once(api, 'listening');
+  const marker = join(scratch, 'build-resources.log');
+  try {
+    // Rebuilds in place with the same inputs (Crust validates by loading the command definitions).
+    const build = spawn('node_modules/.bin/crust', ['build'], {
+      env: {
+        ...process.env,
+        PROBE_API_URL: `http://127.0.0.1:${(api.address() as AddressInfo).port}`,
+        PROBE_RESOURCE_LOG: marker,
+      },
+      stdio: ['ignore', 'ignore', 'pipe'],
+    });
+    let stderr = '';
+    build.stderr!.on('data', chunk => {
+      stderr += chunk;
+    });
+    const [code] = await once(build, 'exit');
+    expect(code, stderr).toBe(0);
+  } finally {
+    api.close();
+  }
+  expect(requests).toEqual([]);
+  expect(existsSync(marker), 'generation must not acquire resources').toBe(false);
+  expect(digest()).toEqual(before);
+});

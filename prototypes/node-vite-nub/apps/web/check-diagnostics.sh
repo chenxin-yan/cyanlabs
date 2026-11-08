@@ -16,25 +16,34 @@ rm -f "$logs/gaps.txt"
 cp "$page" "$logs/.page.orig"
 trap 'rm -f "$fixture" "$probe" "$renamed" "$badge" "$moved"; cp "$logs/.page.orig" "$page"; rm -f "$logs/.page.orig"' EXIT
 
+# The project check is the root Vite Task `web:check` (after `web:sync`), run uncached so every
+# step really runs svelte-check on its incremental state.
+vp=../../node_modules/.bin/vp
+
 # check <log> <fail|pass>: run the project check and require the expected outcome.
 check() {
   local status=0
-  { echo '$ pnpm run check'; pnpm run check || status=$?; echo "exit $status"; } > "$logs/$1" 2>&1
+  { echo "\$ $vp run -w --no-cache web:check"; "$vp" run -w --no-cache web:check || status=$?; echo "exit $status"; } > "$logs/$1" 2>&1
   if [[ $2 == fail && $status == 0 ]]; then echo "$1: expected a failing check" >&2; exit 1; fi
   if [[ $2 == pass && $status != 0 ]]; then echo "$1: expected a passing check" >&2; exit 1; fi
 }
 
-# gap <log>: a case --tsgo is expected to reject but does not (upstream bug, returned to
-# the owner). Records the gate check and, for comparison only, the TS6 standard engine.
+# gap <log>: a case --tsgo should reject but does not (owner-accepted upstream limit). Tripwire:
+# fails unless the gate check still passes and the TS6 standard engine (comparison only, not a
+# gate checker) still reports it, so an upstream fix or a comparison change is noticed.
 gap() {
   local gate=0 standard=0
   {
-    echo '$ pnpm run check'; pnpm run check || gate=$?; echo "exit $gate"
+    echo "\$ $vp run -w --no-cache web:check"; "$vp" run -w --no-cache web:check || gate=$?; echo "exit $gate"
     echo '# comparison only, not a gate checker:'
     echo '$ pnpm exec svelte-check --tsconfig ./tsconfig.json --fail-on-warnings'
     pnpm exec svelte-check --tsconfig ./tsconfig.json --fail-on-warnings || standard=$?; echo "exit $standard"
   } > "$logs/$1" 2>&1
   echo "GAP $1: --tsgo check exit $gate, TS6 standard engine exit $standard" | tee -a "$logs/gaps.txt"
+  if [[ $gate != 0 || $standard == 0 ]]; then
+    echo "$1: known --tsgo gap changed (expected check exit 0, TS6 engine non-zero); update the sequence" >&2
+    exit 1
+  fi
 }
 
 # absent <text> <log>: fail if a stale or unrelated diagnostic is reported.

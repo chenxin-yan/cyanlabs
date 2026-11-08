@@ -37,5 +37,14 @@ export function makeApi() {
       HttpServerResponse.jsonUnsafe({ requests, reads: Object.fromEntries(reads), node: process.version }),
     ),
   );
-  return Layer.mergeAll(HttpApiBuilder.layer(api).pipe(Layer.provide(handlers)), stats);
+  // Diagnostic slow response for the shutdown drain check; announces itself once in flight.
+  const slow = HttpRouter.add(
+    'GET',
+    '/__probe/slow',
+    Effect.sync(() => console.log('SLOW_STARTED')).pipe(
+      Effect.andThen(Effect.sleep('500 millis')),
+      Effect.as(HttpServerResponse.text('finished')),
+    ),
+  );
+  return Layer.mergeAll(HttpApiBuilder.layer(api).pipe(Layer.provide(handlers)), stats, slow);
 }

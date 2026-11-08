@@ -1,0 +1,28 @@
+$ node_modules/.bin/vp run @probe/cli#test:artifact
+~/apps/cli$ crust build ◉ cache hit, replaying
+Runtime: node (from package.json)
+Artifact: package
+Preparing Command Snapshot for stack-probe...
+  crust:skills  9 files  skills/stack-probe/SKILL.md, skills/stack-probe/commands/stack-probe.md, skills/stack-probe/commands/get.md, +6 more
+Staging a root-only npm package in /home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/apps/cli/.crust...
+  → root: /home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/apps/cli/.crust/root/bin/stack-probe.js
+
+✓ Staged 1 npm package(s) successfully:
+  /home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/apps/cli/.crust/root
+
+Manifest: /home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/apps/cli/.crust/manifest.json
+
+~/apps/cli$ vp test run --project artifact ⊘ cache disabled
+
+ RUN  v5.1.0 /home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/apps/cli
+
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  01:15:59
+   Duration  1.83s (tests 97%, import 2%, transform 1%)
+
+
+---
+vp run: 1/1 cache hit (100%), 2/2 successful, 340ms saved. (Run `vp run --last-details` for full details)
+exit 0

@@ -1,0 +1,10 @@
+$ (scratch copy) pnpm -r peers check
+Issues with peer dependencies found
+
+packages/vite7-host
+  ✕ unmet peer vite
+    Installed: 1.5.0
+    Wanted:
+      ^7.0.0:
+        @probe/vite7-probe@0.0.0
+exit 1

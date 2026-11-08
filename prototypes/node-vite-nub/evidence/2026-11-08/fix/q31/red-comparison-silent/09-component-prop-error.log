@@ -1,0 +1,19 @@
+$ ../../node_modules/.bin/vp run --no-cache check
+~/apps/web$ svelte-kit sync ⊘ cache disabled
+
+~/apps/web$ svelte-check --tsgo --incremental --tsconfig ./tsconfig.json --fail-on-warnings ⊘ cache disabled
+Loading svelte-check in workspace: /home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/apps/web
+Getting Svelte diagnostics...
+
+/home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/apps/web/src/routes/other/+page.svelte:5:8
+Error: Type 'string' is not assignable to type 'number'. (ts)
+
+<Badge count="one" />
+<h1>Other page</h1>
+
+====================================
+svelte-check found 1 error and 0 warnings in 1 file
+
+---
+vp run: 1/2 successful. (Run `vp run --last-details` for full details)
+exit 1

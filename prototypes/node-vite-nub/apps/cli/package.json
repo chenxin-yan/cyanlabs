@@ -12,10 +12,8 @@
   },
   "scripts": {
     "dev": "vpx src/cli.ts",
-    "build": "crust build",
     "test:runtime": "vp test run --project runtime",
-    "test:runner": "vp test run --project runner",
-    "test:artifact": "vp test run --project artifact"
+    "test:runner": "vp test run --project runner"
   },
   "dependencies": {
     "@crustjs/core": "catalog:",

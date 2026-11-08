@@ -1,0 +1,15 @@
+$ bash -c cd apps/web && pnpm run build > /dev/null && pnpm exec playwright test --reporter=list
+$ vp build
+
+Running 3 tests using 1 worker
+
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+{"queryPolicy":{"ssrReads":1,"hydrationReads":0,"polls":1,"retried503":1,"retried400":0,"abortedOnNavigation":["net::ERR_ABORTED"]}}
+  ✓  1 browser.spec.ts:88:1 › query policy: hydration freshness, poll, abort on navigation, read retry (13.2s)
+{"node":"v26.13.0","chromium":"156.0.8078.4","signal":"SIGINT","drained":true,"sharedApi":true,"duplicateHydrationReads":0}
+  ✓  2 browser.spec.ts:168:3 › production Node SSR, hydration, navigation, POST and draining SIGINT (2.8s)
+{"node":"v26.13.0","chromium":"156.0.8078.4","signal":"SIGTERM","drained":true,"sharedApi":true,"duplicateHydrationReads":0}
+  ✓  3 browser.spec.ts:168:3 › production Node SSR, hydration, navigation, POST and draining SIGTERM (2.6s)
+
+  3 passed (19.2s)
+exit 0

@@ -1,5 +1,5 @@
 import { afterEach, expect, it } from 'vite-plus/test';
-import { execFileSync, spawn, type ChildProcess } from 'node:child_process';
+import { execFileSync, spawn, spawnSync, type ChildProcess } from 'node:child_process';
 import { once } from 'node:events';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -150,7 +150,7 @@ for (const signal of ['SIGINT', 'SIGTERM'] as const) {
   });
 }
 
-it('plain Node runs the API source without the loader (production form)', async () => {
+it('plain Node runs the API source without the loader (source form; the release form is dist, test/artifact)', async () => {
   const run = start(process.execPath, ['--import', hook, 'src/main.ts']);
   const baseUrl = await run.waitFor('API_READY');
   expect(await get(baseUrl)).toEqual({ owner: 'anonymous', value: 0 });
@@ -159,4 +159,13 @@ it('plain Node runs the API source without the loader (production form)', async 
   const [record] = run.loadedRecords();
   expect(record.execArgv).toEqual(['--import', hook]);
   expect(record.effect).toHaveLength(1);
+});
+
+it('vpx resolves tsconfig paths, .js specifiers of .ts files and extensionless imports', () => {
+  const fixture = 'test/runner/resolve/main.ts';
+  expect(execFileSync(vpx, [fixture], { encoding: 'utf8' })).toBe('["paths","js-ext","bare"]\n');
+  // Control: Node type stripping alone resolves none of them.
+  const plain = spawnSync(process.execPath, [fixture], { encoding: 'utf8' });
+  expect(plain.status).not.toBe(0);
+  expect(plain.stderr).toMatch(/ERR_MODULE_NOT_FOUND/);
 });

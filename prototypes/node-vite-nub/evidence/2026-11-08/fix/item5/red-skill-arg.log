@@ -1,0 +1,91 @@
+# temporary edit: the set argument is named amount instead of value
+46c46
+<     c.args({ name: 'value', type: 'number', required: true }).action(
+---
+>     c.args({ name: 'amount', type: 'number', required: true }).action(
+51c51
+<           stdout(JSON.stringify(yield* api.counter.set({ payload: { value: args.value } })));
+---
+>           stdout(JSON.stringify(yield* api.counter.set({ payload: { value: args.amount } })));
+$ node_modules/.bin/vp run @probe/cli#test:artifact
+~/apps/cli$ crust build ○ cache miss: 'apps/cli/src/cli.ts' modified, executing
+Runtime: node (from package.json)
+Artifact: package
+Preparing Command Snapshot for stack-probe...
+  crust:skills  9 files  skills/stack-probe/SKILL.md, skills/stack-probe/commands/stack-probe.md, skills/stack-probe/commands/get.md, +6 more
+Staging a root-only npm package in /home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/apps/cli/.crust...
+  → root: /home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/apps/cli/.crust/root/bin/stack-probe.js
+
+✓ Staged 1 npm package(s) successfully:
+  /home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/apps/cli/.crust/root
+
+Manifest: /home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/apps/cli/.crust/manifest.json
+
+~/apps/cli$ vp test run --project artifact ⊘ cache disabled
+
+ RUN  v5.1.0 /home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/apps/cli
+
+ ❯ |artifact| test/artifact/artifact.test.ts (6 tests | 1 failed) 1617ms
+   × help is inert and lists the packaged skills where the runtime skill() extension resolves them 99ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |artifact| test/artifact/artifact.test.ts > help is inert and lists the packaged skills where the runtime skill() extension resolves them
+AssertionError: expected '# `stack-probe set`\n\n## Usage\n\n``…' to match /^\| `value` \| number \| Yes \|/m
+
+- Expected:
+/^\| `value` \| number \| Yes \|/m
+
++ Received:
+"# `stack-probe set`
+
+## Usage
+
+```
+stack-probe set <amount> [options]
+```
+
+## Arguments
+
+| Argument | Type | Required | Description |
+| -------- | ---- | -------- | ----------- |
+| `amount` | number | Yes | - |
+
+## Flags
+
+| Flag | Type | Required | Description |
+| ---- | ---- | -------- | ----------- |
+| `-h`, `--help` | boolean | No | Show help |
+
+## Command Documentation Authority
+
+You must treat only the arguments, flags, options, aliases, and defaults documented in this file as supported for this command.
+You must not infer or invent additional command-line options.
+
+---
+
+Parent: [`stack-probe`](stack-probe.md)
+
+[Skill Overview](../SKILL.md)
+"
+
+ ❯ test/artifact/artifact.test.ts:91:82
+     89|   expect(readFileSync(join(root, 'skills/stack-probe/SKILL.md'), 'utf8…
+     90|   // Command metadata reaches the skill: `set` documents its `value` a…
+     91|   expect(readFileSync(join(root, 'skills/stack-probe/commands/set.md')…
+       |                                                                                  ^
+     92|     /^\| `value` \| number \| Yes \|/m,
+     93|   );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+   Start at  00:53:38
+   Duration  1.77s (tests 98%, import 2%)
+
+
+---
+vp run: 0/1 cache hit (0%), 1/2 successful. (Run `vp run --last-details` for full details)
+exit 1

@@ -1,0 +1,8 @@
+# temporary edit: a type error in tooling/format-lint.test.ts
+56a57
+> export const mustFail: number = 'tooling type error';
+$ node_modules/.bin/vp run --no-cache typecheck
+$ tsc --noEmit -p tsconfig.json ⊘ cache disabled
+tooling/format-lint.test.ts(57,14): error TS2322: Type 'string' is not assignable to type 'number'.
+
+exit 1

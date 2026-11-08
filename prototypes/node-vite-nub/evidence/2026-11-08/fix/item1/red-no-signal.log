@@ -1,0 +1,47 @@
+# temporary edit: the read does not consume Query's AbortSignal
+22c22
+<     queryFn: ({ signal }) => {
+---
+>     queryFn: () => {
+25c25
+<       return Effect.runPromise(Effect.timeout(attempts, 5_000), { signal });
+---
+>       return Effect.runPromise(Effect.timeout(attempts, 5_000));
+$ cd apps/web && pnpm run build > /dev/null && pnpm exec playwright test --grep "query policy" --reporter=list
+$ vp build
+
+Running 1 test using 1 worker
+
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+  ✘  1 browser.spec.ts:88:1 › query policy: hydration freshness, poll, abort on navigation, read retry (15.0s)
+
+
+  1) browser.spec.ts:88:1 › query policy: hydration freshness, poll, abort on navigation, read retry 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 3
+    + Received  + 1
+
+    - Array [
+    -   "net::ERR_ABORTED",
+    - ]
+    + Array []
+
+    Call Log:
+    - Timeout 2000ms exceeded while waiting on the predicate
+
+      144 |     await page.getByRole('link', { name: 'Other page' }).click();
+      145 |     await expect(page.getByRole('heading', { name: 'Other page' })).toBeVisible();
+    > 146 |     await expect.poll(() => aborted, { timeout: 2_000 }).toEqual(['net::ERR_ABORTED']);
+          |                                                          ^
+      147 |     console.log(JSON.stringify({ queryPolicy: { ssrReads: 1, hydrationReads: 0, polls: 1, retried503: 1, retried400: 0, abortedOnNavigation: aborted } }));
+      148 |   } finally {
+      149 |     await context.close();
+        at /home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/apps/web/browser.spec.ts:146:58
+
+    Error Context: test-results/browser-query-policy-hydra-3ca9f-rt-on-navigation-read-retry/error-context.md
+
+  1 failed
+    browser.spec.ts:88:1 › query policy: hydration freshness, poll, abort on navigation, read retry 
+exit 1

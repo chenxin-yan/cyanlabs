@@ -58,3 +58,25 @@ it('Node host serves the shared HttpApi to the typed client and shuts down grace
     if (child.exitCode === null) child.kill('SIGKILL');
   }
 });
+
+it('SIGTERM drains a request already in flight before the host exits', async () => {
+  const child = spawn(process.execPath, ['src/main.ts'], { stdio: ['ignore', 'pipe', 'pipe'] });
+  let stdout = '';
+  child.stdout.on('data', chunk => {
+    stdout += chunk;
+  });
+  const exited = once(child, 'exit');
+  try {
+    while (!stdout.includes('\n')) await once(child.stdout, 'data');
+    const baseUrl = stdout.match(/^API_READY (\S+)\n/)![1]!;
+    const response = fetch(`${baseUrl}/__probe/slow`).then(async r => ({ status: r.status, body: await r.text() }));
+    while (!stdout.includes('SLOW_STARTED')) await once(child.stdout, 'data');
+    child.kill('SIGTERM');
+    expect(await response).toEqual({ status: 200, body: 'finished' });
+    const [code] = await exited;
+    expect(code).toBe(130);
+    expect(stdout).toMatch(/SLOW_STARTED\n(.|\n)*API_STOPPED\n$/);
+  } finally {
+    if (child.exitCode === null) child.kill('SIGKILL');
+  }
+});

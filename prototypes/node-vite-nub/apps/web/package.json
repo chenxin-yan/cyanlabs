@@ -6,10 +6,7 @@
     "#lib/*": "./src/lib/*"
   },
   "scripts": {
-    "check": "svelte-kit sync && svelte-check --tsgo --incremental --tsconfig ./tsconfig.json --fail-on-warnings",
-    "build": "vp build",
-    "start": "node build",
-    "test:web": "playwright test"
+    "start": "node build"
   },
   "dependencies": {
     "@probe/api-client": "workspace:*",

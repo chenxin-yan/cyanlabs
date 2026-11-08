@@ -1,0 +1,31 @@
+# temporary edit: workspace packages left external
+18a19
+>       neverBundle: [/^@probe\//],
+$ node_modules/.bin/vp run --no-cache @probe/api#build
+~/apps/api$ vp pack ⊘ cache disabled
+ℹ entry: src/main.ts, src/migrate.ts
+ℹ tsconfig: ../../tsconfig.json
+ℹ Build start
+ℹ Cleaning 9 files
+error: Build failed with 1 error:
+
+[plugin tsdown:deps]
+RolldownError: @probe/api-client/contract is imported in main.mjs but is not included in deps.onlyImport option.
+To fix this, either add it to deps.onlyImport or bundle it manually by adding it to deps.alwaysBundle option.
+    at error (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/node_modules/.pnpm/@voidzero-dev+vite-plus-core@1.5.0_@types+node@26.6.6_typescript@7.0.2/node_modules/@voidzero-dev/vite-plus-core/dist/rolldown/shared/logs-DyTyzzWG.mjs:164:24)
+    at PluginContextImpl.error (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/node_modules/.pnpm/@voidzero-dev+vite-plus-core@1.5.0_@types+node@26.6.6_typescript@7.0.2/node_modules/@voidzero-dev/vite-plus-core/dist/rolldown/shared/bindingify-input-options-C9OqrqAw.mjs:286:10)
+    at PluginContextImpl.handler (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/node_modules/.pnpm/@voidzero-dev+vite-plus-core@1.5.0_@types+node@26.6.6_typescript@7.0.2/node_modules/@voidzero-dev/vite-plus-core/dist/tsdown/build-wv1dWHDH-CX-sjoK4.js:1250:29)
+    at async plugin (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/node_modules/.pnpm/@voidzero-dev+vite-plus-core@1.5.0_@types+node@26.6.6_typescript@7.0.2/node_modules/@voidzero-dev/vite-plus-core/dist/rolldown/shared/bindingify-input-options-C9OqrqAw.mjs:1928:3)
+    at async plugin.<computed> (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/node_modules/.pnpm/@voidzero-dev+vite-plus-core@1.5.0_@types+node@26.6.6_typescript@7.0.2/node_modules/@voidzero-dev/vite-plus-core/dist/rolldown/shared/bindingify-input-options-C9OqrqAw.mjs:2343:12)
+    at aggregateBindingErrorsIntoJsError (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/node_modules/.pnpm/@voidzero-dev+vite-plus-core@1.5.0_@types+node@26.6.6_typescript@7.0.2/node_modules/@voidzero-dev/vite-plus-core/dist/rolldown/shared/error-BJ9uQLIS.mjs:50:18)
+    at unwrapBindingResult (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/node_modules/.pnpm/@voidzero-dev+vite-plus-core@1.5.0_@types+node@26.6.6_typescript@7.0.2/node_modules/@voidzero-dev/vite-plus-core/dist/rolldown/shared/error-BJ9uQLIS.mjs:20:128)
+    at #build (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/node_modules/.pnpm/@voidzero-dev+vite-plus-core@1.5.0_@types+node@26.6.6_typescript@7.0.2/node_modules/@voidzero-dev/vite-plus-core/dist/rolldown/shared/rolldown-CDrrYvxe.mjs:146:34)
+    at async build (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/node_modules/.pnpm/@voidzero-dev+vite-plus-core@1.5.0_@types+node@26.6.6_typescript@7.0.2/node_modules/@voidzero-dev/vite-plus-core/dist/rolldown/index.mjs:47:22)
+    at async Promise.all (index 0)
+    at async buildSingle (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/node_modules/.pnpm/@voidzero-dev+vite-plus-core@1.5.0_@types+node@26.6.6_typescript@7.0.2/node_modules/@voidzero-dev/vite-plus-core/dist/tsdown/build-wv1dWHDH-CX-sjoK4.js:6528:19)
+    at async Promise.all (index 0)
+    at async buildWithConfigs (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/node_modules/.pnpm/@voidzero-dev+vite-plus-core@1.5.0_@types+node@26.6.6_typescript@7.0.2/node_modules/@voidzero-dev/vite-plus-core/dist/tsdown/build-wv1dWHDH-CX-sjoK4.js:6474:18)
+    at async CAC.<anonymous> (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/node_modules/.pnpm/vite-plus@1.5.0_@types+node@26.6.6_@vitest+ui@5.1.0_playwright@1.64.1_svelte@5.57.3_typescript@7.0.2/node_modules/vite-plus/dist/pack-bin.js:88:2)
+    at async runCLI (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/node_modules/.pnpm/vite-plus@1.5.0_@types+node@26.6.6_@vitest+ui@5.1.0_playwright@1.64.1_svelte@5.57.3_typescript@7.0.2/node_modules/vite-plus/dist/pack-bin.js:94:3)
+
+exit 1

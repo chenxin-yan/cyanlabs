@@ -1,0 +1,8 @@
+$ evidence/2026-11-08/fix/item5/gate1-negatives.sh evidence/2026-11-08/fix/item5/gate1-negatives
+/home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/evidence/2026-11-08/fix/item5/gate1-negatives/no-exception-frozen-install.log: exit 0
+/home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/evidence/2026-11-08/fix/item5/gate1-negatives/no-exception-peers-check.log: exit 1
+/home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/evidence/2026-11-08/fix/item5/gate1-negatives/no-exception-fresh-install.log: exit 1
+/home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/evidence/2026-11-08/fix/item5/gate1-negatives/vite7-install.log: exit 1
+/home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/evidence/2026-11-08/fix/item5/gate1-negatives/vite7-peers-check.log: exit 1
+negatives behaved as expected: yes
+exit 0

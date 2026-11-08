@@ -1,0 +1,35 @@
+# temporary edit: SSR also retries
+24c24
+<       const attempts = ssr ? read : Effect.retry(read, { times: 1, schedule: Schedule.spaced(250), while: transient });
+---
+>       const attempts = false ? read : Effect.retry(read, { times: 1, schedule: Schedule.spaced(250), while: transient });
+$ cd apps/web && pnpm run build > /dev/null && pnpm exec playwright test --grep "query policy" --reporter=list
+$ vp build
+
+Running 1 test using 1 worker
+
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+  ✘  1 browser.spec.ts:88:1 › query policy: hydration freshness, poll, abort on navigation, read retry (1.3s)
+
+
+  1) browser.spec.ts:88:1 › query policy: hydration freshness, poll, abort on navigation, read retry 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 500
+    Received: 200
+
+       99 |     // SSR: a 503 fails the request-scoped load after exactly one read.
+      100 |     proxy.faults.push({ status: 503 });
+    > 101 |     expect((await request.get(base, { headers: { 'x-forwarded-proto': 'http' } })).status()).toBe(500);
+          |                                                                                              ^
+      102 |     expect(proxy.reads.map(read => read.status)).toEqual([503]);
+      103 |
+      104 |     const page = await context.newPage();
+        at /home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/apps/web/browser.spec.ts:101:94
+
+    Error Context: test-results/browser-query-policy-hydra-3ca9f-rt-on-navigation-read-retry/error-context.md
+
+  1 failed
+    browser.spec.ts:88:1 › query policy: hydration freshness, poll, abort on navigation, read retry 
+exit 1

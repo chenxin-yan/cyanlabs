@@ -1,0 +1,27 @@
+ M prototypes/node-vite-nub/.gitignore
+ M prototypes/node-vite-nub/README.md
+ M prototypes/node-vite-nub/apps/api/package.json
+ M prototypes/node-vite-nub/apps/api/src/api.ts
+ M prototypes/node-vite-nub/apps/api/test/runner/dev.test.ts
+ M prototypes/node-vite-nub/apps/api/test/runtime/serve.test.ts
+ M prototypes/node-vite-nub/apps/api/vite.config.ts
+ M prototypes/node-vite-nub/apps/cli/package.json
+ M prototypes/node-vite-nub/apps/cli/test/artifact/artifact.test.ts
+ M prototypes/node-vite-nub/apps/cli/vite.config.ts
+ M prototypes/node-vite-nub/apps/web/browser.spec.ts
+ M prototypes/node-vite-nub/apps/web/check-diagnostics.sh
+ M prototypes/node-vite-nub/apps/web/package.json
+ M prototypes/node-vite-nub/apps/web/src/lib/counter.ts
+ M prototypes/node-vite-nub/apps/web/src/routes/+page.server.ts
+ M prototypes/node-vite-nub/apps/web/vite.config.ts
+ M prototypes/node-vite-nub/pnpm-lock.yaml
+ M prototypes/node-vite-nub/tooling/task-cache.mjs
+ M prototypes/node-vite-nub/tsconfig.json
+ M prototypes/node-vite-nub/verify.sh
+ M prototypes/node-vite-nub/vite.config.ts
+?? prototypes/node-vite-nub/apps/api/test/artifact/artifact.test.ts
+?? prototypes/node-vite-nub/apps/api/test/runner/resolve/lib/bare.ts
+?? prototypes/node-vite-nub/apps/api/test/runner/resolve/lib/js-ext.ts
+?? prototypes/node-vite-nub/apps/api/test/runner/resolve/lib/paths.ts
+?? prototypes/node-vite-nub/apps/api/test/runner/resolve/main.ts
+?? prototypes/node-vite-nub/apps/api/test/runner/resolve/tsconfig.json

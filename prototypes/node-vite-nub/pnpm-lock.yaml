@@ -282,12 +282,6 @@ importers:
       '@effect/sql-pg':
         specifier: 'catalog:'
         version: 4.1.2(effect@4.1.2)
-      '@probe/api-client':
-        specifier: workspace:*
-        version: link:../../packages/api-client
-      '@probe/auxiliary':
-        specifier: workspace:*
-        version: link:../../packages/auxiliary
       drizzle-orm:
         specifier: 'catalog:'
         version: 1.0.0-rc.5(@effect/sql-pg@4.1.2(effect@4.1.2))(effect@4.1.2)
@@ -298,6 +292,12 @@ importers:
       '@effect/vitest':
         specifier: 'catalog:'
         version: 4.1.2(effect@4.1.2)(vitest@5.1.0)
+      '@probe/api-client':
+        specifier: workspace:*
+        version: link:../../packages/api-client
+      '@probe/auxiliary':
+        specifier: workspace:*
+        version: link:../../packages/auxiliary
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.6

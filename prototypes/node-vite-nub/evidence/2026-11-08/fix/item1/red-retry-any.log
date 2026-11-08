@@ -1,0 +1,42 @@
+# temporary edit: every failure is retried
+24c24
+<       const attempts = ssr ? read : Effect.retry(read, { times: 1, schedule: Schedule.spaced(250), while: transient });
+---
+>       const attempts = ssr ? read : Effect.retry(read, { times: 1, schedule: Schedule.spaced(250), while: () => true });
+$ cd apps/web && pnpm run build > /dev/null && pnpm exec playwright test --grep "query policy" --reporter=list
+$ vp build
+
+Running 1 test using 1 worker
+
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+  ✘  1 browser.spec.ts:88:1 › query policy: hydration freshness, poll, abort on navigation, read retry (12.3s)
+
+
+  1) browser.spec.ts:88:1 › query policy: hydration freshness, poll, abort on navigation, read retry 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('alert')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('alert') with timeout 5000ms
+      - waiting for getByRole('alert')
+
+
+      135 |     proxy.faults.push({ status: 400 });
+      136 |     await page.getByRole('button', { name: 'Set API 42' }).click();
+    > 137 |     await expect(page.getByRole('alert')).toBeVisible();
+          |                                           ^
+      138 |     await page.waitForTimeout(1_000);
+      139 |     expect(await statuses()).toEqual([200, 503, 200, 400]);
+      140 |
+        at /home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/apps/web/browser.spec.ts:137:43
+
+    Error Context: test-results/browser-query-policy-hydra-3ca9f-rt-on-navigation-read-retry/error-context.md
+
+  1 failed
+    browser.spec.ts:88:1 › query policy: hydration freshness, poll, abort on navigation, read retry 
+exit 1

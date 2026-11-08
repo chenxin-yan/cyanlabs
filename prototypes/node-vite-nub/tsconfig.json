@@ -9,8 +9,9 @@
     "strict": true,
     "noEmit": true,
     "skipLibCheck": true,
-    "types": ["node"]
+    "types": ["node"],
+    "allowJs": true
   },
-  "include": ["apps/api", "apps/cli", "packages"],
-  "exclude": ["**/node_modules"]
+  "include": ["apps/api", "apps/cli", "packages", "tooling"],
+  "exclude": ["**/node_modules", "**/dist", "**/.crust", "apps/api/test/runner/resolve"]
 }

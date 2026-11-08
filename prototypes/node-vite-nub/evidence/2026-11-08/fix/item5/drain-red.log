@@ -1,0 +1,45 @@
+# temporary edit: gracefulShutdownTimeout 1 ms
+21c21
+<       gracefulShutdownTimeout: '5 seconds',
+---
+>       gracefulShutdownTimeout: '1 millis',
+$ cd apps/api && ../../with-postgres.sh vp test run --project runtime test/runtime/serve.test.ts
+with-postgres: postgres (PostgreSQL) 18.6 on 127.0.0.1:40681 (/tmp/nix-shell.KQEk3c/os-probe-pg.jRkpbp)
+
+ RUN  v5.1.0 /home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/apps/api
+
+ ❯ |runtime| test/runtime/serve.test.ts (2 tests | 1 failed) 1352ms
+   × SIGTERM drains a request already in flight before the host exits 661ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |runtime| test/runtime/serve.test.ts > SIGTERM drains a request already in flight before the host exits
+AssertionError: expected { status: 503, body: '' } to deeply equal { status: 200, body: 'finished' }
+
+- Expected
++ Received
+
+  {
+-   "body": "finished",
+-   "status": 200,
++   "body": "",
++   "status": 503,
+  }
+
+ ❯ test/runtime/serve.test.ts:75:28
+     73|     while (!stdout.includes('SLOW_STARTED')) await once(child.stdout, …
+     74|     child.kill('SIGTERM');
+     75|     expect(await response).toEqual({ status: 200, body: 'finished' });
+       |                            ^
+     76|     const [code] = await exited;
+     77|     expect(code).toBe(130);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  00:42:03
+   Duration  1.73s (tests 84%, import 15%, transform 1%)
+
+exit 1

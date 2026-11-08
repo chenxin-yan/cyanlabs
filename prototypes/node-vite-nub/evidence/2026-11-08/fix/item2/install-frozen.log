@@ -1,0 +1,24 @@
+$ bash -c frozen
+Scope: all 8 workspace projects
+✓ Lockfile passes supply-chain policies (verified 18s ago)
+Lockfile is up to date, resolution step is skipped
+Packages are hard linked from the content-addressable store to the virtual store.
+  Content-addressable store is at: /home/cyan/.local/share/pnpm/store/v11
+  Virtual store is at:             node_modules/.pnpm
+Packages: +175
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 175, reused 175, downloaded 0, added 175, done
+
+devDependencies:
++ @effect/vitest 4.1.2
++ @types/node 26.6.6
++ effect 4.1.2
++ svelte 5.57.3
++ typescript 7.0.2
++ vite <- @voidzero-dev/vite-plus-core 1.5.0
++ vite-plus 1.5.0
++ vitest 5.1.0
+
+Done in 160ms using pnpm v12.9.0
+lockfile unchanged: a2d66704630ee6bc0395a7e4bd627edac0354a5a94e1e22604f574a62ddaa202  pnpm-lock.yaml
+exit 0

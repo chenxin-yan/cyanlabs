@@ -1,0 +1,11 @@
+# temporary edit (gate-catches):
+106,107c106
+< sed -i -e "s#'../../lib/BadgeRenamed.svelte'#'\#lib/BadgeRenamed.svelte'#" -e 's/count={1}/count="one"/' "$page"
+< grep -qF "#lib/BadgeRenamed.svelte" "$page"
+---
+> sed -i -e 's/count={1}/count="one"/' "$page"
+$ apps/web/check-diagnostics.sh /home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/evidence/2026-11-08/fix/q31/red-gate-catches
+GAP 10-component-renamed-importer-gap.log: --tsgo check exit 0, TS6 standard engine exit 1
+GAP 12-lib-import-prop-error-gap.log: --tsgo check exit 1, TS6 standard engine exit 1
+12-lib-import-prop-error-gap.log: known --tsgo gap changed (expected check exit 0, TS6 engine non-zero); update the sequence
+exit 1

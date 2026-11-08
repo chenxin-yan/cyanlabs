@@ -3,7 +3,7 @@ import { defineConfig } from 'vite-plus';
 // Workspace-root Oxfmt/Oxlint settings (Vite+ reads these from every package) and the
 // root tooling tests. Generated files, evidence and build output are not source formats.
 const generated = ['evidence/**', '.sources/**', 'packages/db/migrations/**', '**/build/**', '**/.svelte-kit/**'];
-// Vite Task outputs (restored on a hit).
+// apps/web task outputs (restored on a hit).
 const kitGenerated = [
   'apps/web/.svelte-kit/*.json',
   'apps/web/.svelte-kit/*.d.ts',
@@ -12,13 +12,13 @@ const kitGenerated = [
   'apps/web/node_modules/$app/**',
 ];
 const webBuild = ['apps/web/build/**', 'apps/web/.svelte-kit/output/**'];
-const cliBuild = ['apps/cli/.crust/**'];
+const appBuilds = ['apps/api/dist/**', 'apps/cli/.crust/**'];
 const not = (globs: string[]) => globs.map(glob => `!${glob}`);
-// Inputs of every cached task: automatic tracking, plus toolchain (Nix Node/pnpm) and dependency
-// identity, which tracking cannot see in the Nix store, minus evidence logs and build output
+// Inputs of every cached root task: automatic tracking, plus toolchain (Nix Node/pnpm) and dependency
+// identity, which tracking cannot see in the Nix store, minus evidence logs and app build output
 // (svelte-check and adapter-node read it). Negative globs cannot drop a parent's listing, so a build directory
-// appearing or disappearing still costs one extra miss in tasks that scan apps/web or apps/cli.
-const inputs = [{ auto: true }, 'flake.lock', 'pnpm-lock.yaml', ...not(['evidence/**', ...webBuild, ...cliBuild])];
+// appearing or disappearing still costs one extra miss in tasks that scan the apps.
+const inputs = [{ auto: true }, 'flake.lock', 'pnpm-lock.yaml', ...not(['evidence/**', ...webBuild, ...appBuilds])];
 
 export default defineConfig({
   fmt: {
@@ -39,14 +39,12 @@ export default defineConfig({
   },
   // format-lint.test.ts spawns vp fmt/lint several times; 5 s is too tight under `vp run` tracking.
   test: { include: ['tooling/**/*.test.ts'], testTimeout: 30_000 },
-  // Vite Task graph (`vp run <task>`). Tasks belong to the root package and set `cwd`, so
-  // input/output globs are relative to the probe root. Internal packages are source-only:
-  // no build tasks; consumers fingerprint package sources through automatic file tracking.
-  // `vp run` puts only the root node_modules/.bin on PATH, so app-local bins go through
-  // `vpx` (local bins only; `vp exec` would disable the cache). In apps/web that includes
-  // `vp` itself: the root bin would load a second (TS7-context) core next to Kit's.
-  // Kit tasks fingerprint the whole environment: Kit calls loadEnv(mode, dir, '') and the
-  // Vite+ core reports that as a tracked query (evidence/RESULTS.md, gate 5).
+  // Vite Task graph. Packages own their tasks: cached or ordered ones in their own vite.config.ts
+  // (`run.tasks`), plain uncached ones as package.json scripts (Vite Task caches scripts only when
+  // run.cache enables it). The root holds its own checks, the tooling tests, the aggregates and,
+  // as the one temporary exception, the apps/web tasks (below). Internal packages are
+  // source-only: no build tasks; consumers fingerprint package sources through automatic file
+  // tracking. `pkg#task` names package tasks; nested `vp run` entries are inlined.
   run: {
     tasks: {
       // Non-emitting checks: fingerprinted, nothing restored.
@@ -60,20 +58,21 @@ export default defineConfig({
         // format-lint.test.ts writes and deletes scratch files there.
         cache: { input: [...inputs, '!tooling/.format-lint-*/**'], output: [] },
       },
-      'api:test': {
-        command: 'vp test run --project portable',
-        cwd: 'apps/api',
-        cache: { input: inputs, output: [] },
-      },
+      // apps/web tasks, each defined only here, are the one exception to package-owned tasks while
+      // apps/web keeps the TS6 companion: `vp run` evaluates every package config to find tasks,
+      // and apps/web's `vite-plus` import would load its TS6-context core into the runner next
+      // to the root one (evidence/2026-11-08/fix/item3/web-tasks-in-package/). They move into
+      // apps/web/vite.config.ts when the companion goes. Tasks of the root package set `cwd`, so
+      // globs are relative to the probe root; `vp run` puts the root node_modules/.bin first, so
+      // app-local bins go through `vpx` (the root `vp` would load the TS7-context core in Kit's build).
+      // Kit tasks fingerprint the whole environment: Kit calls loadEnv(mode, dir, '') and the
+      // Vite+ core reports that as a tracked query (accepted for the local cache only, RESULTS).
       // Kit generation before checks; the check before the build so they never write .svelte-kit together.
       'web:sync': {
         command: 'vpx svelte-kit sync',
         cwd: 'apps/web',
         // Kit's write_if_changed reads the files it generates.
-        cache: {
-          input: [...inputs, ...not(kitGenerated)],
-          output: kitGenerated,
-        },
+        cache: { input: [...inputs, ...not(kitGenerated)], output: kitGenerated },
       },
       'web:check': {
         command: 'vpx svelte-check --tsgo --incremental --tsconfig ./tsconfig.json --fail-on-warnings',
@@ -95,42 +94,16 @@ export default defineConfig({
           output: webBuild,
         },
       },
-      // crust build: bundle in .crust/root/bin, generated skills in .crust/root/skills and
-      // .crust/artifacts/skills, manifest in .crust/manifest.json. The embedded Bun's bundler
-      // reads are not tracked, so the CLI and workspace package sources are declared.
-      'cli:build': {
-        command: 'vpx crust build',
-        cwd: 'apps/cli',
-        cache: {
-          input: [...inputs, 'apps/cli/src/**', 'packages/*/src/**', 'packages/*/package.json'],
-          output: cliBuild,
-        },
-      },
-      build: ['vp run web:build', 'vp run cli:build'],
-      ci: ['vp run typecheck', 'vp run static', 'vp run test', 'vp run api:test', 'vp run build'],
-      // Uncached: persistent dev, migrations, database/browser/process tests, side effects.
-      'api:dev': { command: 'vpx --watch src/main.ts', cwd: 'apps/api', cache: false },
-      'api:migrate': { command: 'node src/migrate.ts', cwd: 'apps/api', cache: false },
-      // From the probe root with an explicit config (path anchoring); drizzle-kit is packages/db's.
-      'db:generate': {
-        command: 'packages/db/node_modules/.bin/drizzle-kit generate --config=packages/db/drizzle.config.ts',
+      // Playwright against the production web build and the API release build, on plain Node.
+      'web:test': {
+        command: 'vpx playwright test',
+        cwd: 'apps/web',
+        dependsOn: ['web:build', '@probe/api#build'],
         cache: false,
       },
-      'api:test:runtime': {
-        command: '../../with-postgres.sh vp test run --project runtime',
-        cwd: 'apps/api',
-        cache: false,
-      },
-      'api:test:runner': { command: 'vp test run --project runner', cwd: 'apps/api', cache: false },
-      'cli:test:runtime': { command: 'vp test run --project runtime', cwd: 'apps/cli', cache: false },
-      'cli:test:runner': { command: 'vp test run --project runner', cwd: 'apps/cli', cache: false },
-      'cli:test:artifact': {
-        command: 'vp test run --project artifact',
-        cwd: 'apps/cli',
-        dependsOn: ['cli:build'],
-        cache: false,
-      },
-      'web:test': { command: 'vpx playwright test', cwd: 'apps/web', dependsOn: ['web:build'], cache: false },
+      // Release artifacts of the applications; internal packages have none.
+      build: ['vp run web:build', 'vp run @probe/cli#build', 'vp run @probe/api#build'],
+      ci: ['vp run typecheck', 'vp run static', 'vp run test', 'vp run @probe/api#test', 'vp run build'],
       'side-effect': { command: 'node tooling/side-effect.mjs', cache: false },
     },
   },

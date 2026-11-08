@@ -1,0 +1,8 @@
+$ PROBE_EFFECT_LOG=/tmp/nix-shell.0PbhqS/os-probe-task-cache-ibVE1S/side-effects.log vp run side-effect
+# secrets: PROBE_CACHE_TOKEN and PROBE_CACHE_SECRET set to synthetic values (not shown)
+$ node tooling/side-effect.mjs ⊘ cache disabled
+
+
+# per-task cache status (last-summary.json):
+side-effect: disabled
+exit 0

@@ -1,0 +1,72 @@
+# temporary edit: the fixture tsconfig loses its paths alias
+5d4
+<     "paths": { "@fixture/*": ["./lib/*"] }
+$ bash -c cd apps/api && vp test run --project runner -t "vpx resolves"
+
+ RUN  v5.1.0 /home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/apps/api
+
+node:internal/modules/package_json_reader:343
+  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);
+        ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find package '@fixture/paths' imported from /home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/apps/api/test/runner/resolve/main.ts
+    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:343:9)
+    at packageResolve (node:internal/modules/esm/resolve:751:25)
+    at moduleResolve (node:internal/modules/esm/resolve:840:18)
+    at defaultResolve (node:internal/modules/esm/resolve:973:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:708:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:728:38)
+    at nextStep (node:internal/modules/customization_hooks:189:26)
+    at resolveWithOxcNode (/home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/node_modules/.pnpm/vite-plus@1.5.0_@types+node@26.6.6_@vitest+ui@5.1.0_playwright@1.64.1_svelte@5.57.3_typescript@7.0.2/node_modules/vite-plus/dist/script-preload.cjs:423:17)
+    at resolve (/home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/node_modules/.pnpm/vite-plus@1.5.0_@types+node@26.6.6_@vitest+ui@5.1.0_playwright@1.64.1_svelte@5.57.3_typescript@7.0.2/node_modules/vite-plus/dist/script-preload.cjs:474:54)
+    at nextStep (node:internal/modules/customization_hooks:189:26) {
+  code: 'ERR_MODULE_NOT_FOUND'
+}
+
+Node.js v26.13.0
+ ❯ |runner| test/runner/dev.test.ts (10 tests | 1 failed | 9 skipped) 215ms
+   × vpx resolves tsconfig paths, .js specifiers of .ts files and extensionless imports 214ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |runner| test/runner/dev.test.ts > vpx resolves tsconfig paths, .js specifiers of .ts files and extensionless imports
+Error: Command failed: node_modules/.bin/vpx test/runner/resolve/main.ts
+node:internal/modules/package_json_reader:343
+  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);
+        ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find package '@fixture/paths' imported from /home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/apps/api/test/runner/resolve/main.ts
+    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:343:9)
+    at packageResolve (node:internal/modules/esm/resolve:751:25)
+    at moduleResolve (node:internal/modules/esm/resolve:840:18)
+    at defaultResolve (node:internal/modules/esm/resolve:973:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:708:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:728:38)
+    at nextStep (node:internal/modules/customization_hooks:189:26)
+    at resolveWithOxcNode (/home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/node_modules/.pnpm/vite-plus@1.5.0_@types+node@26.6.6_@vitest+ui@5.1.0_playwright@1.64.1_svelte@5.57.3_typescript@7.0.2/node_modules/vite-plus/dist/script-preload.cjs:423:17)
+    at resolve (/home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/node_modules/.pnpm/vite-plus@1.5.0_@types+node@26.6.6_@vitest+ui@5.1.0_playwright@1.64.1_svelte@5.57.3_typescript@7.0.2/node_modules/vite-plus/dist/script-preload.cjs:474:54)
+    at nextStep (node:internal/modules/customization_hooks:189:26) {
+  code: 'ERR_MODULE_NOT_FOUND'
+}
+
+Node.js v26.13.0
+
+ ❯ resolveWithOxcNode ../../node_modules/.pnpm/vite-plus@1.5.0_@types+node@26.6.6_@vitest+ui@5.1.0_playwright@1.64.1_svelte@5.57.3_typescript@7.0.2/node_modules/vite-plus/dist/script-preload.cjs:423:17
+ ❯ resolve ../../node_modules/.pnpm/vite-plus@1.5.0_@types+node@26.6.6_@vitest+ui@5.1.0_playwright@1.64.1_svelte@5.57.3_typescript@7.0.2/node_modules/vite-plus/dist/script-preload.cjs:474:54
+ ❯ test/runner/dev.test.ts:166:10
+    164| it('vpx resolves tsconfig paths, .js specifiers of .ts files and exten…
+    165|   const fixture = 'test/runner/resolve/main.ts';
+    166|   expect(execFileSync(vpx, [fixture], { encoding: 'utf8' })).toBe('["p…
+       |          ^
+    167|   // Control: Node type stripping alone resolves none of them.
+    168|   const plain = spawnSync(process.execPath, [fixture], { encoding: 'ut…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 9 skipped (10)
+   Start at  00:53:34
+   Duration  653ms (import 52%, tests 45%, transform 2%, worker 1%)
+
+exit 1
