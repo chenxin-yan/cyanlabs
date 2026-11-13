@@ -38,7 +38,8 @@ const tokens = [];
 const pass = message => console.log(`PASS ${message}`);
 
 function run(args, env = isolated) {
-  const result = spawnSync(cliArgv[0], [...cliArgv.slice(1), ...args], { env, encoding: 'utf8' });
+  // A competitor that is wrongly admitted would run forever; the timeout turns that into a failure.
+  const result = spawnSync(cliArgv[0], [...cliArgv.slice(1), ...args], { env, encoding: 'utf8', timeout: 20_000 });
   transcript.push(result.stdout, result.stderr);
   return result;
 }
