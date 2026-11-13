@@ -1,0 +1,184 @@
+$ nix build --no-link --print-out-paths -L 'git+file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop?rev=8077e55709687caa32709a4966751284d1fa0d45&dir=prototypes/node-vite-nub#checks.x86_64-linux.os' 'git+file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop?rev=8077e55709687caa32709a4966751284d1fa0d45&dir=prototypes/node-vite-nub#checks.x86_64-linux.os-smoke' 'git+file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop?rev=8077e55709687caa32709a4966751284d1fa0d45&dir=prototypes/node-vite-nub#checks.x86_64-linux.os-closure' 2>&1 | grep -vE 'auto-patchelf|Mapping|interpreter directive|^os>  '; OUT=$(nix eval --raw 'git+file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop?rev=8077e55709687caa32709a4966751284d1fa0d45&dir=prototypes/node-vite-nub#packages.x86_64-linux.os.outPath'); echo "package: $OUT"; find $OUT/lib/os/sync-prototype $OUT/share/os/skills/stack-probe/commands -type f | sed "s|$OUT|\$out|" | sort; echo '--- vendored files in the package'; cd $OUT/lib/os/sync-prototype && sha256sum *; echo '--- the bundle does not inline the prototype (count of pending-outcome)'; grep -c pending-outcome $OUT/lib/os/bin/stack-probe.js || true
+# cwd: /home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop/prototypes/node-vite-nub; host: Linux 6.18.36 x86_64; utc: 2026-11-13T10:09:42Z
+these 4 derivations will be built:
+  /nix/store/hxn2v4nyz24x47nddd9j229jgfncd04i-os-0.0.0.drv
+  /nix/store/0kshff5jrhvpd9jkyg9hy6m6x82p5div-closure-info.drv
+  /nix/store/df4lbyc70d4kv5gv9i43wn1cx4qi4lzs-os-closure.drv
+  /nix/store/k4pxl7nqc525caf1qndrmkyzamwdp7ks-os-smoke.drv
+building '/nix/store/hxn2v4nyz24x47nddd9j229jgfncd04i-os-0.0.0.drv'...
+os> Running phase: unpackPhase
+os> unpacking source archive /nix/store/c4d7mkiymvfys62l3a5mp1vihq3487ja-source
+os> source root is source
+os> Running phase: patchPhase
+os> Running phase: updateAutotoolsGnuConfigScriptsPhase
+os> Running phase: configurePhase
+os> no configure script, doing nothing
+os> Executing pnpmConfigHook
+os> ~ /build/source
+os> /build/source
+os> Found 'pnpm' with version '12.9.0'
+os> Using fetcherVersion: 5
+os> Configuring pnpm store
+os> Installing dependencies
+os> Final pnpm config:
+os> {
+os> }
+os> 
+os> Scope: 3 of 8 workspace projects
+os> Packages are copied from the content-addressable store to the virtual store.
+os> Packages: +138
+os> ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+os> Progress: resolved 138, reused 138, downloaded 0, added 138, done
+os> Lockfile is up to date, resolution step is skipped
+os> 
+os> devDependencies:
+os> + @effect/vitest 4.1.2
+os> + @types/node 26.6.6
+os> + effect 4.1.2
+os> + svelte 5.57.3
+os> + typescript 7.0.2
+os> + vite <- @voidzero-dev/vite-plus-core 1.5.0
+os> + vite-plus 1.5.0
+os> + vitest 5.1.0
+os> 
+os> The integrity of 11760 files was checked, because their timestamps changed since the store recorded them. A backup tool, an antivirus scan, or a copied store can cause this.
+os> Done in 413ms using pnpm v12.9.0
+os> Patching scripts
+os> patching script interpreter paths in node_modules/@effect node_modules/@types node_modules/effect node_modules/svelte node_modules/typescript node_modules/vite node_modules/vite-plus node_modules/vitest node_modules/.bin node_modules/.modules.yaml node_modules/.pnpm node_modules/.pnpm-workspace-state-v1.json
+os> Finished pnpmConfigHook
+os> Running phase: buildPhase
+os> automatically fixing dependencies for ELF files
+os> {'add_existing': True,
+os> setting interpreter of node_modules/.pnpm/@crustjs+crust-linux-x64@0.5.6_typescript@7.0.2/node_modules/@crustjs/crust-linux-x64/bin/crust-bun-linux-x64
+os> searching for dependencies of node_modules/.pnpm/@crustjs+crust-linux-x64@0.5.6_typescript@7.0.2/node_modules/@crustjs/crust-linux-x64/bin/crust-bun-linux-x64
+os> Runtime: node (from package.json)
+os> Artifact: package
+os> Preparing Command Snapshot for stack-probe...
+os> Staging a root-only npm package in /build/source/apps/cli/.crust...
+os> 
+os> ✓ Staged 1 npm package(s) successfully:
+os> 
+os> Manifest: /build/source/apps/cli/.crust/manifest.json
+os> Running phase: installPhase
+os> Running phase: fixupPhase
+os> shrinking RPATHs of ELF executables and libraries in /nix/store/bqllcgm07yk1g7vj29k50sy38f2dzqmd-os-0.0.0
+os> checking for references to /build/ in /nix/store/bqllcgm07yk1g7vj29k50sy38f2dzqmd-os-0.0.0...
+os> patching script interpreter paths in /nix/store/bqllcgm07yk1g7vj29k50sy38f2dzqmd-os-0.0.0
+os> stripping (with command strip and flags -S -p) in /nix/store/bqllcgm07yk1g7vj29k50sy38f2dzqmd-os-0.0.0/lib /nix/store/bqllcgm07yk1g7vj29k50sy38f2dzqmd-os-0.0.0/bin
+os> automatically fixing dependencies for ELF files
+os> {'add_existing': True,
+building '/nix/store/0kshff5jrhvpd9jkyg9hy6m6x82p5div-closure-info.drv'...
+building '/nix/store/k4pxl7nqc525caf1qndrmkyzamwdp7ks-os-smoke.drv'...
+closure-info> structuredAttrs is enabled
+building '/nix/store/df4lbyc70d4kv5gv9i43wn1cx4qi4lzs-os-closure.drv'...
+os-smoke> == os --help
+os-closure> /nix/store/00fs4zz9c0jjcvs62wg39b91dydz7zqb-libidn2-2.3.8
+os-closure> /nix/store/1g70k04n1887qkfn4xn26av35jwcd8n9-libuv-1.53.0
+os-closure> /nix/store/2aw3zp99m9jc250ajl42rhaankp2kjav-nghttp2-1.70.0-lib
+os-closure> /nix/store/2b7h6rnav6a0s6npjk8y76f6rjs86lvw-ngtcp2-1.23.0
+os-closure> /nix/store/3barrjjyf8n1yacihmf0p6f6767qvr0y-simdutf-9.2.1
+os-closure> /nix/store/3sj8msrsym648f35mk3gb3pp385hhk8r-gcc-16.2.0-libgcc
+os-closure> /nix/store/42f9bwnz7klk5sj2xplk9brihx1w12h3-abseil-cpp-20260817.0
+os-closure> /nix/store/5wvim8afrpal7hplba7hv58wdm2bh6y3-brotli-1.2.0-lib
+os-closure> /nix/store/65sjy017bdrypxl0hb2pzbdshgq20lpf-gtest-1.18.0
+os-closure> /nix/store/6xqfv5lvb42x59imw1dwqy3wmwpws7hl-lief-1.0.0
+os-closure> /nix/store/6zv6v5mq7njy12b84yamd3mpzz2qk5yf-libuv-1.53.0-dev
+os-closure> /nix/store/7a2cjhcgzyym5zaz6m4fksw47qvm150w-gcc-16.2.0-lib
+os-closure> /nix/store/9bfaa7njpg0sda95wlkq3fqm9pp8mv79-temporal_capi-0.2.6
+os-closure> /nix/store/9cbhc0f707fmw0qg5fi5wxgyk7y3dznp-merve-1.2.2
+os-closure> /nix/store/9wwqcw8hr8z47avkdcigdyhclkq62f0a-icu4c-78.3
+os-closure> /nix/store/a76rmqrp6l3w6h9pppfwzb3s6dzi0y4g-zlib-1.3.2-dev
+os-closure> /nix/store/bqllcgm07yk1g7vj29k50sy38f2dzqmd-os-0.0.0
+os-closure> /nix/store/bx7jdvkba26sy20ryr4l617qqmzj9hff-libunistring-1.4.2
+os-closure> /nix/store/f5r77q40xh7rj30dfkajv8y6jwbf4xh2-zstd-1.5.7
+os-closure> /nix/store/ga4hbzf19rlshci0fdsdf7dha8xsmqj0-c-ares-1.34.8
+os-closure> /nix/store/gvglnxscmvx4mh9my0cy0xgi0l1z6l9s-openssl-3.5.9-bin
+os-closure> /nix/store/hka7hr5qp0n92dmfv6gdigcabx9dai9r-zlib-1.3.2-static
+os-closure> /nix/store/i3gz6v86drjzzf5q9887q5zcll0ybygv-simdjson-4.6.11
+os-closure> /nix/store/ji36842higmp6b06hbbpmzbd59g1c07c-zlib-1.3.2
+os-closure> /nix/store/kawnc9b3i2asg422vd4xvhpsry9flmh0-llhttp-9.4.3
+os-closure> /nix/store/lazac5vw20j0pyahzbaxz8z8hyf7m9zf-openssl-3.5.9
+os-closure> /nix/store/nh206cbbnzcl0pab6ym63sfsglgxazp6-nbytes-0.1.4
+os-closure> /nix/store/nnm9gdr70ihc6zc9298mzz8jpcgaciql-bash-5.3p20
+os-closure> /nix/store/p40lblcsw1qwzqja83rfdpq0l15w4xv7-nghttp3-1.18.0
+os-closure> /nix/store/pfds9zw10xksh0zr7qplqg1lj9avs2gz-libffi-3.8.0
+os-closure> /nix/store/pkkjnyk4z46n18fkyqwlg24p272apb69-xgcc-16.2.0-libgcc
+os-closure> /nix/store/pqyiidz5mi73wv5f91d48s9plcqyj5bz-glibc-2.44-57
+os-closure> /nix/store/qnwk2r737q9yc6m1532aq52q7z12nqqx-hdrhistogram_c-0.11.10
+os-closure> /nix/store/s9wx4l2z9yvy6lfvrxqkgjvw46vv91gj-libhwy-1.4.0
+os-closure> /nix/store/sf6wz1qpa6k6agr0v5ms9ssm476705kb-uvwasi-0.0.23
+os-closure> /nix/store/vskijpf1jr6ylfcac0yymwmgyd48qh45-ada-4.0.0
+os-closure> /nix/store/wps4g7kaj73d2zs53a5cfimw1bnb3c99-openssl-3.5.9-dev
+os-closure> /nix/store/xrzzvmqkmx68f6yj1hy16gjvc1r2bmr8-sqlite-3.53.3
+os-closure> /nix/store/z00clixvf009lpzwz7z6mbha2yy7h6gv-nodejs-slim-26.13.0
+os-smoke> stack-probe - Disposable stack check
+os-smoke> 
+os-smoke> Usage:
+os-smoke>   stack-probe <command> [options]
+os-smoke> 
+os-smoke> Commands:
+os-smoke>   get
+os-smoke>   set
+os-smoke>   wait
+os-smoke>   sync
+os-smoke>   skills (skill) Manage agent skill installations (shorthand for `install`)
+os-smoke> 
+os-smoke> Options:
+os-smoke>   -h, --help                   Show help
+os-smoke> 
+os-smoke> Agent skills:
+os-smoke>   stack-probe — Disposable stack check
+os-smoke>     Source: /nix/store/bqllcgm07yk1g7vj29k50sy38f2dzqmd-os-0.0.0/lib/os/skills/stack-probe
+os-smoke> == skills match the packaged CLI
+os-smoke> package.json version: 0.0.0; SKILL.md version: 0.0.0
+os-smoke> ./stack-probe/SKILL.md
+os-smoke> ./stack-probe/commands/get.md
+os-smoke> ./stack-probe/commands/set.md
+os-smoke> ./stack-probe/commands/skills.md
+os-smoke> ./stack-probe/commands/skills/install.md
+os-smoke> ./stack-probe/commands/skills/repair.md
+os-smoke> ./stack-probe/commands/skills/uninstall.md
+os-smoke> ./stack-probe/commands/stack-probe.md
+os-smoke> ./stack-probe/commands/sync.md
+os-smoke> ./stack-probe/commands/sync/down.md
+os-smoke> ./stack-probe/commands/sync/run.md
+os-smoke> ./stack-probe/commands/sync/status.md
+os-smoke> ./stack-probe/commands/sync/up.md
+os-smoke> ./stack-probe/commands/wait.md
+os-smoke> == os wait, then SIGTERM
+os-smoke> exit 130; resources: acquired released
+os-smoke> == os get against a closed loopback port
+os-smoke> exit 1; stderr: Error: Transport error (GET http://127.0.0.1:9/value)
+os-smoke> == HOME and cwd untouched
+os-smoke> PACKAGE_SMOKE_PASSED
+/nix/store/bqllcgm07yk1g7vj29k50sy38f2dzqmd-os-0.0.0
+/nix/store/8b265fy020n3ypd5mgak4lxwa5nf1h1c-os-smoke
+/nix/store/945rbwm3sa72sqp5hpcriwq6k4rm0wdz-os-closure
+package: /nix/store/bqllcgm07yk1g7vj29k50sy38f2dzqmd-os-0.0.0
+$out/lib/os/sync-prototype/hub-commit.mjs
+$out/lib/os/sync-prototype/hub-commit.sql
+$out/lib/os/sync-prototype/lifecycle.mjs
+$out/lib/os/sync-prototype/retirement.mjs
+$out/lib/os/sync-prototype/SOURCE.md
+$out/share/os/skills/stack-probe/commands/get.md
+$out/share/os/skills/stack-probe/commands/set.md
+$out/share/os/skills/stack-probe/commands/skills/install.md
+$out/share/os/skills/stack-probe/commands/skills.md
+$out/share/os/skills/stack-probe/commands/skills/repair.md
+$out/share/os/skills/stack-probe/commands/skills/uninstall.md
+$out/share/os/skills/stack-probe/commands/stack-probe.md
+$out/share/os/skills/stack-probe/commands/sync/down.md
+$out/share/os/skills/stack-probe/commands/sync.md
+$out/share/os/skills/stack-probe/commands/sync/run.md
+$out/share/os/skills/stack-probe/commands/sync/status.md
+$out/share/os/skills/stack-probe/commands/sync/up.md
+$out/share/os/skills/stack-probe/commands/wait.md
+--- vendored files in the package
+fae523c3e8e187ffb891f4dbe836c8c7794c691d8d3e506a30d553994478e3db  hub-commit.mjs
+95bd8db9eca30d4776b9992910ddd7fed114009b5705dfa42127b5acbce1a3dd  hub-commit.sql
+d98b72e85f395fcc4111407ede26a7a7776a0591e2f4ca7eb3c4edeefe31cb16  lifecycle.mjs
+ea9cc6df3c7ffda66e37e09d8cd4262f4b5892510d74ea18c6a663c11ad41496  retirement.mjs
+539ecc948e4f62b5ad6bf1f481d2f5fd20b114b8a52ec2c93f29e24c656627b4  SOURCE.md
+--- the bundle does not inline the prototype (count of pending-outcome)
+0
+exit 0

@@ -1,0 +1,5 @@
+$ podman container exists os-sync-commit-prototype && echo present || echo 'os-sync-commit-prototype: absent'; podman ps -a --filter label=os.sync-safety=throwaway
+# cwd: /home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop/prototypes/node-vite-nub; host: Linux 6.18.36 x86_64; utc: 2026-11-13T10:10:21Z
+os-sync-commit-prototype: absent
+CONTAINER ID  IMAGE       COMMAND     CREATED     STATUS      PORTS       NAMES
+exit 0

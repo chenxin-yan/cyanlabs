@@ -1,0 +1,22 @@
+$ set -o pipefail; OLD=$(nix build --no-link --print-out-paths 'git+file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop?rev=a5e561c2289991481a726b6b7875623c5fa00ef4&dir=prototypes/node-vite-nub#os'); echo "package before this stage (a5e561c): $OLD"; OS_CLI=$OLD/bin/os nix develop path:. -c node apps/cli/test/sync/sync-cases.mjs 2>&1 | grep -v ^warning | grep -vE '^    at '
+# cwd: /home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop/prototypes/node-vite-nub; host: Linux 6.18.36 x86_64; utc: 2026-11-13T10:07:09Z
+package before this stage (a5e561c): /nix/store/6qcpchz076xqjl2lm85pbp9z5zf141ps-os-0.0.0
+{"cli":"/nix/store/6qcpchz076xqjl2lm85pbp9z5zf141ps-os-0.0.0/bin/os","node":"v26.13.0","platform":"linux","arch":"x64","kernel":"6.18.36","scratch":"/tmp/nix-shell.4r4g7U/os-nix-desktop-sync-jnyRb3"}
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: The input did not match the regular expression /invalid settings .*excess property/s. Input:
+
+'Error: Unknown command "sync".\n'
+
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 'Error: Unknown command "sync".\n',
+  expected: /invalid settings .*excess property/s,
+  operator: 'match',
+  diff: 'simple'
+}
+
+Node.js v26.13.0
+exit 1

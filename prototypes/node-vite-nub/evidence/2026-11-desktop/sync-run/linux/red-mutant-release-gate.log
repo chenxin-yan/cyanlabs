@@ -1,0 +1,54 @@
+$ set -o pipefail; git rev-parse HEAD; sed -i 's/^        snapshot.release.compatible \&\&$/        \/\/ snapshot.release.compatible \&\&/' apps/cli/src/sync.ts; git diff | grep '^[-+] '; nix develop path:. -c apps/cli/test/sync/with-sync-hub.sh node apps/cli/test/sync/sync-cases.mjs --hub 2>&1 | grep -v ^warning | grep -vE '^    at '; s=$?; git checkout -- apps/cli/src/sync.ts; git diff --stat; exit $s
+# cwd: /home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop/prototypes/node-vite-nub; host: Linux 6.18.36 x86_64; utc: 2026-11-13T10:08:17Z
+8077e55709687caa32709a4966751284d1fa0d45
+-        snapshot.release.compatible &&
++        // snapshot.release.compatible &&
+PostgreSQL 18.4 (Debian 18.4-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+with-sync-hub: podman version 6.1.4, image docker.io/library/postgres@sha256:4aabea78cf39b90e834caf3af7d602a18565f6fe2508705c8d01aa63245c2e20
+{"cli":"/nix/store/z00clixvf009lpzwz7z6mbha2yy7h6gv-nodejs-slim-26.13.0/bin/node /home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop/prototypes/node-vite-nub/apps/cli/src/cli.ts","node":"v26.13.0","platform":"linux","arch":"x64","kernel":"6.18.36","scratch":"/tmp/nix-shell.Qi4DPA/os-nix-desktop-sync-J3u6KR"}
+PASS invalid settings and a group/world-readable secret file are refused before any state is touched
+PASS help for the root, sync and sync run creates no lock, state or root file
+PASS an unenrolled root is refused with an actionable error; nothing is written to it
+status while running offline: {"lifecycle":{"state":"running","observation":"fresh","ageMs":361,"lastReported":"running","pid":1777862},"service":{"manager":"systemd","unit":"os-sync-probe-absent-1777774.service","state":"unavailable","error":"Failed to connect to user scope bus via local transport: No such file or directory"},"connection":{"state":"unreachable","error":"ECONNREFUSED","retryInMs":250,"observation":"fresh","ageMs":361,"last":{"state":"unreachable","error":"ECONNREFUSED","retryInMs":250}},"release":{"cli":"0.0.0","observation":"fresh","ageMs":361,"last":{"cli":"0.0.0","api":null,"compatible":null}},"pending":{"observation":"local-files","outbox":1,"workingFileDiffersFromBaseline":true},"conflicts":{"observation":"local-files","count":0},"remoteHead":{"observation":"unavailable","reason":"not observed by this probe; a PID or empty outbox is not caught up"}}
+PASS status reports lifecycle, connection, release, pending, conflicts and an unavailable remote head separately
+PASS a second foreground run on the same root and state is refused
+PASS a symlinked root (with the same, a symlinked or a fresh state) is refused
+PASS case-sensitive filesystem: a different letter case is a different, missing path and is refused
+PASS sync up/down with no user session or no installed service fail with an actionable error and leave the foreground run alone
+PASS competitors left the incumbent running and its root/state bytes unchanged
+PASS SIGTERM with pending work and no hub: exit 130 in 33 ms, pending capture preserved byte for byte
+PASS after SIGKILL status reports a stale observation (age 4468 ms), not a running replica
+PASS restart after SIGKILL acquires the lock the kernel released; SIGINT stops it with exit 130
+PASS the bound state with a different root is refused
+PASS a root inside a bound root and a root containing a bound root are both refused
+PASS missing root, missing state identity, missing state directory and a replaced root are refused; nothing is recreated
+PASS newer local state is refused before any write; every byte stays
+PASS SIGKILL after the outbox temp write: no acknowledged record; restart captures the current bytes
+PASS SIGKILL after the outbox publish: restart keeps the frozen capture once and the newer save in place
+{"hub":"PostgreSQL 18.4 (Debian 18.4-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit"}
+PASS hub down at start: process stays up with bounded backoff; when the API appears the prototype submits once (real hub)
+unfinished sync run output:
+sync: running root=/tmp/nix-shell.Qi4DPA/os-nix-desktop-sync-J3u6KR/mismatch-root state=/tmp/nix-shell.Qi4DPA/os-nix-desktop-sync-J3u6KR/mismatch-state
+sync: API release 0.0.1 differs from CLI release 0.0.0; remote synchronization paused
+sync: hub submission accepted
+
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+0 !== 1
+
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 0,
+  expected: 1,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v26.13.0
+with-sync-hub: removed os-sync-commit-prototype; podman ps -a --filter label=os.sync-safety=throwaway:
+CONTAINER ID  IMAGE       COMMAND     CREATED     STATUS      PORTS       NAMES
+exit 1

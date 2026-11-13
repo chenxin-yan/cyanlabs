@@ -1,0 +1,32 @@
+$ set -e; t=$(mktemp -d /tmp/os-nix-desktop-harness.XXXXXX); cp apps/cli/sync-prototype/*.mjs apps/cli/sync-prototype/*.sql $t/; git show 2d628bbbdfeb7c2d9ffb5509a5203fef47450e44:prototypes/sync-safety/retained-install.ts > $t/retained-install.ts; echo "the guarded lifecycle.mjs run as a script, with the prototype harness and its installer, on the Nix Node"; nix develop path:. -c apps/cli/test/sync/with-sync-hub.sh sh -c "node $t/lifecycle.mjs && node $t/hub-commit.mjs | tail -3" 2>&1 | grep -v ^warning; rm -rf $t
+# cwd: /home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop/prototypes/node-vite-nub; host: Linux 6.18.36 x86_64; utc: 2026-11-13T09:51:50Z
+the guarded lifecycle.mjs run as a script, with the prototype harness and its installer, on the Nix Node
+PostgreSQL 18.4 (Debian 18.4-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+with-sync-hub: podman version 6.1.4, image docker.io/library/postgres@sha256:4aabea78cf39b90e834caf3af7d602a18565f6fe2508705c8d01aa63245c2e20
+{"node":"v26.13.0","platform":"linux","kernel":"6.18.36","postgres":"PostgreSQL 18.4 (Debian 18.4-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit","containerCli":"podman","clock":"10 injected units, not elapsed seven days"}
+PASS interrupted unpublished capture has no acknowledged record; restart captures current bytes
+PASS capture-recorded: restart finishes the frozen proposal once, then captures the newer save separately
+PASS hub-commit: restart finishes the frozen proposal once, then captures the newer save separately
+PASS response: restart finishes the frozen proposal once, then captures the newer save separately
+PASS outcome-recorded: restart finishes the frozen proposal once, then captures the newer save separately
+PASS baseline-recorded: restart finishes the frozen proposal once, then captures the newer save separately
+PASS lost reply after later hub revision and historical-byte expiry does not resurrect or overwrite newer work
+PASS outcome recovery survives baseline loss without reconstructing provenance or uploading newer bytes
+PASS pull-planned: recovery fences retirement, records the delivered revision and never replays installation over a later save
+PASS installer-displaced: recovery fences retirement, records the delivered revision and never replays installation over a later save
+PASS installer-published: recovery fences retirement, records the delivered revision and never replays installation over a later save
+PASS installed: recovery fences retirement, records the delivered revision and never replays installation over a later save
+PASS pull-baseline: recovery fences retirement, records the delivered revision and never replays installation over a later save
+PASS pull-recorded: recovery fences retirement, records the delivered revision and never replays installation over a later save
+PASS occupied destination leaves installation incomplete and its original pinned
+PASS capture-recorded: snapshot/outbox handoff replays once with original causality; real hub conflicts survive unlink
+PASS capture-handoff: snapshot/outbox handoff replays once with original causality; real hub conflicts survive unlink
+PASS outbox-handoff: snapshot/outbox handoff replays once with original causality; real hub conflicts survive unlink
+PASS unlinked: snapshot/outbox handoff replays once with original causality; real hub conflicts survive unlink
+PASS bounded one-file lifecycle only; no real editors, full-tree protocol, network transport, production GC or power-loss proof
+PASS damaged committed bytes block recovery/acknowledgement; restored bytes recover the existing outcome
+PASS delete/edit in either order preserves the accepted state and competing edit/deletion intent
+PASS bounded hub checks only; no power-loss, replica, automatic-GC or snapshot/feed certification
+with-sync-hub: removed os-sync-commit-prototype; podman ps -a --filter label=os.sync-safety=throwaway:
+CONTAINER ID  IMAGE       COMMAND     CREATED     STATUS      PORTS       NAMES
+exit 0

@@ -254,6 +254,57 @@ logs: [RESULTS](evidence/RESULTS.md#desktop-packaging-issue-35-stage-package--20
 
 The package installs the #32 CLI as `os`; its Crust name and skill are still `stack-probe`.
 
+## Sync runtime entry (issue #35)
+
+Stage `sync-run`, 2026-11-13, source `8077e55`. Details and logs:
+[RESULTS](evidence/RESULTS.md#sync-runtime-entry-issue-35-stage-sync-run--2026-11-13),
+`evidence/2026-11-desktop/sync-run/`.
+
+`os sync run --config <file>` runs the replica in the foreground around the Sync prototype's own
+`capture()`/`recover()` (vendored from `prototype/sync-safety` `2d628bb` in
+`apps/cli/sync-prototype/`, main guard plus exports in `lifecycle.mjs`). It takes a `node:sqlite`
+exclusive lock on the state directory, checks the stored root identity (realpath, device, inode) and
+the root/state markers, never enrolls, keeps capturing offline, reconnects with bounded backoff, submits
+only when the API reports the same release, and exits 130 on SIGINT/SIGTERM after the current tick.
+`sync status` prints JSON with separate lifecycle, service, connection, release, pending, conflict and
+remote-head fields, each marked fresh, stale, recorded or unavailable. `sync up`/`down` call
+`systemctl --user start/stop` or `launchctl bootstrap/bootout gui/<uid>` for the configured service
+and fail with an actionable error when the service or session is missing. The settings file format
+(`os-sync-settings/provisional-1`) is provisional. Run the cases with
+`node apps/cli/test/sync/sync-cases.mjs` (`OS_CLI=<out>/bin/os` for the package; `--hub` on Linux
+inside `apps/cli/test/sync/with-sync-hub.sh`).
+
+| Requirement | x86_64-linux | aarch64-darwin |
+| --- | --- | --- |
+| Lock and root identity before recovery and capture | pass | pass |
+| Two foreground runs on one root | pass | pass |
+| Same root through a symlink | pass | pass |
+| Same root in a different letter case | not applicable (case-sensitive: a missing path, refused) | pass |
+| Overlapping roots (both directions) | pass | pass |
+| Same state, different root | pass | pass |
+| Missing root, missing state or replaced root after binding: refuse, no re-enrollment | pass | pass |
+| Competitor fails without touching the incumbent | pass | pass |
+| SIGTERM offline with pending work: bounded exit, work preserved | pass | pass |
+| SIGTERM offline with conflicted work | pass (real prototype hub) | not run (no hub on the Mac) |
+| SIGKILL during a local write, restart recovers per the prototype | pass | pass |
+| Hub unreachable at start, reachable later, no process exit | pass (real prototype hub) | not run |
+| Mismatched CLI/API release: no remote mutation, files editable, reason reported | pass (real prototype hub) | not run |
+| Older build refuses newer local state, nothing changed | pass (newer state is a fixture) | pass (same) |
+| `status` separates lifecycle, connection, release, pending, conflicts, stale/unavailable | pass | pass |
+| `up`/`down`: absent service or session is an actionable error; foreground untouched | partial: error paths only | partial: absent plist only |
+| `up`/`down` against a real user manager | later stage (NixOS VM) | later stage (Tart) |
+| Help and skill generation start no replica and take no lock | pass | pass |
+| Settings validated in CLI code; secret-file reference; secret bytes kept out | pass | pass |
+| Enrollment | test-only fixture; open ADR-0004 condition | same |
+
+| Platform | Host | Node | Package |
+| --- | --- | --- | --- |
+| x86_64-linux | NixOS, Linux 6.18.36; Podman 6.1.4 scratch hub (PostgreSQL 18.4) | 26.13.0 | `bqllcgm0…-os-0.0.0` |
+| aarch64-darwin | macOS 14.7.1 (23H222) host, APFS case-insensitive; no hub | 26.13.0 | `ba67iyl1…-os-0.0.0` |
+
+Nothing from this stage is returned to the owner. Not covered: a race where two runs first-bind the
+same unbound root to two different state directories at the same moment (the lock is per state).
+
 ## Sources
 
 - `python3 preflight.py` saves npm metadata for the pinned versions under

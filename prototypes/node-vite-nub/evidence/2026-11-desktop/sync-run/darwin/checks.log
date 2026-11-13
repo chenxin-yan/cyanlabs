@@ -1,0 +1,272 @@
+$ nix build --no-link --print-out-paths -L path:.#checks.aarch64-darwin.os path:.#checks.aarch64-darwin.os-smoke path:.#checks.aarch64-darwin.os-closure 2>&1 | grep -vE 'Mapping|interpreter directive|Progress'; OUT=$(nix eval --raw path:.#packages.aarch64-darwin.os.outPath); find $OUT/lib/os/sync-prototype $OUT/share/os/skills/stack-probe/commands/sync -type f | sed "s|$OUT|\$out|" | sort; cd $OUT/lib/os/sync-prototype && shasum -a 256 *
+# cwd: /tmp/os-nix-desktop-sync-8077e55/prototypes/node-vite-nub; host: Darwin 23.6.0 arm64; utc: 2026-11-13T10:10:48Z
+these 4 derivations will be built:
+  /nix/store/sk1gl7phk563hb72b22qvnyk0abcw16h-os-0.0.0.drv
+  /nix/store/5f73zlkngvw5ihirwfy66sbbcz8mihbw-os-smoke.drv
+  /nix/store/xv013b2zww0yq1y4ba0vqxcp0xff56yi-closure-info.drv
+  /nix/store/s7nppcpwmyrq5lrs0nb92q83wbdjdwgy-os-closure.drv
+building '/nix/store/sk1gl7phk563hb72b22qvnyk0abcw16h-os-0.0.0.drv'...
+os> Running phase: unpackPhase
+os> unpacking source archive /nix/store/c4d7mkiymvfys62l3a5mp1vihq3487ja-source
+os> source root is source
+os> Running phase: patchPhase
+os> Running phase: updateAutotoolsGnuConfigScriptsPhase
+os> Running phase: configurePhase
+os> no configure script, doing nothing
+os> Executing pnpmConfigHook
+os> ~ /nix/var/nix/builds/nix-86919-1188824540/source
+os> /nix/var/nix/builds/nix-86919-1188824540/source
+os> Found 'pnpm' with version '12.9.0'
+os> Using fetcherVersion: 5
+os> Configuring pnpm store
+os> Installing dependencies
+os> Final pnpm config:
+os> {
+os>   "@jsr:registry": "https://npm.jsr.io/",
+os>   "catalog": {
+os>     "@crustjs/core": "0.5.6",
+os>     "@crustjs/crust": "0.5.6",
+os>     "@crustjs/effect": "0.2.3",
+os>     "@crustjs/extensions": "0.5.6",
+os>     "@crustjs/skills": "0.5.6",
+os>     "@effect/platform-node": "4.1.2",
+os>     "@effect/sql-pg": "4.1.2",
+os>     "@effect/vitest": "4.1.2",
+os>     "@playwright/test": "1.64.1",
+os>     "@sveltejs/adapter-node": "6.0.1",
+os>     "@sveltejs/kit": "3.1.1",
+os>     "@sveltejs/vite-plugin-svelte": "7.3.1",
+os>     "@tanstack/svelte-query": "6.4.1",
+os>     "@types/node": "26.6.6",
+os>     "@typescript/native": "npm:typescript@7.0.2",
+os>     "drizzle-kit": "1.0.0-rc.5",
+os>     "drizzle-orm": "1.0.0-rc.5",
+os>     "effect": "4.1.2",
+os>     "svelte": "5.57.3",
+os>     "svelte-check": "4.7.8",
+os>     "typescript": "7.0.2",
+os>     "vite": "npm:@voidzero-dev/vite-plus-core@1.5.0",
+os>     "vite-plus": "1.5.0",
+os>     "vitest": "5.1.0"
+os>   },
+os>   "catalogs": {
+os>     "default": {
+os>       "@crustjs/core": "0.5.6",
+os>       "@crustjs/crust": "0.5.6",
+os>       "@crustjs/effect": "0.2.3",
+os>       "@crustjs/extensions": "0.5.6",
+os>       "@crustjs/skills": "0.5.6",
+os>       "@effect/platform-node": "4.1.2",
+os>       "@effect/sql-pg": "4.1.2",
+os>       "@effect/vitest": "4.1.2",
+os>       "@playwright/test": "1.64.1",
+os>       "@sveltejs/adapter-node": "6.0.1",
+os>       "@sveltejs/kit": "3.1.1",
+os>       "@sveltejs/vite-plugin-svelte": "7.3.1",
+os>       "@tanstack/svelte-query": "6.4.1",
+os>       "@types/node": "26.6.6",
+os>       "@typescript/native": "npm:typescript@7.0.2",
+os>       "drizzle-kit": "1.0.0-rc.5",
+os>       "drizzle-orm": "1.0.0-rc.5",
+os>       "effect": "4.1.2",
+os>       "svelte": "5.57.3",
+os>       "svelte-check": "4.7.8",
+os>       "typescript": "7.0.2",
+os>       "vite": "npm:@voidzero-dev/vite-plus-core@1.5.0",
+os>       "vite-plus": "1.5.0",
+os>       "vitest": "5.1.0"
+os>     },
+os>     "svelte-api": {
+os>       "typescript": "6.0.3"
+os>     }
+os>   },
+os>   "minimumReleaseAge": 1440,
+os>   "minimumReleaseAgeStrict": true,
+os>   "overrides": {
+os>     "vite@*": "catalog:",
+os>     "vitest@*": "catalog:"
+os>   },
+os>   "packageImportMethod": "clone-or-copy",
+os>   "packages": [
+os>     "apps/*",
+os>     "packages/*"
+os>   ],
+os>   "peerDependencyRules": {
+os>     "allowedVersions": {
+os>       "@sveltejs/kit@3.1.1>vite": "1.5.0",
+os>       "@sveltejs/vite-plugin-svelte@7.3.1>vite": "1.5.0",
+os>       "@vitest/mocker@5.1.0>vite": "1.5.0",
+os>       "vitefu@1.1.3>vite": "1.5.0",
+os>       "vitest@5.1.0>vite": "1.5.0"
+os>     }
+os>   },
+os>   "pmOnFail": "ignore",
+os>   "registries": {
+os>     "https://npm.jsr.io/": {
+os>       "scopes": [
+os>         "@jsr"
+os>       ]
+os>     },
+os>     "https://npm.pkg.github.com/": {
+os>       "prefix": "gh"
+os>     },
+os>     "https://registry.npmjs.org/": {
+os>       "scopes": [
+os>         "@"
+os>       ],
+os>       "prefix": "npmjs"
+os>     }
+os>   },
+os>   "registry": "https://registry.npmjs.org/",
+os>   "reporter": "append-only",
+os>   "storeDir": "/nix/var/nix/builds/nix-86919-1188824540/tmp.j0I1v5kcT1",
+os>   "strictPeerDependencies": true,
+os>   "trustLockfile": true,
+os>   "userAgent": "pnpm/12.9.0 npm/? node/? darwin arm64"
+os> }
+os> 
+os> Scope: 3 of 8 workspace projects
+os> Packages are cloned from the content-addressable store to the virtual store.
+os>   Content-addressable store is at: /nix/var/nix/builds/nix-86919-1188824540/tmp.j0I1v5kcT1/v11
+os>   Virtual store is at:             node_modules/.pnpm
+os> Packages: +139
+os> ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+os> Lockfile is up to date, resolution step is skipped
+os> 
+os> devDependencies:
+os> + @effect/vitest 4.1.2
+os> + @types/node 26.6.6
+os> + effect 4.1.2
+os> + svelte 5.57.3
+os> + typescript 7.0.2
+os> + vite <- @voidzero-dev/vite-plus-core 1.5.0
+os> + vite-plus 1.5.0
+os> + vitest 5.1.0
+os> 
+os> The integrity of 11764 files was checked, because their timestamps changed since the store recorded them. A backup tool, an antivirus scan, or a copied store can cause this.
+os> Done in 2.9s using pnpm v12.9.0
+os> Patching scripts
+os> patching script interpreter paths in node_modules/@effect node_modules/@types node_modules/effect node_modules/svelte node_modules/typescript node_modules/vite node_modules/vite-plus node_modules/vitest node_modules/.bin node_modules/.modules.yaml node_modules/.pnpm node_modules/.pnpm-workspace-state-v1.json
+os> Finished pnpmConfigHook
+os> Running phase: buildPhase
+os> Runtime: node (from package.json)
+os> Artifact: package
+os> Preparing Command Snapshot for stack-probe...
+os>   crust:skills  14 files  skills/stack-probe/SKILL.md, skills/stack-probe/commands/stack-probe.md, skills/stack-probe/commands/get.md, +11 more
+os> Staging a root-only npm package in /nix/var/nix/builds/nix-86919-1188824540/source/apps/cli/.crust...
+os>   → root: /nix/var/nix/builds/nix-86919-1188824540/source/apps/cli/.crust/root/bin/stack-probe.js
+os> 
+os> ✓ Staged 1 npm package(s) successfully:
+os>   /nix/var/nix/builds/nix-86919-1188824540/source/apps/cli/.crust/root
+os> 
+os> Manifest: /nix/var/nix/builds/nix-86919-1188824540/source/apps/cli/.crust/manifest.json
+os> 
+os> ╭─────────────────────────────────────╮
+os> │                                     │
+os> │   Update available  0.5.6 → 0.6.0   │
+os> │                                     │
+os> ╰─────────────────────────────────────╯
+os> 
+os> Running phase: installPhase
+os> Running phase: fixupPhase
+os> checking for references to /nix/var/nix/builds/nix-86919-1188824540/ in /nix/store/ba67iyl1a0nl80y0hgv3gk1hii7q4d43-os-0.0.0...
+os> patching script interpreter paths in /nix/store/ba67iyl1a0nl80y0hgv3gk1hii7q4d43-os-0.0.0
+os> stripping (with command strip and flags -S) in /nix/store/ba67iyl1a0nl80y0hgv3gk1hii7q4d43-os-0.0.0/lib /nix/store/ba67iyl1a0nl80y0hgv3gk1hii7q4d43-os-0.0.0/bin
+building '/nix/store/xv013b2zww0yq1y4ba0vqxcp0xff56yi-closure-info.drv'...
+building '/nix/store/5f73zlkngvw5ihirwfy66sbbcz8mihbw-os-smoke.drv'...
+closure-info> structuredAttrs is enabled
+building '/nix/store/s7nppcpwmyrq5lrs0nb92q83wbdjdwgy-os-closure.drv'...
+os-smoke> == os --help
+os-closure> /nix/store/0568rp7whq8ysn4k2a7jranag23grgqn-openssl-3.5.9-dev
+os-closure> /nix/store/0pf9iq5gj2wyc6p61blpfdqfm05vgx8b-lief-1.0.0
+os-closure> /nix/store/3b82f4rpb5j0s7p6yiz7j2jan38ga9m9-libffi-3.8.0
+os-closure> /nix/store/4g405kd8d55bs9w4jdz3zmb5f7dqzszz-hdrhistogram_c-0.11.10
+os-closure> /nix/store/4q9bgn1lqkxsqbd3dalz4xwvhrzd33ng-temporal_capi-0.2.6
+os-closure> /nix/store/57s5d87yy7ll1fpkk2xgrjhkpcp8dwz6-nghttp3-1.18.0
+os-closure> /nix/store/68bgiaz10gqpfnvk1vmrj5zsl2dxlv8k-openssl-3.5.9-bin
+os-closure> /nix/store/6n0mzy62p7gi2wms4h8v677yry3ivhwh-simdutf-9.2.1
+os-closure> /nix/store/9ywxd70ar7c1sz8cypspaj4zpnmw9l2v-libuv-1.53.0-dev
+os-closure> /nix/store/a4wnz1zimjla18kgrp0x9ljz0vxyyyxn-simdjson-4.6.11
+os-closure> /nix/store/aaq8c9d20ws8fywmn9n3g4skk6ljz2yw-zlib-1.3.2-dev
+os-closure> /nix/store/arspcb0pa15f9f2b079k1kpqik297fxz-zlib-1.3.2
+os-closure> /nix/store/ba67iyl1a0nl80y0hgv3gk1hii7q4d43-os-0.0.0
+os-closure> /nix/store/fhlsf5pp8bav1icxn96mad88qfykgm08-brotli-1.2.0-lib
+os-closure> /nix/store/g0278qlsdqkcgciqylpq95g6v6bjxbhb-nghttp2-1.70.0-lib
+os-closure> /nix/store/g6ayq0j6ywpv4dfhrq2c6vkfm32h6b57-sqlite-3.53.3
+os-closure> /nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20
+os-closure> /nix/store/i5cj4j94rqvkgawc6r5qcj8hyxcq60dg-zlib-1.3.2-static
+os-closure> /nix/store/ipmf8sagqkyr16l2l1l0k0d9np5xbi57-abseil-cpp-20260817.0
+os-closure> /nix/store/jaixg82zxmqjbn2s6grpd31jq0yygzc1-libiconv-115.100.1
+os-closure> /nix/store/jgyjf44yzvph1ds7hyixlkjj9spzb3w1-nodejs-slim-26.13.0
+os-closure> /nix/store/jnydv03kl75vfnyzb7lyb63kl2kqmwwh-ngtcp2-1.23.0
+os-closure> /nix/store/jrj60nz430y9nikm92jim5wszsq0mqls-c-ares-1.34.8
+os-closure> /nix/store/k95ifvjasj6y3indnbk0l5sqs7mrj7zy-libuv-1.53.0
+os-closure> /nix/store/kis5x3k1r9nx8bz6xf6yk7gmnmk72gf7-libresolv-96
+os-closure> /nix/store/lpj61lq6ricdhdkz9ss3s9cg8rikbhq6-nbytes-0.1.4
+os-closure> /nix/store/nby18703h46qghfpy365yy99hz7nc89y-ada-4.0.0
+os-closure> /nix/store/pnfqc3xvk68sfni9n3j511h1syb26rmy-openssl-3.5.9
+os-closure> /nix/store/pxm1s6cadz7cjmkh3sximpq7nj2666vp-llhttp-9.4.3
+os-closure> /nix/store/qa3j5zvp29rdwfs7ykb4cnx6wzacn1lr-zstd-1.5.7
+os-closure> /nix/store/rdly68s8y8alild9v058nyyalq3kf45z-gtest-1.18.0
+os-closure> /nix/store/y3p9md9d5k8mf3976szrj2xa7l7gsyn2-libhwy-1.4.0
+os-closure> /nix/store/ylnp8zd34xqwxjvk4kqhgv71x7ikc13c-icu4c-78.3
+os-closure> /nix/store/zgx6d94hh9sx2zrgisfwphf9j2lxc3ar-merve-1.2.2
+os-closure> /nix/store/zpmcffwayfl7rk18xb8sln8xx2mycij1-uvwasi-0.0.23
+os-smoke> stack-probe - Disposable stack check
+os-smoke> 
+os-smoke> Usage:
+os-smoke>   stack-probe <command> [options]
+os-smoke> 
+os-smoke> Commands:
+os-smoke>   get
+os-smoke>   set
+os-smoke>   wait
+os-smoke>   sync
+os-smoke>   skills (skill) Manage agent skill installations (shorthand for `install`)
+os-smoke> 
+os-smoke> Options:
+os-smoke>   -h, --help                   Show help
+os-smoke> 
+os-smoke> Agent skills:
+os-smoke>   stack-probe — Disposable stack check
+os-smoke>     Source: /nix/store/ba67iyl1a0nl80y0hgv3gk1hii7q4d43-os-0.0.0/lib/os/skills/stack-probe
+os-smoke> == skills match the packaged CLI
+os-smoke> package.json version: 0.0.0; SKILL.md version: 0.0.0
+os-smoke> ./stack-probe/SKILL.md
+os-smoke> ./stack-probe/commands/get.md
+os-smoke> ./stack-probe/commands/set.md
+os-smoke> ./stack-probe/commands/skills.md
+os-smoke> ./stack-probe/commands/skills/install.md
+os-smoke> ./stack-probe/commands/skills/repair.md
+os-smoke> ./stack-probe/commands/skills/uninstall.md
+os-smoke> ./stack-probe/commands/stack-probe.md
+os-smoke> ./stack-probe/commands/sync.md
+os-smoke> ./stack-probe/commands/sync/down.md
+os-smoke> ./stack-probe/commands/sync/run.md
+os-smoke> ./stack-probe/commands/sync/status.md
+os-smoke> ./stack-probe/commands/sync/up.md
+os-smoke> ./stack-probe/commands/wait.md
+os-smoke> == os wait, then SIGTERM
+os-smoke> exit 130; resources: acquired released
+os-smoke> == os get against a closed loopback port
+os-smoke> exit 1; stderr: Error: Transport error (GET http://127.0.0.1:9/value)
+os-smoke> == HOME and cwd untouched
+os-smoke> PACKAGE_SMOKE_PASSED
+/nix/store/ba67iyl1a0nl80y0hgv3gk1hii7q4d43-os-0.0.0
+/nix/store/xqg6glw8vcjsp6wa6n5hyhdys7v5hd0p-os-smoke
+/nix/store/4b38vnn6rvhdci0dgm628br7riv1hv91-os-closure
+$out/lib/os/sync-prototype/SOURCE.md
+$out/lib/os/sync-prototype/hub-commit.mjs
+$out/lib/os/sync-prototype/hub-commit.sql
+$out/lib/os/sync-prototype/lifecycle.mjs
+$out/lib/os/sync-prototype/retirement.mjs
+$out/share/os/skills/stack-probe/commands/sync/down.md
+$out/share/os/skills/stack-probe/commands/sync/run.md
+$out/share/os/skills/stack-probe/commands/sync/status.md
+$out/share/os/skills/stack-probe/commands/sync/up.md
+539ecc948e4f62b5ad6bf1f481d2f5fd20b114b8a52ec2c93f29e24c656627b4  SOURCE.md
+fae523c3e8e187ffb891f4dbe836c8c7794c691d8d3e506a30d553994478e3db  hub-commit.mjs
+95bd8db9eca30d4776b9992910ddd7fed114009b5705dfa42127b5acbce1a3dd  hub-commit.sql
+d98b72e85f395fcc4111407ede26a7a7776a0591e2f4ca7eb3c4edeefe31cb16  lifecycle.mjs
+ea9cc6df3c7ffda66e37e09d8cd4262f4b5892510d74ea18c6a663c11ad41496  retirement.mjs
+exit 0

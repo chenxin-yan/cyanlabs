@@ -1,0 +1,35 @@
+$ set -o pipefail; git rev-parse HEAD; sed -i 's/PRAGMA locking_mode=EXCLUSIVE; BEGIN IMMEDIATE/BEGIN/' apps/cli/src/sync.ts; git diff | grep '^[-+] '; nix develop path:. -c node apps/cli/test/sync/sync-cases.mjs 2>&1 | grep -v ^warning | grep -vE '^    at '; s=$?; git checkout -- apps/cli/src/sync.ts; git diff --stat; exit $s
+# cwd: /home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop/prototypes/node-vite-nub; host: Linux 6.18.36 x86_64; utc: 2026-11-13T10:07:13Z
+8077e55709687caa32709a4966751284d1fa0d45
+-    db.exec('PRAGMA locking_mode=EXCLUSIVE; BEGIN IMMEDIATE');
++    db.exec('BEGIN');
+{"cli":"/nix/store/z00clixvf009lpzwz7z6mbha2yy7h6gv-nodejs-slim-26.13.0/bin/node /home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop/prototypes/node-vite-nub/apps/cli/src/cli.ts","node":"v26.13.0","platform":"linux","arch":"x64","kernel":"6.18.36","scratch":"/tmp/nix-shell.c1L9gN/os-nix-desktop-sync-pmKLQ9"}
+PASS invalid settings and a group/world-readable secret file are refused before any state is touched
+PASS help for the root, sync and sync run creates no lock, state or root file
+PASS an unenrolled root is refused with an actionable error; nothing is written to it
+status while running offline: {"lifecycle":{"state":"running","observation":"fresh","ageMs":356,"lastReported":"running","pid":1775637},"service":{"manager":"systemd","unit":"os-sync-probe-absent-1775490.service","state":"unavailable","error":"Failed to connect to user scope bus via local transport: No such file or directory"},"connection":{"state":"unreachable","error":"ECONNREFUSED","retryInMs":250,"observation":"fresh","ageMs":356,"last":{"state":"unreachable","error":"ECONNREFUSED","retryInMs":250}},"release":{"cli":"0.0.0","observation":"fresh","ageMs":356,"last":{"cli":"0.0.0","api":null,"compatible":null}},"pending":{"observation":"local-files","outbox":1,"workingFileDiffersFromBaseline":true},"conflicts":{"observation":"local-files","count":0},"remoteHead":{"observation":"unavailable","reason":"not observed by this probe; a PID or empty outbox is not caught up"}}
+PASS status reports lifecycle, connection, release, pending, conflicts and an unavailable remote head separately
+unfinished sync run output:
+sync: running root=/tmp/nix-shell.c1L9gN/os-nix-desktop-sync-pmKLQ9/atlas state=/tmp/nix-shell.c1L9gN/os-nix-desktop-sync-pmKLQ9/state
+sync: hub unreachable (ECONNREFUSED), retrying with backoff up to 4000 ms
+
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: sync: running root=/tmp/nix-shell.c1L9gN/os-nix-desktop-sync-pmKLQ9/atlas state=/tmp/nix-shell.c1L9gN/os-nix-desktop-sync-pmKLQ9/state
+sync: hub unreachable (ECONNREFUSED), retrying with backoff up to 4000 ms
+
+
+130 !== 1
+
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 130,
+  expected: 1,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v26.13.0
+exit 1

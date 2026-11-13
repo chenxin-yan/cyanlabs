@@ -1,0 +1,42 @@
+$ set -o pipefail; git rev-parse HEAD; git status --short; nix develop path:. -c apps/cli/test/sync/with-sync-hub.sh node apps/cli/test/sync/sync-cases.mjs --hub 2>&1 | grep -v ^warning
+# cwd: /home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop/prototypes/node-vite-nub; host: Linux 6.18.36 x86_64; utc: 2026-11-13T09:56:34Z
+b4c6fa57b35f86af88c80a07c9749ac1c0959bcc
+?? evidence/2026-11-desktop/sync-run/
+PostgreSQL 18.4 (Debian 18.4-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+with-sync-hub: podman version 6.1.4, image docker.io/library/postgres@sha256:4aabea78cf39b90e834caf3af7d602a18565f6fe2508705c8d01aa63245c2e20
+{"cli":"/nix/store/z00clixvf009lpzwz7z6mbha2yy7h6gv-nodejs-slim-26.13.0/bin/node /home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop/prototypes/node-vite-nub/apps/cli/src/cli.ts","node":"v26.13.0","platform":"linux","arch":"x64","kernel":"6.18.36","scratch":"/tmp/nix-shell.TIPXUs/os-nix-desktop-sync-DIooa8"}
+PASS invalid settings and a group/world-readable secret file are refused before any state is touched
+PASS help for the root, sync and sync run creates no lock, state or root file
+PASS an unenrolled root is refused with an actionable error; nothing is written to it
+status while running offline: {"lifecycle":{"state":"running","observation":"fresh","ageMs":11,"lastReported":"running","pid":1692056},"service":{"manager":"systemd","unit":"os-sync-probe-absent-1691952.service","state":"unavailable","error":"Failed to connect to user scope bus via local transport: No such file or directory"},"connection":{"state":"unreachable","error":"ECONNREFUSED","retryInMs":500,"observation":"fresh","ageMs":11,"last":{"state":"unreachable","error":"ECONNREFUSED","retryInMs":500}},"release":{"cli":"0.0.0","observation":"fresh","ageMs":11,"last":{"cli":"0.0.0","api":null,"compatible":null}},"pending":{"observation":"local-files","outbox":1,"workingFileDiffersFromBaseline":true},"conflicts":{"observation":"local-files","count":0},"remoteHead":{"observation":"unavailable","reason":"not observed by this probe; a PID or empty outbox is not caught up"}}
+PASS status reports lifecycle, connection, release, pending, conflicts and an unavailable remote head separately
+PASS a second foreground run on the same root and state is refused
+PASS a symlinked root (with the same, a symlinked or a fresh state) is refused
+PASS case-sensitive filesystem: a different letter case is a different, missing path and is refused
+PASS sync up/down with no user session or no installed service fail with an actionable error and leave the foreground run alone
+PASS competitors left the incumbent running and its root/state bytes unchanged
+PASS SIGTERM with pending work and no hub: exit 130 in 28 ms, pending capture preserved byte for byte
+PASS after SIGKILL status reports a stale observation (age 4107 ms), not a running replica
+PASS restart after SIGKILL acquires the lock the kernel released; SIGINT stops it with exit 130
+PASS the bound state with a different root is refused
+PASS a root inside a bound root and a root containing a bound root are both refused
+PASS missing root, missing state identity, missing state directory and a replaced root are refused; nothing is recreated
+PASS newer local state is refused before any write; every byte stays
+PASS SIGKILL after the outbox temp write: no acknowledged record; restart captures the current bytes
+PASS SIGKILL after the outbox publish: restart keeps the frozen capture once and the newer save in place
+{"hub":"PostgreSQL 18.4 (Debian 18.4-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit"}
+PASS hub down at start: process stays up with bounded backoff; when the API appears the prototype submits once (real hub)
+PASS mismatched release: zero hub revisions/receipts/conflicts added, the working file stays editable, status reports the reason
+file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop/prototypes/node-vite-nub/apps/cli/test/sync/sync-cases.mjs:85
+    if (Date.now() > deadline) throw new Error(`timed out waiting for ${what} ${describe()}`);
+                                     ^
+
+Error: timed out waiting for a hub conflict 
+    at until (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop/prototypes/node-vite-nub/apps/cli/test/sync/sync-cases.mjs:85:38)
+    at async hub (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop/prototypes/node-vite-nub/apps/cli/test/sync/sync-cases.mjs:590:5)
+    at async file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop/prototypes/node-vite-nub/apps/cli/test/sync/sync-cases.mjs:621:17
+
+Node.js v26.13.0
+with-sync-hub: removed os-sync-commit-prototype; podman ps -a --filter label=os.sync-safety=throwaway:
+CONTAINER ID  IMAGE       COMMAND     CREATED     STATUS      PORTS       NAMES
+exit 1

@@ -1,0 +1,27 @@
+$ set -o pipefail; echo OS_CLI=/nix/store/ba67iyl1a0nl80y0hgv3gk1hii7q4d43-os-0.0.0/bin/os; OS_CLI=/nix/store/ba67iyl1a0nl80y0hgv3gk1hii7q4d43-os-0.0.0/bin/os SYNC_CASES_DIR=/tmp/os-nix-desktop-sync-8077e55-scratch nix develop path:. -c node apps/cli/test/sync/sync-cases.mjs 2>&1 | grep -v ^warning; echo "scratch left behind: $(ls -A /tmp/os-nix-desktop-sync-8077e55-scratch)"
+# cwd: /tmp/os-nix-desktop-sync-8077e55/prototypes/node-vite-nub; host: Darwin 23.6.0 arm64; utc: 2026-11-13T10:11:08Z
+OS_CLI=/nix/store/ba67iyl1a0nl80y0hgv3gk1hii7q4d43-os-0.0.0/bin/os
+{"cli":"/nix/store/ba67iyl1a0nl80y0hgv3gk1hii7q4d43-os-0.0.0/bin/os","node":"v26.13.0","platform":"darwin","arch":"arm64","kernel":"23.6.0","scratch":"/tmp/os-nix-desktop-sync-8077e55-scratch/os-nix-desktop-sync-Dv9Wt4"}
+PASS invalid settings and a group/world-readable secret file are refused before any state is touched
+PASS help for the root, sync and sync run creates no lock, state or root file
+PASS an unenrolled root is refused with an actionable error; nothing is written to it
+status while running offline: {"lifecycle":{"state":"running","observation":"fresh","ageMs":103,"lastReported":"running","pid":88256},"service":{"manager":"launchd","label":"dev.os.sync.probe-absent-88201","state":"absent"},"connection":{"state":"unreachable","error":"ECONNREFUSED","retryInMs":250,"observation":"fresh","ageMs":103,"last":{"state":"unreachable","error":"ECONNREFUSED","retryInMs":250}},"release":{"cli":"0.0.0","observation":"fresh","ageMs":103,"last":{"cli":"0.0.0","api":null,"compatible":null}},"pending":{"observation":"local-files","outbox":1,"workingFileDiffersFromBaseline":true},"conflicts":{"observation":"local-files","count":0},"remoteHead":{"observation":"unavailable","reason":"not observed by this probe; a PID or empty outbox is not caught up"}}
+PASS status reports lifecycle, connection, release, pending, conflicts and an unavailable remote head separately
+PASS a second foreground run on the same root and state is refused
+PASS a symlinked root (with the same, a symlinked or a fresh state) is refused
+PASS case-insensitive filesystem: a different letter case of the root and state is refused
+PASS sync up/down with no user session or no installed service fail with an actionable error and leave the foreground run alone
+PASS competitors left the incumbent running and its root/state bytes unchanged
+PASS SIGTERM with pending work and no hub: exit 130 in 14 ms, pending capture preserved byte for byte
+PASS after SIGKILL status reports a stale observation (age 4064 ms), not a running replica
+PASS restart after SIGKILL acquires the lock the kernel released; SIGINT stops it with exit 130
+PASS the bound state with a different root is refused
+PASS a root inside a bound root and a root containing a bound root are both refused
+PASS missing root, missing state identity, missing state directory and a replaced root are refused; nothing is recreated
+PASS newer local state is refused before any write; every byte stays
+PASS SIGKILL after the outbox temp write: no acknowledged record; restart captures the current bytes
+PASS SIGKILL after the outbox publish: restart keeps the frozen capture once and the newer save in place
+PASS 17 throwaway secret values absent from all CLI output and every scratch file except their own
+SYNC_CASES_PASSED
+scratch left behind: 
+exit 0

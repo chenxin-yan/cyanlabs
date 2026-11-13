@@ -1,0 +1,12 @@
+$ git rev-parse HEAD; uname -srm; nix --version; nix develop path:. -c sh -c 'node --version; pnpm --version' 2>&1 | grep -v ^warning; podman --version; nix flake metadata path:. --json | nix develop path:. -c node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>console.log(JSON.stringify(JSON.parse(s).locks.nodes.nixpkgs.locked)))' 2>&1 | grep -v ^warning; nix eval --raw 'git+file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop?rev=8077e55709687caa32709a4966751284d1fa0d45&dir=prototypes/node-vite-nub#packages.x86_64-linux.os.outPath'; echo
+# cwd: /home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop/prototypes/node-vite-nub; host: Linux 6.18.36 x86_64; utc: 2026-11-13T10:07:02Z
+8077e55709687caa32709a4966751284d1fa0d45
+Linux 6.18.36 x86_64
+nix (Nix) 2.35.6
+v26.13.0
+12.9.0
+podman version 6.1.4
+waiting for another Nix process to finish fetching input 'path:/home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop/prototypes/node-vite-nub'...
+{"lastModified":1793876309,"narHash":"sha256-Wojg9lIH/hDH91iDVH2/EPw8oDSpxjxhXONbU1yf4Zg=","owner":"NixOS","repo":"nixpkgs","rev":"f9a75f41be3a74eab55d3a7679d34ad6cc0da977","type":"github"}
+/nix/store/bqllcgm07yk1g7vj29k50sy38f2dzqmd-os-0.0.0
+exit 0

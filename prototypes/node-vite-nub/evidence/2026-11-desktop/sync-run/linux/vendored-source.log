@@ -1,0 +1,30 @@
+$ S=2d628bbbdfeb7c2d9ffb5509a5203fef47450e44; for f in hub-commit.mjs hub-commit.sql retirement.mjs; do git show $S:prototypes/sync-safety/$f | cmp - apps/cli/sync-prototype/$f && echo "$f: byte-identical to $S"; done; echo "--- lifecycle.mjs diff against $S"; git show $S:prototypes/sync-safety/lifecycle.mjs | diff -u - apps/cli/sync-prototype/lifecycle.mjs; test $? = 1; echo "--- importing lifecycle.mjs runs no harness (prints only the export names)"; nix develop path:. -c node --input-type=module -e "console.log(Object.keys(await import(\"./apps/cli/sync-prototype/lifecycle.mjs\")))" 2>&1 | grep -v ^warning
+# cwd: /home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop/prototypes/node-vite-nub; host: Linux 6.18.36 x86_64; utc: 2026-11-13T09:51:43Z
+hub-commit.mjs: byte-identical to 2d628bbbdfeb7c2d9ffb5509a5203fef47450e44
+hub-commit.sql: byte-identical to 2d628bbbdfeb7c2d9ffb5509a5203fef47450e44
+retirement.mjs: byte-identical to 2d628bbbdfeb7c2d9ffb5509a5203fef47450e44
+--- lifecycle.mjs diff against 2d628bbbdfeb7c2d9ffb5509a5203fef47450e44
+--- -	2026-11-13 01:51:43.103676539 -0800
++++ apps/cli/sync-prototype/lifecycle.mjs	2026-11-13 01:43:21.732226415 -0800
+@@ -152,13 +152,16 @@
+   return result;
+ }
+ 
+-if (process.argv[2] === '--worker') {
++export { capture, recover, save, identity, baseline, outbox };
++
++const main = process.argv[1] && path.resolve(process.argv[1]) === script;
++if (main && process.argv[2] === '--worker') {
+   const [action, root, hub, fault, now] = process.argv.slice(3);
+   assert(path.basename(path.dirname(root)).startsWith('os-sync-PROTOTYPE-lifecycle-'));
+   assert(['capture', 'recover', 'pull', 'retire'].includes(action));
+   console.log(action === 'capture' ? capture(root, fault) : action === 'recover' ? recover(root, hub, fault)
+     : action === 'pull' ? pull(root, hub, fault) : retire(root, Number(now), fault));
+-} else {
++} else if (main) {
+   assert.equal(spawnSync(containerCli, ['inspect', container, '--format', '{{index .Config.Labels "os.sync-safety"}}'],
+     { encoding: 'utf8' }).stdout.trim(), 'throwaway');
+   const root = fs.mkdtempSync(at(os.tmpdir(), 'os-sync-PROTOTYPE-lifecycle-'));
+--- importing lifecycle.mjs runs no harness (prints only the export names)
+[ 'baseline', 'capture', 'identity', 'outbox', 'recover', 'save' ]
+exit 0

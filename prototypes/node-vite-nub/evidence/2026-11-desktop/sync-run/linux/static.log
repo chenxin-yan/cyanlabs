@@ -1,0 +1,39 @@
+$ set -o pipefail; git rev-parse HEAD; nix develop path:. -c sh -c 'set -e; echo == tsc; node_modules/.bin/tsc --noEmit -p tsconfig.json; echo == vp lint; node_modules/.bin/vp lint; echo == vp fmt --check, changed files; node_modules/.bin/vp fmt --check apps/cli/src apps/cli/test apps/api/src vite.config.ts; echo == vp check, whole workspace, for the record; node_modules/.bin/vp check || echo "vp check exit $?"; echo == README.md unchanged since a5e561c; git diff --quiet a5e561c2289991481a726b6b7875623c5fa00ef4 HEAD -- README.md && echo yes; echo == cli runtime test; cd apps/cli; ../../node_modules/.bin/vp test run --project runtime; cd ../api; echo == api portable test; ../../node_modules/.bin/vp test run --project portable' 2>&1 | grep -v ^warning
+# cwd: /home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop/prototypes/node-vite-nub; host: Linux 6.18.36 x86_64; utc: 2026-11-13T10:10:25Z
+8077e55709687caa32709a4966751284d1fa0d45
+== tsc
+== vp lint
+== vp fmt --check, changed files
+Checking formatting...
+
+All matched files use the correct format.
+Finished in 120ms on 11 files using 16 threads.
+== vp check, whole workspace, for the record
+error: Formatting issues found
+README.md (1ms)
+
+Found formatting issues in 1 file (379ms, 16 threads). Run `vp check --fix` to fix them.
+vp check exit 1
+== README.md unchanged since a5e561c
+yes
+== cli runtime test
+
+ RUN  v5.1.0 /home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop/prototypes/node-vite-nub/apps/cli
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  02:10:31
+   Duration  2.90s (tests 99%)
+
+== api portable test
+
+ RUN  v5.1.0 /home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop/prototypes/node-vite-nub/apps/api
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  02:10:34
+   Duration  315ms (import 91%, tests 4%, transform 4%, worker 1%)
+
+exit 0

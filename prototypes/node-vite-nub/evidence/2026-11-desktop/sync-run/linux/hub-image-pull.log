@@ -1,0 +1,22 @@
+$ podman pull docker.io/library/postgres@sha256:4aabea78cf39b90e834caf3af7d602a18565f6fe2508705c8d01aa63245c2e20 && podman image inspect docker.io/library/postgres@sha256:4aabea78cf39b90e834caf3af7d602a18565f6fe2508705c8d01aa63245c2e20 --format "{{.Id}} {{.Os}}/{{.Architecture}} {{index .Config.Env 2}}"
+# cwd: /home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop/prototypes/node-vite-nub/evidence/2026-11-desktop/sync-run/linux; host: Linux 6.18.36 x86_64; utc: 2026-11-13T09:47:17Z
+Trying to pull docker.io/library/postgres@sha256:4aabea78cf39b90e834caf3af7d602a18565f6fe2508705c8d01aa63245c2e20...
+Getting image source signatures
+Copying blob sha256:68a752b4a96874951b3bf3537e25dae59fc648caf849bb1d88a8883dc9c48a05
+Copying blob sha256:0ff2e2431cead57bced720f6b948cdb051e23412d5dc6f11a1ba88a9742a1ff3
+Copying blob sha256:60c77d82eba8495fb9fde5267471bf275436280088b11947883b06ac9f9a26a2
+Copying blob sha256:e95a6c7ea7d49b37920899b023ecd0e32796c976c1748491f76cae53ba86d13a
+Copying blob sha256:12eb26f51ae1e38b626de924d401edf0658276bb59fecf4ad68d86ab3ed76458
+Copying blob sha256:97bcc504aa3b2c00711eae47bf3ef70f02e577408164abe2f3784a28ea95a91f
+Copying blob sha256:4eb3b08651063e0384b85868a1ab705e7f8ec212eabec204ad9db73a6fbda97a
+Copying blob sha256:2fcab0f6cbf5ae6c60fecd45e10006cd013d027df5137a11b05442d5e314aeb7
+Copying blob sha256:926c1bf368d7018c5817121d10ac3af2037547cc87c9944a7c7cb2f1a3253e05
+Copying blob sha256:74c100cd0ed85e099acf49bf5d2af3cb03b5d2ac160bfcf8ba6c4afcc73c2bca
+Copying blob sha256:78b3b98b5637cb6e5be60359b71222dec21c9daa29824e48e2c0700917bc90ee
+Copying blob sha256:cdf3c51537bb36449bd2f926374240acf62d22a7160c11dce408608b3d57d134
+Copying blob sha256:d5d76d0b0f65cf45c7caf64c4f2976754033ad36deb506d20ed49305ba9147d2
+Copying config sha256:36e92b0342c51750d731d85ff4d759333d6827dd54f35e7039b5336b873d7168
+Writing manifest to image destination
+36e92b0342c51750d731d85ff4d759333d6827dd54f35e7039b5336b873d7168
+36e92b0342c51750d731d85ff4d759333d6827dd54f35e7039b5336b873d7168 linux/amd64 LANG=en_US.utf8
+exit 0

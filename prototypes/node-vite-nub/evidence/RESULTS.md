@@ -1,3 +1,145 @@
+# Sync runtime entry (issue #35, stage: sync-run) — 2026-11-13
+
+Adds `os sync run|status|up|down` to the packaged CLI, around the Sync prototype's own capture and
+recovery code, and tests them as plain processes: on Linux from source and from the Nix package, on
+the Mac host from the Nix package in `/tmp/os-nix-desktop-*` (no launchctl, no hub). Source commits
+`0288a03`, `b4c6fa5`, `f824cf4`, `8077e55`; final evidence ran on `8077e55`. Logs:
+[2026-11-desktop/sync-run/](2026-11-desktop/sync-run/) (`linux-run.sh`, `darwin-run.sh`), each
+starting with the exact command and ending with `exit <status>`. Supervisor wiring (systemd, launchd,
+Home Manager) is not in this stage.
+
+## What was added
+
+- `apps/cli/sync-prototype/`: `lifecycle.mjs`, `hub-commit.mjs`, `hub-commit.sql`, `retirement.mjs`
+  from `prototype/sync-safety` at `2d628bb`. Three files are byte-identical. `lifecycle.mjs` gets a
+  main guard plus one export line (owner-approved; not export-only), so importing it no longer runs
+  its Docker harness. Diff and hashes: `SOURCE.md`, `linux/vendored-source.log`. The guarded file
+  still passes the prototype's own 19 lifecycle groups and 23 hub groups on Node 26.13
+  (`linux/vendored-harness.log`, exit 0).
+- `apps/cli/src/sync.ts`, wired in `src/cli.ts` as the `sync` command group. The package copies
+  `sync-prototype/` to `lib/os/sync-prototype`; `sync.ts` loads it at runtime, unbundled, because the
+  guards and the hub's child process need real file paths (the bundle has no prototype code:
+  `linux/checks.log`).
+- `apps/api/src/api.ts`: diagnostic `GET /__probe/release` (`PROBE_RELEASE`), so the #32 API can
+  stand in for reachability and release checks.
+- `apps/cli/test/sync/sync-cases.mjs` (Node built-ins only, runs unchanged on the Mac) and
+  `with-sync-hub.sh` (the prototype's scratch hub database in Podman, as `hub-commit.md` documents).
+
+`sync run` order: validate settings, check the secret file is private, take the lock, check the root
+binding, then loop every 500 ms: prototype `capture()` (local, never waits for the network), probe the
+API with backoff 250 ms to 4 s, and only when the API answers with the same release call prototype
+`recover()` against the prototype hub. On SIGINT/SIGTERM it stops admitting work after the current
+tick (every prototype call is synchronous, so no local write is in flight), records `stopped`, then
+closes the lock; exit 130.
+
+Single writer: `node:sqlite` `PRAGMA locking_mode=EXCLUSIVE; BEGIN IMMEDIATE` on
+`<state>/lock.sqlite`; no PID file. The first run on an enrolled root writes `<state>/identity.json`
+(realpath, device, inode, state id, `stateFormat: 1`) and `<root>/.os-sync-root.json` (state id and
+identity). Later runs accept an alias only when the recorded path still resolves to the recorded
+device and inode. Overlap: a root marker in any ancestor or descendant refuses.
+
+Settings: one JSON file passed with `--config`, format `os-sync-settings/provisional-1`, validated by
+an Effect Schema in `sync.ts` (unknown keys rejected); it holds paths, the hub URL, a secret-file
+reference and the service unit/label. This format is provisional and not a selected schema.
+Enrollment in the tests is a test-only fixture calling the prototype's `save()`/`identity()` like its
+harness `reset()`; `sync run` never enrolls.
+
+## Results
+
+`sync-cases.mjs`: 18 portable cases plus a secret check; `--hub` adds three cases against the real
+prototype hub (Linux only).
+
+| Check | Command (log) | Exit |
+| --- | --- | --- |
+| Linux, source CLI, all cases with hub | `linux/green-source.log` | 0, 22 PASS |
+| Linux, Nix package `bqllcgm0…-os-0.0.0`, all cases with hub | `linux/green-package.log` | 0, 22 PASS |
+| macOS, Nix package `ba67iyl1…-os-0.0.0`, portable cases | `darwin/green-package.log` | 0, 19 PASS |
+| Red: the package before this stage (`a5e561c`) | `linux/red-before-stage.log` | 1: `Unknown command "sync"` |
+| Red: lock replaced by a plain `BEGIN` | `linux/red-mutant-lock.log` | 1: second run admitted (ran until the 20 s bound) |
+| Red: overlap check removed | `linux/red-mutant-overlap.log` | 1: inner root admitted |
+| Red: release gate removed | `linux/red-mutant-release-gate.log` | 1: mismatched API got the submission (pending 0, expected 1) |
+| `checks.x86_64-linux.{os,os-smoke,os-closure}` | `linux/checks.log` | 0 |
+| `checks.aarch64-darwin.{os,os-smoke,os-closure}` | `darwin/checks.log` | 0 |
+| tsc, `vp lint`, `vp fmt --check` (changed files), CLI runtime and API portable tests | `linux/static.log` | 0 |
+| Throwaway secret values absent from evidence, the package and `apps/cli`; derivation has no secret or scratch path | `linux/secret-scan.log` | 0 |
+| Scratch hub container gone | `linux/hub-container-gone.log`, end of every hub log | 0 |
+
+What the cases show (Linux = L, macOS = M):
+- Two foreground runs on one root and state: the second exits 1 "held by another sync run"; same
+  through a symlinked root, a symlinked state, and a symlinked root with a fresh state ("bound to
+  other replica state"). M only: a different letter case of root and state is refused the same way
+  (case-insensitive APFS); on L a different case is a different, missing path. L, M.
+- Competitors leave the incumbent alive and every byte of its root and state (except its own
+  `status.json`) unchanged. L, M.
+- Same state with a different root, a root inside a bound root, a root containing one, a missing
+  root, a missing `identity.json`, a missing state directory and a replaced root (same path, new
+  inode) are refused; nothing is recreated or re-enrolled. An unenrolled root is refused. L, M.
+- Newer local state (`stateFormat: 2`, written by the test because no newer build exists) is refused
+  before any write; all bytes stay. L, M.
+- SIGTERM with a pending capture and no hub: exit 130 in 14–115 ms, capture preserved byte for
+  byte. L, M. SIGINT: exit 130. L, M.
+- SIGKILL at the prototype's own checkpoints (`OS_SYNC_PROBE_FAULT`, which arms its
+  `process.kill(SIGKILL)`): after `capture-written` there is no acknowledged record and restart
+  captures the current bytes; after `capture-recorded` restart keeps the frozen capture once and the
+  newer save stays in the file. These are the prototype's rules. External SIGKILL: status turns
+  `stale` after 4 s instead of reporting running; restart gets the lock the kernel released. L, M.
+- `status` JSON keeps lifecycle, service, connection, release, pending (outbox count and whether the
+  working file differs from the baseline), conflicts and `remoteHead` apart; each runner-reported
+  field says `fresh`, `stale`, `recorded` or `unavailable`. `remoteHead` is always unavailable: the
+  probe never observes the hub head, so it never claims to be caught up. L, M.
+- Hub (L only, real prototype hub; Linux process-level evidence only): API down at start, the run
+  stays up and logs each outage once; when the API appears the pending capture is accepted once (hub
+  `2|2|0` revisions/receipts/conflicts); API gone again, still running. Mismatched API release
+  (`0.0.1`): status gives the reason, the hub stays `1|1|0`, the outbox entry stays unsubmitted and
+  the working file stays writable. Offline SIGTERM with a real hub conflict and a newer save held in
+  the working file (capture waits on conflict review): exit 130 in 17–27 ms, outbox bytes, the
+  working file and the hub conflict (`3|4|1`) all preserved.
+- `sync up`/`down`: no user-manager session (L) and no installed service (L: read-only
+  `systemctl --user show` of a nonexistent unit on the live manager; M: no plist, launchd never
+  queried) give actionable errors, start nothing and leave the foreground run alone. L, M.
+- Help for the root, `sync` and `sync run` creates no lock, state or root file; skills are generated
+  inside the sandboxed package build (`share/os/skills/stack-probe/commands/sync/*.md`). L, M.
+- Invalid settings, a relative path and a group-readable secret file are refused before any state is
+  touched. Secret values never appear in CLI output or any scratch file but their own. L, M.
+
+Durability scope: the claims above are what the vendored prototype code does under real stop, kill and
+restart, plus the new lock and binding checks. The loop, backoff, status file and up/down are
+supervisor wiring.
+
+First green attempt failed on a test race (`linux/attempt1-test-race.log`, exit 1, at `b4c6fa5`): the
+conflict case read status and the outbox separately, so it could proceed before the first capture
+was settled; fixed in `f824cf4` (one outbox read); 3/3 unlogged local reruns and both green logs then passed.
+
+## Platforms
+
+| | Linux | macOS host |
+| --- | --- | --- |
+| OS | NixOS, Linux 6.18.36 x86_64 | macOS 14.7.1 (23H222), Darwin 23.6.0 arm64 |
+| Nix | 2.35.6 | 2.35.6 |
+| Node / pnpm | 26.13.0 (`nodejs-slim_26` in the package, `nodejs_26` in the dev shell) / 12.9.0 | 26.13.0 |
+| Nixpkgs | `f9a75f41` (unchanged) | same |
+| Package | `bqllcgm07yk1g7vj29k50sy38f2dzqmd-os-0.0.0` | `ba67iyl1a0nl80y0hgv3gk1hii7q4d43-os-0.0.0` |
+| Filesystem | case-sensitive | APFS, case-insensitive |
+| Hub | Podman 6.1.4 (host NixOS package), `postgres@sha256:4aabea78…` = PostgreSQL 18.4, `--network none`, tmpfs | none (by owner decision) |
+
+## Open and returned items
+
+- Returned to owner: none from this stage.
+- Not shown here: real `systemctl --user start/stop` and `launchctl bootstrap/bootout`, idempotence
+  and waiting for termination (NixOS VM and Tart stages); macOS hub, conflict and release cases
+  (no hub on the Mac by owner decision).
+- Real enrollment is still an open ADR-0004 production condition; the tests enroll with a
+  test-only fixture.
+- Two runs that first-bind the same unbound root to two different state directories at the same
+  instant can both pass the marker check; the lock is per state. Every later start is refused.
+  A root-scoped lock would close it; not built.
+- The overlap check walks the whole root at every start (`shortcut:` comment in `sync.ts`).
+- The prototype handles one fixed file (`note.md`); `sync run` inherits that.
+- The settings format, tick, backoff and stale threshold are provisional.
+- This stage changed the package (new `lib/os/sync-prototype`, bigger bundle); `checks.<system>`
+  were rerun on both platforms, but the package stage's repeated-build comparison was not.
+- `vp check` reports a README.md formatting issue that predates this stage (`linux/static.log`).
+
 # Desktop packaging (issue #35, stage: package) — 2026-11-13
 
 Adds `packages.<system>.os`, `apps.<system>.os`, `devShells.<system>.default` and
