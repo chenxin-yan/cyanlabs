@@ -92,7 +92,7 @@ const cmdline = pid => out(`ps -o command= -p ${pid}`);
 const plist = name => `${home}/Library/LaunchAgents/${name}.plist`;
 const gui = () => {
   const r = sh(`launchctl print ${domain}`, { check: false });
-  return r.code === 0 ? r.stdout.match(/^\thandle = (\d+)$/m)?.[1] ?? 'present' : null;
+  return r.code === 0 ? (r.stdout.match(/^\thandle = (\d+)$/m)?.[1] ?? 'present') : null;
 };
 
 // sync.log as written since a mark; the candidate retention agent may truncate it in between.
@@ -145,8 +145,14 @@ async function timelineOf(old, seconds) {
   while (now() - start < seconds) {
     const a = agent();
     if (oldGoneAt === null && !alive(old)) oldGoneAt = round(now() - start);
-    const entry = { pid: a?.pid ?? null, state: a?.state ?? 'not-loaded', runs: a?.runs ?? null, lastExit: a?.lastExit ?? null };
-    if (JSON.stringify(entry) !== JSON.stringify(timeline.at(-1)?.entry)) timeline.push({ at: round(now() - start), entry });
+    const entry = {
+      pid: a?.pid ?? null,
+      state: a?.state ?? 'not-loaded',
+      runs: a?.runs ?? null,
+      lastExit: a?.lastExit ?? null,
+    };
+    if (JSON.stringify(entry) !== JSON.stringify(timeline.at(-1)?.entry))
+      timeline.push({ at: round(now() - start), entry });
     await sleep(250);
   }
   if (oldGoneAt === null) {
@@ -185,7 +191,10 @@ async function main() {
   const up = sh(`os sync up --config ${config}`, { check: false });
   report('up-absent', { exit: up.code, output: up.output });
   assert.equal(up.code, 1);
-  assert.match(up.output, /is not installed; enable Sync in Home Manager and activate\. Not starting a fallback process\./);
+  assert.match(
+    up.output,
+    /is not installed; enable Sync in Home Manager and activate\. Not starting a fallback process\./,
+  );
   assert.deepEqual(syncPids(), []);
   let s = status();
   report('status-absent', { service: s.service, lifecycle: s.lifecycle });
@@ -218,7 +227,12 @@ async function main() {
     const returned = round(now() - start);
     const loadedRightAfter = agent() !== null;
     await wait(() => !alive(first), 'the runner to exit', 30);
-    report(`down-${i}`, { output: down.output, seconds: returned, loadedRightAfter, exitedAfter: round(now() - start) });
+    report(`down-${i}`, {
+      output: down.output,
+      seconds: returned,
+      loadedRightAfter,
+      exitedAfter: round(now() - start),
+    });
   }
   await sleep(15000);
   s = status();
@@ -264,7 +278,15 @@ async function main() {
   subtest('crash-restart throttling (prototype fault capture-written)');
   sh(`${asGui} setenv OS_SYNC_PROBE_FAULT capture-written`);
   sh(`launchctl kickstart -k ${domain}/${label}`);
-  await wait(() => (p => p && sh(`ps eww -o command= -p ${p}`, { check: false }).stdout.includes('OS_SYNC_PROBE_FAULT=capture-written'))(pidOf()), 'the fault in the agent environment', 20);
+  await wait(
+    () =>
+      (p =>
+        p && sh(`ps eww -o command= -p ${p}`, { check: false }).stdout.includes('OS_SYNC_PROBE_FAULT=capture-written'))(
+        pidOf(),
+      ),
+    'the fault in the agent environment',
+    20,
+  );
   mark = logSize();
   fs.writeFileSync(`${home}/atlas/note.md`, 'crash-loop');
   const loop = await watchSpawns(45);
@@ -284,8 +306,16 @@ async function main() {
   assert.equal(JSON.parse(outbox()).entries.length, 0);
   assert.notEqual(s.lifecycle.state, 'running');
   sh(`${asGui} unsetenv OS_SYNC_PROBE_FAULT`);
-  s = await wait(() => (s => s.lifecycle.observation === 'fresh' && s.pending.outbox === 1 && s)(status()), 'the edit captured once after the fault is cleared', 30);
-  report('after-crash-loop', { agent: agent(), entries: JSON.parse(outbox()).entries.map(e => e.request.id), pending: s.pending });
+  s = await wait(
+    () => (s => s.lifecycle.observation === 'fresh' && s.pending.outbox === 1 && s)(status()),
+    'the edit captured once after the fault is cleared',
+    30,
+  );
+  report('after-crash-loop', {
+    agent: agent(),
+    entries: JSON.parse(outbox()).entries.map(e => e.request.id),
+    pending: s.pending,
+  });
   assert.equal(JSON.parse(outbox()).entries.length, 1);
 
   subtest('API appears later: connected without a restart; outage without exit');
@@ -348,7 +378,13 @@ async function main() {
   sh(`kill -STOP ${old}`);
   let start = now();
   const slowDown = sh(`os sync down --config ${config}`, { check: false });
-  const downReport = { exit: slowDown.code, output: slowDown.output, seconds: round(now() - start), listedAfter: agent(), oldAliveAfter: alive(old) };
+  const downReport = {
+    exit: slowDown.code,
+    output: slowDown.output,
+    seconds: round(now() - start),
+    listedAfter: agent(),
+    oldAliveAfter: alive(old),
+  };
   report('slow-down', downReport);
   await wait(() => !agent() && !alive(old), 'teardown finished', 20);
   sh(`os sync up --config ${config}`);
@@ -456,7 +492,10 @@ async function main() {
 
   subtest('mismatched release, coordinated update, old closure retained, compatible rollback');
   await setApi('0.0.1');
-  s = await wait(() => (s => s.release.last?.compatible === false && s.lifecycle.observation === 'fresh' && s)(status()), 'mismatch observed');
+  s = await wait(
+    () => (s => s.release.last?.compatible === false && s.lifecycle.observation === 'fresh' && s)(status()),
+    'mismatch observed',
+  );
   fs.writeFileSync(`${home}/atlas/note.md`, 'edited-while-mismatched');
   await sleep(1500);
   s = status();
@@ -467,7 +506,10 @@ async function main() {
   before_ = tree();
   old = pidOf();
   activate('update');
-  s = await wait(() => (s => s.lifecycle.observation === 'fresh' && s.release.last?.compatible === true && s)(status()), 'compatible after the update');
+  s = await wait(
+    () => (s => s.lifecycle.observation === 'fresh' && s.release.last?.compatible === true && s)(status()),
+    'compatible after the update',
+  );
   report('update', { cmdline: cmdline(pidOf()), release: s.release });
   assert(cmdline(pidOf()).includes(values.osNext) && pidOf() !== old);
   const profiles = out('ls -l ~/.local/state/nix/profiles/ | grep home-manager');
@@ -475,7 +517,10 @@ async function main() {
   report('generations', { profiles, roots });
   assert(profiles.includes(values.generations.config));
   activate('config');
-  s = await wait(() => (s => s.lifecycle.observation === 'fresh' && s.release.last?.compatible === false && s)(status()), 'running after rollback');
+  s = await wait(
+    () => (s => s.lifecycle.observation === 'fresh' && s.release.last?.compatible === false && s)(status()),
+    'running after rollback',
+  );
   report('rollback', { cmdline: cmdline(pidOf()), release: s.release, pending: s.pending });
   assert(cmdline(pidOf()).includes(values.os));
   assert.equal(outbox(), box);
@@ -499,7 +544,14 @@ async function main() {
   const refusals = await watchSpawns(35);
   const refused = logSince(mark).filter(l => l.includes('newer than this build'));
   s = status();
-  report('incompatible-state', { spawns: refusals, gaps: gaps(refusals), agent: agent(), message: refused[0], count: refused.length, status: { lifecycle: s.lifecycle, service: s.service } });
+  report('incompatible-state', {
+    spawns: refusals,
+    gaps: gaps(refusals),
+    agent: agent(),
+    message: refused[0],
+    count: refused.length,
+    status: { lifecycle: s.lifecycle, service: s.service },
+  });
   assert(Math.min(...gaps(refusals)) >= 9, 'throttled');
   assert(refused.length >= 3);
   assert.equal(agent().lastExit, '1');
@@ -568,7 +620,14 @@ async function main() {
   sh('sudo sysadminctl -screenLock immediate -password admin');
   sh('pmset displaysleepnow');
   const jxa = `ObjC.import("CoreGraphics"); const o = ObjC.deepUnwrap(ObjC.castRefToObject($.CGSessionCopyCurrentDictionary())); JSON.stringify(o ? { locked: !!o.CGSSessionScreenIsLocked, onConsole: o.kCGSSessionOnConsoleKey } : null)`;
-  const locked = await wait(() => (r => r?.locked && r)(JSON.parse(out(`sudo launchctl asuser ${uid} sudo -u ${process.env.USER} osascript -l JavaScript -e '${jxa}'`))), 'screen locked', 30);
+  const locked = await wait(
+    () =>
+      (r => r?.locked && r)(
+        JSON.parse(out(`sudo launchctl asuser ${uid} sudo -u ${process.env.USER} osascript -l JavaScript -e '${jxa}'`)),
+      ),
+    'screen locked',
+    30,
+  );
   await sleep(20000);
   s = status();
   report('screen-lock', { session: locked, pid: { before: pid, after: pidOf() }, lifecycle: s.lifecycle });
@@ -590,11 +649,21 @@ async function logout() {
     const timeline = [];
     while (now() - start < 45) {
       const entry = { gui: gui(), pids: syncPids(), oldAlive: alive(pid) };
-      if (JSON.stringify(entry) !== JSON.stringify(timeline.at(-1)?.entry)) timeline.push({ at: round(now() - start), entry });
+      if (JSON.stringify(entry) !== JSON.stringify(timeline.at(-1)?.entry))
+        timeline.push({ at: round(now() - start), entry });
       await sleep(250);
     }
     const s = status();
-    report(name, { exit: r.code, output: r.output, session, pid, timeline, log: logSince(mark), status: { lifecycle: s.lifecycle, service: s.service }, who: out('who') });
+    report(name, {
+      exit: r.code,
+      output: r.output,
+      session,
+      pid,
+      timeline,
+      log: logSince(mark),
+      status: { lifecycle: s.lifecycle, service: s.service },
+      who: out('who'),
+    });
     assert(logSince(mark).includes('sync: stopped; local work preserved'), 'graceful stop at logout');
     assert(!alive(pid));
   }
@@ -605,7 +674,12 @@ async function boot() {
   await wait(gui, 'gui session', 120);
   let s = await wait(fresh, 'agent after login', 120);
   const pid = pidOf();
-  report('boot', { uptime: out('uptime'), gui: out(`launchctl print ${domain} | sed -n 1,4p`), agent: agent(), status: { lifecycle: s.lifecycle, connection: s.connection, pending: s.pending } });
+  report('boot', {
+    uptime: out('uptime'),
+    gui: out(`launchctl print ${domain} | sed -n 1,4p`),
+    agent: agent(),
+    status: { lifecycle: s.lifecycle, connection: s.connection, pending: s.pending },
+  });
   assert.equal(s.connection.state, 'unreachable');
   await setApi('0.0.0');
   s = await wait(() => (s => s.connection.state === 'connected' && s)(status()), 'recovery');
@@ -620,7 +694,15 @@ async function prelogin() {
   await sleep(30000);
   const up = sh(`os sync up --config ${config}`, { check: false });
   const s = status();
-  report('prelogin', { uptime: out('uptime'), gui: gui(), pids: syncPids(), who: out('who'), up: { exit: up.code, output: up.output }, service: s.service, lifecycle: s.lifecycle });
+  report('prelogin', {
+    uptime: out('uptime'),
+    gui: gui(),
+    pids: syncPids(),
+    who: out('who'),
+    up: { exit: up.code, output: up.output },
+    service: s.service,
+    lifecycle: s.lifecycle,
+  });
   assert.equal(gui(), null);
   assert.deepEqual(syncPids(), []);
   assert.equal(up.code, 1);
@@ -631,11 +713,20 @@ function scan() {
   subtest('secret and document text absent from logs, settings, state, Atlas, plists and generations');
   // Positive control first: the same grep finds the bytes in the token file.
   assert.equal(sh(`grep -lF -f ${tokenFile} ${tokenFile}`).stdout, tokenFile);
-  const places = [logDir, `${home}/.config/os`, `${home}/.local/state/os`, `${home}/atlas`, `${home}/Library/LaunchAgents`];
+  const places = [
+    logDir,
+    `${home}/.config/os`,
+    `${home}/.local/state/os`,
+    `${home}/atlas`,
+    `${home}/Library/LaunchAgents`,
+  ];
   const local = sh(`grep -rlF -f ${tokenFile} ${places.join(' ')}`, { check: false });
   const closure = out(`nix-store -qR ${Object.values(values.generations).join(' ')} | sort -u`).split('\n');
   const store = sh(`grep -rlF -f ${tokenFile} ${closure.join(' ')}`, { check: false, timeout: 900_000 });
-  const logs = fs.readdirSync(logDir).map(f => fs.readFileSync(`${logDir}/${f}`, 'utf8')).join('\n');
+  const logs = fs
+    .readdirSync(logDir)
+    .map(f => fs.readFileSync(`${logDir}/${f}`, 'utf8'))
+    .join('\n');
   const words = ['crash-loop', 'offline-edit', 'edited-while-mismatched'].filter(w => logs.includes(w));
   report('secret-scan', {
     places,

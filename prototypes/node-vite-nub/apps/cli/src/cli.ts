@@ -42,8 +42,12 @@ const sync = defineCommand('sync', c =>
         .flags(config)
         .action(async ({ flags, stdout }) => stdout(JSON.stringify(await syncStatus(flags.config, release), null, 2))),
     )
-    .command('up', c => c.flags(config).action(({ flags, stdout }) => stdout(syncService(flags.config, 'up'))))
-    .command('down', c => c.flags(config).action(({ flags, stdout }) => stdout(syncService(flags.config, 'down')))),
+    .command('up', c =>
+      c.flags(config).action(async ({ flags, stdout }) => stdout(await syncService(flags.config, 'up'))),
+    )
+    .command('down', c =>
+      c.flags(config).action(async ({ flags, stdout }) => stdout(await syncService(flags.config, 'down'))),
+    ),
 );
 
 export const app = new Crust('stack-probe', { description: 'Disposable stack check', version: release })

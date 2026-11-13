@@ -31,6 +31,8 @@ const STALE_MS = 4000;
 const BACKOFF_MIN_MS = 250;
 const BACKOFF_MAX_MS = 4000;
 const PROBE_TIMEOUT_MS = 1000;
+// The Home Manager module's ExitTimeOut (10 s) plus a margin.
+const LAUNCHD_STOP_WAIT_MS = 15_000;
 const STATE_FORMAT = 1;
 const ROOT_MARKER = '.os-sync-root.json';
 
@@ -364,7 +366,7 @@ function serviceState(settings: Settings) {
 }
 
 // Thin wrappers over the native user manager; never launches a fallback process or touches a foreground run.
-export function syncService(configFile: string, action: 'up' | 'down') {
+export async function syncService(configFile: string, action: 'up' | 'down') {
   const settings = loadSettings(configFile);
   const fallback = 'Not starting a fallback process.';
   if (process.platform === 'linux') {
@@ -391,13 +393,34 @@ export function syncService(configFile: string, action: 'up' | 'down') {
       throw new SyncError(`${plist} is not installed; enable Sync in Home Manager and activate. ${fallback}`);
     if (launchctl('print', domain).status !== 0)
       throw new SyncError(`no ${domain} login session; log in graphically. ${fallback}`);
-    const loaded = launchctl('print', `${domain}/${label}`).status === 0;
-    const args = action === 'up' ? ['bootstrap', domain, plist] : ['bootout', `${domain}/${label}`];
-    if (loaded !== (action === 'up')) {
+    const service = `${domain}/${label}`;
+    const run = (...args: string[]) => {
       const result = launchctl(...args);
       if (result.status !== 0) throw new SyncError(`launchctl ${args.join(' ')} failed: ${firstLine(result.stderr)}`);
+    };
+    // A booted-out service stays listed as `state = SIGTERMed` until its process exits; launchd kills
+    // it at ExitTimeOut. Bootstrapping meanwhile fails or is lost when the old instance goes away.
+    const print = launchctl('print', service);
+    const stopping = print.status === 0 && /^\tstate = SIG[A-Z]+ed$/m.test(print.stdout);
+    if (action === 'up') {
+      if (stopping)
+        throw new SyncError(`${service} is still stopping; run \`os sync up\` again once it has exited. ${fallback}`);
+      if (print.status !== 0) run('bootstrap', domain, plist);
+      return `${label}: loaded`;
     }
-    return `${label}: ${action === 'up' ? 'loaded' : 'unloaded'}`;
+    if (print.status === 0) {
+      if (!stopping) run('bootout', service);
+      // bootout returns before the process exits on macOS 14; `down` returns only once it is gone.
+      const deadline = Date.now() + LAUNCHD_STOP_WAIT_MS;
+      while (launchctl('print', service).status === 0) {
+        if (Date.now() > deadline)
+          throw new SyncError(
+            `${service} is still stopping after ${LAUNCHD_STOP_WAIT_MS / 1000} s; see \`launchctl print ${service}\``,
+          );
+        await sleep(100);
+      }
+    }
+    return `${label}: unloaded`;
   }
   throw new SyncError(`unsupported platform ${process.platform}`);
 }
