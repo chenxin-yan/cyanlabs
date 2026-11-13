@@ -1,3 +1,188 @@
+# macOS supervised lifecycle in a Tart VM (issue #35, stage: mac-vm) — 2026-11-13
+
+Activates Home Manager generations of `homeManagerModules.default` for the user `admin` of a
+throwaway Tart macOS VM and drives the real gui-domain launchd. The VM ran on the owner's Mac
+(Apple M1 Max, macOS 14.7.1). On the host only scratch files in `/tmp/os-nix-desktop-*`, `nix`
+and the pinned Tart ran; no sudo, launchctl, Home Manager, `~/Library` or dotfiles. Source commits:
+`874612c` (driver), `10d8d05` (`sync down`/`up` fix), `0c074b5` (cleanup split; final VM run),
+`e847c48` (Linux regression runner; Linux run), `24b9d39` (reboot identity check). Logs:
+[2026-11-desktop/mac-vm/](2026-11-desktop/mac-vm/) (`mac-run.sh`, `mac-reboot-identity.sh`,
+`mac-cleanup.sh`, `linux-run.sh`), each starting with the exact command and ending with
+`exit <status>`.
+
+## What was added
+
+- `nix/darwin-vm.nix`: generations for `admin` (`off` = CLI only, `on`, `config` = changed
+  `hub.url`, `update` = the `0.0.1` package, `retention` = `config` with a 2048-byte, 10 s log
+  bound), the API stand-in and Node. No `hub.prototypeHub`: the prototype hub needs Docker or Podman,
+  and this VM cannot run one (an M1 host on macOS 14 has no nested virtualization).
+- `nix/darwin-vm.mjs`: the driver, run in the VM over ssh as `admin` (phases `main`, `logout`,
+  `boot`, `prelogin`, `scan`, `identity`, `reenroll`; `OS-SYNC-MAC` lines).
+- `nix/os-next.nix`: the `0.0.1` fixture, moved out of `nix/linux-vm.nix` (the Linux VM derivation
+  is unchanged).
+- `evidence/2026-11-desktop/mac-vm/`: `tart.sh` (Tart from Nixpkgs `b6018f87`), `vssh.sh`,
+  `vm-fixtures.nix`, and the runners.
+- `apps/cli/src/sync.ts` (`10d8d05`): on macOS `sync down` now waits until launchd drops the
+  service, up to 15 s (ExitTimeOut 10 s plus a margin), and fails with an actionable error after
+  that. `sync up` refuses while the service is still listed as `SIGTERMed`. Linux is unchanged:
+  `systemctl --user stop` already waits (`hm-linux/linux/vm.log` `down-0`: `ActiveState=inactive`,
+  `ExecMainStatus=130` when `down` returns; same in `mac-vm/linux/vm.log`).
+
+Test plumbing, not product: the VM's image-default password `admin` (sshpass, then a scratch key;
+`sysadminctl -screenLock`); `sudo launchctl asuser 501 … launchctl setenv` for the fault variable
+(from ssh, `launchctl setenv` does not reach the gui domain); SIGSTOP to stand in for a slow stop;
+test-only enrollment (`nix/linux-vm-helper.mjs enroll`, as in the Linux VM); the newer state format.
+
+## Results
+
+| Check | Log | Exit |
+| Pins, VM image digest, Tart 2.30.0 | `darwin/pins.log`, `vm-create.log`, `vm-run.log`, `vm-ssh.log` | 0 |
+| Nix 2.35.6 in the VM (official multi-user installer, script SHA-256 checked) | `darwin/vm-nix-install.log` | 0 |
+| Build in the VM: package `knmf488b…-os-0.0.0`, `x4xz0l3x…-os-0.0.1`, API stand-in, 5 generations | `darwin/build.log` | 0 |
+| Red: `down`/`up` before the fix (`874612c`, package `ba67iyl1…`) | `darwin/red-down-no-wait.log` | 1: `down` returned in 0.09 s with the agent still listed (`SIGTERMed`); `up` then printed "loaded" and nothing ran after the teardown |
+| `main`: 22 subtests | `darwin/main.log` | 0 |
+| `logout`: `sudo launchctl bootout gui/501`, then `launchctl reboot logout` | `darwin/logout.log` | 0 |
+| Reboot with auto-login | `darwin/reboot-autologin.log` | 1: the replica refuses (root identity, below) |
+| Reboot without auto-login | `darwin/reboot-no-autologin.log` | 0 |
+| Reboot with auto-login again | `darwin/reboot-login-again.log` | 1: same refusal |
+| Root identity after reboot | `darwin/identity-after-reboot.log` | 0 |
+| Re-enroll, reboot twice | `darwin/reenroll.log`, `reboot-reenrolled-1.log`, `reboot-reenrolled-2.log` | 0, 1, 0 (the `boot` phase fails in both reboot logs; log 2 ends with `stat`/`cat`, which succeed) |
+| Login without reboot after re-enrollment: API absent, then recovery | `darwin/relogin-after-reenroll.log` | 0 |
+| Secret scan in the VM | `darwin/secret-scan.log` | 0, none found |
+| VM and image deleted; host scratch removed; `tart list` empty; no `~/.tart` | `darwin/vm-delete.log`, `darwin/host-cleanup.log` | 0 |
+| Linux regression at `e847c48`: `checks.x86_64-linux.{os,os-smoke,os-closure}` | `linux/checks.log` | 0 (package `zj04biwv…-os-0.0.0`) |
+| Linux: sync cases on the package with the real prototype hub | `linux/green-package.log` | 0, 22 PASS |
+| Linux: `checks.x86_64-linux.linux-vm` | `linux/vm.log` | 0 |
+| tsc, `vp lint` and `vp fmt --check` (changed files), CLI runtime test | `linux/static.log` | 0 |
+
+What the VM showed (`main.log` unless named):
+- Graphical session: `gui/501` is `type = login`, `admin` owns the console, auto-login is on.
+  APFS is case-insensitive.
+- Absent agent (`off`): `up` exits 1 "…dev.os.sync.plist is not installed; enable Sync in Home
+  Manager and activate. Not starting a fallback process."; nothing runs; status `service: absent`.
+- Activation (`on`) bootstraps `dev.os.sync` and `dev.os.sync.log-retention` into `gui/501` from
+  ssh. Home Manager wraps the argv as `/bin/sh -c "/bin/wait4path /nix/store && exec …"`; the PID
+  is the `os sync run` process. With the API absent: running, `connection: unreachable`. Log dir
+  `drwx------`, `sync.log` `-rw-------`.
+- `down` twice: unloaded, process gone when `down` returns (0.2 s, then 0.09 s no-op); after 15 s
+  still nothing (KeepAlive does not respawn a booted-out job); plist kept; status `stopped`
+  (recorded), `not-loaded`. `up` twice: one PID.
+- Same generation while running: "already up-to-date", same PID. After `down`: "up-to-date but not
+  loaded", and activation loads it again.
+- Crash loop (prototype fault `capture-written`): spawns 10.07–10.32 s apart for 45 s, last signal
+  `Killed: 9`, no outbox entry; launchd keeps going (no start limit). Fault cleared: the edit is
+  captured once (`local-0`).
+- API appears: `connected`, release compatible, same PID and run count. API gone: one "hub
+  unreachable" line in 12 s, no exit.
+- Foreground duplicate on the same settings and on `/Users/admin/ATLAS` + `…/os/SYNC`: both exit 1
+  "held by another sync run"; same PID; tree unchanged.
+- Changed generation: new PID on the new settings file; "stopped; local work preserved" before
+  the next "running"; no "held by another".
+- Slow stop (SIGSTOP): `down` returns after 10.19 s, when launchd killed the process at ExitTimeOut;
+  agent unlisted. `up` during an outside teardown exits 1 "gui/501/dev.os.sync is still stopping;
+  run `os sync up` again once it has exited"; the teardown ends after 10.13 s with nothing loaded;
+  the next `up` loads it.
+- Normal stop, `launchctl bootout` to process exit, 10 runs: 23–35 ms (median 28 ms).
+- Changed generation while the old process is stopped: Home Manager's activation exits 1 ("Failed
+  to start agent … I/O error (code 5)", restore fails the same way); after the kill at 9.03 s
+  nothing is loaded. The next activation loads it. Never two writers.
+- Offline stop with a pending capture and a newer save: `down` 0.23 s; outbox and `note.md`
+  unchanged; restart keeps `pending.outbox: 1`, working file differs. SIGKILL: KeepAlive respawn
+  after 10.18 s, outbox unchanged. SIGTERM outside `down` (`launchctl kill`): exit 130 and KeepAlive
+  respawns after 10.18 s, so stopping must go through `bootout`.
+- API `0.0.1` vs CLI `0.0.0`: reason "…remote synchronization paused"; the working file stays
+  writable. Update generation runs `x4xz0l3x…-os-0.0.1`, compatible. All generations stay in the
+  profile and as GC roots. Rollback to `config`: `0.0.0` again, paused; outbox, note and
+  `identity.json` unchanged (tree hash).
+- Newer state (`stateFormat: 2`, fixture): refused every 10.1–10.3 s ("…newer than this build
+  supports (1); … nothing was changed"), tree unchanged, never stops.
+- Disablement (`off`): both agents booted out and their plists removed, no process; Atlas and
+  state unchanged; status `absent`, pending kept.
+- Retention (`retention`, Sync agent untouched, same PID): `sync.log` grew to 2071 bytes, the
+  retention agent copied it to `sync.log.1` (2071 bytes, `-rw-------`) and truncated it; the
+  runner's next line landed at offset 0, no NUL bytes (launchd's descriptor appends).
+- Screen lock (`sysadminctl -screenLock immediate`, `pmset displaysleepnow`;
+  `CGSSessionScreenIsLocked` true): same PID after 20 s, status fresh.
+- Logout, both ways (`logout.log`): the gui session ends at once, the runner logs "stopped; local
+  work preserved", auto-login starts a new session after 2.9–4.0 s and the agent after 6.6–7.7 s.
+- Without auto-login (`reboot-no-autologin.log`): no `gui/501`, no `sync run`, nobody logged in;
+  `up` exits 1 "no gui/501 login session; log in graphically. Not starting a fallback process.";
+  status `service: unavailable`.
+- Login after re-enrollment (`relogin-after-reenroll.log`, logout without reboot): the agent runs
+  offline, then connects when the API starts, same PID, `runs = 1`.
+- Secret scan (`secret-scan.log`): random token bytes made in the VM are absent from
+  `~/Library/Logs/os`, `~/.config/os`, `~/.local/state/os`, `~/atlas`, `~/Library/LaunchAgents` and
+  the 101 store paths (254700 KiB) of the generations' closures; positive control first; no
+  document text in the logs.
+
+Durability scope: as in the Linux stages, the claims are what the vendored prototype code does
+under real stop, kill and restart. The loop, status, up/down, plists and retention are supervisor
+wiring.
+
+## Findings returned to owner
+
+1. **The stored root identity does not survive a reboot on macOS.** APFS device numbers are
+   assigned at mount. Here the Data volume was `16777230` before the first reboot, then
+   `16777228`, then `16777229` (`identity-after-reboot.log`, `reenroll.log`, the `stat` at the end
+   of `reboot-reenrolled-2.log`). Inodes stayed the same. The probe's binding (`identity.json`
+   `root.dev`) and the vendored prototype's own records (`outbox.json`/`baseline.json`
+   `"root":"dev:ino"`, checked by its `outbox()`: "outbox root mismatch") both use `st_dev`. After every
+   reboot `sync run` refuses ("…is a different, moved or replaced directory"). It writes nothing,
+   and KeepAlive retries every 10 s. The Linux VM reboot did not hit this. Options, not built: key
+   the volume by APFS volume UUID plus inode; accept a device change when the volume UUID and
+   inode match; or bind on inode plus the existing root/state markers. This touches owner
+   decision 4 and the prototype's identity, so the choice is the owner's.
+2. **Home Manager's LaunchAgent restart on macOS < 26 is bootout, `sleep 1`, bootstrap.** Pinned
+   Home Manager `b787c48e`, `modules/launchd/default.nix` lines 383–393: `bootout --wait` only when
+   `sw_vers` ≥ 26, otherwise `bootout` then `run sleep 1`. A stop under 1 s works
+   (changed-generation activation, `main.log` `activate-config`). A stop over 1 s makes the
+   activation exit 1 (I/O error 5, the restore fails too) and leaves Sync unloaded until the next
+   activation or `os sync up` (`main.log` `overlap-generation`). Normal stop: 23–35 ms. A stop
+   blocked in a hub submission can take up to the 10 s deadline (Linux `hm-linux` bounded stop).
+   Options, not built: run `os sync down` before `home-manager switch`; macOS 26, where
+   `bootout --wait` is used; an upstream Home Manager change to wait for removal; or accept it,
+   since the next activation or `up` recovers and two writers never run. Not patched here.
+3. **launchd has no start limit.** Crashes, refusals of newer state and the identity refusal above
+   respawn every 10 s forever, adding a 219-byte log line per identity refusal (about 1.9 MB a day). Systemd stops after 5. Ties to the
+   earlier open item: a no-restart exit status for refusals.
+4. **Log retention.** The candidate copytruncate agent works as designed here. Owner acceptance is still open.
+   Lines written between the copy and the truncate can still be lost.
+
+## Not run
+
+- macOS conflicted work, accepted submissions and "no remote mutation under a mismatched release":
+  they need the prototype hub, which needs a container runtime the VM cannot run (no nested
+  virtualization on this host). Covered on Linux (`hm-linux`); on macOS only the release gate
+  report and the editable working file.
+- Reboot with a working replica (blocked by finding 1). Login start, offline start and later
+  recovery are shown after logout/login instead.
+- Sleep/wake (a VM cannot show host sleep). Manual steps for the owner's Mac once Sync is enabled
+  there: `launchctl print gui/$(id -u)/dev.os.sync | grep -E 'pid|runs'` and
+  `os sync status --config ~/.config/os/sync.json`; `pmset sleepnow`; wake and unlock; repeat both
+  and `tail ~/Library/Logs/os/sync.log`; `pmset -g log | grep -E ' (Sleep|Wake) '`. Expected: same
+  PID and run count, at most one "hub unreachable" line, then "hub connected", pending unchanged.
+- Network interfaces or Tailscale going away (only the API process was absent).
+
+## Attempts and dev runs
+
+- Exploration and the red ran on a first VM, deleted before the final run
+  (`darwin/dev-vm-delete.log`). Only the red is logged from it.
+- `darwin/attempt1-relogin-quoting.log` (exit 126): host-side quoting; nothing ran in the VM.
+- `darwin/attempt1-host-cleanup-zsh-glob.log` (exit 1): zsh stopped on an unmatched glob after
+  `rm -rf /tmp/os-nix-desktop-*` had run. The scratch was already gone. An earlier try that
+  stopped at the same point was overwritten by this log. Rerun with bash: `host-cleanup.log`.
+
+## Platforms
+
+| | Mac host | Tart VM | Linux host |
+| OS | macOS 14.7.1 (23H222), Apple M1 Max, 64 GB | macOS 14.8.7 (23J520), 8 vCPU, 16 GiB, APFS case-insensitive | NixOS, Linux 6.18.36 |
+| Image | — | `ghcr.io/cirruslabs/macos-sonoma-base@sha256:e2ebdfc4…5d18f49` | — |
+| Tart | 2.30.0 from Nixpkgs `b6018f87` | — | — |
+| Nix | 2.35.6 | 2.35.6, multi-user, sandbox off | 2.35.6 |
+| Nixpkgs / Home Manager | — | `f9a75f41` / `b787c48e` | same |
+| Package | — | `knmf488b…-os-0.0.0`, `x4xz0l3x…-os-0.0.1`, Node 26.13.0 | `zj04biwv…-os-0.0.0` |
+| Supervisor | — | launchd `gui/501`, auto-login | systemd 262 user manager (NixOS VM) |
+
 # Home Manager module and Linux supervised lifecycle (issue #35, stage: hm-linux) — 2026-11-13
 
 Adds `homeManagerModules.default`, its evaluation fixtures (`checks.<system>.home-manager-fixtures`)

@@ -1,0 +1,19 @@
+$ ssh-keygen -q -t ed25519 -N '' -C os-desktop-probe -f /tmp/os-nix-desktop-tart/key && nix shell github:NixOS/nixpkgs/b6018f87da91d19d0ab4cf979885689b469cdd41#sshpass -c sshpass -p admin ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/tmp/os-nix-desktop-tart/known_hosts -o LogLevel=ERROR admin@$(cat /tmp/os-nix-desktop-tart/ip) 'mkdir -p -m 700 ~/.ssh && cat >> ~/.ssh/authorized_keys && chmod 600 ~/.ssh/authorized_keys' < /tmp/os-nix-desktop-tart/key.pub && /tmp/os-nix-desktop-tart/src-0c074b5/prototypes/node-vite-nub/evidence/2026-11-desktop/mac-vm/vssh.sh 'sw_vers; uname -a; id; sudo -n true && echo passwordless sudo; stat -f %Su /dev/console; launchctl print gui/$(id -u) | sed -n 1,4p; defaults read /Library/Preferences/com.apple.loginwindow autoLoginUser; diskutil info / | grep -E "Personality|Type .Bundle"; sysctl -n hw.ncpu hw.memsize'
+# cwd: /tmp/os-nix-desktop-tart; host: Darwin 23.6.0 arm64; utc: 2026-11-13T11:38:33Z
+ProductName:		macOS
+ProductVersion:		14.8.7
+BuildVersion:		23J520
+Darwin admins-Virtual-Machine.local 23.6.0 Darwin Kernel Version 23.6.0: Tue Apr 21 20:17:41 PDT 2026; root:xnu-10063.141.1.712.16~1/RELEASE_ARM64_VMAPPLE arm64
+uid=501(admin) gid=20(staff) groups=20(staff),12(everyone),61(localaccounts),79(_appserverusr),80(admin),81(_appserveradm),98(_lpadmin),264(_webdeveloper),701(com.apple.sharepoint.group.1),33(_appstore),100(_lpoperator),204(_developer),250(_analyticsusers),395(com.apple.access_ftp),398(com.apple.access_screensharing),399(com.apple.access_ssh),400(com.apple.access_remote_ae)
+passwordless sudo
+admin
+gui/501 = {
+	type = login
+	handle = 100002
+	active count = 371
+admin
+   File System Personality:   APFS
+   Type (Bundle):             apfs
+8
+17179869184
+exit 0

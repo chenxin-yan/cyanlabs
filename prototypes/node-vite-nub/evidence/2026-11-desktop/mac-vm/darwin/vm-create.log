@@ -1,0 +1,9 @@
+$ /tmp/os-nix-desktop-tart/src-0c074b5/prototypes/node-vite-nub/evidence/2026-11-desktop/mac-vm/tart.sh clone ghcr.io/cirruslabs/macos-sonoma-base:latest os-desktop-probe && /tmp/os-nix-desktop-tart/src-0c074b5/prototypes/node-vite-nub/evidence/2026-11-desktop/mac-vm/tart.sh set os-desktop-probe --cpu 8 --memory 16384 && /tmp/os-nix-desktop-tart/src-0c074b5/prototypes/node-vite-nub/evidence/2026-11-desktop/mac-vm/tart.sh get os-desktop-probe && /tmp/os-nix-desktop-tart/src-0c074b5/prototypes/node-vite-nub/evidence/2026-11-desktop/mac-vm/tart.sh list
+# cwd: /tmp/os-nix-desktop-tart; host: Darwin 23.6.0 arm64; utc: 2026-11-13T11:38:28Z
+OS     CPU Memory Disk DiskFormat Size   Display  State  
+darwin 8   16384  50   raw        30.413 1024x768 stopped
+Source Name                                                                                                         Disk Size SizeOnDisk State  
+local  os-desktop-probe                                                                                             50   30   30         stopped
+OCI    ghcr.io/cirruslabs/macos-sonoma-base:latest                                                                  50   30   30         stopped
+OCI    ghcr.io/cirruslabs/macos-sonoma-base@sha256:e2ebdfc4d354b336fe00d729c11a8136a019b8046f41cc183a2fe51b85d18f49 50   30   30         stopped
+exit 0

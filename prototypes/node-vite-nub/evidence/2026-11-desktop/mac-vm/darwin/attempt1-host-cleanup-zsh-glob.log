@@ -1,0 +1,12 @@
+$ ssh macbook 'rm -rf /tmp/os-nix-desktop-*; echo tart list:; NIXPKGS_ALLOW_UNFREE=1 nix run --impure github:NixOS/nixpkgs/b6018f87da91d19d0ab4cf979885689b469cdd41#tart -- list; find ~/.tart -type d -empty -delete; echo scratch:; ls -d /tmp/os-nix-desktop-* 2>&1; echo tart storage:; ls -A ~/.tart 2>&1; echo tart processes:; ps ax -o command= | grep -c ^/nix/store/.*tart'
+# cwd: /home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop/prototypes/node-vite-nub; host: Linux 6.18.36 x86_64; utc: 2026-11-13T12:03:41Z
+tart list:
+zsh:1: no matches found: /tmp/os-nix-desktop-*
+
+scratch:
+tart storage:
+zsh:1: no matches found: /tmp/os-nix-desktop-*
+ls: /Users/yanchenxin/.tart: No such file or directory
+tart processes:
+zsh:1: no matches found: ^/nix/store/.*tart
+exit 1

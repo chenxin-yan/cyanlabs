@@ -1,0 +1,11 @@
+$ /tmp/os-nix-desktop-tart/src-24b9d39/prototypes/node-vite-nub/evidence/2026-11-desktop/mac-vm/vssh.sh '. /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh; $(cat ~/node-path) ~/probe/prototypes/node-vite-nub/nix/darwin-vm.mjs ~/values.json reenroll' && /tmp/os-nix-desktop-tart/src-24b9d39/prototypes/node-vite-nub/evidence/2026-11-desktop/mac-vm/vssh.sh 'launchctl reboot logout'; sleep 20; /tmp/os-nix-desktop-tart/src-24b9d39/prototypes/node-vite-nub/evidence/2026-11-desktop/mac-vm/vssh.sh 'who; . /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh; $(cat ~/node-path) ~/probe/prototypes/node-vite-nub/nix/darwin-vm.mjs ~/values.json boot'
+# cwd: /tmp/os-nix-desktop-tart; host: Darwin 23.6.0 arm64; utc: 2026-11-13T12:02:53Z
+OS-SYNC-MAC-SUBTEST test-only re-enrollment of a fresh root and state, then up
+OS-SYNC-MAC reenrolled {"identity":{"path":"/Users/admin/atlas","dev":"16777229","ino":"675510"},"devices":"/Users/admin/atlas dev=16777229 ino=675510\n/System/Volumes/Data dev=16777229 ino=1152921500311879682\n/nix/store dev=16777231 ino=32","agent":{"state":"running","pid":1678,"runs":1,"lastExit":"(never exited)","lastSignal":null},"lifecycle":{"state":"running","observation":"fresh","ageMs":276,"lastReported":"running","pid":1678}}
+OS-SYNC-MAC-PHASE reenroll PASS
+admin            console      Nov 13 12:02 
+OS-SYNC-MAC-SUBTEST after reboot with auto-login: running offline, API absent; later recovery
+OS-SYNC-MAC boot {"uptime":"12:03  up 5 mins, 1 user, load averages: 24.69 6.35 2.40","gui":"gui/501 = {\n\ttype = login\n\thandle = 100048\n\tactive count = 373","agent":{"state":"running","pid":1811,"runs":1,"lastExit":"(never exited)","lastSignal":null},"status":{"lifecycle":{"state":"running","observation":"fresh","ageMs":307,"lastReported":"running","pid":1811},"connection":{"state":"unreachable","error":"ECONNREFUSED","retryInMs":4000,"observation":"fresh","ageMs":307,"last":{"state":"unreachable","error":"ECONNREFUSED","retryInMs":4000}},"pending":{"observation":"local-files","outbox":0,"workingFileDiffersFromBaseline":false}}}
+OS-SYNC-MAC boot-recovery {"agent":{"state":"running","pid":1811,"runs":1,"lastExit":"(never exited)","lastSignal":null},"connection":{"state":"connected","observation":"fresh","ageMs":189,"last":{"state":"connected"}}}
+OS-SYNC-MAC-PHASE boot PASS
+exit 0

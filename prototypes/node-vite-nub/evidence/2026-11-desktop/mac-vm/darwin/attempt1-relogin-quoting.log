@@ -1,0 +1,8 @@
+$ /tmp/os-nix-desktop-tart/src-24b9d39/prototypes/node-vite-nub/evidence/2026-11-desktop/mac-vm/vssh.sh ". /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh; $(cat ~/node-path) ~/probe/prototypes/node-vite-nub/nix/darwin-vm.mjs ~/values.json reenroll" && /tmp/os-nix-desktop-tart/src-24b9d39/prototypes/node-vite-nub/evidence/2026-11-desktop/mac-vm/vssh.sh "launchctl reboot logout"; sleep 20; /tmp/os-nix-desktop-tart/src-24b9d39/prototypes/node-vite-nub/evidence/2026-11-desktop/mac-vm/vssh.sh "who; . /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh; $(cat ~/node-path) ~/probe/prototypes/node-vite-nub/nix/darwin-vm.mjs ~/values.json boot"
+# cwd: /tmp/os-nix-desktop-tart; host: Darwin 23.6.0 arm64; utc: 2026-11-13T12:02:29Z
+cat: /Users/yanchenxin/node-path: No such file or directory
+zsh:1: permission denied: /Users/admin/probe/prototypes/node-vite-nub/nix/darwin-vm.mjs
+cat: /Users/yanchenxin/node-path: No such file or directory
+admin            console      Nov 13 11:58 
+zsh:1: permission denied: /Users/admin/probe/prototypes/node-vite-nub/nix/darwin-vm.mjs
+exit 126

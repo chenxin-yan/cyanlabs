@@ -355,6 +355,54 @@ Returned to owner: the macOS log-retention mechanism; whether refusals (bad sett
 should get a no-restart exit status (today systemd retries them 5 times); the provisional restart and
 stop numbers.
 
+## macOS lifecycle in a Tart VM (issue #35)
+
+Stage `mac-vm`, 2026-11-13, final VM run on `0c074b5`, reboot identity check on `24b9d39`, Linux
+regression on `e847c48`. Details and logs:
+[RESULTS](evidence/RESULTS.md#macos-supervised-lifecycle-in-a-tart-vm-issue-35-stage-mac-vm--2026-11-13),
+`evidence/2026-11-desktop/mac-vm/`.
+
+A throwaway Tart VM on the owner's Mac got Nix 2.35.6, built the package and Home Manager
+generations (`nix/darwin-vm.nix`), and `nix/darwin-vm.mjs` drove the real `gui/501` launchd over
+ssh. `mac-run.sh`, `mac-reboot-identity.sh` and `mac-cleanup.sh` run on the Mac host. The VM and
+image are deleted. This stage changed `sync down` on macOS to wait until launchd drops the agent
+(at most 15 s) and `sync up` to refuse while a teardown is in progress (red at `874612c`).
+
+| Requirement | aarch64-darwin (Tart VM, launchd) |
+| Activation installs the agent in `gui/<uid>` | pass |
+| Absent agent: `up` is an actionable error, nothing starts | pass |
+| `down` unloads, waits for exit, KeepAlive does not respawn | pass (red before the fix: returned with the agent still listed) |
+| `up` bootstraps; repeated up/down | pass |
+| `up` during a teardown | pass: refused (red: reported "loaded", then nothing ran) |
+| Same-generation activation | pass (untouched when running; loaded again after `down`) |
+| Changed-generation activation | pass with a normal stop (23–35 ms); returned to owner when the stop exceeds 1 s (Home Manager upstream: activation fails, Sync left unloaded) |
+| Persistent disablement keeps Atlas and state | pass |
+| Crash restart throttling | partial: 10 s apart, but launchd never stops retrying; returned to owner |
+| Logs user-private, redacted, bounded | pass for modes and redaction; bound is the candidate retention agent (works here); acceptance returned to owner |
+| Logout / login | pass (graceful stop; auto-login restarts it in ~7 s) |
+| Before login | pass (nothing runs; `up` refuses) |
+| Reboot | returned to owner: the APFS device number changes at each boot, so the stored root identity no longer matches and the replica refuses (safely, nothing written) |
+| Screen lock | pass (keeps running) |
+| Sleep/wake | not run (manual steps in RESULTS) |
+| API unavailable at start, later recovery, no crash loop | pass |
+| Service vs foreground writer, incl. different letter case | pass |
+| Stop and SIGKILL with pending work | pass (outbox and working file unchanged) |
+| Stop and SIGKILL with conflicted work | not run on macOS (no prototype hub in the VM); Linux VM pass |
+| Mismatched release: reason reported, files editable | pass; "no remote mutation" not observable without the hub (Linux VM pass) |
+| Coordinated update, old closure kept, compatible rollback | pass |
+| Newer local state refused, nothing changed | pass (retried every 10 s) |
+| Secret bytes absent from logs, settings, state, plists and generation closures | pass |
+| Linux after the `down`/`up` change | pass (checks, sync cases with hub, NixOS VM test) |
+
+| Platform | Where | Versions |
+| Mac host | macOS 14.7.1 (23H222), Apple M1 Max | Nix 2.35.6, Tart 2.30.0 (Nixpkgs `b6018f87`); scratch, Nix and Tart only |
+| Tart VM | `macos-sonoma-base@sha256:e2ebdfc4…`, macOS 14.8.7 (23J520), APFS case-insensitive | Nix 2.35.6 (official installer), Nixpkgs `f9a75f41`, Home Manager `b787c48e`, Node 26.13.0, package `knmf488b…-os-0.0.0` |
+| x86_64-linux | NixOS, Linux 6.18.36 | package `zj04biwv…-os-0.0.0`; NixOS VM test rerun |
+
+Returned to owner: the root identity across reboots (owner decision 4 and the prototype's
+`dev:ino` records); Home Manager's 1 s restart window on macOS < 26; launchd's unlimited
+restarts; acceptance of the log retention mechanism.
+
 ## Sources
 
 - `python3 preflight.py` saves npm metadata for the pinned versions under

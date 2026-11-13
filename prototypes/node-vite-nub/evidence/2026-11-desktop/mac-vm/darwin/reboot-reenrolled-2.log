@@ -1,0 +1,16 @@
+$ /tmp/os-nix-desktop-tart/src-24b9d39/prototypes/node-vite-nub/evidence/2026-11-desktop/mac-vm/vssh.sh 'sudo shutdown -r now'; sleep 30; for _ in $(seq 60); do /tmp/os-nix-desktop-tart/src-24b9d39/prototypes/node-vite-nub/evidence/2026-11-desktop/mac-vm/tart.sh ip os-desktop-probe >/tmp/os-nix-desktop-tart/ip 2>/dev/null && /tmp/os-nix-desktop-tart/src-24b9d39/prototypes/node-vite-nub/evidence/2026-11-desktop/mac-vm/vssh.sh true 2>/dev/null && break; sleep 5; done; /tmp/os-nix-desktop-tart/src-24b9d39/prototypes/node-vite-nub/evidence/2026-11-desktop/mac-vm/vssh.sh 'uptime; . /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh; $(cat ~/node-path) ~/probe/prototypes/node-vite-nub/nix/darwin-vm.mjs ~/values.json boot; stat -f "%N dev=%d ino=%i" ~/atlas /nix/store; cat ~/.local/state/os/sync/identity.json'
+# cwd: /tmp/os-nix-desktop-tart; host: Darwin 23.6.0 arm64; utc: 2026-11-13T11:58:20Z
+Shutdown NOW!
+
+System shutdown time has arrived
+Connection to 192.168.64.2 closed by remote host.
+11:58  up 24 secs, 1 user, load averages: 1.51 0.38 0.14
+OS-SYNC-MAC-SUBTEST after reboot with auto-login: running offline, API absent; later recovery
+OS-SYNC-MAC-PHASE boot FAIL in "after reboot with auto-login: running offline, API absent; later recovery": Error: timed out waiting for agent after login
+    at wait (file:///Users/admin/probe/prototypes/node-vite-nub/nix/darwin-vm.mjs:58:33)
+    at async Object.boot (file:///Users/admin/probe/prototypes/node-vite-nub/nix/darwin-vm.mjs:677:11)
+    at async file:///Users/admin/probe/prototypes/node-vite-nub/nix/darwin-vm.mjs:800:3
+/Users/admin/atlas dev=16777229 ino=666569
+/nix/store dev=16777231 ino=32
+{"stateFormat":1,"stateId":"98d037f5-08b0-4c3c-ae71-4a8a48134bce","root":{"path":"/Users/admin/atlas","dev":"16777228","ino":"666569"}}
+exit 0

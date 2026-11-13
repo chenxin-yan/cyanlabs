@@ -1,0 +1,5 @@
+$ nohup /tmp/os-nix-desktop-tart/src-0c074b5/prototypes/node-vite-nub/evidence/2026-11-desktop/mac-vm/tart.sh run --no-graphics os-desktop-probe >/tmp/os-nix-desktop-tart/tart-run.out 2>&1 </dev/null & disown; /tmp/os-nix-desktop-tart/src-0c074b5/prototypes/node-vite-nub/evidence/2026-11-desktop/mac-vm/tart.sh ip --wait 180 os-desktop-probe | tee /tmp/os-nix-desktop-tart/ip; /tmp/os-nix-desktop-tart/src-0c074b5/prototypes/node-vite-nub/evidence/2026-11-desktop/mac-vm/tart.sh list | grep os-desktop-probe
+# cwd: /tmp/os-nix-desktop-tart; host: Darwin 23.6.0 arm64; utc: 2026-11-13T11:38:31Z
+192.168.64.2
+local  os-desktop-probe                                                                                             50   30   30         running
+exit 0

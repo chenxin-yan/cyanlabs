@@ -1,0 +1,12 @@
+$ /tmp/os-nix-desktop-tart/src-0c074b5/prototypes/node-vite-nub/evidence/2026-11-desktop/mac-vm/vssh.sh 'sudo defaults delete /Library/Preferences/com.apple.loginwindow autoLoginUser; ls -l /etc/kcpassword; sudo shutdown -r now'; sleep 30; for _ in $(seq 60); do /tmp/os-nix-desktop-tart/src-0c074b5/prototypes/node-vite-nub/evidence/2026-11-desktop/mac-vm/tart.sh ip os-desktop-probe >/tmp/os-nix-desktop-tart/ip 2>/dev/null && /tmp/os-nix-desktop-tart/src-0c074b5/prototypes/node-vite-nub/evidence/2026-11-desktop/mac-vm/vssh.sh true 2>/dev/null && break; sleep 5; done; /tmp/os-nix-desktop-tart/src-0c074b5/prototypes/node-vite-nub/evidence/2026-11-desktop/mac-vm/vssh.sh 'uptime; . /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh; $(cat ~/node-path) ~/probe/prototypes/node-vite-nub/nix/darwin-vm.mjs ~/values.json prelogin'
+# cwd: /tmp/os-nix-desktop-tart; host: Darwin 23.6.0 arm64; utc: 2026-11-13T11:51:16Z
+-rw-r--r--  1 root  wheel  12 Jun  4 06:20 /etc/kcpassword
+Shutdown NOW!
+
+System shutdown time has arrived
+Connection to 192.168.64.2 closed by remote host.
+11:51  up 24 secs, 0 users, load averages: 0.91 0.23 0.09
+OS-SYNC-MAC-SUBTEST after reboot without auto-login: no gui session, nothing runs, up refuses
+OS-SYNC-MAC prelogin {"uptime":"11:52  up 55 secs, 0 users, load averages: 1.14 0.35 0.13","gui":null,"pids":[],"who":"","up":{"exit":1,"output":"Error: no gui/501 login session; log in graphically. Not starting a fallback process."},"service":{"manager":"launchd","label":"dev.os.sync","state":"unavailable","error":"no gui/501 session"},"lifecycle":{"state":"stopped","observation":"recorded","ageMs":213996,"lastReported":"stopped","pid":9544}}
+OS-SYNC-MAC-PHASE prelogin PASS
+exit 0
