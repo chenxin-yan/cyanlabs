@@ -1,3 +1,120 @@
+# Desktop packaging (issue #35, stage: package) — 2026-11-13
+
+Adds `packages.<system>.os`, `apps.<system>.os`, `devShells.<system>.default` and
+`checks.<system>` (`os`, `os-smoke`, `os-closure`) for `x86_64-linux` and `aarch64-darwin`
+to `flake.nix`. Home Manager outputs and lifecycle checks belong to later stages. Source commits
+`296f704` (outputs) and `8ba783a` (source filter fix; same derivations, see below). Logs:
+[2026-11-desktop/package/](2026-11-desktop/package/), `linux/` from this NixOS host, `darwin/`
+from the Mac host (copied back). Each log starts with the exact command and ends with
+`exit <status>`. The Mac commands are in `darwin-run.sh`.
+
+## Pins
+
+| Item | Value |
+| --- | --- |
+| Source | `296f7046a388f6d8f855fbd04d13992215a542bd`, then `8ba783a73f8ce000729cfad2dad76457c96fcc36` |
+| Nixpkgs | `f9a75f41be3a74eab55d3a7679d34ad6cc0da977` (`narHash sha256-Wojg9lIH…Zg=`), unchanged from #32 |
+| Node runtime | `nodejs-slim_26` 26.13.0 (the same Node build `nodejs_26` wraps) |
+| pnpm | `pnpm_12` 12.9.0; nixpkgs runs pnpm itself on nodejs-slim 24.21.0, in the dev shell too |
+| Lockfile / catalog | `pnpm-lock.yaml` `a2d66704…a202` (as #32), `pnpm-workspace.yaml` `c970f8e7…124f` |
+| Dependency FOD | `fetchPnpmDeps`, `fetcherVersion = 5`, `pnpmWorkspaces = ["@probe/cli..."]`, `sha256-RZIQrMxJMzcvd21P1K+mzUZCwVUl8ZAZv3Fl+RhHHFE=` |
+| CLI build | `crust build` (`@crustjs/crust` 0.5.6) in `apps/cli`, called directly, never `vp run` |
+| Nix | 2.35.6 on both hosts |
+
+`pins.log` (both platforms); helper source lines: `linux/helper-source.log`.
+
+## Locked pnpm helper (read at the locked revision)
+
+`pkgs/build-support/node/fetch-pnpm-deps/` at `f9a75f41`: supported `fetcherVersion`s are 3, 4
+and 5, and 3 is refused for pnpm ≥ 11; 5 (the documented value for new packages) keeps the
+virtual store out of the archive. The fetcher runs `pnpm install --force --ignore-scripts
+--frozen-lockfile` with `force_ignores_platform` (all platforms' optional packages) and the
+`--filter` flags from `pnpmWorkspaces`, then archives a reproducible tarball with an SQL dump of
+the store index. `pnpmConfigHook` unpacks it, sets `npm_config_platform/arch` to the host, sets
+`pm_on_fail=ignore` and `trust_lockfile=true` (supply-chain checks already ran in the fetcher),
+and runs `pnpm install --offline --ignore-scripts --frozen-lockfile` with the same filters.
+
+## Results
+
+| Check | Linux | darwin |
+| --- | --- | --- |
+| Dependency FOD | built, then `--rebuild` re-fetched and matched the hash (`deps-fetch-rebuild.log`, exit 0) | first fetch on the Mac produced the same output path and hash (`deps-fetch.log`, exit 0) |
+| Unpatched Crust Bun (red) | `red-unpatched-bun.log`, exit 1: `spawn …/crust-bun-linux-x64 ENOENT` | not applicable |
+| Clean build 1 | output deleted first, then built (`build-clean-1.log`, exit 0) | first build on the host (`build.log`, exit 0) |
+| Clean build 2 | `--rebuild` matched build 1: NAR `sha256-ZeI1irFg…hFA=` (`build-clean-2-rebuild.log`, exit 0) | `--rebuild` matched build 1: NAR `sha256-s9DGChyr…2yA=` (`build-clean-2-rebuild.log`, exit 0) |
+| `checks.<system>` | `checks.log`, `flake-check.log`, exit 0 | `checks.log`, `flake-check.log`, exit 0 |
+| Smoke outside checkout, `env -i` | `smoke-outside.log`, exit 0, also inside `unshare -rn` (no network) | `smoke-outside.log`, exit 0, macOS `/bin/bash` 3.2 |
+| Stale skill (red) | `red-smoke-stale-skill.log`, exit 1: `SMOKE_FAILED: version mismatch` | not run |
+| `nix run …#os -- --help` from an empty dir | `app.log`, exit 0 | `app.log`, exit 0 |
+| Runtime closure | `closure.log`, exit 0: 214.5 MiB | `closure.log`, exit 0: 193.2 MiB |
+| Installed tree (install scripts, native packages, Bun) | `build-tree.log`, exit 0 | `build-tree.log`, exit 0 |
+| Dev shell | `devshell.log`, exit 0: drvPath equals #32's (`c3a1d57`) | `devshell.log`, exit 0: builds |
+| node_modules in a `path:` source (red/green) | `red-fileset-node-modules.log` exit 1, `green-fileset-node-modules.log` exit 0 | covered by the same fileset |
+| `8ba783a` derivations equal `296f704`'s | `same-drv-8ba783a.log`, exit 0 | `same-drv-8ba783a.log`, exit 0 |
+| Host paths in package files | `leak-scan.log`, exit 0: none | files equal Linux except `bin/os` (`hashes.log`) |
+
+What the smoke script (`tooling/package-smoke.sh`, also `checks.<system>.os-smoke` inside the
+sandbox) shows on both platforms: `os --help` exits 0 with empty stderr and lists `get`, `set`,
+`wait`; the skill source it reports is `$out/lib/os/skills/stack-probe`, a link to
+`$out/share/os/skills/stack-probe`; `SKILL.md` metadata version equals the packaged
+`package.json` version (0.0.0) and every command has its skill file; `os wait` exits 130 on
+SIGTERM and releases its resource; `os get` against a closed loopback port fails with a
+transport error; HOME and the working directory stay empty (no skill links, no caches).
+
+Native assets and install scripts (`build-tree.log`):
+- None of the installed packages (138 on Linux, 139 on darwin) has a `preinstall`, `install` or
+  `postinstall` script, so `--ignore-scripts` skips nothing.
+- Crust's embedded Bun on Linux is a generic ELF (`/lib64/ld-linux-x86-64.so.2`, needs only
+  glibc: libc, libpthread, libdl, libm). `autoPatchelf` on the platform package before
+  `crust build` sets the Nix loader; the Bun payload survives patching.
+- On darwin it is a Mach-O arm64 executable linking only `/usr/lib` system libraries
+  (libicucore, libresolv, libc++, libSystem), ad hoc linker-signed. It runs unmodified; no patch,
+  re-signing or extra input.
+- The Vite+, Rolldown, Oxc, Yuku and lightningcss bindings are installed for the host (they are
+  devDependencies of `@probe/cli`) but `crust build` does not execute them, and none reach the
+  output.
+
+Runtime closure (`closure.log`): `$out` holds `bin/os` (makeWrapper: Nix bash execs Nix Node on
+the bundle), `lib/os/{bin/stack-probe.js,package.json}`, `lib/os/skills` (link) and
+`share/os/skills`. Its direct references are bash and nodejs-slim-26.13.0 only; no pnpm, Crust,
+Bun, Vite+, node_modules or source paths. The rest is nodejs-slim's own closure, which includes
+build-only outputs nixpkgs' Node keeps references to (`openssl-dev`, `zlib-dev`/`-static`,
+`libuv-dev`, `lief`, `gtest`; about 16 MiB on Linux, `nix why-depends` in the log). That is
+upstream Node packaging, not this derivation.
+
+Repeated builds: on each host the second build reproduced the first NAR hash. Across platforms
+the bundle, `package.json` and all nine skill files are byte-identical; only the wrapper differs
+(store paths). This is two builds per host with the same inputs, not a general
+bit-for-bit reproducibility claim.
+
+Isolation: Linux builds run in the Nix sandbox (`sandbox = true`, no network); the source is a
+fileset of manifests, lockfile, `apps/cli/src` and `packages/` (no `node_modules`, `.crust` or
+task cache), HOME is a temporary directory, and only declared inputs are on PATH. The Mac host
+has `sandbox = false` and the user is not trusted, so `--option sandbox true` is ignored
+(`darwin/sandbox-option.log`). The darwin build follows the same recipe (`--offline` install,
+direct `crust build`) but network isolation is not enforced there.
+
+The first `nix store delete` on this host (in `build-clean-1.log`) also pruned dangling
+`/nix/var/nix/gcroots/auto` links whose targets no longer existed, one of them named
+`~/.local/state/home-manager/gcroots/new-home`. No Home Manager generation, profile or file
+changed; later steps used `--rebuild` instead.
+
+## Returned to the owner
+
+- darwin network isolation of the package build: enable the Nix sandbox on the Mac (or make
+  the user trusted), or accept a sandboxed rebuild inside the throwaway Tart VM, then rerun
+  `darwin-run.sh`. Without that, the darwin build is shown to work offline by design
+  (`--offline` install from the FOD) but not proven network-isolated.
+
+## Notes
+
+- The package exposes the #32 CLI as `bin/os`; its Crust name and skill are still
+  `stack-probe`. Renaming the CLI is a source change outside packaging.
+- The CLI has no `--version`; the version shared by `package.json` and `SKILL.md` comes from
+  `apps/cli/package.json`, while `src/cli.ts` repeats `0.0.0` as a literal.
+- The dependency FOD fetches every platform's optional packages (958 MiB), so one hash serves
+  both systems.
+
 # Final cleanup pass (fix2) — 2026-11-08
 
 Closes the fix-pass review's leftovers (its findings 1, 2, 4, 5, 6 and 10 and its overclaims) and

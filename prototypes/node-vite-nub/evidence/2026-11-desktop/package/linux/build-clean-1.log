@@ -1,0 +1,222 @@
+$ set -o pipefail; nix store delete /nix/store/82d72a17va10a4l7vq3xix6a84ali5gd-os-closure /nix/store/nm13q60lrnqkvkyhs8s2y72aybhy7ay6-os-smoke /nix/store/s7kh1gmqjbsi2phvz22qxz2qim2vhjlc-closure-info /nix/store/6qcpchz076xqjl2lm85pbp9z5zf141ps-os-0.0.0; nix path-info /nix/store/6qcpchz076xqjl2lm85pbp9z5zf141ps-os-0.0.0 || echo 'os output absent before the build'; nix build --no-link --print-out-paths -L 'git+file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop?rev=296f7046a388f6d8f855fbd04d13992215a542bd&dir=prototypes/node-vite-nub#packages.x86_64-linux.os' 2>&1 | grep -vE 'Mapping|interpreter directive|Progress|PosixPath'; nix path-info --json /nix/store/6qcpchz076xqjl2lm85pbp9z5zf141ps-os-0.0.0 | jq -r '.[] | .narHash // .' 
+# cwd: /home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop/prototypes/node-vite-nub; host: Linux 6.18.36 x86_64; utc: 2026-11-13T09:31:00Z
+finding garbage collector roots...
+removing stale link from "/nix/var/nix/gcroots/auto/wgkzb06sgmgyfm4bl24p3q353bs14v7k" to "/tmp/nh-os7g8G6u/result"
+removing stale link from "/nix/var/nix/gcroots/auto/6fxsl5qc2f8lc7m5vjpczkilj2z1m975" to "/tmp/nh-os8VTLxH/result"
+removing stale link from "/nix/var/nix/gcroots/auto/cmxymnrbhifkd3dhdf0zywjwb9ni2ir4" to "/tmp/nh-osVgjf0D/result"
+removing stale link from "/nix/var/nix/gcroots/auto/wx71v331m49s8g7l2gvcpwvgrfq0ixgn" to "/tmp/nh-osSJYFRM/result"
+removing stale link from "/nix/var/nix/gcroots/auto/d7aiwqnb3wgcybjv5vibqvjz7bb6d51q" to "/home/cyan/.local/state/home-manager/gcroots/new-home"
+removing stale link from "/nix/var/nix/gcroots/auto/lvrya3aggdgbr95hrik323pad8lmzjj8" to "/tmp/nh-osvwsfz5/result"
+removing stale temporary roots file "/nix/var/nix/temproots/1779316"
+removing stale temporary roots file "/nix/var/nix/temproots/3215506"
+removing stale temporary roots file "/nix/var/nix/temproots/39759"
+removing stale temporary roots file "/nix/var/nix/temproots/39597"
+removing stale temporary roots file "/nix/var/nix/temproots/1779415"
+removing stale temporary roots file "/nix/var/nix/temproots/398413"
+removing stale temporary roots file "/nix/var/nix/temproots/3215422"
+removing stale temporary roots file "/nix/var/nix/temproots/398451"
+deleting specified paths...
+deleting '/nix/store/s7kh1gmqjbsi2phvz22qxz2qim2vhjlc-closure-info'
+deleting '/nix/store/nm13q60lrnqkvkyhs8s2y72aybhy7ay6-os-smoke'
+deleting '/nix/store/82d72a17va10a4l7vq3xix6a84ali5gd-os-closure'
+deleting '/nix/store/6qcpchz076xqjl2lm85pbp9z5zf141ps-os-0.0.0'
+deleting unused links...
+note: hard linking is currently saving 29.2 GiB
+4 store paths deleted, 332.2 KiB freed
+don't know how to build these paths:
+  /nix/store/6qcpchz076xqjl2lm85pbp9z5zf141ps-os-0.0.0
+error: path '/nix/store/6qcpchz076xqjl2lm85pbp9z5zf141ps-os-0.0.0' is not valid
+os output absent before the build
+this derivation will be built:
+  /nix/store/nj2kyfzcz6g63blp2kshqw0s0z0b1409-os-0.0.0.drv
+building '/nix/store/nj2kyfzcz6g63blp2kshqw0s0z0b1409-os-0.0.0.drv'...
+os> Running phase: unpackPhase
+os> unpacking source archive /nix/store/d46brwc7jqc7bs1xsqc1x5crw38baw71-source
+os> source root is source
+os> Running phase: patchPhase
+os> Running phase: updateAutotoolsGnuConfigScriptsPhase
+os> Running phase: configurePhase
+os> no configure script, doing nothing
+os> Executing pnpmConfigHook
+os> ~ /build/source
+os> /build/source
+os> Found 'pnpm' with version '12.9.0'
+os> Using fetcherVersion: 5
+os> Configuring pnpm store
+os> Installing dependencies
+os> Final pnpm config:
+os> {
+os>   "@jsr:registry": "https://npm.jsr.io/",
+os>   "catalog": {
+os>     "@crustjs/core": "0.5.6",
+os>     "@crustjs/crust": "0.5.6",
+os>     "@crustjs/effect": "0.2.3",
+os>     "@crustjs/extensions": "0.5.6",
+os>     "@crustjs/skills": "0.5.6",
+os>     "@effect/platform-node": "4.1.2",
+os>     "@effect/sql-pg": "4.1.2",
+os>     "@effect/vitest": "4.1.2",
+os>     "@playwright/test": "1.64.1",
+os>     "@sveltejs/adapter-node": "6.0.1",
+os>     "@sveltejs/kit": "3.1.1",
+os>     "@sveltejs/vite-plugin-svelte": "7.3.1",
+os>     "@tanstack/svelte-query": "6.4.1",
+os>     "@types/node": "26.6.6",
+os>     "@typescript/native": "npm:typescript@7.0.2",
+os>     "drizzle-kit": "1.0.0-rc.5",
+os>     "drizzle-orm": "1.0.0-rc.5",
+os>     "effect": "4.1.2",
+os>     "svelte": "5.57.3",
+os>     "svelte-check": "4.7.8",
+os>     "typescript": "7.0.2",
+os>     "vite": "npm:@voidzero-dev/vite-plus-core@1.5.0",
+os>     "vite-plus": "1.5.0",
+os>     "vitest": "5.1.0"
+os>   },
+os>   "catalogs": {
+os>     "default": {
+os>       "@crustjs/core": "0.5.6",
+os>       "@crustjs/crust": "0.5.6",
+os>       "@crustjs/effect": "0.2.3",
+os>       "@crustjs/extensions": "0.5.6",
+os>       "@crustjs/skills": "0.5.6",
+os>       "@effect/platform-node": "4.1.2",
+os>       "@effect/sql-pg": "4.1.2",
+os>       "@effect/vitest": "4.1.2",
+os>       "@playwright/test": "1.64.1",
+os>       "@sveltejs/adapter-node": "6.0.1",
+os>       "@sveltejs/kit": "3.1.1",
+os>       "@sveltejs/vite-plugin-svelte": "7.3.1",
+os>       "@tanstack/svelte-query": "6.4.1",
+os>       "@types/node": "26.6.6",
+os>       "@typescript/native": "npm:typescript@7.0.2",
+os>       "drizzle-kit": "1.0.0-rc.5",
+os>       "drizzle-orm": "1.0.0-rc.5",
+os>       "effect": "4.1.2",
+os>       "svelte": "5.57.3",
+os>       "svelte-check": "4.7.8",
+os>       "typescript": "7.0.2",
+os>       "vite": "npm:@voidzero-dev/vite-plus-core@1.5.0",
+os>       "vite-plus": "1.5.0",
+os>       "vitest": "5.1.0"
+os>     },
+os>     "svelte-api": {
+os>       "typescript": "6.0.3"
+os>     }
+os>   },
+os>   "minimumReleaseAge": 1440,
+os>   "minimumReleaseAgeStrict": true,
+os>   "overrides": {
+os>     "vite@*": "catalog:",
+os>     "vitest@*": "catalog:"
+os>   },
+os>   "packageImportMethod": "clone-or-copy",
+os>   "packages": [
+os>     "apps/*",
+os>     "packages/*"
+os>   ],
+os>   "peerDependencyRules": {
+os>     "allowedVersions": {
+os>       "@sveltejs/kit@3.1.1>vite": "1.5.0",
+os>       "@sveltejs/vite-plugin-svelte@7.3.1>vite": "1.5.0",
+os>       "@vitest/mocker@5.1.0>vite": "1.5.0",
+os>       "vitefu@1.1.3>vite": "1.5.0",
+os>       "vitest@5.1.0>vite": "1.5.0"
+os>     }
+os>   },
+os>   "pmOnFail": "ignore",
+os>   "registries": {
+os>     "https://npm.jsr.io/": {
+os>       "scopes": [
+os>         "@jsr"
+os>       ]
+os>     },
+os>     "https://npm.pkg.github.com/": {
+os>       "prefix": "gh"
+os>     },
+os>     "https://registry.npmjs.org/": {
+os>       "scopes": [
+os>         "@"
+os>       ],
+os>       "prefix": "npmjs"
+os>     }
+os>   },
+os>   "registry": "https://registry.npmjs.org/",
+os>   "reporter": "append-only",
+os>   "storeDir": "/build/tmp.QvSLB2vLdl",
+os>   "strictPeerDependencies": true,
+os>   "trustLockfile": true,
+os>   "userAgent": "pnpm/12.9.0 npm/? node/? linux x64"
+os> }
+os> 
+os> Scope: 3 of 8 workspace projects
+os> Packages are copied from the content-addressable store to the virtual store.
+os>   Content-addressable store is at: /build/tmp.QvSLB2vLdl/v11
+os>   Virtual store is at:             node_modules/.pnpm
+os> Packages: +138
+os> ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+os> Lockfile is up to date, resolution step is skipped
+os> 
+os> devDependencies:
+os> + @effect/vitest 4.1.2
+os> + @types/node 26.6.6
+os> + effect 4.1.2
+os> + svelte 5.57.3
+os> + typescript 7.0.2
+os> + vite <- @voidzero-dev/vite-plus-core 1.5.0
+os> + vite-plus 1.5.0
+os> + vitest 5.1.0
+os> 
+os> The integrity of 11759 files was checked, because their timestamps changed since the store recorded them. A backup tool, an antivirus scan, or a copied store can cause this.
+os> Done in 454ms using pnpm v12.9.0
+os> Patching scripts
+os> patching script interpreter paths in node_modules/@effect node_modules/@types node_modules/effect node_modules/svelte node_modules/typescript node_modules/vite node_modules/vite-plus node_modules/vitest node_modules/.bin node_modules/.modules.yaml node_modules/.pnpm node_modules/.pnpm-workspace-state-v1.json
+os> Finished pnpmConfigHook
+os> Running phase: buildPhase
+os> automatically fixing dependencies for ELF files
+os> {'add_existing': True,
+os>  'append_rpaths': [],
+os>  'extra_args': [],
+os>  'ignore_missing': [],
+os>  'keep_libc': False,
+os>  'preserve_origin': False,
+os>  'recursive': True,
+os>  'relativize_rpath': False,
+os>  'runtime_dependencies': [],
+os>  'structured_logs': False}
+os> setting interpreter of node_modules/.pnpm/@crustjs+crust-linux-x64@0.5.6_typescript@7.0.2/node_modules/@crustjs/crust-linux-x64/bin/crust-bun-linux-x64
+os> searching for dependencies of node_modules/.pnpm/@crustjs+crust-linux-x64@0.5.6_typescript@7.0.2/node_modules/@crustjs/crust-linux-x64/bin/crust-bun-linux-x64
+os> auto-patchelf: 0 dependencies could not be satisfied
+os> Runtime: node (from package.json)
+os> Artifact: package
+os> Preparing Command Snapshot for stack-probe...
+os>   crust:skills  9 files  skills/stack-probe/SKILL.md, skills/stack-probe/commands/stack-probe.md, skills/stack-probe/commands/get.md, +6 more
+os> Staging a root-only npm package in /build/source/apps/cli/.crust...
+os>   → root: /build/source/apps/cli/.crust/root/bin/stack-probe.js
+os> 
+os> ✓ Staged 1 npm package(s) successfully:
+os>   /build/source/apps/cli/.crust/root
+os> 
+os> Manifest: /build/source/apps/cli/.crust/manifest.json
+os> Running phase: installPhase
+os> Running phase: fixupPhase
+os> shrinking RPATHs of ELF executables and libraries in /nix/store/6qcpchz076xqjl2lm85pbp9z5zf141ps-os-0.0.0
+os> checking for references to /build/ in /nix/store/6qcpchz076xqjl2lm85pbp9z5zf141ps-os-0.0.0...
+os> patching script interpreter paths in /nix/store/6qcpchz076xqjl2lm85pbp9z5zf141ps-os-0.0.0
+os> stripping (with command strip and flags -S -p) in /nix/store/6qcpchz076xqjl2lm85pbp9z5zf141ps-os-0.0.0/lib /nix/store/6qcpchz076xqjl2lm85pbp9z5zf141ps-os-0.0.0/bin
+os> automatically fixing dependencies for ELF files
+os> {'add_existing': True,
+os>  'append_rpaths': [],
+os>  'extra_args': [],
+os>  'ignore_missing': [],
+os>  'keep_libc': False,
+os>  'preserve_origin': False,
+os>  'recursive': True,
+os>  'relativize_rpath': False,
+os>  'runtime_dependencies': [],
+os>  'structured_logs': False}
+os> auto-patchelf: 0 dependencies could not be satisfied
+/nix/store/6qcpchz076xqjl2lm85pbp9z5zf141ps-os-0.0.0
+warning: '--json' without '--json-format' is deprecated; please specify '--json-format 1' or '--json-format 2'. This will become an error in a future release.
+sha256-ZeI1irFgMO/KSUka2l4HWjWBycTaCxI58gNxXdS0hFA=
+exit 0

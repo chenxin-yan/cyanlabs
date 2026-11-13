@@ -1,0 +1,9 @@
+$ for d in /tmp/os-nix-desktop-296f704 /tmp/os-nix-desktop-8ba783a; do for a in packages.aarch64-darwin.os checks.aarch64-darwin.os-smoke checks.aarch64-darwin.os-closure; do echo "$d $a $(nix eval --raw path:$d/prototypes/node-vite-nub#$a.drvPath)"; done; done
+# cwd: /tmp/os-nix-desktop-8ba783a/prototypes/node-vite-nub; host: Darwin 23.6.0 arm64; utc: 2026-11-13T09:37:56Z
+/tmp/os-nix-desktop-296f704 packages.aarch64-darwin.os /nix/store/dbr4k455nr8g9zmk6n1dlvv8hvhfsy8x-os-0.0.0.drv
+/tmp/os-nix-desktop-296f704 checks.aarch64-darwin.os-smoke /nix/store/p6f5g82scyyvscjgwsz573m40p83rsc1-os-smoke.drv
+/tmp/os-nix-desktop-296f704 checks.aarch64-darwin.os-closure /nix/store/12xla2s7wrg9w38w7wvswds7kjm037x8-os-closure.drv
+/tmp/os-nix-desktop-8ba783a packages.aarch64-darwin.os /nix/store/dbr4k455nr8g9zmk6n1dlvv8hvhfsy8x-os-0.0.0.drv
+/tmp/os-nix-desktop-8ba783a checks.aarch64-darwin.os-smoke /nix/store/p6f5g82scyyvscjgwsz573m40p83rsc1-os-smoke.drv
+/tmp/os-nix-desktop-8ba783a checks.aarch64-darwin.os-closure /nix/store/12xla2s7wrg9w38w7wvswds7kjm037x8-os-closure.drv
+exit 0

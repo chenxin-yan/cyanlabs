@@ -1,0 +1,40 @@
+$ set -e; d=$(mktemp -d /tmp/os-nix-desktop-smoke.XXXXXX); cp tooling/package-smoke.sh $d/; cd $d; echo "cwd $PWD: $(ls -A)"; echo "bash: $(/bin/bash --version | head -1)"; env -i PATH=/usr/bin:/bin /bin/bash ./package-smoke.sh /nix/store/q6419rbyd7v2fl104d0sylzchffa3psf-os-0.0.0; cd /; rm -rf $d
+# cwd: /tmp/os-nix-desktop-296f704/prototypes/node-vite-nub; host: Darwin 23.6.0 arm64; utc: 2026-11-13T09:33:46Z
+cwd /tmp/os-nix-desktop-smoke.csENU3: package-smoke.sh
+bash: GNU bash, version 3.2.57(1)-release (arm64-apple-darwin23)
+== os --help
+stack-probe - Disposable stack check
+
+Usage:
+  stack-probe <command> [options]
+
+Commands:
+  get
+  set
+  wait
+  skills (skill) Manage agent skill installations (shorthand for `install`)
+
+Options:
+  -h, --help                   Show help
+
+Agent skills:
+  stack-probe — Disposable stack check
+    Source: /nix/store/q6419rbyd7v2fl104d0sylzchffa3psf-os-0.0.0/lib/os/skills/stack-probe
+== skills match the packaged CLI
+package.json version: 0.0.0; SKILL.md version: 0.0.0
+./stack-probe/SKILL.md
+./stack-probe/commands/get.md
+./stack-probe/commands/set.md
+./stack-probe/commands/skills.md
+./stack-probe/commands/skills/install.md
+./stack-probe/commands/skills/repair.md
+./stack-probe/commands/skills/uninstall.md
+./stack-probe/commands/stack-probe.md
+./stack-probe/commands/wait.md
+== os wait, then SIGTERM
+exit 130; resources: acquired released 
+== os get against a closed loopback port
+exit 1; stderr: Error: Transport error (GET http://127.0.0.1:9/value)
+== HOME and cwd untouched
+PACKAGE_SMOKE_PASSED
+exit 0

@@ -1,0 +1,22 @@
+$ set -e; d=$(mktemp -d /tmp/os-nix-desktop-app.XXXXXX); cd $d; nix eval --json 'git+file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop?rev=296f7046a388f6d8f855fbd04d13992215a542bd&dir=prototypes/node-vite-nub#apps.x86_64-linux.os'; nix run 'git+file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop?rev=296f7046a388f6d8f855fbd04d13992215a542bd&dir=prototypes/node-vite-nub#os' -- --help; echo "cwd after: $(ls -A)"; cd /; rm -rf $d
+# cwd: /home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop/prototypes/node-vite-nub; host: Linux 6.18.36 x86_64; utc: 2026-11-13T09:31:59Z
+{"program":"/nix/store/6qcpchz076xqjl2lm85pbp9z5zf141ps-os-0.0.0/bin/os","type":"app"}
+stack-probe - Disposable stack check
+
+Usage:
+  stack-probe <command> [options]
+
+Commands:
+  get
+  set
+  wait
+  skills (skill) Manage agent skill installations (shorthand for `install`)
+
+Options:
+  -h, --help                   Show help
+
+Agent skills:
+  stack-probe — Disposable stack check
+    Source: /nix/store/6qcpchz076xqjl2lm85pbp9z5zf141ps-os-0.0.0/lib/os/skills/stack-probe
+cwd after: 
+exit 0

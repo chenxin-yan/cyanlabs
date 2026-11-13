@@ -1,0 +1,25 @@
+$ sw_vers; uname -a; nix --version; nix config show sandbox; nix config show trusted-users; whoami; nix flake metadata path:. --json | /usr/bin/python3 -c 'import json,sys; m=json.load(sys.stdin); print(json.dumps(m["locks"]["nodes"]["nixpkgs"]["locked"], indent=1))'; nix eval --json path:.#packages.aarch64-darwin.os --apply 'p: { inherit (p) name version; nativeBuildInputs = p.nativeBuildInputs; pnpmDepsHash = p.pnpmDeps.outputHash; fetcherVersion = p.pnpmDeps.fetcherVersion; pnpmWorkspaces = p.pnpmWorkspaces; }'; echo; shasum -a 256 pnpm-lock.yaml pnpm-workspace.yaml package.json apps/cli/package.json
+# cwd: /tmp/os-nix-desktop-296f704/prototypes/node-vite-nub; host: Darwin 23.6.0 arm64; utc: 2026-11-13T09:33:07Z
+ProductName:		macOS
+ProductVersion:		14.7.1
+BuildVersion:		23H222
+Darwin macbook 23.6.0 Darwin Kernel Version 23.6.0: Thu Sep 12 23:35:29 PDT 2024; root:xnu-10063.141.1.701.1~1/RELEASE_ARM64_T6000 arm64
+nix (Nix) 2.35.6
+false
+root
+yanchenxin
+{
+ "lastModified": 1793876309,
+ "narHash": "sha256-Wojg9lIH/hDH91iDVH2/EPw8oDSpxjxhXONbU1yf4Zg=",
+ "owner": "NixOS",
+ "repo": "nixpkgs",
+ "rev": "f9a75f41be3a74eab55d3a7679d34ad6cc0da977",
+ "type": "github"
+}
+{"fetcherVersion":5,"name":"os-0.0.0","nativeBuildInputs":["/nix/store/q5wzyr0x6mshchp23kdv3xi281xq6gig-nodejs-slim-26.13.0-dev","/nix/store/rjgyzpcaia2wf3by6n0k2w0syvnifr24-pnpm-12.9.0","/nix/store/h6ni6yxk0ipn1an1anv5xm7saqamr9cy-pnpm-config-hook","/nix/store/31s5k66q35jahgjgd86azshrw03h84xy-make-shell-wrapper-hook"],"pnpmDepsHash":"sha256-RZIQrMxJMzcvd21P1K+mzUZCwVUl8ZAZv3Fl+RhHHFE=","pnpmWorkspaces":["@probe/cli..."],"version":"0.0.0"}
+
+a2d66704630ee6bc0395a7e4bd627edac0354a5a94e1e22604f574a62ddaa202  pnpm-lock.yaml
+c970f8e7c8311d5e5044383b7495f12f8248eabb72b2b62e106571e7e041124f  pnpm-workspace.yaml
+cff373bfb4d6ac7b1e3c7e39bfe9664fd8f23b06930d4cacc14a52cc0c069079  package.json
+2090a203edc2cbcb7ff1025aa382cd9451b89ae364fe134ef36666ed2f83a00f  apps/cli/package.json
+exit 0

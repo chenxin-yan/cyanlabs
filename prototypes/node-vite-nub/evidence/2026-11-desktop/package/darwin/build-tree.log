@@ -1,0 +1,182 @@
+$ set -o pipefail; nix build --impure --no-link --print-out-paths -f /tmp/os-nix-desktop-296f704-evidence/inspect-build-tree.nix --argstr flake path:/tmp/os-nix-desktop-296f704/prototypes/node-vite-nub --argstr system aarch64-darwin -L 2>&1 | grep -vE 'Mapping|interpreter directive|Progress|Downloading'
+# cwd: /tmp/os-nix-desktop-296f704/prototypes/node-vite-nub; host: Darwin 23.6.0 arm64; utc: 2026-11-13T09:33:50Z
+this derivation will be built:
+  /nix/store/6xys60xsfvih06zfr5w7dy06bxw6f996-os-build-tree-inspection.drv
+this path will be fetched (2.8 KiB download, 7.7 KiB unpacked):
+  /nix/store/x4zsv04xkp6xjsdg08r8w2bgg8nm79mk-file-5.48-dev
+copying path '/nix/store/x4zsv04xkp6xjsdg08r8w2bgg8nm79mk-file-5.48-dev' from 'https://cache.nixos.org'...
+building '/nix/store/6xys60xsfvih06zfr5w7dy06bxw6f996-os-build-tree-inspection.drv'...
+os-build-tree-inspection> Running phase: unpackPhase
+os-build-tree-inspection> unpacking source archive /nix/store/d46brwc7jqc7bs1xsqc1x5crw38baw71-source
+os-build-tree-inspection> source root is source
+os-build-tree-inspection> Running phase: patchPhase
+os-build-tree-inspection> Running phase: updateAutotoolsGnuConfigScriptsPhase
+os-build-tree-inspection> Running phase: configurePhase
+os-build-tree-inspection> no configure script, doing nothing
+os-build-tree-inspection> Executing pnpmConfigHook
+os-build-tree-inspection> ~ /nix/var/nix/builds/nix-55613-2348128171/source
+os-build-tree-inspection> /nix/var/nix/builds/nix-55613-2348128171/source
+os-build-tree-inspection> Found 'pnpm' with version '12.9.0'
+os-build-tree-inspection> Using fetcherVersion: 5
+os-build-tree-inspection> Configuring pnpm store
+os-build-tree-inspection> Installing dependencies
+os-build-tree-inspection> Final pnpm config:
+os-build-tree-inspection> {
+os-build-tree-inspection>   "@jsr:registry": "https://npm.jsr.io/",
+os-build-tree-inspection>   "catalog": {
+os-build-tree-inspection>     "@crustjs/core": "0.5.6",
+os-build-tree-inspection>     "@crustjs/crust": "0.5.6",
+os-build-tree-inspection>     "@crustjs/effect": "0.2.3",
+os-build-tree-inspection>     "@crustjs/extensions": "0.5.6",
+os-build-tree-inspection>     "@crustjs/skills": "0.5.6",
+os-build-tree-inspection>     "@effect/platform-node": "4.1.2",
+os-build-tree-inspection>     "@effect/sql-pg": "4.1.2",
+os-build-tree-inspection>     "@effect/vitest": "4.1.2",
+os-build-tree-inspection>     "@playwright/test": "1.64.1",
+os-build-tree-inspection>     "@sveltejs/adapter-node": "6.0.1",
+os-build-tree-inspection>     "@sveltejs/kit": "3.1.1",
+os-build-tree-inspection>     "@sveltejs/vite-plugin-svelte": "7.3.1",
+os-build-tree-inspection>     "@tanstack/svelte-query": "6.4.1",
+os-build-tree-inspection>     "@types/node": "26.6.6",
+os-build-tree-inspection>     "@typescript/native": "npm:typescript@7.0.2",
+os-build-tree-inspection>     "drizzle-kit": "1.0.0-rc.5",
+os-build-tree-inspection>     "drizzle-orm": "1.0.0-rc.5",
+os-build-tree-inspection>     "effect": "4.1.2",
+os-build-tree-inspection>     "svelte": "5.57.3",
+os-build-tree-inspection>     "svelte-check": "4.7.8",
+os-build-tree-inspection>     "typescript": "7.0.2",
+os-build-tree-inspection>     "vite": "npm:@voidzero-dev/vite-plus-core@1.5.0",
+os-build-tree-inspection>     "vite-plus": "1.5.0",
+os-build-tree-inspection>     "vitest": "5.1.0"
+os-build-tree-inspection>   },
+os-build-tree-inspection>   "catalogs": {
+os-build-tree-inspection>     "default": {
+os-build-tree-inspection>       "@crustjs/core": "0.5.6",
+os-build-tree-inspection>       "@crustjs/crust": "0.5.6",
+os-build-tree-inspection>       "@crustjs/effect": "0.2.3",
+os-build-tree-inspection>       "@crustjs/extensions": "0.5.6",
+os-build-tree-inspection>       "@crustjs/skills": "0.5.6",
+os-build-tree-inspection>       "@effect/platform-node": "4.1.2",
+os-build-tree-inspection>       "@effect/sql-pg": "4.1.2",
+os-build-tree-inspection>       "@effect/vitest": "4.1.2",
+os-build-tree-inspection>       "@playwright/test": "1.64.1",
+os-build-tree-inspection>       "@sveltejs/adapter-node": "6.0.1",
+os-build-tree-inspection>       "@sveltejs/kit": "3.1.1",
+os-build-tree-inspection>       "@sveltejs/vite-plugin-svelte": "7.3.1",
+os-build-tree-inspection>       "@tanstack/svelte-query": "6.4.1",
+os-build-tree-inspection>       "@types/node": "26.6.6",
+os-build-tree-inspection>       "@typescript/native": "npm:typescript@7.0.2",
+os-build-tree-inspection>       "drizzle-kit": "1.0.0-rc.5",
+os-build-tree-inspection>       "drizzle-orm": "1.0.0-rc.5",
+os-build-tree-inspection>       "effect": "4.1.2",
+os-build-tree-inspection>       "svelte": "5.57.3",
+os-build-tree-inspection>       "svelte-check": "4.7.8",
+os-build-tree-inspection>       "typescript": "7.0.2",
+os-build-tree-inspection>       "vite": "npm:@voidzero-dev/vite-plus-core@1.5.0",
+os-build-tree-inspection>       "vite-plus": "1.5.0",
+os-build-tree-inspection>       "vitest": "5.1.0"
+os-build-tree-inspection>     },
+os-build-tree-inspection>     "svelte-api": {
+os-build-tree-inspection>       "typescript": "6.0.3"
+os-build-tree-inspection>     }
+os-build-tree-inspection>   },
+os-build-tree-inspection>   "minimumReleaseAge": 1440,
+os-build-tree-inspection>   "minimumReleaseAgeStrict": true,
+os-build-tree-inspection>   "overrides": {
+os-build-tree-inspection>     "vite@*": "catalog:",
+os-build-tree-inspection>     "vitest@*": "catalog:"
+os-build-tree-inspection>   },
+os-build-tree-inspection>   "packageImportMethod": "clone-or-copy",
+os-build-tree-inspection>   "packages": [
+os-build-tree-inspection>     "apps/*",
+os-build-tree-inspection>     "packages/*"
+os-build-tree-inspection>   ],
+os-build-tree-inspection>   "peerDependencyRules": {
+os-build-tree-inspection>     "allowedVersions": {
+os-build-tree-inspection>       "@sveltejs/kit@3.1.1>vite": "1.5.0",
+os-build-tree-inspection>       "@sveltejs/vite-plugin-svelte@7.3.1>vite": "1.5.0",
+os-build-tree-inspection>       "@vitest/mocker@5.1.0>vite": "1.5.0",
+os-build-tree-inspection>       "vitefu@1.1.3>vite": "1.5.0",
+os-build-tree-inspection>       "vitest@5.1.0>vite": "1.5.0"
+os-build-tree-inspection>     }
+os-build-tree-inspection>   },
+os-build-tree-inspection>   "pmOnFail": "ignore",
+os-build-tree-inspection>   "registries": {
+os-build-tree-inspection>     "https://npm.jsr.io/": {
+os-build-tree-inspection>       "scopes": [
+os-build-tree-inspection>         "@jsr"
+os-build-tree-inspection>       ]
+os-build-tree-inspection>     },
+os-build-tree-inspection>     "https://npm.pkg.github.com/": {
+os-build-tree-inspection>       "prefix": "gh"
+os-build-tree-inspection>     },
+os-build-tree-inspection>     "https://registry.npmjs.org/": {
+os-build-tree-inspection>       "scopes": [
+os-build-tree-inspection>         "@"
+os-build-tree-inspection>       ],
+os-build-tree-inspection>       "prefix": "npmjs"
+os-build-tree-inspection>     }
+os-build-tree-inspection>   },
+os-build-tree-inspection>   "registry": "https://registry.npmjs.org/",
+os-build-tree-inspection>   "reporter": "append-only",
+os-build-tree-inspection>   "storeDir": "/nix/var/nix/builds/nix-55613-2348128171/tmp.9eE2EYzz6w",
+os-build-tree-inspection>   "strictPeerDependencies": true,
+os-build-tree-inspection>   "trustLockfile": true,
+os-build-tree-inspection>   "userAgent": "pnpm/12.9.0 npm/? node/? darwin arm64"
+os-build-tree-inspection> }
+os-build-tree-inspection> 
+os-build-tree-inspection> Scope: 3 of 8 workspace projects
+os-build-tree-inspection> Packages are cloned from the content-addressable store to the virtual store.
+os-build-tree-inspection>   Content-addressable store is at: /nix/var/nix/builds/nix-55613-2348128171/tmp.9eE2EYzz6w/v11
+os-build-tree-inspection>   Virtual store is at:             node_modules/.pnpm
+os-build-tree-inspection> Packages: +139
+os-build-tree-inspection> ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+os-build-tree-inspection> Lockfile is up to date, resolution step is skipped
+os-build-tree-inspection> 
+os-build-tree-inspection> devDependencies:
+os-build-tree-inspection> + @effect/vitest 4.1.2
+os-build-tree-inspection> + @types/node 26.6.6
+os-build-tree-inspection> + effect 4.1.2
+os-build-tree-inspection> + svelte 5.57.3
+os-build-tree-inspection> + typescript 7.0.2
+os-build-tree-inspection> + vite <- @voidzero-dev/vite-plus-core 1.5.0
+os-build-tree-inspection> + vite-plus 1.5.0
+os-build-tree-inspection> + vitest 5.1.0
+os-build-tree-inspection> 
+os-build-tree-inspection> The integrity of 11764 files was checked, because their timestamps changed since the store recorded them. A backup tool, an antivirus scan, or a copied store can cause this.
+os-build-tree-inspection> Done in 2.4s using pnpm v12.9.0
+os-build-tree-inspection> Patching scripts
+os-build-tree-inspection> patching script interpreter paths in node_modules/@effect node_modules/@types node_modules/effect node_modules/svelte node_modules/typescript node_modules/vite node_modules/vite-plus node_modules/vitest node_modules/.bin node_modules/.modules.yaml node_modules/.pnpm node_modules/.pnpm-workspace-state-v1.json
+os-build-tree-inspection> Finished pnpmConfigHook
+os-build-tree-inspection> Running phase: buildPhase
+os-build-tree-inspection> scanned package.json files: 139
+os-build-tree-inspection> packages with preinstall/install/postinstall: 0
+os-build-tree-inspection> platform-native packages installed for this host:
+os-build-tree-inspection> @crustjs+crust-darwin-arm64@0.5.6_typescript@7.0.2
+os-build-tree-inspection> @oxfmt+binding-darwin-arm64@0.76.0
+os-build-tree-inspection> @oxlint+binding-darwin-arm64@1.91.0
+os-build-tree-inspection> @rolldown+binding-darwin-arm64@1.2.16
+os-build-tree-inspection> @yuku-core+binding-darwin-arm64@0.19.0
+os-build-tree-inspection> lightningcss-darwin-arm64@1.33.0
+os-build-tree-inspection> embedded Bun: node_modules/.pnpm/@crustjs+crust-darwin-arm64@0.5.6_typescript@7.0.2/node_modules/@crustjs/crust-darwin-arm64/bin/crust-bun-darwin-arm64
+os-build-tree-inspection> bin/crust-bun-darwin-arm64: Mach-O 64-bit arm64 executable, flags:<NOUNDEFS|DYLDLINK|TWOLEVEL|BINDS_TO_WEAK|PIE|HAS_TLV_DESCRIPTORS>
+os-build-tree-inspection> node_modules/.pnpm/@crustjs+crust-darwin-arm64@0.5.6_typescript@7.0.2/node_modules/@crustjs/crust-darwin-arm64/bin/crust-bun-darwin-arm64:
+os-build-tree-inspection>       /usr/lib/libicucore.A.dylib (compatibility version 1.0.0, current version 78.1.0)
+os-build-tree-inspection>       /usr/lib/libresolv.9.dylib (compatibility version 1.0.0, current version 1.0.0)
+os-build-tree-inspection>       /usr/lib/libc++.1.dylib (compatibility version 1.0.0, current version 2100.43.0)
+os-build-tree-inspection>       /usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1356.0.0)
+os-build-tree-inspection> Executable=/nix/var/nix/builds/nix-55613-2348128171/source/node_modules/.pnpm/@crustjs+crust-darwin-arm64@0.5.6_typescript@7.0.2/node_modules/@crustjs/crust-darwin-arm64/bin/crust-bun-darwin-arm64
+os-build-tree-inspection> Identifier=a.out
+os-build-tree-inspection> Format=Mach-O thin (arm64)
+os-build-tree-inspection> CodeDirectory v=20400 size=550718 flags=0x20002(adhoc,linker-signed) hashes=17207+0 location=embedded
+os-build-tree-inspection> Signature=adhoc
+os-build-tree-inspection> Info.plist=not bound
+os-build-tree-inspection> TeamIdentifier=not set
+os-build-tree-inspection> Sealed Resources=none
+os-build-tree-inspection> Internal requirements=none
+os-build-tree-inspection> Running phase: installPhase
+os-build-tree-inspection> Running phase: fixupPhase
+os-build-tree-inspection> checking for references to /nix/var/nix/builds/nix-55613-2348128171/ in /nix/store/qmk84s37v6lrn6808j43v9zzjjn2diip-os-build-tree-inspection...
+os-build-tree-inspection> patching script interpreter paths in /nix/store/qmk84s37v6lrn6808j43v9zzjjn2diip-os-build-tree-inspection
+/nix/store/qmk84s37v6lrn6808j43v9zzjjn2diip-os-build-tree-inspection
+exit 0

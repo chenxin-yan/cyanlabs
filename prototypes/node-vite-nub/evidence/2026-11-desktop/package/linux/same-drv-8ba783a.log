@@ -1,0 +1,9 @@
+$ for r in 296f7046a388f6d8f855fbd04d13992215a542bd 8ba783a73f8ce000729cfad2dad76457c96fcc36; do for a in packages.x86_64-linux.os checks.x86_64-linux.os-smoke checks.x86_64-linux.os-closure; do echo "$r $a $(nix eval --raw "git+file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop?rev=$r&dir=prototypes/node-vite-nub#$a.drvPath")"; done; done
+# cwd: /home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop/prototypes/node-vite-nub; host: Linux 6.18.36 x86_64; utc: 2026-11-13T09:38:05Z
+296f7046a388f6d8f855fbd04d13992215a542bd packages.x86_64-linux.os /nix/store/nj2kyfzcz6g63blp2kshqw0s0z0b1409-os-0.0.0.drv
+296f7046a388f6d8f855fbd04d13992215a542bd checks.x86_64-linux.os-smoke /nix/store/73l3456gpfwxc32b49fzfcn7z8syk6ip-os-smoke.drv
+296f7046a388f6d8f855fbd04d13992215a542bd checks.x86_64-linux.os-closure /nix/store/lxhmi15wk5gad7wyghbc744pnb7b6j5m-os-closure.drv
+8ba783a73f8ce000729cfad2dad76457c96fcc36 packages.x86_64-linux.os /nix/store/nj2kyfzcz6g63blp2kshqw0s0z0b1409-os-0.0.0.drv
+8ba783a73f8ce000729cfad2dad76457c96fcc36 checks.x86_64-linux.os-smoke /nix/store/73l3456gpfwxc32b49fzfcn7z8syk6ip-os-smoke.drv
+8ba783a73f8ce000729cfad2dad76457c96fcc36 checks.x86_64-linux.os-closure /nix/store/lxhmi15wk5gad7wyghbc744pnb7b6j5m-os-closure.drv
+exit 0

@@ -1,0 +1,22 @@
+$ set -e; d=$(mktemp -d /tmp/os-nix-desktop-app.XXXXXX); cd $d; nix eval --json path:/tmp/os-nix-desktop-296f704/prototypes/node-vite-nub#apps.aarch64-darwin.os; nix run path:/tmp/os-nix-desktop-296f704/prototypes/node-vite-nub#os -- --help; echo "cwd after: $(ls -A)"; cd /; rm -rf $d
+# cwd: /tmp/os-nix-desktop-296f704/prototypes/node-vite-nub; host: Darwin 23.6.0 arm64; utc: 2026-11-13T09:33:47Z
+{"program":"/nix/store/q6419rbyd7v2fl104d0sylzchffa3psf-os-0.0.0/bin/os","type":"app"}
+stack-probe - Disposable stack check
+
+Usage:
+  stack-probe <command> [options]
+
+Commands:
+  get
+  set
+  wait
+  skills (skill) Manage agent skill installations (shorthand for `install`)
+
+Options:
+  -h, --help                   Show help
+
+Agent skills:
+  stack-probe — Disposable stack check
+    Source: /nix/store/q6419rbyd7v2fl104d0sylzchffa3psf-os-0.0.0/lib/os/skills/stack-probe
+cwd after: 
+exit 0

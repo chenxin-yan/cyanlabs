@@ -1,0 +1,45 @@
+$ nix --version; nix config show sandbox; nix flake metadata 'git+file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop?rev=296f7046a388f6d8f855fbd04d13992215a542bd&dir=prototypes/node-vite-nub' --json | jq '{revision: .revision, locked: .locks.nodes.nixpkgs.locked}'; nix eval --json 'git+file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop?rev=296f7046a388f6d8f855fbd04d13992215a542bd&dir=prototypes/node-vite-nub#packages.x86_64-linux.os' --apply 'p: { inherit (p) name version; nativeBuildInputs = p.nativeBuildInputs; pnpmDepsHash = p.pnpmDeps.outputHash; fetcherVersion = p.pnpmDeps.fetcherVersion; pnpmWorkspaces = p.pnpmWorkspaces; }' | jq .; nix eval --raw --impure --expr 'let p = (builtins.getFlake "git+file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop?rev=296f7046a388f6d8f855fbd04d13992215a542bd&dir=prototypes/node-vite-nub").inputs.nixpkgs.legacyPackages.x86_64-linux; in "nodejs-slim_26 ${p.nodejs-slim_26.version}; nodejs_26 ${p.nodejs_26.version}; pnpm_12 ${p.pnpm_12.version} running on nodejs-slim ${p.pnpm_12.nodejs-slim.version}\n"'; sha256sum pnpm-lock.yaml pnpm-workspace.yaml package.json apps/cli/package.json; grep -E "'@crustjs/|vite-plus:|^  vite:" pnpm-workspace.yaml; grep packageManager package.json
+# cwd: /home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop/prototypes/node-vite-nub; host: Linux 6.18.36 x86_64; utc: 2026-11-13T09:30:19Z
+nix (Nix) 2.35.6
+true
+{
+  "revision": "296f7046a388f6d8f855fbd04d13992215a542bd",
+  "locked": {
+    "lastModified": 1793876309,
+    "narHash": "sha256-Wojg9lIH/hDH91iDVH2/EPw8oDSpxjxhXONbU1yf4Zg=",
+    "owner": "NixOS",
+    "repo": "nixpkgs",
+    "rev": "f9a75f41be3a74eab55d3a7679d34ad6cc0da977",
+    "type": "github"
+  }
+}
+{
+  "fetcherVersion": 5,
+  "name": "os-0.0.0",
+  "nativeBuildInputs": [
+    "/nix/store/0fpi359jfxblyswqw9vj4n2lqqrqrxdm-nodejs-slim-26.13.0-dev",
+    "/nix/store/gybc79yk730jyxglk9iac87sv3lynplx-pnpm-12.9.0",
+    "/nix/store/9cn8xnchkb3iskvzvkyd9cwlprxzw3wx-pnpm-config-hook",
+    "/nix/store/wnxl2v5a9rm80kixrg45k99d0s78zqsv-make-shell-wrapper-hook",
+    "/nix/store/24zxb4wfmwvnbjjk2jdkzmj7irk41w3w-auto-patchelf-hook"
+  ],
+  "pnpmDepsHash": "sha256-RZIQrMxJMzcvd21P1K+mzUZCwVUl8ZAZv3Fl+RhHHFE=",
+  "pnpmWorkspaces": [
+    "@probe/cli..."
+  ],
+  "version": "0.0.0"
+}
+nodejs-slim_26 26.13.0; nodejs_26 26.13.0; pnpm_12 12.9.0 running on nodejs-slim 24.21.0
+a2d66704630ee6bc0395a7e4bd627edac0354a5a94e1e22604f574a62ddaa202  pnpm-lock.yaml
+c970f8e7c8311d5e5044383b7495f12f8248eabb72b2b62e106571e7e041124f  pnpm-workspace.yaml
+cff373bfb4d6ac7b1e3c7e39bfe9664fd8f23b06930d4cacc14a52cc0c069079  package.json
+2090a203edc2cbcb7ff1025aa382cd9451b89ae364fe134ef36666ed2f83a00f  apps/cli/package.json
+  '@crustjs/core': 0.5.6
+  '@crustjs/crust': 0.5.6
+  '@crustjs/effect': 0.2.3
+  '@crustjs/extensions': 0.5.6
+  '@crustjs/skills': 0.5.6
+  vite: npm:@voidzero-dev/vite-plus-core@1.5.0
+  vite-plus: 1.5.0
+  "packageManager": "pnpm@12.9.0+sha512.8f64efa0b792986ca98ae568791bcd7722807e274c4f0c1d9853c62116495c584119db98762a2a5343b1684d361b9ae26fdd16d551666d7635346d3fae830ddd",
+exit 0

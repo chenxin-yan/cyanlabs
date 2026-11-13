@@ -1,0 +1,29 @@
+$ src=$(nix eval --raw path:.#packages.x86_64-linux.os.src); echo "src: $src"; (cd $src && find . -type f | LC_ALL=C sort); if (cd $src && find . -path '*node_modules*' | grep -q .); then echo 'ambient node_modules reached the build source'; exit 1; fi
+# cwd: /tmp/os-nix-desktop-fileset-red/prototypes/node-vite-nub; host: Linux 6.18.36 x86_64; utc: 2026-11-13T09:33:22Z
+src: /nix/store/nyq0k234mp4wjf90abdrbbjlzsx2pzzk-source
+./apps/api/package.json
+./apps/cli/node_modules/fake/package.json
+./apps/cli/package.json
+./apps/cli/src/cli.ts
+./apps/web/package.json
+./package.json
+./packages/api-client/package.json
+./packages/api-client/src/contract.ts
+./packages/api-client/src/index.ts
+./packages/auxiliary/package.json
+./packages/auxiliary/src/schema.ts
+./packages/counter/node_modules/fake/index.js
+./packages/counter/package.json
+./packages/counter/src/http.ts
+./packages/counter/src/schema.ts
+./packages/db/drizzle.config.ts
+./packages/db/migrations/20260924014410_brief_devos/migration.sql
+./packages/db/migrations/20260924014410_brief_devos/snapshot.json
+./packages/db/migrations/20261108065341_probe_records/migration.sql
+./packages/db/migrations/20261108065341_probe_records/snapshot.json
+./packages/db/package.json
+./pnpm-lock.yaml
+./pnpm-workspace.yaml
+./tsconfig.json
+ambient node_modules reached the build source
+exit 1

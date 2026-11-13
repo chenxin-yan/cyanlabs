@@ -1,0 +1,26 @@
+$ set -o pipefail; out=$(nix build --impure --no-link --print-out-paths --expr '((builtins.getFlake "git+file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop?rev=296f7046a388f6d8f855fbd04d13992215a542bd&dir=prototypes/node-vite-nub").packages.x86_64-linux.os).overrideAttrs { postInstall = "sed -i \"s/version: \\\"0.0.0\\\"/version: \\\"0.0.1\\\"/\" $out/share/os/skills/stack-probe/SKILL.md"; }' 2>/dev/null); echo "stale-skill package: $out"; grep -n 'version:' $out/share/os/skills/stack-probe/SKILL.md; tooling/package-smoke.sh $out
+# cwd: /home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop/prototypes/node-vite-nub; host: Linux 6.18.36 x86_64; utc: 2026-11-13T09:31:43Z
+stale-skill package: /nix/store/a81fg45wkqscq3s326jcj5w5a53di31w-os-0.0.0
+5:  version: "0.0.1"
+== os --help
+stack-probe - Disposable stack check
+
+Usage:
+  stack-probe <command> [options]
+
+Commands:
+  get
+  set
+  wait
+  skills (skill) Manage agent skill installations (shorthand for `install`)
+
+Options:
+  -h, --help                   Show help
+
+Agent skills:
+  stack-probe — Disposable stack check
+    Source: /nix/store/a81fg45wkqscq3s326jcj5w5a53di31w-os-0.0.0/lib/os/skills/stack-probe
+== skills match the packaged CLI
+package.json version: 0.0.0; SKILL.md version: 0.0.1
+SMOKE_FAILED: version mismatch
+exit 1

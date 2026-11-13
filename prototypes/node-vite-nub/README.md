@@ -213,6 +213,47 @@ Authoritative catalog: `pnpm-workspace.yaml` (last changed in `929567d`, sha256
 packages moved to devDependencies; no resolution change), sha256 in RESULTS; both verify runs
 check the frozen install leaves it byte-identical.
 
+## Desktop packaging (issue #35)
+
+Stage `package`, 2026-11-13, source `296f704` and `8ba783a` (identical derivations). Details and
+logs: [RESULTS](evidence/RESULTS.md#desktop-packaging-issue-35-stage-package--2026-11-13),
+`evidence/2026-11-desktop/package/`.
+
+`flake.nix` outputs for `x86_64-linux` and `aarch64-darwin`:
+- `packages.<system>.os` (also `default`): `fetchPnpmDeps` (`fetcherVersion = 5`,
+  `pnpmWorkspaces = ["@probe/cli..."]`, hash-locked) plus `pnpmConfigHook` (offline frozen
+  install), then `crust build` in `apps/cli`. On Linux, `autoPatchelf` patches Crust's embedded
+  Bun first. Output: `bin/os` (Nix Node 26.13 on the bundle), `lib/os` (the `.crust/root`
+  release package) and the generated skills in `share/os/skills` (`lib/os/skills` links there).
+- `apps.<system>.os`: `bin/os` of that package.
+- `devShells.<system>.default`: the #32 toolchain shell (Linux derivation unchanged).
+- `checks.<system>`: `os` (the build), `os-smoke` (`tooling/package-smoke.sh` in the sandbox)
+  and `os-closure` (no build tool in the runtime closure).
+
+| Requirement | x86_64-linux | aarch64-darwin |
+| --- | --- | --- |
+| Exact pins (source, Nixpkgs, Node, pnpm, catalog/lockfile, FOD hash) | pass | pass |
+| Locked pnpm helper read, not guessed | pass | same helper |
+| Separate hash-locked dependency fetch | pass (re-fetch matched) | pass (same hash) |
+| Build without network, ambient node_modules, global CLIs, HOME config or task cache | pass (sandbox; node_modules red/green) | partial: same recipe, but the host sandbox is off; returned to owner |
+| Native assets and install scripts | pass (no install scripts; Bun ELF patched, red without) | pass (no install scripts; Bun Mach-O runs unmodified) |
+| `packages.os`: CLI, skills in `share/os/skills`, Node closure | pass | pass |
+| `apps.os` runs the packaged CLI | pass | pass |
+| `devShells.default` | pass | pass (builds) |
+| `checks.<system>` packaging fixtures | pass | pass |
+| Runs from an empty dir with `env -i`, no pnpm or network | pass (also `unshare -rn`) | pass |
+| Skills match the packaged CLI; linking stays opt-in | pass (stale-skill red) | pass |
+| Runtime closure free of build tools | pass (Node's own -dev/lief/gtest refs noted) | pass (same note) |
+| Repeated clean builds | identical NAR twice | identical NAR twice |
+| Home Manager module, lifecycle | later stages | later stages |
+
+| Platform | Host | Nix | Package output | Closure |
+| --- | --- | --- | --- | --- |
+| x86_64-linux | NixOS, Linux 6.18.36 | 2.35.6, sandbox on | `6qcpchz0…-os-0.0.0`, NAR `sha256-ZeI1…hFA=` | 214.5 MiB |
+| aarch64-darwin | macOS 14.7.1 (23H222), Apple silicon | 2.35.6, sandbox off, user not trusted | `q6419rby…-os-0.0.0`, NAR `sha256-s9DG…2yA=` | 193.2 MiB |
+
+The package installs the #32 CLI as `os`; its Crust name and skill are still `stack-probe`.
+
 ## Sources
 
 - `python3 preflight.py` saves npm metadata for the pinned versions under

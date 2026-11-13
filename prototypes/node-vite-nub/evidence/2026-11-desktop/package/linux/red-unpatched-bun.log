@@ -1,0 +1,16 @@
+$ set -o pipefail; nix build --impure --no-link --expr '((builtins.getFlake "git+file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop?rev=296f7046a388f6d8f855fbd04d13992215a542bd&dir=prototypes/node-vite-nub").packages.x86_64-linux.os).overrideAttrs { preBuild = ""; }' 2>&1 | grep -vE 'Mapping|interpreter directive|Progress'
+# cwd: /home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop/prototypes/node-vite-nub; host: Linux 6.18.36 x86_64; utc: 2026-11-13T09:30:35Z
+this derivation will be built:
+  /nix/store/ikz54w7ncaafha3bmqbnbb6kqykj03bc-os-0.0.0.drv
+building '/nix/store/ikz54w7ncaafha3bmqbnbb6kqykj03bc-os-0.0.0.drv'...
+error: Cannot build '/nix/store/ikz54w7ncaafha3bmqbnbb6kqykj03bc-os-0.0.0.drv'.
+       Reason: builder failed with exit code 1.
+       Output paths:
+         /nix/store/d9jzk3kazmsivxzfmlkncmqp0zzdx6y5-os-0.0.0
+       Last 25 log lines:
+       > Finished pnpmConfigHook
+       > Running phase: buildPhase
+       > [crust] Failed to launch binary: spawn /build/source/node_modules/.pnpm/@crustjs+crust@0.5.6_@crustjs+core@0.5.6_typescript@7.0.2__typescript@7.0.2/node_modules/@crustjs/crust-linux-x64/bin/crust-bun-linux-x64 ENOENT
+       For full logs, run:
+         nix log /nix/store/ikz54w7ncaafha3bmqbnbb6kqykj03bc-os-0.0.0.drv
+exit 1

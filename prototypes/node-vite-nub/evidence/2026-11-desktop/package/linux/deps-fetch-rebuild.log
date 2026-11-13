@@ -1,0 +1,39 @@
+$ set -o pipefail; nix eval --json 'git+file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop?rev=296f7046a388f6d8f855fbd04d13992215a542bd&dir=prototypes/node-vite-nub#packages.x86_64-linux.os.pnpmDeps' --apply 'd: { inherit (d) name outputHash outputHashMode fetcherVersion; pnpmWorkspaces = d.pnpmWorkspaces; }'; echo; nix build --rebuild --no-link --print-out-paths -L 'git+file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop?rev=296f7046a388f6d8f855fbd04d13992215a542bd&dir=prototypes/node-vite-nub#packages.x86_64-linux.os.pnpmDeps' 2>&1 | grep -vE 'Mapping|Progress|Downloading' | grep -vE '^os-pnpm-deps>  ' 
+# cwd: /home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop/prototypes/node-vite-nub; host: Linux 6.18.36 x86_64; utc: 2026-11-13T09:32:40Z
+{"fetcherVersion":5,"name":"os-pnpm-deps","outputHash":"sha256-RZIQrMxJMzcvd21P1K+mzUZCwVUl8ZAZv3Fl+RhHHFE=","outputHashMode":"recursive","pnpmWorkspaces":["@probe/cli..."]}
+
+checking outputs of '/nix/store/9qvkc2a5bwa802vrd9fyylha3npmmz0j-os-pnpm-deps.drv'...
+os-pnpm-deps> Running phase: unpackPhase
+os-pnpm-deps> unpacking source archive /nix/store/d46brwc7jqc7bs1xsqc1x5crw38baw71-source
+os-pnpm-deps> source root is source
+os-pnpm-deps> Running phase: patchPhase
+os-pnpm-deps> Running phase: updateAutotoolsGnuConfigScriptsPhase
+os-pnpm-deps> Running phase: installPhase
+os-pnpm-deps> ~ /build/source
+os-pnpm-deps> /build/source
+os-pnpm-deps> Final pnpm config:
+os-pnpm-deps> {
+os-pnpm-deps> }
+os-pnpm-deps> 
+os-pnpm-deps> Scope: 3 of 8 workspace projects
+os-pnpm-deps> ? Verifying lockfile against supply-chain policies (277 entries)...
+os-pnpm-deps> ✓ Lockfile passes supply-chain policies (277 entries in 994ms)
+os-pnpm-deps> Lockfile is up to date, resolution step is skipped
+os-pnpm-deps> Packages are hard linked from the content-addressable store to the virtual store.
+os-pnpm-deps> Packages: +248
+os-pnpm-deps> ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+os-pnpm-deps> 
+os-pnpm-deps> devDependencies:
+os-pnpm-deps> + @effect/vitest 4.1.2
+os-pnpm-deps> + @types/node 26.6.6
+os-pnpm-deps> + effect 4.1.2
+os-pnpm-deps> + svelte 5.57.3
+os-pnpm-deps> + typescript 7.0.2
+os-pnpm-deps> + vite <- @voidzero-dev/vite-plus-core 1.5.0
+os-pnpm-deps> + vite-plus 1.5.0
+os-pnpm-deps> + vitest 5.1.0
+os-pnpm-deps> 
+os-pnpm-deps> Done in 10.6s using pnpm v12.9.0
+os-pnpm-deps> Running phase: fixupPhase
+/nix/store/y5rq8bxjs4rv78s2g2ksaw6bz1ibsdz9-os-pnpm-deps
+exit 0

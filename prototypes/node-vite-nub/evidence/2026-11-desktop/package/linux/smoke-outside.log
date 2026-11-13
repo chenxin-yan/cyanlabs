@@ -1,0 +1,77 @@
+$ set -e; d=$(mktemp -d /tmp/os-nix-desktop-smoke.XXXXXX); cp tooling/package-smoke.sh $d/; cd $d; echo "cwd $PWD: $(ls -A)"; echo '--- plain env -i, host bash'; env -i PATH=/run/current-system/sw/bin bash ./package-smoke.sh /nix/store/6qcpchz076xqjl2lm85pbp9z5zf141ps-os-0.0.0; echo '--- inside a new user+network namespace (unshare -rn: no interfaces up, no network)'; env -i PATH=/run/current-system/sw/bin unshare -rn sh -c 'cat /proc/net/dev | tail -n +3; bash ./package-smoke.sh /nix/store/6qcpchz076xqjl2lm85pbp9z5zf141ps-os-0.0.0'; cd /; rm -rf $d
+# cwd: /home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop/prototypes/node-vite-nub; host: Linux 6.18.36 x86_64; utc: 2026-11-13T09:31:55Z
+cwd /tmp/os-nix-desktop-smoke.TDuU0t: package-smoke.sh
+--- plain env -i, host bash
+== os --help
+stack-probe - Disposable stack check
+
+Usage:
+  stack-probe <command> [options]
+
+Commands:
+  get
+  set
+  wait
+  skills (skill) Manage agent skill installations (shorthand for `install`)
+
+Options:
+  -h, --help                   Show help
+
+Agent skills:
+  stack-probe — Disposable stack check
+    Source: /nix/store/6qcpchz076xqjl2lm85pbp9z5zf141ps-os-0.0.0/lib/os/skills/stack-probe
+== skills match the packaged CLI
+package.json version: 0.0.0; SKILL.md version: 0.0.0
+./stack-probe/SKILL.md
+./stack-probe/commands/get.md
+./stack-probe/commands/set.md
+./stack-probe/commands/skills.md
+./stack-probe/commands/skills/install.md
+./stack-probe/commands/skills/repair.md
+./stack-probe/commands/skills/uninstall.md
+./stack-probe/commands/stack-probe.md
+./stack-probe/commands/wait.md
+== os wait, then SIGTERM
+exit 130; resources: acquired released 
+== os get against a closed loopback port
+exit 1; stderr: Error: Transport error (GET http://127.0.0.1:9/value)
+== HOME and cwd untouched
+PACKAGE_SMOKE_PASSED
+--- inside a new user+network namespace (unshare -rn: no interfaces up, no network)
+    lo:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+== os --help
+stack-probe - Disposable stack check
+
+Usage:
+  stack-probe <command> [options]
+
+Commands:
+  get
+  set
+  wait
+  skills (skill) Manage agent skill installations (shorthand for `install`)
+
+Options:
+  -h, --help                   Show help
+
+Agent skills:
+  stack-probe — Disposable stack check
+    Source: /nix/store/6qcpchz076xqjl2lm85pbp9z5zf141ps-os-0.0.0/lib/os/skills/stack-probe
+== skills match the packaged CLI
+package.json version: 0.0.0; SKILL.md version: 0.0.0
+./stack-probe/SKILL.md
+./stack-probe/commands/get.md
+./stack-probe/commands/set.md
+./stack-probe/commands/skills.md
+./stack-probe/commands/skills/install.md
+./stack-probe/commands/skills/repair.md
+./stack-probe/commands/skills/uninstall.md
+./stack-probe/commands/stack-probe.md
+./stack-probe/commands/wait.md
+== os wait, then SIGTERM
+exit 130; resources: acquired released 
+== os get against a closed loopback port
+exit 1; stderr: Error: Transport error (GET http://127.0.0.1:9/value)
+== HOME and cwd untouched
+PACKAGE_SMOKE_PASSED
+exit 0

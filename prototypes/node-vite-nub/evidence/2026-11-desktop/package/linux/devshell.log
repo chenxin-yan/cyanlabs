@@ -1,0 +1,10 @@
+$ echo 'dev shell drvPath at c3a1d57 (#32 final) and at 296f704:'; nix eval --raw 'git+file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop?rev=c3a1d57f3f57660f8d5185d28150ff43fe28f97c&dir=prototypes/node-vite-nub#devShells.x86_64-linux.default.drvPath'; echo; nix eval --raw 'git+file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop?rev=296f7046a388f6d8f855fbd04d13992215a542bd&dir=prototypes/node-vite-nub#devShells.x86_64-linux.default.drvPath'; echo; nix build --no-link --print-out-paths 'git+file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop?rev=296f7046a388f6d8f855fbd04d13992215a542bd&dir=prototypes/node-vite-nub#devShells.x86_64-linux.default'
+# cwd: /home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop/prototypes/node-vite-nub; host: Linux 6.18.36 x86_64; utc: 2026-11-13T09:32:09Z
+dev shell drvPath at c3a1d57 (#32 final) and at 296f704:
+/nix/store/gh1aaqx50ws43ph9xwr356imwwd50l5k-nix-shell.drv
+/nix/store/gh1aaqx50ws43ph9xwr356imwwd50l5k-nix-shell.drv
+this derivation will be built:
+  /nix/store/gh1aaqx50ws43ph9xwr356imwwd50l5k-nix-shell.drv
+building '/nix/store/gh1aaqx50ws43ph9xwr356imwwd50l5k-nix-shell.drv'...
+/nix/store/ddsgaa8wvg41yrffpc894hlnvqklz30y-nix-shell
+exit 0

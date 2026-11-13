@@ -1,0 +1,266 @@
+$ set -o pipefail; nix build --impure --no-link --print-out-paths -f evidence/2026-11-desktop/package/inspect-build-tree.nix --argstr flake 'git+file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop?rev=296f7046a388f6d8f855fbd04d13992215a542bd&dir=prototypes/node-vite-nub' --argstr system x86_64-linux -L 2>&1 | grep -vE 'Mapping|interpreter directive|Progress|Downloading'
+# cwd: /home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop/prototypes/node-vite-nub; host: Linux 6.18.36 x86_64; utc: 2026-11-13T09:30:43Z
+this derivation will be built:
+  /nix/store/xg30hik75iw9hbxjyyvxjkmw7bx7gz6m-os-build-tree-inspection.drv
+this path will be fetched (2.8 KiB download, 7.7 KiB unpacked):
+  /nix/store/vighs4x0sw8yhpbyqy1jszwzvlz6cabq-file-5.48-dev
+copying path '/nix/store/vighs4x0sw8yhpbyqy1jszwzvlz6cabq-file-5.48-dev' from 'https://cache.nixos.org'...
+building '/nix/store/xg30hik75iw9hbxjyyvxjkmw7bx7gz6m-os-build-tree-inspection.drv'...
+os-build-tree-inspection> Running phase: unpackPhase
+os-build-tree-inspection> unpacking source archive /nix/store/d46brwc7jqc7bs1xsqc1x5crw38baw71-source
+os-build-tree-inspection> source root is source
+os-build-tree-inspection> Running phase: patchPhase
+os-build-tree-inspection> Running phase: updateAutotoolsGnuConfigScriptsPhase
+os-build-tree-inspection> Running phase: configurePhase
+os-build-tree-inspection> no configure script, doing nothing
+os-build-tree-inspection> Executing pnpmConfigHook
+os-build-tree-inspection> ~ /build/source
+os-build-tree-inspection> /build/source
+os-build-tree-inspection> Found 'pnpm' with version '12.9.0'
+os-build-tree-inspection> Using fetcherVersion: 5
+os-build-tree-inspection> Configuring pnpm store
+os-build-tree-inspection> Installing dependencies
+os-build-tree-inspection> Final pnpm config:
+os-build-tree-inspection> {
+os-build-tree-inspection>   "@jsr:registry": "https://npm.jsr.io/",
+os-build-tree-inspection>   "catalog": {
+os-build-tree-inspection>     "@crustjs/core": "0.5.6",
+os-build-tree-inspection>     "@crustjs/crust": "0.5.6",
+os-build-tree-inspection>     "@crustjs/effect": "0.2.3",
+os-build-tree-inspection>     "@crustjs/extensions": "0.5.6",
+os-build-tree-inspection>     "@crustjs/skills": "0.5.6",
+os-build-tree-inspection>     "@effect/platform-node": "4.1.2",
+os-build-tree-inspection>     "@effect/sql-pg": "4.1.2",
+os-build-tree-inspection>     "@effect/vitest": "4.1.2",
+os-build-tree-inspection>     "@playwright/test": "1.64.1",
+os-build-tree-inspection>     "@sveltejs/adapter-node": "6.0.1",
+os-build-tree-inspection>     "@sveltejs/kit": "3.1.1",
+os-build-tree-inspection>     "@sveltejs/vite-plugin-svelte": "7.3.1",
+os-build-tree-inspection>     "@tanstack/svelte-query": "6.4.1",
+os-build-tree-inspection>     "@types/node": "26.6.6",
+os-build-tree-inspection>     "@typescript/native": "npm:typescript@7.0.2",
+os-build-tree-inspection>     "drizzle-kit": "1.0.0-rc.5",
+os-build-tree-inspection>     "drizzle-orm": "1.0.0-rc.5",
+os-build-tree-inspection>     "effect": "4.1.2",
+os-build-tree-inspection>     "svelte": "5.57.3",
+os-build-tree-inspection>     "svelte-check": "4.7.8",
+os-build-tree-inspection>     "typescript": "7.0.2",
+os-build-tree-inspection>     "vite": "npm:@voidzero-dev/vite-plus-core@1.5.0",
+os-build-tree-inspection>     "vite-plus": "1.5.0",
+os-build-tree-inspection>     "vitest": "5.1.0"
+os-build-tree-inspection>   },
+os-build-tree-inspection>   "catalogs": {
+os-build-tree-inspection>     "default": {
+os-build-tree-inspection>       "@crustjs/core": "0.5.6",
+os-build-tree-inspection>       "@crustjs/crust": "0.5.6",
+os-build-tree-inspection>       "@crustjs/effect": "0.2.3",
+os-build-tree-inspection>       "@crustjs/extensions": "0.5.6",
+os-build-tree-inspection>       "@crustjs/skills": "0.5.6",
+os-build-tree-inspection>       "@effect/platform-node": "4.1.2",
+os-build-tree-inspection>       "@effect/sql-pg": "4.1.2",
+os-build-tree-inspection>       "@effect/vitest": "4.1.2",
+os-build-tree-inspection>       "@playwright/test": "1.64.1",
+os-build-tree-inspection>       "@sveltejs/adapter-node": "6.0.1",
+os-build-tree-inspection>       "@sveltejs/kit": "3.1.1",
+os-build-tree-inspection>       "@sveltejs/vite-plugin-svelte": "7.3.1",
+os-build-tree-inspection>       "@tanstack/svelte-query": "6.4.1",
+os-build-tree-inspection>       "@types/node": "26.6.6",
+os-build-tree-inspection>       "@typescript/native": "npm:typescript@7.0.2",
+os-build-tree-inspection>       "drizzle-kit": "1.0.0-rc.5",
+os-build-tree-inspection>       "drizzle-orm": "1.0.0-rc.5",
+os-build-tree-inspection>       "effect": "4.1.2",
+os-build-tree-inspection>       "svelte": "5.57.3",
+os-build-tree-inspection>       "svelte-check": "4.7.8",
+os-build-tree-inspection>       "typescript": "7.0.2",
+os-build-tree-inspection>       "vite": "npm:@voidzero-dev/vite-plus-core@1.5.0",
+os-build-tree-inspection>       "vite-plus": "1.5.0",
+os-build-tree-inspection>       "vitest": "5.1.0"
+os-build-tree-inspection>     },
+os-build-tree-inspection>     "svelte-api": {
+os-build-tree-inspection>       "typescript": "6.0.3"
+os-build-tree-inspection>     }
+os-build-tree-inspection>   },
+os-build-tree-inspection>   "minimumReleaseAge": 1440,
+os-build-tree-inspection>   "minimumReleaseAgeStrict": true,
+os-build-tree-inspection>   "overrides": {
+os-build-tree-inspection>     "vite@*": "catalog:",
+os-build-tree-inspection>     "vitest@*": "catalog:"
+os-build-tree-inspection>   },
+os-build-tree-inspection>   "packageImportMethod": "clone-or-copy",
+os-build-tree-inspection>   "packages": [
+os-build-tree-inspection>     "apps/*",
+os-build-tree-inspection>     "packages/*"
+os-build-tree-inspection>   ],
+os-build-tree-inspection>   "peerDependencyRules": {
+os-build-tree-inspection>     "allowedVersions": {
+os-build-tree-inspection>       "@sveltejs/kit@3.1.1>vite": "1.5.0",
+os-build-tree-inspection>       "@sveltejs/vite-plugin-svelte@7.3.1>vite": "1.5.0",
+os-build-tree-inspection>       "@vitest/mocker@5.1.0>vite": "1.5.0",
+os-build-tree-inspection>       "vitefu@1.1.3>vite": "1.5.0",
+os-build-tree-inspection>       "vitest@5.1.0>vite": "1.5.0"
+os-build-tree-inspection>     }
+os-build-tree-inspection>   },
+os-build-tree-inspection>   "pmOnFail": "ignore",
+os-build-tree-inspection>   "registries": {
+os-build-tree-inspection>     "https://npm.jsr.io/": {
+os-build-tree-inspection>       "scopes": [
+os-build-tree-inspection>         "@jsr"
+os-build-tree-inspection>       ]
+os-build-tree-inspection>     },
+os-build-tree-inspection>     "https://npm.pkg.github.com/": {
+os-build-tree-inspection>       "prefix": "gh"
+os-build-tree-inspection>     },
+os-build-tree-inspection>     "https://registry.npmjs.org/": {
+os-build-tree-inspection>       "scopes": [
+os-build-tree-inspection>         "@"
+os-build-tree-inspection>       ],
+os-build-tree-inspection>       "prefix": "npmjs"
+os-build-tree-inspection>     }
+os-build-tree-inspection>   },
+os-build-tree-inspection>   "registry": "https://registry.npmjs.org/",
+os-build-tree-inspection>   "reporter": "append-only",
+os-build-tree-inspection>   "storeDir": "/build/tmp.HgErGr5uS3",
+os-build-tree-inspection>   "strictPeerDependencies": true,
+os-build-tree-inspection>   "trustLockfile": true,
+os-build-tree-inspection>   "userAgent": "pnpm/12.9.0 npm/? node/? linux x64"
+os-build-tree-inspection> }
+os-build-tree-inspection> 
+os-build-tree-inspection> Scope: 3 of 8 workspace projects
+os-build-tree-inspection> Packages are copied from the content-addressable store to the virtual store.
+os-build-tree-inspection>   Content-addressable store is at: /build/tmp.HgErGr5uS3/v11
+os-build-tree-inspection>   Virtual store is at:             node_modules/.pnpm
+os-build-tree-inspection> Packages: +138
+os-build-tree-inspection> ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+os-build-tree-inspection> Lockfile is up to date, resolution step is skipped
+os-build-tree-inspection> 
+os-build-tree-inspection> devDependencies:
+os-build-tree-inspection> + @effect/vitest 4.1.2
+os-build-tree-inspection> + @types/node 26.6.6
+os-build-tree-inspection> + effect 4.1.2
+os-build-tree-inspection> + svelte 5.57.3
+os-build-tree-inspection> + typescript 7.0.2
+os-build-tree-inspection> + vite <- @voidzero-dev/vite-plus-core 1.5.0
+os-build-tree-inspection> + vite-plus 1.5.0
+os-build-tree-inspection> + vitest 5.1.0
+os-build-tree-inspection> 
+os-build-tree-inspection> The integrity of 11763 files was checked, because their timestamps changed since the store recorded them. A backup tool, an antivirus scan, or a copied store can cause this.
+os-build-tree-inspection> Done in 464ms using pnpm v12.9.0
+os-build-tree-inspection> Patching scripts
+os-build-tree-inspection> patching script interpreter paths in node_modules/@effect node_modules/@types node_modules/effect node_modules/svelte node_modules/typescript node_modules/vite node_modules/vite-plus node_modules/vitest node_modules/.bin node_modules/.modules.yaml node_modules/.pnpm node_modules/.pnpm-workspace-state-v1.json
+os-build-tree-inspection> Finished pnpmConfigHook
+os-build-tree-inspection> Running phase: buildPhase
+os-build-tree-inspection> scanned package.json files: 138
+os-build-tree-inspection> packages with preinstall/install/postinstall: 0
+os-build-tree-inspection> platform-native packages installed for this host:
+os-build-tree-inspection> @crustjs+crust-linux-x64@0.5.6_typescript@7.0.2
+os-build-tree-inspection> @oxfmt+binding-linux-x64-gnu@0.76.0
+os-build-tree-inspection> @oxlint+binding-linux-x64-gnu@1.91.0
+os-build-tree-inspection> @rolldown+binding-linux-x64-gnu@1.2.16
+os-build-tree-inspection> @yuku-core+binding-linux-x64-gnu@0.19.0
+os-build-tree-inspection> lightningcss-linux-x64-gnu@1.33.0
+os-build-tree-inspection> embedded Bun: node_modules/.pnpm/@crustjs+crust-linux-x64@0.5.6_typescript@7.0.2/node_modules/@crustjs/crust-linux-x64/bin/crust-bun-linux-x64
+os-build-tree-inspection> bin/crust-bun-linux-x64: ELF 64-bit LSB executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, for GNU/Linux 3.2.0, BuildID[sha1]=a9ea3707c32f242dc5ec7fee3c5fdd9bc99893b3, not stripped
+os-build-tree-inspection>       [Requesting program interpreter: /lib64/ld-linux-x86-64.so.2]
+os-build-tree-inspection>  0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+os-build-tree-inspection>  0x0000000000000001 (NEEDED)             Shared library: [ld-linux-x86-64.so.2]
+os-build-tree-inspection>  0x0000000000000001 (NEEDED)             Shared library: [libpthread.so.0]
+os-build-tree-inspection>  0x0000000000000001 (NEEDED)             Shared library: [libdl.so.2]
+os-build-tree-inspection>  0x0000000000000001 (NEEDED)             Shared library: [libm.so.6]
+os-build-tree-inspection> Running phase: installPhase
+os-build-tree-inspection> Running phase: fixupPhase
+os-build-tree-inspection> shrinking RPATHs of ELF executables and libraries in /nix/store/j1vzssghk88gf65hrbs7h27638j9pffh-os-build-tree-inspection
+os-build-tree-inspection> checking for references to /build/ in /nix/store/j1vzssghk88gf65hrbs7h27638j9pffh-os-build-tree-inspection...
+os-build-tree-inspection> patching script interpreter paths in /nix/store/j1vzssghk88gf65hrbs7h27638j9pffh-os-build-tree-inspection
+os-build-tree-inspection> automatically fixing dependencies for ELF files
+os-build-tree-inspection> {'add_existing': True,
+os-build-tree-inspection>  'append_rpaths': [],
+os-build-tree-inspection>  'extra_args': [],
+os-build-tree-inspection>  'ignore_missing': [],
+os-build-tree-inspection>  'keep_libc': False,
+os-build-tree-inspection>  'libs': [PosixPath('/nix/store/0fpi359jfxblyswqw9vj4n2lqqrqrxdm-nodejs-slim-26.13.0-dev/lib'),
+os-build-tree-inspection>           PosixPath('/nix/store/z00clixvf009lpzwz7z6mbha2yy7h6gv-nodejs-slim-26.13.0/lib'),
+os-build-tree-inspection>           PosixPath('/nix/store/gybc79yk730jyxglk9iac87sv3lynplx-pnpm-12.9.0/lib'),
+os-build-tree-inspection>           PosixPath('/nix/store/9cn8xnchkb3iskvzvkyd9cwlprxzw3wx-pnpm-config-hook/lib'),
+os-build-tree-inspection>           PosixPath('/nix/store/kyiv69yxcf24qga5qs3sw3rfz90djnpw-sqlite-3.53.3-dev/lib'),
+os-build-tree-inspection>           PosixPath('/nix/store/xf1fm4aas18n1d6nva1dqmnwnqzjkm12-sqlite-3.53.3-bin/lib'),
+os-build-tree-inspection>           PosixPath('/nix/store/xrzzvmqkmx68f6yj1hy16gjvc1r2bmr8-sqlite-3.53.3/lib'),
+os-build-tree-inspection>           PosixPath('/nix/store/zwmhfnx4xb9bvk47jmx699rhh3dm4fki-writable-tmpdir-as-home-hook/lib'),
+os-build-tree-inspection>           PosixPath('/nix/store/l9f17m3j280r2gmb7gksl4r1dycxylin-zstd-1.5.7-dev/lib'),
+os-build-tree-inspection>           PosixPath('/nix/store/yqgkjczmmxsp6l26nwriry7h3kq981vi-zstd-1.5.7-bin/lib'),
+os-build-tree-inspection>           PosixPath('/nix/store/f5r77q40xh7rj30dfkajv8y6jwbf4xh2-zstd-1.5.7/lib'),
+os-build-tree-inspection>           PosixPath('/nix/store/wnxl2v5a9rm80kixrg45k99d0s78zqsv-make-shell-wrapper-hook/lib'),
+os-build-tree-inspection>           PosixPath('/nix/store/06il2mnivfxvf14xzkyb1vwcgvzidybq-die-hook/lib'),
+os-build-tree-inspection>           PosixPath('/nix/store/24zxb4wfmwvnbjjk2jdkzmj7irk41w3w-auto-patchelf-hook/lib'),
+os-build-tree-inspection>           PosixPath('/nix/store/svn7l592bhwfwycqg7bi4fq3lr2rg999-auto-patchelf-0-unstable-2024-08-14/lib'),
+os-build-tree-inspection>           PosixPath('/nix/store/0a584d1b9csvk900bdg4pf7vzkx1v7jl-binutils-wrapper-2.46/lib'),
+os-build-tree-inspection>           PosixPath('/nix/store/za20v1vwh492da54qj2mi71lf2m7k5ra-jq-1.8.2-dev/lib'),
+os-build-tree-inspection>           PosixPath('/nix/store/9l0j15jg8634hkb6d4c9y95mpxl0nhrd-jq-1.8.2-bin/lib'),
+os-build-tree-inspection>           PosixPath('/nix/store/hcagcif4hcac22rrspzgg8p9g0aqs741-jq-1.8.2/lib'),
+os-build-tree-inspection>           PosixPath('/nix/store/vighs4x0sw8yhpbyqy1jszwzvlz6cabq-file-5.48-dev/lib'),
+os-build-tree-inspection>           PosixPath('/nix/store/3dl20ncpnlxr3ls3235smsg5ln849a1d-file-5.48/lib'),
+os-build-tree-inspection>           PosixPath('/nix/store/dl38pix4jvabi5smb9wywhp6pimmpva6-patchelf-0.19.2/lib'),
+os-build-tree-inspection>           PosixPath('/nix/store/yj2m2q5r6ncrb0hnm5w2xagvd7fvrhsj-update-autotools-gnu-config-scripts-hook/lib'),
+os-build-tree-inspection>           PosixPath('/nix/store/0y5xmdb7qfvimjwbq7ibg1xdgkgjwqng-no-broken-symlinks.sh/lib'),
+os-build-tree-inspection>           PosixPath('/nix/store/cv1d7p48379km6a85h4zp6kr86brh32q-audit-tmpdir.sh/lib'),
+os-build-tree-inspection>           PosixPath('/nix/store/85clx3b0xkdf58jn161iy80y5223ilbi-compress-man-pages.sh/lib'),
+os-build-tree-inspection>           PosixPath('/nix/store/p3l1a5y7nllfyrjn2krlwgcc3z0cd3fq-make-symlinks-relative.sh/lib'),
+os-build-tree-inspection>           PosixPath('/nix/store/5yzw0vhkyszf2d179m0qfkgxmp5wjjx4-move-docs.sh/lib'),
+os-build-tree-inspection>           PosixPath('/nix/store/fyaryjvghbkpfnsyw97hb3lyb37s1pd6-move-lib64.sh/lib'),
+os-build-tree-inspection>           PosixPath('/nix/store/kd4xwxjpjxi71jkm6ka0np72if9rm3y0-move-sbin.sh/lib'),
+os-build-tree-inspection>           PosixPath('/nix/store/pag6l61paj1dc9sv15l7bm5c17xn5kyk-move-systemd-user-units.sh/lib'),
+os-build-tree-inspection>           PosixPath('/nix/store/yzh0fbrlmkv6m2y6km6zn6mwnwdv51xf-multiple-outputs.sh/lib'),
+os-build-tree-inspection>           PosixPath('/nix/store/x8c40nfigps493a07sdr2pm5s9j1cdc0-patch-shebangs.sh/lib'),
+os-build-tree-inspection>           PosixPath('/nix/store/cickvswrvann041nqxb0rxilc46svw1n-prune-libtool-files.sh/lib'),
+os-build-tree-inspection>           PosixPath('/nix/store/xyff06pkhki3qy1ls77w10s0v79c9il0-reproducible-builds.sh/lib'),
+os-build-tree-inspection>           PosixPath('/nix/store/z7k98578dfzi6l3hsvbivzm7hfqlk0zc-set-source-date-epoch-to-latest.sh/lib'),
+os-build-tree-inspection>           PosixPath('/nix/store/89igyzp72y4ky0qyj4x5r52z84w203ki-strip.sh/lib'),
+os-build-tree-inspection>           PosixPath('/nix/store/r5ri78axx1qggkjq3vawywlzglg70b5w-gcc-wrapper-16.2.0/lib'),
+os-build-tree-inspection>           PosixPath('/nix/store/fi98g122a3kzbschgvbvsqvpyxrmqvvl-binutils-wrapper-2.46/lib'),
+os-build-tree-inspection>           PosixPath('/nix/store/0fpi359jfxblyswqw9vj4n2lqqrqrxdm-nodejs-slim-26.13.0-dev/lib'),
+os-build-tree-inspection>           PosixPath('/nix/store/z00clixvf009lpzwz7z6mbha2yy7h6gv-nodejs-slim-26.13.0/lib'),
+os-build-tree-inspection>           PosixPath('/nix/store/gybc79yk730jyxglk9iac87sv3lynplx-pnpm-12.9.0/lib'),
+os-build-tree-inspection>           PosixPath('/nix/store/9cn8xnchkb3iskvzvkyd9cwlprxzw3wx-pnpm-config-hook/lib'),
+os-build-tree-inspection>           PosixPath('/nix/store/kyiv69yxcf24qga5qs3sw3rfz90djnpw-sqlite-3.53.3-dev/lib'),
+os-build-tree-inspection>           PosixPath('/nix/store/xf1fm4aas18n1d6nva1dqmnwnqzjkm12-sqlite-3.53.3-bin/lib'),
+os-build-tree-inspection>           PosixPath('/nix/store/xrzzvmqkmx68f6yj1hy16gjvc1r2bmr8-sqlite-3.53.3/lib'),
+os-build-tree-inspection>           PosixPath('/nix/store/zwmhfnx4xb9bvk47jmx699rhh3dm4fki-writable-tmpdir-as-home-hook/lib'),
+os-build-tree-inspection>           PosixPath('/nix/store/l9f17m3j280r2gmb7gksl4r1dycxylin-zstd-1.5.7-dev/lib'),
+os-build-tree-inspection>           PosixPath('/nix/store/yqgkjczmmxsp6l26nwriry7h3kq981vi-zstd-1.5.7-bin/lib'),
+os-build-tree-inspection>           PosixPath('/nix/store/f5r77q40xh7rj30dfkajv8y6jwbf4xh2-zstd-1.5.7/lib'),
+os-build-tree-inspection>           PosixPath('/nix/store/wnxl2v5a9rm80kixrg45k99d0s78zqsv-make-shell-wrapper-hook/lib'),
+os-build-tree-inspection>           PosixPath('/nix/store/06il2mnivfxvf14xzkyb1vwcgvzidybq-die-hook/lib'),
+os-build-tree-inspection>           PosixPath('/nix/store/24zxb4wfmwvnbjjk2jdkzmj7irk41w3w-auto-patchelf-hook/lib'),
+os-build-tree-inspection>           PosixPath('/nix/store/svn7l592bhwfwycqg7bi4fq3lr2rg999-auto-patchelf-0-unstable-2024-08-14/lib'),
+os-build-tree-inspection>           PosixPath('/nix/store/0a584d1b9csvk900bdg4pf7vzkx1v7jl-binutils-wrapper-2.46/lib'),
+os-build-tree-inspection>           PosixPath('/nix/store/za20v1vwh492da54qj2mi71lf2m7k5ra-jq-1.8.2-dev/lib'),
+os-build-tree-inspection>           PosixPath('/nix/store/9l0j15jg8634hkb6d4c9y95mpxl0nhrd-jq-1.8.2-bin/lib'),
+os-build-tree-inspection>           PosixPath('/nix/store/hcagcif4hcac22rrspzgg8p9g0aqs741-jq-1.8.2/lib'),
+os-build-tree-inspection>           PosixPath('/nix/store/vighs4x0sw8yhpbyqy1jszwzvlz6cabq-file-5.48-dev/lib'),
+os-build-tree-inspection>           PosixPath('/nix/store/3dl20ncpnlxr3ls3235smsg5ln849a1d-file-5.48/lib'),
+os-build-tree-inspection>           PosixPath('/nix/store/dl38pix4jvabi5smb9wywhp6pimmpva6-patchelf-0.19.2/lib'),
+os-build-tree-inspection>           PosixPath('/nix/store/yj2m2q5r6ncrb0hnm5w2xagvd7fvrhsj-update-autotools-gnu-config-scripts-hook/lib'),
+os-build-tree-inspection>           PosixPath('/nix/store/0y5xmdb7qfvimjwbq7ibg1xdgkgjwqng-no-broken-symlinks.sh/lib'),
+os-build-tree-inspection>           PosixPath('/nix/store/cv1d7p48379km6a85h4zp6kr86brh32q-audit-tmpdir.sh/lib'),
+os-build-tree-inspection>           PosixPath('/nix/store/85clx3b0xkdf58jn161iy80y5223ilbi-compress-man-pages.sh/lib'),
+os-build-tree-inspection>           PosixPath('/nix/store/p3l1a5y7nllfyrjn2krlwgcc3z0cd3fq-make-symlinks-relative.sh/lib'),
+os-build-tree-inspection>           PosixPath('/nix/store/5yzw0vhkyszf2d179m0qfkgxmp5wjjx4-move-docs.sh/lib'),
+os-build-tree-inspection>           PosixPath('/nix/store/fyaryjvghbkpfnsyw97hb3lyb37s1pd6-move-lib64.sh/lib'),
+os-build-tree-inspection>           PosixPath('/nix/store/kd4xwxjpjxi71jkm6ka0np72if9rm3y0-move-sbin.sh/lib'),
+os-build-tree-inspection>           PosixPath('/nix/store/pag6l61paj1dc9sv15l7bm5c17xn5kyk-move-systemd-user-units.sh/lib'),
+os-build-tree-inspection>           PosixPath('/nix/store/yzh0fbrlmkv6m2y6km6zn6mwnwdv51xf-multiple-outputs.sh/lib'),
+os-build-tree-inspection>           PosixPath('/nix/store/x8c40nfigps493a07sdr2pm5s9j1cdc0-patch-shebangs.sh/lib'),
+os-build-tree-inspection>           PosixPath('/nix/store/cickvswrvann041nqxb0rxilc46svw1n-prune-libtool-files.sh/lib'),
+os-build-tree-inspection>           PosixPath('/nix/store/xyff06pkhki3qy1ls77w10s0v79c9il0-reproducible-builds.sh/lib'),
+os-build-tree-inspection>           PosixPath('/nix/store/z7k98578dfzi6l3hsvbivzm7hfqlk0zc-set-source-date-epoch-to-latest.sh/lib'),
+os-build-tree-inspection>           PosixPath('/nix/store/89igyzp72y4ky0qyj4x5r52z84w203ki-strip.sh/lib'),
+os-build-tree-inspection>           PosixPath('/nix/store/r5ri78axx1qggkjq3vawywlzglg70b5w-gcc-wrapper-16.2.0/lib'),
+os-build-tree-inspection>           PosixPath('/nix/store/fi98g122a3kzbschgvbvsqvpyxrmqvvl-binutils-wrapper-2.46/lib')],
+os-build-tree-inspection>  'paths': [PosixPath('/nix/store/j1vzssghk88gf65hrbs7h27638j9pffh-os-build-tree-inspection')],
+os-build-tree-inspection>  'preserve_origin': False,
+os-build-tree-inspection>  'recursive': True,
+os-build-tree-inspection>  'relativize_rpath': False,
+os-build-tree-inspection>  'runtime_dependencies': [],
+os-build-tree-inspection>  'structured_logs': False}
+os-build-tree-inspection> auto-patchelf: 0 dependencies could not be satisfied
+/nix/store/j1vzssghk88gf65hrbs7h27638j9pffh-os-build-tree-inspection
+exit 0

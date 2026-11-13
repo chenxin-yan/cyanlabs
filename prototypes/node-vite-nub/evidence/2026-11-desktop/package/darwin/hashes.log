@@ -1,0 +1,15 @@
+$ cd /nix/store/q6419rbyd7v2fl104d0sylzchffa3psf-os-0.0.0 && find . -type f | LC_ALL=C sort | xargs shasum -a 256
+# cwd: /tmp/os-nix-desktop-296f704/prototypes/node-vite-nub; host: Darwin 23.6.0 arm64; utc: 2026-11-13T09:34:06Z
+4c49ff2cf882072581504c19b1ff4ba9610719b0b24f172f1f518a4fb946b507  ./bin/os
+b795f8118f49974dd98553ce73b48b3aa039a87efd0232f8772f4aef1b86eeb8  ./lib/os/bin/stack-probe.js
+577b4a7034a83a1400f0840a86c908843bea5999733ecce7b1c8707a28a6d862  ./lib/os/package.json
+123fd1d7e87d1f528a4c1eb2a1e9ee5632bda4d283819b5c1da3083f627c84cb  ./share/os/skills/stack-probe/SKILL.md
+8d70689a8f53856cc8dc6a52a6b284a05cdc4e16e33fb4fd49d36d0d569b0b7d  ./share/os/skills/stack-probe/commands/get.md
+27bf7de8f880619a4ae287054e7bce1771f1c84412692bd38b06a678d5895153  ./share/os/skills/stack-probe/commands/set.md
+b22160f4329a444e2bc29d073e9655782f5d243961b664a705f5b41de6a01649  ./share/os/skills/stack-probe/commands/skills.md
+463972ef80ff013c9feced3360531736e831de1554d539c7ab53f914345ed079  ./share/os/skills/stack-probe/commands/skills/install.md
+22e2b077fc6fef8a13f6a09297822a9281c1a3332fa6c122b277fa37f503c6a2  ./share/os/skills/stack-probe/commands/skills/repair.md
+b74f6111f287548d141d55080ebafda93f845c08cd7160c3d431582d629264d2  ./share/os/skills/stack-probe/commands/skills/uninstall.md
+942ec54759d94ca17ebbb79d441dd32e6924a01954859e79681bf30defb8465a  ./share/os/skills/stack-probe/commands/stack-probe.md
+e1a5e47390efc3579700bf7578a8a9a9f3489ad5d90d0777aba116eaa001b6ec  ./share/os/skills/stack-probe/commands/wait.md
+exit 0

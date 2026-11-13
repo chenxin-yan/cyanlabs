@@ -1,0 +1,72 @@
+$ nix path-info -rSh /nix/store/q6419rbyd7v2fl104d0sylzchffa3psf-os-0.0.0; echo '--- direct references'; nix-store -q --references /nix/store/q6419rbyd7v2fl104d0sylzchffa3psf-os-0.0.0; echo '--- files'; find /nix/store/q6419rbyd7v2fl104d0sylzchffa3psf-os-0.0.0 -exec stat -f '%HT %N %z' {} \; | sed 's|/nix/store/q6419rbyd7v2fl104d0sylzchffa3psf-os-0.0.0|$out|'; echo '--- wrapper'; cat /nix/store/q6419rbyd7v2fl104d0sylzchffa3psf-os-0.0.0/bin/os; echo '--- build-tool names in the closure (expected none)'; nix path-info -r /nix/store/q6419rbyd7v2fl104d0sylzchffa3psf-os-0.0.0 | grep -E 'pnpm|crust|vite|rolldown|oxc|node_modules|-source$' || echo none
+# cwd: /tmp/os-nix-desktop-296f704/prototypes/node-vite-nub; host: Darwin 23.6.0 arm64; utc: 2026-11-13T09:33:50Z
+/nix/store/pnfqc3xvk68sfni9n3j511h1syb26rmy-openssl-3.5.9         	   6.2 MiB
+/nix/store/68bgiaz10gqpfnvk1vmrj5zsl2dxlv8k-openssl-3.5.9-bin     	   7.1 MiB
+/nix/store/0568rp7whq8ysn4k2a7jranag23grgqn-openssl-3.5.9-dev     	   9.1 MiB
+/nix/store/0pf9iq5gj2wyc6p61blpfdqfm05vgx8b-lief-1.0.0            	   5.2 MiB
+/nix/store/3b82f4rpb5j0s7p6yiz7j2jan38ga9m9-libffi-3.8.0          	 119.3 KiB
+/nix/store/arspcb0pa15f9f2b079k1kpqik297fxz-zlib-1.3.2            	 107.7 KiB
+/nix/store/4g405kd8d55bs9w4jdz3zmb5f7dqzszz-hdrhistogram_c-0.11.10	 578.6 KiB
+/nix/store/4q9bgn1lqkxsqbd3dalz4xwvhrzd33ng-temporal_capi-0.2.6   	   1.5 MiB
+/nix/store/57s5d87yy7ll1fpkk2xgrjhkpcp8dwz6-nghttp3-1.18.0        	 199.8 KiB
+/nix/store/jaixg82zxmqjbn2s6grpd31jq0yygzc1-libiconv-115.100.1    	  43.7 MiB
+/nix/store/6n0mzy62p7gi2wms4h8v677yry3ivhwh-simdutf-9.2.1         	  44.3 MiB
+/nix/store/k95ifvjasj6y3indnbk0l5sqs7mrj7zy-libuv-1.53.0          	 217.2 KiB
+/nix/store/9ywxd70ar7c1sz8cypspaj4zpnmw9l2v-libuv-1.53.0-dev      	 329.2 KiB
+/nix/store/a4wnz1zimjla18kgrp0x9ljz0vxyyyxn-simdjson-4.6.11       	 107.9 KiB
+/nix/store/i5cj4j94rqvkgawc6r5qcj8hyxcq60dg-zlib-1.3.2-static     	 108.8 KiB
+/nix/store/aaq8c9d20ws8fywmn9n3g4skk6ljz2yw-zlib-1.3.2-dev        	 336.4 KiB
+/nix/store/fhlsf5pp8bav1icxn96mad88qfykgm08-brotli-1.2.0-lib      	 953.1 KiB
+/nix/store/g0278qlsdqkcgciqylpq95g6v6bjxbhb-nghttp2-1.70.0-lib    	 207.4 KiB
+/nix/store/g6ayq0j6ywpv4dfhrq2c6vkfm32h6b57-sqlite-3.53.3         	   6.2 MiB
+/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20           	   2.8 MiB
+/nix/store/rdly68s8y8alild9v058nyyalq3kf45z-gtest-1.18.0          	 744.5 KiB
+/nix/store/ipmf8sagqkyr16l2l1l0k0d9np5xbi57-abseil-cpp-20260817.0 	   7.0 MiB
+/nix/store/jnydv03kl75vfnyzb7lyb63kl2kqmwwh-ngtcp2-1.23.0         	   6.6 MiB
+/nix/store/kis5x3k1r9nx8bz6xf6yk7gmnmk72gf7-libresolv-96          	 214.6 KiB
+/nix/store/jrj60nz430y9nikm92jim5wszsq0mqls-c-ares-1.34.8         	 573.4 KiB
+/nix/store/lpj61lq6ricdhdkz9ss3s9cg8rikbhq6-nbytes-0.1.4          	  34.6 KiB
+/nix/store/nby18703h46qghfpy365yy99hz7nc89y-ada-4.0.0             	  44.8 MiB
+/nix/store/pxm1s6cadz7cjmkh3sximpq7nj2666vp-llhttp-9.4.3          	  92.5 KiB
+/nix/store/qa3j5zvp29rdwfs7ykb4cnx6wzacn1lr-zstd-1.5.7            	 907.2 KiB
+/nix/store/y3p9md9d5k8mf3976szrj2xa7l7gsyn2-libhwy-1.4.0          	  75.8 KiB
+/nix/store/ylnp8zd34xqwxjvk4kqhgv71x7ikc13c-icu4c-78.3            	  37.8 MiB
+/nix/store/zgx6d94hh9sx2zrgisfwphf9j2lxc3ar-merve-1.2.2           	  44.4 MiB
+/nix/store/zpmcffwayfl7rk18xb8sln8xx2mycij1-uvwasi-0.0.23         	 372.2 KiB
+/nix/store/jgyjf44yzvph1ds7hyixlkjj9spzb3w1-nodejs-slim-26.13.0   	 190.1 MiB
+/nix/store/q6419rbyd7v2fl104d0sylzchffa3psf-os-0.0.0              	 193.2 MiB
+--- direct references
+/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20
+/nix/store/jgyjf44yzvph1ds7hyixlkjj9spzb3w1-nodejs-slim-26.13.0
+/nix/store/q6419rbyd7v2fl104d0sylzchffa3psf-os-0.0.0
+--- files
+Directory $out 160
+Directory $out/bin 96
+Regular File $out/bin/os 237
+Directory $out/lib 96
+Directory $out/lib/os 160
+Directory $out/lib/os/bin 96
+Regular File $out/lib/os/bin/stack-probe.js 315094
+Regular File $out/lib/os/package.json 154
+Symbolic Link $out/lib/os/skills 21
+Directory $out/share 96
+Directory $out/share/os 96
+Directory $out/share/os/skills 96
+Directory $out/share/os/skills/stack-probe 128
+Regular File $out/share/os/skills/stack-probe/SKILL.md 2118
+Directory $out/share/os/skills/stack-probe/commands 256
+Regular File $out/share/os/skills/stack-probe/commands/get.md 508
+Regular File $out/share/os/skills/stack-probe/commands/set.md 652
+Regular File $out/share/os/skills/stack-probe/commands/skills.md 1063
+Directory $out/share/os/skills/stack-probe/commands/skills 160
+Regular File $out/share/os/skills/stack-probe/commands/skills/uninstall.md 754
+Regular File $out/share/os/skills/stack-probe/commands/skills/install.md 846
+Regular File $out/share/os/skills/stack-probe/commands/skills/repair.md 657
+Regular File $out/share/os/skills/stack-probe/commands/stack-probe.md 234
+Regular File $out/share/os/skills/stack-probe/commands/wait.md 510
+--- wrapper
+#! /nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/bash -e
+exec "/nix/store/jgyjf44yzvph1ds7hyixlkjj9spzb3w1-nodejs-slim-26.13.0/bin/node"  /nix/store/q6419rbyd7v2fl104d0sylzchffa3psf-os-0.0.0/lib/os/bin/stack-probe.js "$@" 
+--- build-tool names in the closure (expected none)
+none
+exit 0

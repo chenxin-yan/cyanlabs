@@ -1,0 +1,7 @@
+$ nix config show sandbox; nix build --option sandbox true --rebuild --no-link path:.#packages.aarch64-darwin.os 2>&1 | grep -iE 'sandbox|trusted|warning' ; nix config show sandbox
+# cwd: /tmp/os-nix-desktop-296f704/prototypes/node-vite-nub; host: Darwin 23.6.0 arm64; utc: 2026-11-13T09:33:13Z
+false
+warning: ignoring the client-specified setting 'sandbox', because it is a restricted setting and you are not a trusted user
+warning: ignoring the client-specified setting 'sandbox', because it is a restricted setting and you are not a trusted user
+false
+exit 0

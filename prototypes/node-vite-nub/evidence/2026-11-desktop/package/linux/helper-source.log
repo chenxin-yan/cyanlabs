@@ -1,0 +1,41 @@
+$ N=$(nix eval --raw 'git+file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop?rev=296f7046a388f6d8f855fbd04d13992215a542bd&dir=prototypes/node-vite-nub#packages.x86_64-linux.os.pnpmDeps.drvAttrs.builder' >/dev/null; nix flake metadata 'git+file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop?rev=296f7046a388f6d8f855fbd04d13992215a542bd&dir=prototypes/node-vite-nub' --json | jq -r .locks.nodes.nixpkgs.locked.rev); P=$(nix eval --raw --impure --expr "(builtins.getFlake \"github:NixOS/nixpkgs/$N\").outPath"); echo "locked nixpkgs source: $P"; cd $P/pkgs/build-support/node/fetch-pnpm-deps && grep -nE 'supportedFetcherVersions|^    [345] #|fetcherVersion == 3|filterFlags =|pnpm_config_(force_ignores_platform|side_effects_cache|pm_on_fail|trust_lockfile)|"--(force|ignore-scripts|frozen-lockfile)"|--offline|--ignore-scripts|--frozen-lockfile|--filter=|virtual_store_dir|index.db.sql|tar --sort|outputHashMode|package-import-method|npm_config_(arch|platform)|patchShebangs' default.nix pnpm-config-hook.sh
+# cwd: /home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop/prototypes/node-vite-nub; host: Linux 6.18.36 x86_64; utc: 2026-11-13T09:30:23Z
+locked nixpkgs source: /nix/store/4rwf9a42lpij7vhpwxjz8nzb3cpkf4zx-source
+default.nix:19:  supportedFetcherVersions = [
+default.nix:20:    3 # Build a reproducible tarball. See https://github.com/NixOS/nixpkgs/pull/469950
+default.nix:21:    4 # Dump SQLite database to an SQL file. See https://github.com/NixOS/nixpkgs/pull/522703
+default.nix:22:    5 # Keep virtual store materializations out of the archived store. See https://github.com/NixOS/nixpkgs/pull/565315
+default.nix:51:      filterFlags = lib.map (package: "--filter=${package}") pnpmWorkspaces;
+default.nix:66:      builtins.elem fetcherVersion supportedFetcherVersions
+default.nix:67:      || throw "fetchPnpmDeps `fetcherVersion` is not set to a supported value (${lib.concatStringsSep ", " (map toString supportedFetcherVersions)}), see https://nixos.org/manual/nixpkgs/stable/#javascript-pnpm-fetcherVersion.";
+default.nix:70:      !(fetcherVersion == 3 && lib.versionAtLeast pnpm.version "11.0.0")
+default.nix:121:              export pnpm_config_pm_on_fail=ignore
+default.nix:124:              export pnpm_config_side_effects_cache=false
+default.nix:128:              export pnpm_config_force_ignores_platform=true
+default.nix:147:                export pnpm_config_virtual_store_dir="$virtualStorePath"
+default.nix:148:                export pnpm_config_global_virtual_store_dir="$virtualStorePath"
+default.nix:150:                export npm_config_virtual_store_dir="$virtualStorePath"
+default.nix:151:                export npm_config_global_virtual_store_dir="$virtualStorePath"
+default.nix:162:              "--force"
+default.nix:163:              "--ignore-scripts"
+default.nix:164:              "--frozen-lockfile"
+default.nix:197:                sqlite3 "$storePath/v11/index.db" .dump > "$storePath/v11/index.db.sql"
+default.nix:204:                  sed -i "s/,x'/,X'/g" "$storePath/v11/index.db.sql"
+default.nix:232:              tar --sort=name \
+default.nix:249:          outputHashMode = "recursive";
+pnpm-config-hook.sh:30:      export pnpm_config_pm_on_fail=ignore
+pnpm-config-hook.sh:35:      export pnpm_config_trust_lockfile=true
+pnpm-config-hook.sh:50:    export npm_config_arch="@npmArch@"
+pnpm-config-hook.sh:51:    export pnpm_config_arch="@npmArch@"
+pnpm-config-hook.sh:52:    export npm_config_platform="@npmPlatform@"
+pnpm-config-hook.sh:53:    export pnpm_config_platform="@npmPlatform@"
+pnpm-config-hook.sh:62:    if [ -f "$STORE_PATH/v11/index.db.sql" ]; then
+pnpm-config-hook.sh:63:      sqlite3 "$STORE_PATH/v11/index.db" < "$STORE_PATH/v11/index.db.sql"
+pnpm-config-hook.sh:64:      rm "$STORE_PATH/v11/index.db.sql"
+pnpm-config-hook.sh:72:    pnpm config set package-import-method clone-or-copy
+pnpm-config-hook.sh:80:        pnpmInstallFlags+=("--filter=$ws")
+pnpm-config-hook.sh:90:        --offline \
+pnpm-config-hook.sh:91:        --ignore-scripts \
+pnpm-config-hook.sh:93:        --frozen-lockfile
+pnpm-config-hook.sh:113:    patchShebangs node_modules/{*,.*}
+exit 0

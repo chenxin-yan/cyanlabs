@@ -1,0 +1,4 @@
+$ if grep -rIlE '/home/|/Users/|/build/|/tmp/|nix-build-|homeless-shelter|node_modules' /nix/store/6qcpchz076xqjl2lm85pbp9z5zf141ps-os-0.0.0; then echo 'build-host path in the package'; exit 1; fi; echo 'no /home, /Users, /build, /tmp, nix-build-, homeless-shelter or node_modules strings in any package file'
+# cwd: /home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop/prototypes/node-vite-nub; host: Linux 6.18.36 x86_64; utc: 2026-11-13T09:38:22Z
+no /home, /Users, /build, /tmp, nix-build-, homeless-shelter or node_modules strings in any package file
+exit 0
