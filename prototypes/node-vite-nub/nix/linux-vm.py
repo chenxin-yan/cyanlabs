@@ -1,0 +1,448 @@
+# Issue #35 probe: test script of linux-vm.nix (`values` is injected above). Every observation the
+# evidence relies on is printed as one `OS-SYNC-VM <name> <json>` line.
+import datetime as dt
+import shlex
+import time
+
+gens = values["generations"]
+proto = values["os"] + "/lib/os/sync-prototype"
+config = "/home/alice/.config/os/sync.json"
+unit = "os-sync.service"
+# Atlas and replica state, minus the runner's own status file (and its .next temporary) and the lock database.
+TREE = "cd ~ && find atlas .local/state/os/sync -type f ! -name 'status.json*' ! -name 'lock.sqlite*' -print0 | sort -z | xargs -0 sha256sum"
+
+
+def report(name, value):
+    print(f"OS-SYNC-VM {name} {json.dumps(value, sort_keys=True)}")
+
+
+def alice_cmd(cmd):
+    return "su -l alice --shell /bin/sh -c " + shlex.quote("export XDG_RUNTIME_DIR=/run/user/1000; " + cmd)
+
+
+def alice(cmd):
+    return machine.succeed(alice_cmd(cmd))
+
+
+def alice_status(cmd):
+    return machine.execute(alice_cmd(cmd))
+
+
+def prop(name):
+    return alice(f"systemctl --user show -P {name} {unit}").strip()
+
+
+def props(*names):
+    return {name: prop(name) for name in names}
+
+
+def status():
+    return json.loads(alice(f"os sync status --config {config}"))
+
+
+def helper(*args):
+    return alice(f"SYNC_PROTOTYPE_CONTAINER_CLI=podman {values['node']} {values['helper']} {proto} {' '.join(args)}").strip()
+
+
+def wait(check, what, seconds=60):
+    deadline = time.monotonic() + seconds
+    while True:
+        value = check()
+        if value:
+            return value
+        if time.monotonic() > deadline:
+            raise Exception(f"timed out waiting for {what}")
+        time.sleep(0.5)
+
+
+def activate(gen):
+    out = alice(f"{gens[gen]}/activate 2>&1")
+    report(f"activate-{gen}", [line for line in out.splitlines() if "unit" in line.lower() or "os-sync" in line])
+    return out
+
+
+def journal(since="", grep=None, name=unit, transport=None):
+    # Root reads the unit's own output and the user manager's messages about it (`--user-unit`
+    # would also match the caller's UID, i.e. root's).
+    out = machine.succeed(f"journalctl --no-pager -o json {since} _SYSTEMD_USER_UNIT={name} + USER_UNIT={name}")
+    entries = [json.loads(line) for line in out.splitlines() if line.strip()]
+    return [e for e in entries if (grep is None or grep in str(e.get("MESSAGE", ""))) and (transport is None or e.get("_TRANSPORT") == transport)]
+
+
+def messages(entries):
+    return [(int(e["__REALTIME_TIMESTAMP"]) / 1e6, e.get("_PID", ""), str(e.get("MESSAGE", ""))) for e in entries]
+
+
+def main_pid():
+    return int(prop("MainPID"))
+
+
+def api(release=None):
+    if release is None:
+        machine.succeed("systemctl stop os-api.service")
+        return
+    machine.succeed(f"systemctl set-environment PROBE_RELEASE={release}")
+    machine.succeed("systemctl restart os-api.service")
+    machine.wait_until_succeeds("curl -sf http://127.0.0.1:8787/__probe/release")
+
+
+def login():
+    machine.wait_until_tty_matches("1", "login: ")
+    machine.send_chars("alice\n")
+    machine.wait_until_tty_matches("1", "Password: ")
+    machine.send_chars("foobar\n")
+    machine.wait_until_tty_matches("1", "alice\\@machine")
+    machine.wait_for_unit("user@1000.service")
+
+
+def logout():
+    machine.send_chars("exit\n")
+
+
+def user_manager():
+    return machine.execute("systemctl is-active user@1000.service")[1].strip()
+
+
+def reset_start_limit():
+    # Manual starts count toward StartLimitBurst too; each scenario starts from a fresh counter.
+    alice(f"systemctl --user reset-failed {unit}")
+
+
+def outbox():
+    return alice("cat ~/atlas/outbox.json")
+
+
+start_all()
+machine.wait_for_unit("multi-user.target")
+
+with subtest("boot without lingering: no user manager before login"):
+    report("linger-file", machine.execute("ls /var/lib/systemd/linger")[1].strip())
+    assert user_manager() != "active"
+    login()
+    report("user-manager-after-login", user_manager())
+
+with subtest("fixtures: throwaway secret, scratch hub, test-only enrollment"):
+    # Random bytes generated in the VM; they never leave it and are never printed.
+    alice("mkdir -p -m 700 ~/.config/os-secrets && umask 077 && head -c 24 /dev/urandom | base64 > ~/.config/os-secrets/hub-token")
+    alice(f"podman load -q -i {values['hubImage']}")
+    alice("podman run -d --pull=never --name os-sync-commit-prototype --label os.sync-safety=throwaway --network none "
+          "-e POSTGRES_HOST_AUTH_METHOD=trust -e POSTGRES_DB=sync_prototype --tmpfs /var/lib/postgresql "
+          "os-sync-hub-postgres:pinned")
+    machine.wait_until_succeeds(alice_cmd("[ $(podman logs os-sync-commit-prototype 2>&1 | grep -c 'database system is ready to accept connections') -ge 2 ]"), timeout=dt.timedelta(seconds=120))
+    report("hub-postgres", alice("podman exec os-sync-commit-prototype psql -U postgres -d sync_prototype -qAtc 'SELECT version()'").strip())
+    helper("hub-init", "/home/alice/hub")
+    helper("enroll", "/home/alice/atlas")
+    alice("mkdir -p -m 700 ~/.local/state/os/sync")
+    report("hub-counts-initial", helper("hub-counts"))
+
+with subtest("absent service: up is an actionable error and starts nothing"):
+    activate("off")
+    report("cli-only-help", alice("os --help | sed -n 1,3p"))
+    code, out = alice_status(f"os sync up --config {config} 2>&1")
+    report("up-absent", {"exit": code, "output": out.strip()})
+    assert code == 1 and "is not installed; enable Sync in Home Manager and activate. Not starting a fallback process." in out
+    assert machine.execute("pgrep -u alice -f 'sync run'")[0] == 1
+    s = status()
+    report("status-absent", {"service": s["service"], "lifecycle": s["lifecycle"]})
+    assert s["service"]["state"] == "absent"
+
+with subtest("install/activation starts the service; no network gate; API absent"):
+    out = activate("on")
+    machine.wait_for_unit(unit, "alice")
+    s = wait(lambda: (lambda s: s["lifecycle"]["observation"] == "fresh" and s["pending"]["outbox"] == 1 and s)(status()), "first capture")
+    report("after-install", {"props": props("ActiveState", "SubState", "MainPID", "NRestarts", "UnitFileState", "After", "Wants", "Requires", "FragmentPath", "ExecStart"), "status": s})
+    assert s["service"]["state"] == "active" and s["connection"]["state"] == "unreachable"
+    assert "network" not in prop("After") + prop("Wants") + prop("Requires")
+
+with subtest("repeated up/down"):
+    first = main_pid()
+    for i in range(2):
+        out = alice(f"os sync down --config {config}")
+        report(f"down-{i}", {"output": out.strip(), "props": props("ActiveState", "Result", "ExecMainStatus", "ExecMainCode", "UnitFileState")})
+        assert prop("ActiveState") == "inactive" and prop("Result") == "success" and prop("UnitFileState") == "enabled"
+    s = status()
+    report("status-after-down", {"lifecycle": s["lifecycle"], "service": s["service"], "pending": s["pending"]})
+    assert s["lifecycle"]["state"] == "stopped" and s["service"]["state"] == "inactive" and s["pending"]["outbox"] == 1
+    pids = []
+    for i in range(2):
+        out = alice(f"os sync up --config {config}")
+        machine.wait_for_unit(unit, "alice")
+        pids.append(main_pid())
+        report(f"up-{i}", {"output": out.strip(), "MainPID": pids[-1]})
+    assert pids[0] == pids[1] != first
+
+with subtest("same-generation activation"):
+    before = main_pid()
+    activate("on")
+    report("same-generation-running", {"before": before, "after": main_pid()})
+    assert main_pid() == before
+    alice(f"os sync down --config {config}")
+    activate("on")
+    time.sleep(2)
+    report("same-generation-after-down", props("ActiveState", "MainPID"))
+    alice(f"os sync up --config {config}")
+    machine.wait_for_unit(unit, "alice")
+
+with subtest("API appears later: reconnect and submit without a restart, then outage without exit"):
+    pid = main_pid()
+    api("0.0.0")
+    s = wait(lambda: (lambda s: s["pending"]["outbox"] == 0 and s)(status()), "submission after the API appears")
+    report("api-later", {"status": s, "hub": helper("hub-counts")})
+    assert s["connection"]["state"] == "connected" and s["release"]["last"]["compatible"] is True
+    since = "--since=@" + machine.succeed("date +%s").strip()
+    api(None)
+    wait(lambda: status()["connection"]["state"] == "unreachable", "unreachable again")
+    time.sleep(12)
+    # Several backoff retries (up to 4 s apart) in this window, one log line.
+    output = [m for _, _, m in messages(journal(since, transport="stdout"))]
+    report("api-gone", {"props": props("MainPID", "NRestarts", "ActiveState"), "output": output})
+    assert main_pid() == pid and prop("NRestarts") == "0"
+    assert len([m for m in output if "hub unreachable" in m]) == 1
+
+with subtest("service vs foreground duplicate writer"):
+    pid = main_pid()
+    tree = alice(TREE)
+    code, out = alice_status(f"timeout 20 os sync run --config {config} 2>&1")
+    report("foreground-duplicate", {"exit": code, "output": out.strip()})
+    assert code == 1 and "held by another sync run" in out
+    assert main_pid() == pid and prop("ActiveState") == "active"
+    assert alice(TREE) == tree
+
+with subtest("changed configuration reaches the running service after a stop/start"):
+    reset_start_limit()
+    since = "--since=@" + machine.succeed("date +%s").strip()
+    old = main_pid()
+    activate("config")
+    machine.wait_for_unit(unit, "alice")
+    new = main_pid()
+    cmdline = machine.succeed(f"tr '\\0' ' ' < /proc/{new}/cmdline")
+    settings = alice("readlink -f ~/.config/os/sync.json").strip()
+    log = wait(lambda: (lambda log: any(p == str(new) for _, p, _ in log) and log)(messages(journal(since))), "journal of the new process")
+    report("changed-config", {"old": old, "new": new, "cmdline": cmdline, "settings": settings, "journal": log})
+    assert new != old and settings in cmdline and "localhost:8787" in alice(f"cat {settings}")
+    stopped = [t for t, p, m in log if p == str(old) and "stopped; local work preserved" in m]
+    running = [t for t, p, m in log if p == str(new) and "sync: running" in m]
+    assert stopped and running and stopped[0] <= running[0]
+    assert not [m for _, _, m in log if "held by another" in m]
+
+with subtest("stop offline with pending work, then restart"):
+    reset_start_limit()
+    alice("echo offline-edit > ~/atlas/note.md")
+    wait(lambda: status()["pending"]["outbox"] == 1, "offline capture")
+    box = outbox()
+    start = time.monotonic()
+    alice(f"os sync down --config {config}")
+    report("stop-pending", {"seconds": round(time.monotonic() - start, 2), "props": props("Result", "ExecMainStatus")})
+    assert outbox() == box and prop("ExecMainStatus") == "130"
+    alice(f"os sync up --config {config}")
+    machine.wait_for_unit(unit, "alice")
+    s = wait(lambda: (lambda s: s["lifecycle"]["observation"] == "fresh" and s)(status()), "restart")
+    assert s["pending"]["outbox"] == 1 and outbox() == box
+
+with subtest("forced kill: native restart after RestartSec, work preserved"):
+    reset_start_limit()
+    box = outbox()
+    old = main_pid()
+    alice(f"systemctl --user kill -s SIGKILL {unit}")
+    killed = time.monotonic()
+    wait(lambda: prop("NRestarts") == "1" and prop("ActiveState") == "active", "restart after SIGKILL", 30)
+    report("sigkill-restart", {"seconds": round(time.monotonic() - killed, 2), "old": old, "props": props("MainPID", "NRestarts", "Result")})
+    s = wait(lambda: (lambda s: s["lifecycle"]["observation"] == "fresh" and s)(status()), "running after SIGKILL")
+    assert s["pending"]["outbox"] == 1 and outbox() == box
+
+with subtest("crash-restart throttling: no tight loop, start limit reached"):
+    reset_start_limit()
+    api("0.0.0")
+    wait(lambda: status()["pending"]["outbox"] == 0, "pending submitted")
+    alice("systemctl --user set-environment OS_SYNC_PROBE_FAULT=capture-written")
+    since = "--since=@" + machine.succeed("date +%s").strip()
+    alice(f"systemctl --user restart {unit}")
+    reset_start_limit()
+    alice("echo crash-loop > ~/atlas/note.md")
+    wait(lambda: prop("ActiveState") == "failed", "start limit", 120)
+    starts = [t for t, _, m in messages(journal(since)) if "sync: running" in m]
+    gaps = [round(b - a, 2) for a, b in zip(starts, starts[1:])]
+    s = status()
+    report("crash-loop", {"starts": len(starts), "gaps": gaps, "props": props("Result", "NRestarts", "ActiveState"), "status": {"service": s["service"], "lifecycle": s["lifecycle"]}})
+    assert prop("Result") == "start-limit-hit" and len(starts) >= 4 and min(gaps) >= 5
+    assert s["service"]["state"] == "failed" and s["lifecycle"]["state"] != "running"
+    alice("systemctl --user unset-environment OS_SYNC_PROBE_FAULT")
+    alice(f"systemctl --user reset-failed {unit}")
+    alice(f"os sync up --config {config}")
+    s = wait(lambda: (lambda s: s["pending"]["outbox"] == 0 and s)(status()), "the crash-loop edit captured and submitted")
+    report("after-crash-loop", {"entries": [e["request"]["id"] for e in json.loads(outbox())["entries"]], "hub": helper("hub-counts")})
+
+with subtest("bounded stop: a run blocked in a hub submission is killed at TimeoutStopSec, then recovers"):
+    reset_start_limit()
+    hub = helper("hub-counts")
+    # Another hub session holds the receipts table, so the prototype's synchronous submission blocks.
+    alice("podman exec -d os-sync-commit-prototype psql -U postgres -d sync_prototype "
+          "-c 'BEGIN; LOCK TABLE probe.receipts IN ACCESS EXCLUSIVE MODE; SELECT pg_sleep(300); COMMIT;'")
+    time.sleep(1)
+    pid = main_pid()
+    alice("echo stuck-edit > ~/atlas/note.md")
+    wait(lambda: machine.execute(f"pgrep -P {pid}")[0] == 0, "a hub submission in flight")
+    time.sleep(2)
+    start = time.monotonic()
+    alice(f"systemctl --user stop {unit}")
+    elapsed = round(time.monotonic() - start, 2)
+    report("stop-timeout", {"seconds": elapsed, "props": props("Result", "ExecMainCode", "ExecMainStatus", "ActiveState")})
+    assert 9 <= elapsed <= 15 and prop("Result") == "timeout"
+    alice("podman exec os-sync-commit-prototype psql -U postgres -d sync_prototype -qAtc "
+          + shlex.quote("SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE query LIKE '%pg_sleep%' AND pid <> pg_backend_pid()"))
+    alice(f"os sync up --config {config}")
+    s = wait(lambda: (lambda s: s["pending"]["outbox"] == 0 and s)(status()), "the blocked submission completed after restart")
+    box = json.loads(outbox())
+    report("after-timeout-kill", {"hub-before": hub, "hub-after": helper("hub-counts"), "last": {k: box["entries"][-1][k] for k in ("origin", "outcome", "settled")}, "body": box["entries"][-1]["request"]["id"]})
+    assert box["entries"][-1]["outcome"]["kind"] == "accepted"
+
+
+with subtest("mismatched release, coordinated update, old closure retained, compatible rollback"):
+    reset_start_limit()
+    hub = helper("hub-counts")
+    api("0.0.1")
+    wait(lambda: status()["release"]["last"]["compatible"] is False, "mismatch observed")
+    alice("echo edited-while-mismatched > ~/atlas/note.md")
+    s = wait(lambda: (lambda s: s["pending"]["outbox"] == 1 and s)(status()), "capture while paused")
+    time.sleep(3)
+    report("mismatch", {"release": s["release"], "hub-before": hub, "hub-after": helper("hub-counts")})
+    assert helper("hub-counts") == hub and "remote synchronization paused" in s["release"]["last"]["reason"]
+    old = main_pid()
+    activate("update")
+    machine.wait_for_unit(unit, "alice")
+    cmdline = machine.succeed(f"tr '\\0' ' ' < /proc/{main_pid()}/cmdline")
+    s = wait(lambda: (lambda s: s["pending"]["outbox"] == 0 and s)(status()), "submission after the update")
+    report("update", {"cmdline": cmdline, "release": s["release"], "hub": helper("hub-counts")})
+    assert values["osNext"] in cmdline and main_pid() != old
+    profiles = alice("ls -l ~/.local/state/nix/profiles/ | grep home-manager")
+    roots = machine.succeed("nix-store --gc --print-roots | grep -F home-manager || true")
+    report("generations", {"profiles": profiles, "gc-roots": roots})
+    assert gens["config"] in profiles
+    box = outbox()
+    note = alice("cat ~/atlas/note.md")
+    activate("config")
+    machine.wait_for_unit(unit, "alice")
+    cmdline = machine.succeed(f"tr '\\0' ' ' < /proc/{main_pid()}/cmdline")
+    s = wait(lambda: (lambda s: s["lifecycle"]["observation"] == "fresh" and s["release"]["last"] and s)(status()), "running after rollback")
+    report("rollback", {"cmdline": cmdline, "release": s["release"], "pending": s["pending"]})
+    assert values["os"] in cmdline and outbox() == box and alice("cat ~/atlas/note.md") == note
+    assert s["release"]["last"]["compatible"] is False
+
+with subtest("incompatible newer local state is refused, nothing changed"):
+    alice(f"systemctl --user stop {unit}")
+    # Fixture: no newer build exists, so the test writes the newer format marker (as sync-cases.mjs does).
+    alice("cd ~/.local/state/os/sync && cp identity.json /tmp/identity.json.v1 && sed -i 's/\"stateFormat\":1/\"stateFormat\":2/' identity.json && grep -q '\"stateFormat\":2' identity.json")
+    tree = alice(TREE)
+    since = "--since=@" + machine.succeed("date +%s").strip()
+    reset_start_limit()
+    alice(f"os sync up --config {config}")
+    wait(lambda: prop("ActiveState") == "failed", "refusal", 90)
+    refusals = [m for _, _, m in messages(journal(since)) if "newer than this build" in m]
+    report("incompatible-state", {"props": props("Result", "NRestarts", "ExecMainStatus"), "message": refusals[:1], "count": len(refusals)})
+    assert refusals and alice(TREE) == tree
+    alice("cp /tmp/identity.json.v1 ~/.local/state/os/sync/identity.json")
+    alice(f"systemctl --user reset-failed {unit}")
+    alice(f"os sync up --config {config}")
+    machine.wait_for_unit(unit, "alice")
+
+with subtest("conflicted work: stop and forced kill offline, then restart"):
+    reset_start_limit()
+    api("0.0.0")
+    wait(lambda: (lambda s: s["pending"]["outbox"] == 0 and s["release"]["last"]["compatible"])(status()), "caught up")
+    report("hub-remote", helper("hub-remote", "/home/alice/hub"))
+    alice("echo mine > ~/atlas/note.md")
+    wait(lambda: status()["conflicts"]["count"] == 1, "a hub conflict")
+    api(None)
+    wait(lambda: status()["connection"]["state"] == "unreachable", "offline")
+    alice("echo mine-2 > ~/atlas/note.md")
+    box = outbox()
+    start = time.monotonic()
+    alice(f"os sync down --config {config}")
+    down = round(time.monotonic() - start, 2)
+    alice(f"os sync up --config {config}")
+    machine.wait_for_unit(unit, "alice")
+    alice(f"systemctl --user kill -s SIGKILL {unit}")
+    wait(lambda: prop("ActiveState") == "active" and prop("NRestarts") == "1", "restart after SIGKILL", 30)
+    s = wait(lambda: (lambda s: s["lifecycle"]["observation"] == "fresh" and s)(status()), "running")
+    report("conflict-preserved", {"down-seconds": down, "conflicts": s["conflicts"], "pending": s["pending"], "hub": helper("hub-counts")})
+    assert outbox() == box and alice("cat ~/atlas/note.md").strip() == "mine-2" and s["conflicts"]["count"] == 1
+
+with subtest("persistent disablement keeps Atlas and replica state"):
+    reset_start_limit()
+    tree = alice(TREE)
+    activate("off")
+    report("disabled", {"load": prop("LoadState"), "pgrep": machine.execute("pgrep -u alice -f 'sync run'")[0]})
+    assert prop("LoadState") == "not-found" and alice(TREE) == tree
+    s = status()
+    report("status-disabled", {"service": s["service"], "conflicts": s["conflicts"], "lifecycle": s["lifecycle"]})
+    assert s["conflicts"]["count"] == 1
+    activate("config")
+    machine.wait_for_unit(unit, "alice")
+
+with subtest("logs: bounded, no secret value or document contents"):
+    alice("podman rm -f os-sync-commit-prototype")
+    entries = journal()
+    report("journal-lines", {"total": len(entries), "own-output": len(journal(transport="stdout"))})
+    text = "\n".join(m for _, _, m in messages(entries))
+    for word in ["offline-edit", "crash-loop", "edited-while-mismatched", "mine-2", "hub!"]:
+        assert word not in text, word
+    # The secret is compared inside the VM only.
+    assert machine.execute("journalctl --no-pager -o cat | grep -qF -f /home/alice/.config/os-secrets/hub-token")[0] == 1
+    assert machine.execute("grep -rqF -f /home/alice/.config/os-secrets/hub-token /home/alice/.config/os /home/alice/.local/state/os /home/alice/atlas")[0] == 1
+    # Everything the VM added to the store (the activated profiles) lives in the overlay's upper dir.
+    report("vm-built-store-paths", machine.succeed("ls /nix/.rw-store/upper/store 2>/dev/null | grep -v '\\.drv$' || true").split())
+    assert machine.execute("grep -rqF -f /home/alice/.config/os-secrets/hub-token /nix/.rw-store/upper")[0] == 1
+    # Why the module sets no LogRateLimit*: journald does not apply them to user units here.
+    alice("systemd-run --user --wait --unit=os-log-flood -p LogRateLimitIntervalSec=30 -p LogRateLimitBurst=100 sh -c 'for i in $(seq 1000); do echo flood-line-$i; done; sleep 1'")
+    time.sleep(2)
+    flood = len(journal(name="os-log-flood.service", transport="stdout", grep="flood-line-"))
+    report("user-unit-rate-limit", {"written": 1000, "kept": flood, "journald.conf": machine.succeed("cat /etc/systemd/journald.conf"), "disk-usage": machine.succeed("journalctl --disk-usage").strip()})
+    assert flood == 1000
+
+with subtest("logout without lingering stops the service gracefully; login starts it"):
+    since = "--since=@" + machine.succeed("date +%s").strip()
+    logout()
+    machine.wait_until_succeeds("! systemctl is-active user@1000.service", timeout=dt.timedelta(seconds=60))
+    log = wait(lambda: (lambda log: any("stopped; local work preserved" in m for _, _, m in log) and log)(messages(journal(since))), "journal of the stop")
+    report("logout-no-linger", {"user-manager": user_manager(), "journal": log})
+    assert any("stopped; local work preserved" in m for _, _, m in log)
+    login()
+    machine.wait_for_unit(unit, "alice")
+
+with subtest("reboot without lingering: nothing before login, API absent at boot, later recovery"):
+    machine.shutdown()
+    machine.start()
+    machine.wait_for_unit("multi-user.target")
+    time.sleep(5)
+    report("reboot-no-linger", {"user-manager": user_manager(), "sync": machine.execute("pgrep -u alice -f 'sync run'")[0]})
+    assert user_manager() != "active"
+    login()
+    machine.wait_for_unit(unit, "alice")
+    s = wait(lambda: (lambda s: s["lifecycle"]["observation"] == "fresh" and s)(status()), "running after login")
+    assert s["connection"]["state"] == "unreachable"
+    api("0.0.0")
+    wait(lambda: status()["connection"]["state"] == "connected", "recovery")
+
+with subtest("lingering on (VM only): logout keeps it; reboot starts it before login"):
+    machine.succeed("loginctl enable-linger alice")
+    pid = main_pid()
+    logout()
+    time.sleep(15)
+    report("logout-linger", {"user-manager": user_manager(), "same-pid": main_pid() == pid})
+    assert user_manager() == "active" and main_pid() == pid
+    machine.shutdown()
+    machine.start()
+    machine.wait_for_unit("multi-user.target")
+    # Root-only observation first: no su session exists yet.
+    machine.wait_until_succeeds("pgrep -u alice -f 'sync run'", timeout=dt.timedelta(seconds=60))
+    sessions = json.loads(machine.succeed("loginctl list-sessions --json=short"))
+    report("reboot-linger", {"user-manager": user_manager(), "sessions": sessions, "api": machine.execute("systemctl is-active os-api.service")[1].strip()})
+    # Only the user manager's own session; nobody logged in.
+    assert [s["class"] for s in sessions] == ["manager"]
+    s = wait(lambda: (lambda s: s["lifecycle"]["observation"] == "fresh" and s)(status()), "running")
+    assert s["connection"]["state"] == "unreachable"
+    pid = main_pid()
+    api("0.0.0")
+    wait(lambda: status()["connection"]["state"] == "connected", "recovery after boot")
+    report("boot-recovery", props("MainPID", "NRestarts"))
+    assert main_pid() == pid and prop("NRestarts") == "0"

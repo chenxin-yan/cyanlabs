@@ -2,7 +2,12 @@
   description = "Disposable Node/Vite+ compatibility probe for OS issues 32 and 35";
   # Follow the branch; flake.lock holds the revision (`nix flake update` bumps it).
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-  outputs = { nixpkgs, ... }:
+  # Same: flake.lock holds the Home Manager revision, which follows the locked Nixpkgs.
+  inputs.home-manager = {
+    url = "github:nix-community/home-manager";
+    inputs.nixpkgs.follows = "nixpkgs";
+  };
+  outputs = { self, nixpkgs, home-manager, ... }:
     let
       inherit (nixpkgs) lib;
       systems = [ "x86_64-linux" "aarch64-darwin" ];
@@ -67,7 +72,12 @@
             runHook postInstall
           '';
         });
+      homeManagerFixtures = pkgs: import ./nix/home-manager-fixtures.nix {
+        inherit pkgs home-manager;
+        module = self.homeManagerModules.default;
+      };
     in {
+      homeManagerModules.default = import ./nix/home-manager.nix { inherit self; };
       packages = forSystems (pkgs: rec {
         os = osFor pkgs;
         default = os;
@@ -90,6 +100,13 @@
               echo "build-only path in the runtime closure"; exit 1
             fi
           '';
+          home-manager-fixtures = (homeManagerFixtures pkgs).check;
+        } // lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
+          # Real systemd user manager in a throwaway NixOS VM (needs KVM).
+          linux-vm = import ./nix/linux-vm.nix {
+            inherit pkgs home-manager os;
+            module = self.homeManagerModules.default;
+          };
         });
       devShells = forSystems (pkgs: {
         default = pkgs.mkShell {
