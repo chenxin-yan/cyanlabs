@@ -35,5 +35,4 @@ $L $D/reboot-autologin.log "$V 'sudo shutdown -r now'; $WAIT_SSH; $V 'uptime; $D
 $L $D/reboot-no-autologin.log "$V 'sudo defaults delete /Library/Preferences/com.apple.loginwindow autoLoginUser; ls -l /etc/kcpassword; sudo shutdown -r now'; $WAIT_SSH; $V 'uptime; $DRIVER prelogin'"
 $L $D/reboot-login-again.log "$V 'sudo defaults write /Library/Preferences/com.apple.loginwindow autoLoginUser admin; sudo shutdown -r now'; $WAIT_SSH; $V 'uptime; $DRIVER boot'"
 $L $D/secret-scan.log "$V '$DRIVER scan'"
-$L $D/vm-delete.log "$T stop $VM; $T delete $VM; $T delete $IMAGE; $T delete ghcr.io/cirruslabs/macos-sonoma-base@sha256:e2ebdfc4d354b336fe00d729c11a8136a019b8046f41cc183a2fe51b85d18f49; $T list; du -sh ~/.tart 2>&1; ls -A ~/.tart/vms ~/.tart/cache/OCIs 2>&1"
 echo MAC_RUN_DONE
