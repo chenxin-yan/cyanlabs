@@ -21,5 +21,6 @@ mutant red-fixtures-no-refusal.log nix/home-manager.nix 's/if storeReferences !=
 $L $D/secret-scan.log "nix/home-manager-secret-scan.sh '$F' x86_64-linux"
 $L $D/vm.log "nix build --no-link --print-out-paths -L '$F#checks.x86_64-linux.linux-vm' 2>&1"
 mutant red-vm-no-success-exit-status.log nix/home-manager.nix '/SuccessExitStatus = 130;/d' "nix build --no-link -L path:.#checks.x86_64-linux.linux-vm 2>&1 | grep -E 'OS-SYNC-VM|subtest|!!!|Error|AssertionError'"
-mutant red-vm-no-restart-throttle.log nix/home-manager.nix '/RestartSec = 5;/d; /StartLimitIntervalSec = 300;/d; /StartLimitBurst = 5;/d' "nix build --no-link -L path:.#checks.x86_64-linux.linux-vm 2>&1 | grep -E 'OS-SYNC-VM|subtest|!!!|Error|AssertionError'"
+mutant red-vm-no-restart-sec.log nix/home-manager.nix '/RestartSec = 5;/d' "nix build --no-link -L path:.#checks.x86_64-linux.linux-vm 2>&1 | grep -E 'OS-SYNC-VM|subtest|!!!|Error|AssertionError'"
+mutant red-vm-no-start-limit.log nix/home-manager.nix '/StartLimitIntervalSec = 300;/d; /StartLimitBurst = 5;/d' "nix build --no-link -L path:.#checks.x86_64-linux.linux-vm 2>&1 | grep -E 'OS-SYNC-VM|subtest|!!!|Error|AssertionError'"
 echo LINUX_RUN_DONE

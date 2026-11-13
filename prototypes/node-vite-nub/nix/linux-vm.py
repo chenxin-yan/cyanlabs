@@ -186,7 +186,8 @@ with subtest("same-generation activation"):
 with subtest("API appears later: reconnect and submit without a restart, then outage without exit"):
     pid = main_pid()
     api("0.0.0")
-    s = wait(lambda: (lambda s: s["pending"]["outbox"] == 0 and s)(status()), "submission after the API appears")
+    # pending is read from the outbox, connection from the runner's last tick: wait for both.
+    s = wait(lambda: (lambda s: s["pending"]["outbox"] == 0 and s["connection"]["state"] == "connected" and s)(status()), "submission after the API appears")
     report("api-later", {"status": s, "hub": helper("hub-counts")})
     assert s["connection"]["state"] == "connected" and s["release"]["last"]["compatible"] is True
     since = "--since=@" + machine.succeed("date +%s").strip()
@@ -390,7 +391,7 @@ with subtest("logs: bounded, no secret value or document contents"):
     assert machine.execute("journalctl --no-pager -o cat | grep -qF -f /home/alice/.config/os-secrets/hub-token")[0] == 1
     assert machine.execute("grep -rqF -f /home/alice/.config/os-secrets/hub-token /home/alice/.config/os /home/alice/.local/state/os /home/alice/atlas")[0] == 1
     # Everything the VM added to the store (the activated profiles) lives in the overlay's upper dir.
-    report("vm-built-store-paths", machine.succeed("ls /nix/.rw-store/upper/store 2>/dev/null | grep -v '\\.drv$' || true").split())
+    report("vm-built-store-paths", machine.succeed("ls /nix/.rw-store/upper").split())
     assert machine.execute("grep -rqF -f /home/alice/.config/os-secrets/hub-token /nix/.rw-store/upper")[0] == 1
     # Why the module sets no LogRateLimit*: journald does not apply them to user units here.
     alice("systemd-run --user --wait --unit=os-log-flood -p LogRateLimitIntervalSec=30 -p LogRateLimitBurst=100 sh -c 'for i in $(seq 1000); do echo flood-line-$i; done; sleep 1'")
