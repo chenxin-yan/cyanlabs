@@ -1,17 +1,95 @@
 {
-  description = "Disposable Node/Vite+ compatibility probe for OS issue 32";
+  description = "Disposable Node/Vite+ compatibility probe for OS issues 32 and 35";
   # Follow the branch; flake.lock holds the revision (`nix flake update` bumps it).
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
   outputs = { nixpkgs, ... }:
     let
-      pkgs = import nixpkgs { system = "x86_64-linux"; };
-    in {
-      devShells.x86_64-linux.default = pkgs.mkShell {
-        # postgresql_18: client/server tools for the disposable test cluster (with-postgres.sh).
-        packages = [ pkgs.nodejs_26 pkgs.pnpm_12 pkgs.playwright-driver.browsers pkgs.postgresql_18 ];
-        # @playwright/test must equal pkgs.playwright-driver.version; never run `playwright install`.
-        PLAYWRIGHT_BROWSERS_PATH = "${pkgs.playwright-driver.browsers}";
-        PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS = "true";
+      inherit (nixpkgs) lib;
+      systems = [ "x86_64-linux" "aarch64-darwin" ];
+      forSystems = f: lib.genAttrs systems (system: f nixpkgs.legacyPackages.${system});
+      # Only what `crust build` reads: the workspace manifests and lockfile (pnpm checks every
+      # importer against the lockfile) plus the CLI and the packages it bundles.
+      src = lib.fileset.toSource {
+        root = ./.;
+        fileset = lib.fileset.unions [
+          ./package.json
+          ./pnpm-lock.yaml
+          ./pnpm-workspace.yaml
+          ./tsconfig.json
+          (lib.fileset.fileFilter (file: file.name == "package.json") ./apps)
+          ./apps/cli/src
+          ./packages
+        ];
       };
+      osFor = pkgs:
+        pkgs.stdenv.mkDerivation (finalAttrs: {
+          pname = "os";
+          inherit ((lib.importJSON ./apps/cli/package.json)) version;
+          inherit src;
+          # `@probe/cli...`: the CLI and its workspace dependencies; the rest of the workspace is not installed.
+          pnpmWorkspaces = [ "@probe/cli..." ];
+          pnpmDeps = pkgs.fetchPnpmDeps {
+            inherit (finalAttrs) pname version src pnpmWorkspaces;
+            pnpm = pkgs.pnpm_12;
+            fetcherVersion = 5;
+            hash = "sha256-RZIQrMxJMzcvd21P1K+mzUZCwVUl8ZAZv3Fl+RhHHFE=";
+          };
+          nativeBuildInputs = [ pkgs.nodejs-slim_26 pkgs.pnpm_12 pkgs.pnpmConfigHook pkgs.makeWrapper ]
+            ++ lib.optional pkgs.stdenv.hostPlatform.isLinux pkgs.autoPatchelfHook;
+          # Crust's embedded Bun is a generic dynamically linked ELF on Linux; give it the Nix loader.
+          preBuild = lib.optionalString pkgs.stdenv.hostPlatform.isLinux ''
+            autoPatchelf node_modules/.pnpm/@crustjs+crust-linux-x64@*/node_modules/@crustjs/crust-linux-x64/bin
+          '';
+          buildPhase = ''
+            runHook preBuild
+            cd apps/cli
+            node_modules/.bin/crust build
+            cd ../..
+            runHook postBuild
+          '';
+          installPhase = ''
+            runHook preInstall
+            mkdir -p $out/lib $out/share/os $out/bin
+            cp -r apps/cli/.crust/root $out/lib/os
+            mv $out/lib/os/skills $out/share/os/skills
+            # The runtime skill() extension resolves <package root>/skills.
+            ln -s ../../share/os/skills $out/lib/os/skills
+            makeWrapper ${pkgs.nodejs-slim_26}/bin/node $out/bin/os --add-flags $out/lib/os/bin/stack-probe.js
+            runHook postInstall
+          '';
+        });
+    in {
+      packages = forSystems (pkgs: rec {
+        os = osFor pkgs;
+        default = os;
+      });
+      apps = forSystems (pkgs: {
+        os = { type = "app"; program = "${osFor pkgs}/bin/os"; };
+      });
+      checks = forSystems (pkgs:
+        let os = osFor pkgs;
+        in {
+          inherit os;
+          # Runs inside the build sandbox: no network, no checkout, empty HOME.
+          os-smoke = pkgs.runCommand "os-smoke" { } ''
+            bash ${./tooling/package-smoke.sh} ${os} | tee $out
+          '';
+          # The runtime closure holds Node and the bundle, none of the build toolchain.
+          os-closure = pkgs.runCommand "os-closure" { } ''
+            cat ${pkgs.closureInfo { rootPaths = [ os ]; }}/store-paths | tee $out
+            if grep -E 'pnpm|crust|vite|rolldown|oxc|-source$|node_modules' $out; then
+              echo "build-only path in the runtime closure"; exit 1
+            fi
+          '';
+        });
+      devShells = forSystems (pkgs: {
+        default = pkgs.mkShell {
+          # postgresql_18: client/server tools for the disposable test cluster (with-postgres.sh).
+          packages = [ pkgs.nodejs_26 pkgs.pnpm_12 pkgs.playwright-driver.browsers pkgs.postgresql_18 ];
+          # @playwright/test must equal pkgs.playwright-driver.version; never run `playwright install`.
+          PLAYWRIGHT_BROWSERS_PATH = "${pkgs.playwright-driver.browsers}";
+          PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS = "true";
+        };
+      });
     };
 }
