@@ -7,11 +7,16 @@
       inherit (nixpkgs) lib;
       systems = [ "x86_64-linux" "aarch64-darwin" ];
       forSystems = f: lib.genAttrs systems (system: f nixpkgs.legacyPackages.${system});
+      # A `path:` flake of a used checkout would otherwise copy installed node_modules into the source.
+      noNodeModules = lib.fileset.fromSource (lib.sources.cleanSourceWith {
+        src = ./.;
+        filter = path: _: baseNameOf path != "node_modules";
+      });
       # Only what `crust build` reads: the workspace manifests and lockfile (pnpm checks every
       # importer against the lockfile) plus the CLI and the packages it bundles.
       src = lib.fileset.toSource {
         root = ./.;
-        fileset = lib.fileset.unions [
+        fileset = lib.fileset.intersection noNodeModules (lib.fileset.unions [
           ./package.json
           ./pnpm-lock.yaml
           ./pnpm-workspace.yaml
@@ -19,7 +24,7 @@
           (lib.fileset.fileFilter (file: file.name == "package.json") ./apps)
           ./apps/cli/src
           ./packages
-        ];
+        ]);
       };
       osFor = pkgs:
         pkgs.stdenv.mkDerivation (finalAttrs: {
