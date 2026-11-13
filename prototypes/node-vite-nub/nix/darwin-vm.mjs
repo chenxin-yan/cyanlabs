@@ -9,6 +9,8 @@
 //   boot      after a reboot with auto-login: running offline, then the API appears
 //   prelogin  after a reboot without auto-login: nothing runs, `up` refuses
 //   scan      the throwaway secret absent from logs, settings, state, Atlas, plists and generations
+//   identity  after a reboot: the stored root identity against the root's current device and inode
+//   reenroll  test-only re-enrollment of a fresh root and state, then `up`
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
 import * as fs from 'node:fs';
@@ -742,7 +744,57 @@ function scan() {
   assert.deepEqual(words, []);
 }
 
-const phases = { main, logout, boot, prelogin, scan };
+async function identity() {
+  subtest('root identity after the reboot');
+  const state = `${home}/.local/state/os/sync`;
+  const bound = JSON.parse(fs.readFileSync(`${state}/identity.json`, 'utf8'));
+  const current = fs.statSync(`${home}/atlas`, { bigint: true });
+  const records = Object.fromEntries(
+    ['outbox.json', 'baseline.json'].map(f => [f, JSON.parse(fs.readFileSync(`${home}/atlas/${f}`, 'utf8')).root]),
+  );
+  // The vendored prototype's own check of its records, called directly.
+  const prototype = sh(`${values.node} -e "import('${proto}/lifecycle.mjs').then(m => m.outbox('${home}/atlas'))"`, {
+    check: false,
+  });
+  const refusals = logSince(0).filter(l => l.includes('is a different, moved or replaced directory'));
+  report('identity-after-reboot', {
+    uptime: out('uptime'),
+    bound: bound.root,
+    marker: JSON.parse(fs.readFileSync(`${home}/atlas/.os-sync-root.json`, 'utf8')).state,
+    prototypeRecords: records,
+    now: { dev: String(current.dev), ino: String(current.ino) },
+    devices: out(`stat -f '%N dev=%d ino=%i' ${home}/atlas ${state} /System/Volumes/Data /nix/store`),
+    mounts: out("mount | grep -E ' on (/|/System/Volumes/Data|/nix) '"),
+    prototypeOutbox: { exit: prototype.code, error: prototype.output.split('\n').find(l => /root mismatch/.test(l)) },
+    agent: agent(),
+    refusals: refusals.length,
+    lastRefusal: refusals.at(-1),
+  });
+  assert.notEqual(String(current.dev), bound.root.dev);
+  assert.equal(String(current.ino), bound.root.ino);
+  assert.notEqual(prototype.code, 0);
+  assert.match(prototype.output, /outbox root mismatch/);
+  assert(refusals.length > 0);
+}
+
+async function reenroll() {
+  subtest('test-only re-enrollment of a fresh root and state, then up');
+  sh(`os sync down --config ${config}`);
+  sh(`rm -rf ${home}/atlas ${home}/.local/state/os/sync`);
+  sh(`${values.node} ${values.helper} ${proto} enroll ${home}/atlas`);
+  fs.writeFileSync(`${home}/atlas/note.md`, 'seed');
+  sh('mkdir -p -m 700 ~/.local/state/os/sync');
+  sh(`os sync up --config ${config}`);
+  const s = await wait(fresh, 'running after re-enrollment');
+  report('reenrolled', {
+    identity: JSON.parse(fs.readFileSync(`${home}/.local/state/os/sync/identity.json`, 'utf8')).root,
+    devices: out(`stat -f '%N dev=%d ino=%i' ${home}/atlas /System/Volumes/Data /nix/store`),
+    agent: agent(),
+    lifecycle: s.lifecycle,
+  });
+}
+
+const phases = { main, logout, boot, prelogin, scan, identity, reenroll };
 try {
   assert(phases[phase], `unknown phase ${phase}`);
   await phases[phase]();
