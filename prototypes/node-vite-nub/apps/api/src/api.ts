@@ -46,5 +46,11 @@ export function makeApi() {
       Effect.as(HttpServerResponse.text('finished')),
     ),
   );
-  return Layer.mergeAll(HttpApiBuilder.layer(api).pipe(Layer.provide(handlers)), stats, slow);
+  // Diagnostic release identity for the #35 Sync stand-in hub; PROBE_RELEASE is set by the test.
+  const release = HttpRouter.add(
+    'GET',
+    '/__probe/release',
+    Effect.sync(() => HttpServerResponse.jsonUnsafe({ release: process.env.PROBE_RELEASE ?? null })),
+  );
+  return Layer.mergeAll(HttpApiBuilder.layer(api).pipe(Layer.provide(handlers)), stats, slow, release);
 }

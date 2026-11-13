@@ -1,8 +1,16 @@
 import { defineConfig } from 'vite-plus';
 
 // Workspace-root Oxfmt/Oxlint settings (Vite+ reads these from every package) and the
-// root tooling tests. Generated files, evidence and build output are not source formats.
-const generated = ['evidence/**', '.sources/**', 'packages/db/migrations/**', '**/build/**', '**/.svelte-kit/**'];
+// root tooling tests. Generated files, evidence, build output and the vendored (unmodified) Sync
+// prototype are not source formats.
+const generated = [
+  'evidence/**',
+  '.sources/**',
+  'packages/db/migrations/**',
+  '**/build/**',
+  '**/.svelte-kit/**',
+  'apps/cli/sync-prototype/**',
+];
 // apps/web task outputs (restored on a hit).
 const kitGenerated = [
   'apps/web/.svelte-kit/*.json',

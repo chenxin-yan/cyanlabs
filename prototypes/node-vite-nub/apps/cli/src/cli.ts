@@ -1,11 +1,16 @@
 import assert from 'node:assert/strict';
 import { appendFileSync } from 'node:fs';
-import { Crust } from '@crustjs/core';
+import { Crust, defineCommand } from '@crustjs/core';
 import { handler, layer } from '@crustjs/effect';
 import { help } from '@crustjs/extensions';
 import { skill } from '@crustjs/skills';
 import { Context, Effect, Layer } from 'effect';
 import { makeClient } from '@probe/api-client';
+import { runSync, syncService, syncStatus } from './sync.ts';
+
+// One OS release identity for the CLI, its skills and the API it may synchronize with.
+const release = '0.0.0';
+const config = { name: 'config', type: 'path', required: true, description: 'Generated Sync settings file' } as const;
 
 const mark = (event: string) => {
   if (process.env.PROBE_RESOURCE_LOG) appendFileSync(process.env.PROBE_RESOURCE_LOG, `${event}\n`);
@@ -27,7 +32,21 @@ const client = Effect.suspend(() => {
   return makeClient(baseUrl);
 });
 
-export const app = new Crust('stack-probe', { description: 'Disposable stack check', version: '0.0.0' })
+const sync = defineCommand('sync', c =>
+  c
+    .command('run', c =>
+      c.flags(config).action(({ flags, signal, stderr }) => runSync(flags.config, release, signal, stderr)),
+    )
+    .command('status', c =>
+      c
+        .flags(config)
+        .action(async ({ flags, stdout }) => stdout(JSON.stringify(await syncStatus(flags.config, release), null, 2))),
+    )
+    .command('up', c => c.flags(config).action(({ flags, stdout }) => stdout(syncService(flags.config, 'up'))))
+    .command('down', c => c.flags(config).action(({ flags, stdout }) => stdout(syncService(flags.config, 'down')))),
+);
+
+export const app = new Crust('stack-probe', { description: 'Disposable stack check', version: release })
   .extend(help())
   .extend(skill({}))
   .provide(resource())
@@ -64,7 +83,8 @@ export const app = new Crust('stack-probe', { description: 'Disposable stack che
         }),
       ),
     ),
-  );
+  )
+  .add(sync);
 
 if (import.meta.main) {
   // Crust 0.5.6 handles only SIGINT; a supervisor's SIGTERM must cancel through the caller signal.

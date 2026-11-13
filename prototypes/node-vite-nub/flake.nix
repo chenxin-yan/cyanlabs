@@ -13,7 +13,8 @@
         filter = path: _: baseNameOf path != "node_modules";
       });
       # Only what `crust build` reads: the workspace manifests and lockfile (pnpm checks every
-      # importer against the lockfile) plus the CLI and the packages it bundles.
+      # importer against the lockfile) plus the CLI and the packages it bundles, and the
+      # unbundled Sync prototype files the CLI loads at runtime.
       src = lib.fileset.toSource {
         root = ./.;
         fileset = lib.fileset.intersection noNodeModules (lib.fileset.unions [
@@ -23,6 +24,7 @@
           ./tsconfig.json
           (lib.fileset.fileFilter (file: file.name == "package.json") ./apps)
           ./apps/cli/src
+          ./apps/cli/sync-prototype
           ./packages
         ]);
       };
@@ -57,6 +59,8 @@
             mkdir -p $out/lib $out/share/os $out/bin
             cp -r apps/cli/.crust/root $out/lib/os
             mv $out/lib/os/skills $out/share/os/skills
+            # `sync run` imports the vendored Sync prototype from <package root>/sync-prototype at runtime.
+            cp -r apps/cli/sync-prototype $out/lib/os/sync-prototype
             # The runtime skill() extension resolves <package root>/skills.
             ln -s ../../share/os/skills $out/lib/os/skills
             makeWrapper ${pkgs.nodejs-slim_26}/bin/node $out/bin/os --add-flags $out/lib/os/bin/stack-probe.js
