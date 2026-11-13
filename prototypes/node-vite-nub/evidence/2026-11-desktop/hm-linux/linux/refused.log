@@ -1,0 +1,15 @@
+$ for s in x86_64-linux aarch64-darwin; do for f in secret-path secret-store-string; do echo "== $s $f"; OS_SYSTEM=$s OS_FLAKE='git+file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop?rev=a78f8b1673051d81c129578f1b5f09f2f163b058&dir=prototypes/node-vite-nub' nix eval --impure -f evidence/2026-11-desktop/hm-linux/eval-fixtures.nix --raw refused.$f.activationPackage.drvPath 2>&1 | grep -E 'must not' && echo refused || { echo NOT REFUSED; exit 1; }; done; done
+# cwd: /home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop/prototypes/node-vite-nub; host: Linux 6.18.36 x86_64; utc: 2026-11-13T10:59:49Z
+== x86_64-linux secret-path
+       error: programs.os.settings must not hold Nix paths or store references (secret files are referenced by absolute path strings, never copied): <path>
+refused
+== x86_64-linux secret-store-string
+       error: programs.os.settings must not hold Nix paths or store references (secret files are referenced by absolute path strings, never copied): /nix/store/ij3gw72f4n5z4dz6nnzl1731p9kmjbwr-empty-file
+refused
+== aarch64-darwin secret-path
+       error: programs.os.settings must not hold Nix paths or store references (secret files are referenced by absolute path strings, never copied): <path>
+refused
+== aarch64-darwin secret-store-string
+       error: programs.os.settings must not hold Nix paths or store references (secret files are referenced by absolute path strings, never copied): /nix/store/ij3gw72f4n5z4dz6nnzl1731p9kmjbwr-empty-file
+refused
+exit 0

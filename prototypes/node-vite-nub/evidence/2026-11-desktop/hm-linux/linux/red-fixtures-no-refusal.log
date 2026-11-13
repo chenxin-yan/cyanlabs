@@ -1,0 +1,21 @@
+$ set -o pipefail; git rev-parse HEAD; sed -i 's/if storeReferences != \[ \] then/if false then/' nix/home-manager.nix; git diff | grep '^[-+] '; nix build --no-link -L path:.#checks.x86_64-linux.home-manager-fixtures 2>&1 | grep -vE '^(building|copying|these|  /nix)' | tail -15; s=$?; git checkout -- nix/home-manager.nix; git status --short -- . ':(exclude)evidence'; exit $s
+# cwd: /home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop/prototypes/node-vite-nub; host: Linux 6.18.36 x86_64; utc: 2026-11-13T10:59:58Z
+a78f8b1673051d81c129578f1b5f09f2f163b058
+-    if storeReferences != [ ] then
++    if false then
+           76|     assert lib.assertMsg (failed == [ ]) "home-manager fixtures failed: ${lib.concatStringsSep "; " failed}";
+             |     ^
+           77|     pkgs.runCommand "home-manager-fixtures"
+
+       … while evaluating the option `home.file."/home/alice/.config/os/sync.json".source':
+
+       … while evaluating definitions from `/nix/store/wmaj2bpibvadmfgj3ynx5llagby8xc08-source/modules/misc/xdg':
+
+       … while evaluating the option `xdg.configFile."os/sync.json".source':
+
+       … while evaluating definitions from `<unknown-file>':
+
+       (stack trace truncated; use '--show-trace' to show the full, detailed trace)
+
+       error: access to absolute path '/tmp/os-nix-desktop-fixture/absent-token' is forbidden in pure evaluation mode (use '--impure' to override)
+exit 1

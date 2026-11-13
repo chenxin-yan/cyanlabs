@@ -1,3 +1,171 @@
+# Home Manager module and Linux supervised lifecycle (issue #35, stage: hm-linux) — 2026-11-13
+
+Adds `homeManagerModules.default`, its evaluation fixtures (`checks.<system>.home-manager-fixtures`)
+and a lifecycle test in a throwaway NixOS VM (`checks.x86_64-linux.linux-vm`) that activates Home
+Manager generations for a normal user and drives the real systemd user manager. Source commits
+`4e3d06f`, `a78f8b1` (test race fix); final Linux evidence ran on `a78f8b1`, Mac evidence on
+`a834a6f` (same `nix/` files). Logs: [2026-11-desktop/hm-linux/](2026-11-desktop/hm-linux/)
+(`linux-run.sh`, `darwin-run.sh`), each starting with the exact command and ending with `exit <status>`.
+Nothing ran against the host's user manager, Home Manager, lingering or dotfiles; on the Mac only
+`nix eval`/`nix build` in `/tmp/os-nix-desktop-*` (removed afterwards). macOS launchd behavior is
+the Tart stage.
+
+## What was added
+
+- `nix/home-manager.nix` (`homeManagerModules.default`), options under `programs.os`:
+  `enable` (installs `package`, default `self.packages.<system>.os`), `settings` (free-form JSON,
+  written to `~/.config/os/sync.json` when non-empty; no Nix copy of the schema, `os` validates it),
+  `sync.enable`, and `sync.macosLog.{maxBytes,checkInterval}`. Settings holding a Nix path or a string
+  with store context are refused at evaluation, before anything is generated (a Nix path would be
+  copied into the store). The module never sets lingering or global Home Manager options.
+- Linux, `sync.enable`: user unit `os-sync.service`, `ExecStart=<package>/bin/os sync run --config
+  <store settings file>` (the state path is inside that file; the CLI has no separate flag),
+  `Restart=on-failure`, `RestartSec=5`, `StartLimitIntervalSec=300`, `StartLimitBurst=5`,
+  `SuccessExitStatus=130`, `KillMode=mixed` (SIGTERM to the runner only, so it finishes its
+  synchronous tick, as launchd does; SIGKILL to the group at the deadline), `TimeoutStopSec=10`,
+  `UMask=0077`, `WantedBy=default.target`, no network ordering. Logs go to the user journal.
+- macOS, `sync.enable`: gui-domain LaunchAgent `dev.os.sync` (same argv, `RunAtLoad`, `KeepAlive`,
+  `LimitLoadToSessionType=Aqua`, `ProcessType=Background`, `ThrottleInterval=10`, `ExitTimeOut=10`,
+  `Umask=077`, stdout/stderr to `~/Library/Logs/os/sync.log`), an activation step that creates that
+  directory 0700, and a CANDIDATE retention agent `dev.os.sync.log-retention` (every 600 s, store
+  script: when `sync.log` exceeds 1 MiB, copy it to `sync.log.1` and truncate in place; files 0600).
+  The owner has not accepted this mechanism. Lines written between the copy and the truncate are
+  lost. Rejected: newsyslog (renames, so a running agent keeps writing to the rotated file) and
+  unified logging (not user-private files). Its O_APPEND assumption and bound are for the Tart stage.
+- `nix/home-manager-fixtures.{nix,py}`: real Home Manager generations for CLI-only, Sync disabled,
+  Sync enabled (common module with `mkDefault` values plus a host module overriding `hub.url`) and an
+  unknown settings key; two refused fixtures (secret as a Nix path, secret as a store string).
+  Eval-time assertions (so evaluating the other system's check runs them), then a native build
+  that inspects the rendered unit/plist/settings and runs the packaged `os` on the generated files.
+- `nix/linux-vm.{nix,py}`, `nix/linux-vm-helper.mjs`, `nix/api-stand-in.nix`: the VM test. Fixtures,
+  not module behavior: the #32 API built with its own `vp pack` (called directly) and run from the
+  build tree's `node_modules` (`pnpm deploy` needs registry metadata), the Sync prototype's scratch
+  hub (same pinned Postgres digest via `dockerTools.pullImage`, rootless Podman, `--network none`),
+  test-only enrollment, a `0.0.1` package built by patching the release constant, and a unit
+  `Environment` that lets the prototype reach Podman.
+- `nix/home-manager-secret-scan.sh`, `nix/linux-sleep-wake.sh` (not run, see below).
+- Home Manager input pinned in `flake.lock`: `b787c48e` (2026-11-04, release 26.11), following the
+  locked Nixpkgs `f9a75f41`.
+
+## Results
+
+| Check | Log | Exit |
+| --- | --- | --- |
+| Pins: HM/Nixpkgs locks, systemd 262, Podman 6.1.4, VM kernel 6.18.60, Node 26.13.0, `nix flake show` | `linux/pins.log` | 0 |
+| `checks.x86_64-linux.home-manager-fixtures` (rebuilt): 11 eval expectations, 27 PASS | `linux/fixtures.log` | 0 |
+| `checks.aarch64-darwin.home-manager-fixtures` evaluated on Linux: drv `gyd4pw1w…`, expectations, agent configs | `linux/darwin-eval.log` | 0 |
+| Same check on the Mac host: same drv `gyd4pw1w…`, expectations, refusals | `darwin/eval.log` | 0 |
+| Same check built on the Mac host (rebuilt): rendered plists, 30 PASS | `darwin/fixtures.log` | 0 |
+| Secret path / store string refused, both systems | `linux/refused.log` | 0 |
+| Red: refusal removed: the Nix path reaches `toJSON` (blocked only by pure evaluation here) | `linux/red-fixtures-no-refusal.log` | 1 |
+| Secret scan, Linux: random bytes at the referenced path; 3635 store paths (694 MiB: drv closure, fixture closures, output) and the build log; positive control | `linux/secret-scan.log` | 0, none found |
+| Secret scan, Mac host: 2308 store paths (263 MiB) | `darwin/secret-scan.log` | 0, none found |
+| `checks.x86_64-linux.linux-vm`, 21 subtests, 253 s | `linux/vm.log` | 0 |
+| Red: no `SuccessExitStatus=130`: `down` leaves the unit `failed` (`exit-code`) | `linux/red-vm-no-success-exit-status.log` | 1 |
+| Red: no `RestartSec`: crash loop restarts 0.33–0.50 s apart | `linux/red-vm-no-restart-sec.log` | 1 |
+| Red: no `StartLimit*`: the crash loop never stops (timed out after 120 s) | `linux/red-vm-no-start-limit.log` | 1 |
+
+Fixture checks on both systems: CLI-only installs the selected package with no unit/agent and no
+settings file; Sync disabled writes settings but no service; the host override wins over the common
+`mkDefault` and other common values stay; the secret file stays a path string; the service argv is
+the same package as `home-path/bin/os`; no skill is linked into any agent configuration; `os`
+accepts the generated file (stops at the absent token) and refuses the unknown key (`Expected no
+excess property`), so validation is the CLI's, not Nix's.
+
+VM (NixOS, systemd 262 user manager, user `alice`, `<generation>/activate` as alice; values from
+`OS-SYNC-VM` lines in `linux/vm.log`):
+- Absent service: CLI-only generation, `os sync up` exits 1 "os-sync.service is not installed;
+  enable Sync in Home Manager and activate. Not starting a fallback process."; nothing started;
+  `status` reports `service: absent`.
+- Install/activation: Home Manager (sd-switch) prints "Starting units: os-sync.service"; the unit
+  has no network ordering (`After=basic.target app.slice -.mount`); with the API absent it runs,
+  `connection: unreachable`, the first capture pending.
+- `down` twice: inactive, `ExecMainStatus=130`, `Result=success`, `UnitFileState` still enabled;
+  `up` twice: one new PID. Status after `down`: lifecycle `stopped` (recorded), pending kept.
+- Same generation while running: no restart. Same generation after `down`: sd-switch starts it
+  again ("Starting units"), i.e. activation restores declared enablement.
+- API appears later: the pending capture is submitted (hub `2|2|0`), no restart; API stopped
+  again: one "hub unreachable" line in 12 s of backoff, same PID, `NRestarts=0`.
+- Service vs foreground on the same settings: the foreground run exits 1 "held by another sync
+  run"; same MainPID, Atlas/state bytes unchanged.
+- Changed configuration: sd-switch "Stopping/Starting units"; the new PID's argv has the new
+  settings path; the old PID logged "stopped; local work preserved" before the new one started; no
+  "held by another" anywhere.
+- Offline stop with pending work: 0.24 s, exit 130, outbox bytes identical before/after restart.
+- SIGKILL: restart after 5.17 s, `NRestarts=1`, outbox identical.
+- Crash loop (prototype fault `capture-written` via `systemctl --user set-environment`): 6 starts,
+  gaps 5.34–5.50 s, then `start-limit-hit`; status: `service: failed`, lifecycle not running. After
+  clearing the fault the prototype captured the current bytes (its rule) and the hub accepted them.
+- Bounded stop: a hub session locks the receipts table, so the prototype's synchronous submission
+  blocks; `systemctl --user stop` returns after 10.15 s, `Result=timeout`, SIGKILL. After restart
+  the same request is accepted once (hub `4|4|0` → `5|5|0`).
+- Mismatch, update, rollback: API `0.0.1` with CLI `0.0.0`: status gives the reason, an edit is
+  captured, hub unchanged (`5|5|0`). Activating the `0.0.1` generation restarts the service on the
+  new package (argv) and the capture is accepted (`6|6|0`). All four generations stay in the profile
+  and as GC roots. Re-activating the `0.0.0` generation: old package running, outbox and note
+  unchanged, paused again (mismatch). Newer state (`stateFormat: 2`, written by the test): every
+  start refuses with "has format 2, newer than this build supports (1) … nothing was changed",
+  bytes unchanged, 5 restarts then `start-limit-hit`.
+- Conflicted work (another replica's revision on the hub, then a local edit): conflict recorded
+  (hub `7|8|1`); offline `down` 0.26 s and SIGKILL restart keep the outbox bytes, the newer
+  working-file save and the conflict.
+- Persistent disablement: activating the Sync-off generation stops and removes the unit
+  (`LoadState=not-found`); Atlas and state bytes unchanged; status shows `absent` and the conflict.
+- Logs: 207 journal entries for the unit over the whole test, 60 of them its own output (one line
+  per state change); none contains the token (compared inside the VM), and none of the document
+  texts. The token is also absent from `~/.config/os`, state, Atlas and the VM's own store writes.
+- No lingering: logout stops the service gracefully ("stopped; local work preserved") and the user
+  manager ends; login starts it. Reboot: no user manager and no sync process before login; after
+  login it runs offline, and connects when the API starts.
+- Lingering on (VM only, `loginctl enable-linger`): logout keeps the same PID. Reboot: the user
+  manager and Sync run before any login (only the `manager` session exists), API absent; when the
+  API starts it connects with the same PID and `NRestarts=0`.
+
+## Findings
+
+- journald ignores `LogRateLimitIntervalSec`/`LogRateLimitBurst` for user units here: a transient
+  user unit with burst 100 kept 1000 of 1000 lines (`user-unit-rate-limit` in `linux/vm.log`). An
+  earlier, uncommitted module version set them; the module now sets none. The Linux bound is
+  the runner's per-transition logging plus journald's own system policy, which the module does not
+  change.
+- Manual starts count toward `StartLimitBurst`: 5 `up`/activation starts within 300 s leave the unit
+  `start-limit-hit` until `systemctl --user reset-failed`. The test resets the counter between
+  scenarios.
+- Actionable refusals (bad settings, newer state) exit 1 like a crash, so systemd retries them 5
+  times (~25 s) before failing. A distinct exit status plus `RestartPreventExitStatus` would stop
+  that; it needs a CLI exit-code contract.
+- Same-generation activation after `down` restarts the service (sd-switch); after `up` it is untouched.
+
+## Platforms
+
+| | Linux host | Linux VM | macOS host |
+| --- | --- | --- | --- |
+| OS | NixOS, Linux 6.18.36 x86_64, KVM | NixOS from Nixpkgs `f9a75f41`, kernel 6.18.60, systemd 262 | macOS 14.7.1 (23H222), arm64 |
+| Nix | 2.35.6, sandbox on | store shared from the host, overlay on disk | 2.35.6, sandbox off |
+| Home Manager | `b787c48e` (26.11) | same, standalone generations | same |
+| Package | `bqllcgm0…-os-0.0.0` | same; update fixture `hzczjji3…-os-0.0.1` | `ba67iyl1…-os-0.0.0` |
+| Hub | — | Podman 6.1.4 rootless, PostgreSQL 18.4 (pinned digest), API stand-in on 127.0.0.1:8787 | — |
+| What ran | eval of both systems, Linux fixtures, scans, VM | lifecycle | eval and build of darwin fixtures, scan |
+
+## Open and returned items
+
+- Returned to owner: the macOS log-retention mechanism (candidate copytruncate agent, defined here,
+  demonstrated in the Tart stage); whether refusals should get a no-restart exit status; the
+  provisional restart/stop numbers (5 s, 5 per 300 s, 10 s stop deadline).
+- Not run: sleep/wake. `nix/linux-sleep-wake.sh` runs a transient `systemd-run --user` unit with the
+  module's properties on a disposable offline root and records PID, restarts, status and the journal
+  across a manual suspend; run it on the real machine through `log.sh`.
+- Not exercised: network interfaces or Tailscale going away (only the API process was absent);
+  garbage collection (old generations shown as profile links and GC roots only).
+- Fixtures, not product: enrollment, the newer state format, the `0.0.1` package, the API stand-in
+  packaging and the unit `Environment` for Podman in the VM.
+- `linux/attempt1-red-throttle-test-race.log` (exit 1, `d558560`): the first throttle mutant failed
+  on a test race (status read between the outbox write and the runner's status write), not on the
+  mutant; fixed in `a78f8b1` and all VM logs rerun. `darwin/attempt1-eval-pipefail.log` (exit 1,
+  `6b19037`): a harness bug (pipefail made the expected refusal fail the loop); fixed in `a834a6f`.
+- Seen in code, not run: `os sync status` on Linux crashes if `systemctl` is not on PATH
+  (`spawnSync` ENOENT leaves `stderr` undefined in `serviceState`). Not hit in the VM.
+
 # Sync runtime entry (issue #35, stage: sync-run) — 2026-11-13
 
 Adds `os sync run|status|up|down` to the packaged CLI, around the Sync prototype's own capture and

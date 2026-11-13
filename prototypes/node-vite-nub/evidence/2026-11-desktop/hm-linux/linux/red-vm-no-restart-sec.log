@@ -1,0 +1,61 @@
+$ set -o pipefail; git rev-parse HEAD; sed -i '/RestartSec = 5;/d' nix/home-manager.nix; git diff | grep '^[-+] '; nix build --no-link -L path:.#checks.x86_64-linux.linux-vm 2>&1 | grep -E 'OS-SYNC-VM|subtest|!!!|Error|AssertionError'; s=$?; git checkout -- nix/home-manager.nix; git status --short -- . ':(exclude)evidence'; exit $s
+# cwd: /home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop/prototypes/node-vite-nub; host: Linux 6.18.36 x86_64; utc: 2026-11-13T11:05:41Z
+a78f8b1673051d81c129578f1b5f09f2f163b058
+-          RestartSec = 5;
+vm-test-run-os-sync-linux-lifecycle>     start_all, test_script, machines, machines_qemu, machines_nspawn, vlans, driver, log, os, create_machine, subtest, run_tests, join_all, retry, serial_stdout_off, serial_stdout_on, polling_condition, BaseMachine, QemuMachine, NspawnMachine, t, debug, dump_machine_ssh
+vm-test-run-os-sync-linux-lifecycle> machine # [    1.028584] RAS: Correctable Errors collector initialized.
+vm-test-run-os-sync-linux-lifecycle> [14.12s] subtest: boot without lingering: no user manager before login
+vm-test-run-os-sync-linux-lifecycle> OS-SYNC-VM linger-file ""
+vm-test-run-os-sync-linux-lifecycle> OS-SYNC-VM user-manager-after-login "active"
+vm-test-run-os-sync-linux-lifecycle> [16.59s] (finished: subtest: boot without lingering: no user manager before login, in 2.47 seconds)
+vm-test-run-os-sync-linux-lifecycle> [16.59s] subtest: fixtures: throwaway secret, scratch hub, test-only enrollment
+vm-test-run-os-sync-linux-lifecycle> OS-SYNC-VM hub-postgres "PostgreSQL 18.4 (Debian 18.4-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit"
+vm-test-run-os-sync-linux-lifecycle> OS-SYNC-VM hub-counts-initial "1|1|0"
+vm-test-run-os-sync-linux-lifecycle> [29.51s] (finished: subtest: fixtures: throwaway secret, scratch hub, test-only enrollment, in 12.92 seconds)
+vm-test-run-os-sync-linux-lifecycle> [29.51s] subtest: absent service: up is an actionable error and starts nothing
+vm-test-run-os-sync-linux-lifecycle> OS-SYNC-VM activate-off []
+vm-test-run-os-sync-linux-lifecycle> OS-SYNC-VM cli-only-help "stack-probe - Disposable stack check\n\nUsage:\n"
+vm-test-run-os-sync-linux-lifecycle> OS-SYNC-VM up-absent {"exit": 1, "output": "Error: os-sync.service is not installed; enable Sync in Home Manager and activate. Not starting a fallback process."}
+vm-test-run-os-sync-linux-lifecycle> OS-SYNC-VM status-absent {"lifecycle": {"lastReported": null, "observation": "unavailable", "pid": null, "state": "unknown"}, "service": {"manager": "systemd", "state": "absent", "unit": "os-sync.service"}}
+vm-test-run-os-sync-linux-lifecycle> [30.90s] (finished: subtest: absent service: up is an actionable error and starts nothing, in 1.38 seconds)
+vm-test-run-os-sync-linux-lifecycle> [30.90s] subtest: install/activation starts the service; no network gate; API absent
+vm-test-run-os-sync-linux-lifecycle> OS-SYNC-VM activate-on ["Starting units: os-sync.service"]
+vm-test-run-os-sync-linux-lifecycle> OS-SYNC-VM after-install {"props": {"ActiveState": "active", "After": "-.mount app.slice basic.target", "ExecStart": "{ path=/nix/store/bqllcgm07yk1g7vj29k50sy38f2dzqmd-os-0.0.0/bin/os ; argv[]=/nix/store/bqllcgm07yk1g7vj29k50sy38f2dzqmd-os-0.0.0/bin/os sync run --config /nix/store/kznf3xy5z9wsq5b12gdv3ijs3bykx2z4-os-sync-settings.json ; ignore_errors=no ; start_time=[Fri 2026-11-13 11:06:25 UTC] ; stop_time=[n/a] ; pid=1660 ; code=(null) ; status=0/0 }", "FragmentPath": "/home/alice/.config/systemd/user/os-sync.service", "MainPID": "1660", "NRestarts": "0", "Requires": "basic.target app.slice", "SubState": "running", "UnitFileState": "enabled", "Wants": ""}, "status": {"conflicts": {"count": 0, "observation": "local-files"}, "connection": {"ageMs": 37, "error": "ECONNREFUSED", "last": {"error": "ECONNREFUSED", "retryInMs": 250, "state": "unreachable"}, "observation": "fresh", "retryInMs": 250, "state": "unreachable"}, "lifecycle": {"ageMs": 37, "lastReported": "running", "observation": "fresh", "pid": 1660, "state": "running"}, "pending": {"observation": "local-files", "outbox": 1, "workingFileDiffersFromBaseline": true}, "release": {"ageMs": 37, "cli": "0.0.0", "last": {"api": null, "cli": "0.0.0", "compatible": null}, "observation": "fresh"}, "remoteHead": {"observation": "unavailable", "reason": "not observed by this probe; a PID or empty outbox is not caught up"}, "service": {"manager": "systemd", "state": "active", "unit": "os-sync.service"}}}
+vm-test-run-os-sync-linux-lifecycle> [32.34s] (finished: subtest: install/activation starts the service; no network gate; API absent, in 1.44 seconds)
+vm-test-run-os-sync-linux-lifecycle> [32.34s] subtest: repeated up/down
+vm-test-run-os-sync-linux-lifecycle> OS-SYNC-VM down-0 {"output": "os-sync.service: stopped", "props": {"ActiveState": "inactive", "ExecMainCode": "1", "ExecMainStatus": "130", "Result": "success", "UnitFileState": "enabled"}}
+vm-test-run-os-sync-linux-lifecycle> OS-SYNC-VM down-1 {"output": "os-sync.service: stopped", "props": {"ActiveState": "inactive", "ExecMainCode": "1", "ExecMainStatus": "130", "Result": "success", "UnitFileState": "enabled"}}
+vm-test-run-os-sync-linux-lifecycle> OS-SYNC-VM status-after-down {"lifecycle": {"ageMs": 1133, "lastReported": "stopped", "observation": "recorded", "pid": 1660, "state": "stopped"}, "pending": {"observation": "local-files", "outbox": 1, "workingFileDiffersFromBaseline": true}, "service": {"manager": "systemd", "state": "inactive", "unit": "os-sync.service"}}
+vm-test-run-os-sync-linux-lifecycle> OS-SYNC-VM up-0 {"MainPID": 1972, "output": "os-sync.service: started"}
+vm-test-run-os-sync-linux-lifecycle> OS-SYNC-VM up-1 {"MainPID": 1972, "output": "os-sync.service: started"}
+vm-test-run-os-sync-linux-lifecycle> [34.35s] (finished: subtest: repeated up/down, in 2.01 seconds)
+vm-test-run-os-sync-linux-lifecycle> [34.35s] subtest: same-generation activation
+vm-test-run-os-sync-linux-lifecycle> OS-SYNC-VM activate-on []
+vm-test-run-os-sync-linux-lifecycle> OS-SYNC-VM same-generation-running {"after": 1972, "before": 1972}
+vm-test-run-os-sync-linux-lifecycle> OS-SYNC-VM activate-on ["Starting units: os-sync.service"]
+vm-test-run-os-sync-linux-lifecycle> OS-SYNC-VM same-generation-after-down {"ActiveState": "active", "MainPID": "2227"}
+vm-test-run-os-sync-linux-lifecycle> [38.15s] (finished: subtest: same-generation activation, in 3.80 seconds)
+vm-test-run-os-sync-linux-lifecycle> [38.15s] subtest: API appears later: reconnect and submit without a restart, then outage without exit
+vm-test-run-os-sync-linux-lifecycle> OS-SYNC-VM api-later {"hub": "2|2|0", "status": {"conflicts": {"count": 0, "observation": "local-files"}, "connection": {"ageMs": 140, "last": {"state": "connected"}, "observation": "fresh", "state": "connected"}, "lifecycle": {"ageMs": 140, "lastReported": "running", "observation": "fresh", "pid": 2227, "state": "running"}, "pending": {"observation": "local-files", "outbox": 0, "workingFileDiffersFromBaseline": false}, "release": {"ageMs": 140, "cli": "0.0.0", "last": {"api": "0.0.0", "cli": "0.0.0", "compatible": true}, "observation": "fresh"}, "remoteHead": {"observation": "unavailable", "reason": "not observed by this probe; a PID or empty outbox is not caught up"}, "service": {"manager": "systemd", "state": "active", "unit": "os-sync.service"}}}
+vm-test-run-os-sync-linux-lifecycle> OS-SYNC-VM api-gone {"output": ["sync: hub unreachable (ECONNREFUSED), retrying with backoff up to 4000 ms"], "props": {"ActiveState": "active", "MainPID": "2227", "NRestarts": "0"}}
+vm-test-run-os-sync-linux-lifecycle> [54.97s] (finished: subtest: API appears later: reconnect and submit without a restart, then outage without exit, in 16.82 seconds)
+vm-test-run-os-sync-linux-lifecycle> [54.97s] subtest: service vs foreground duplicate writer
+vm-test-run-os-sync-linux-lifecycle> OS-SYNC-VM foreground-duplicate {"exit": 1, "output": "Error: replica state /home/alice/.local/state/os/sync is held by another sync run; leaving it untouched"}
+vm-test-run-os-sync-linux-lifecycle> [55.77s] (finished: subtest: service vs foreground duplicate writer, in 0.80 seconds)
+vm-test-run-os-sync-linux-lifecycle> [55.77s] subtest: changed configuration reaches the running service after a stop/start
+vm-test-run-os-sync-linux-lifecycle> OS-SYNC-VM activate-config ["Stopping units: os-sync.service", "Starting units: os-sync.service"]
+vm-test-run-os-sync-linux-lifecycle> OS-SYNC-VM changed-config {"cmdline": "/nix/store/z00clixvf009lpzwz7z6mbha2yy7h6gv-nodejs-slim-26.13.0/bin/node /nix/store/bqllcgm07yk1g7vj29k50sy38f2dzqmd-os-0.0.0/lib/os/bin/stack-probe.js sync run --config /nix/store/0sx87lfqf9dcn2cp4ahgxxk4ixffyjk0-os-sync-settings.json ", "journal": [[1794568009.89085, "912", "Stopping OS Sync replica (os sync run)..."], [1794568009.912609, "2227", "sync: stopped; local work preserved"], [1794568009.94592, "912", "Stopped OS Sync replica (os sync run)."], [1794568009.94755, "912", "os-sync.service: Consumed 812ms CPU time over 20.714s wall clock time, 64.6M memory peak."], [1794568010.054377, "912", "Started OS Sync replica (os sync run)."], [1794568010.232379, "2726", "sync: running root=/home/alice/atlas state=/home/alice/.local/state/os/sync"]], "new": 2726, "old": 2227, "settings": "/nix/store/0sx87lfqf9dcn2cp4ahgxxk4ixffyjk0-os-sync-settings.json"}
+vm-test-run-os-sync-linux-lifecycle> [56.72s] (finished: subtest: changed configuration reaches the running service after a stop/start, in 0.95 seconds)
+vm-test-run-os-sync-linux-lifecycle> [56.72s] subtest: stop offline with pending work, then restart
+vm-test-run-os-sync-linux-lifecycle> OS-SYNC-VM stop-pending {"props": {"ExecMainStatus": "130", "Result": "success"}, "seconds": 0.24}
+vm-test-run-os-sync-linux-lifecycle> [58.71s] (finished: subtest: stop offline with pending work, then restart, in 1.99 seconds)
+vm-test-run-os-sync-linux-lifecycle> [58.71s] subtest: forced kill: native restart after RestartSec, work preserved
+vm-test-run-os-sync-linux-lifecycle> OS-SYNC-VM sigkill-restart {"old": 2915, "props": {"MainPID": "2987", "NRestarts": "1", "Result": "success"}, "seconds": 0.63}
+vm-test-run-os-sync-linux-lifecycle> [59.88s] (finished: subtest: forced kill: native restart after RestartSec, work preserved, in 1.17 seconds)
+vm-test-run-os-sync-linux-lifecycle> [59.88s] subtest: crash-restart throttling: no tight loop, start limit reached
+vm-test-run-os-sync-linux-lifecycle> OS-SYNC-VM crash-loop {"gaps": [0.34, 0.33, 0.45, 0.49, 0.5], "props": {"ActiveState": "failed", "NRestarts": "6", "Result": "start-limit-hit"}, "starts": 6, "status": {"lifecycle": {"ageMs": 3185, "lastReported": "stopped", "observation": "recorded", "pid": 2987, "state": "stopped"}, "service": {"manager": "systemd", "state": "failed", "unit": "os-sync.service"}}}
+vm-test-run-os-sync-linux-lifecycle> [66.14s] !!! Test "crash-restart throttling: no tight loop, start limit reached" failed with error: ""
+vm-test-run-os-sync-linux-lifecycle> AssertionError
+       > [66.14s] !!! Test "crash-restart throttling: no tight loop, start limit reached" failed with error: ""
+       > AssertionError
+exit 1

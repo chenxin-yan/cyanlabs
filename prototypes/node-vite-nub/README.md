@@ -305,6 +305,56 @@ inside `apps/cli/test/sync/with-sync-hub.sh`).
 Nothing from this stage is returned to the owner. Not covered: a race where two runs first-bind the
 same unbound root to two different state directories at the same moment (the lock is per state).
 
+## Home Manager module and Linux lifecycle (issue #35)
+
+Stage `hm-linux`, 2026-11-13, source `a78f8b1` (Linux) and `a834a6f` (Mac host; same `nix/` files).
+Details and logs:
+[RESULTS](evidence/RESULTS.md#home-manager-module-and-linux-supervised-lifecycle-issue-35-stage-hm-linux--2026-11-13),
+`evidence/2026-11-desktop/hm-linux/`.
+
+`homeManagerModules.default` (`nix/home-manager.nix`), under `programs.os`: `enable` installs
+`package` (default: this flake's `os`); `settings` is written as JSON to `~/.config/os/sync.json`
+and validated by `os`, not by Nix (provisional format); Nix paths and store references in settings
+are refused, so secrets stay runtime file references; `sync.enable` adds the systemd user service
+`os-sync.service` (Linux) or the gui-domain LaunchAgent `dev.os.sync` (macOS), both running the same
+package's `os sync run --config <generated file>`. Put shared values in one module (`mkDefault` where
+a host may differ) and host values in the host's configuration. Linux: `Restart=on-failure`,
+`RestartSec=5`, 5 starts per 300 s, `SuccessExitStatus=130`, `KillMode=mixed`, `TimeoutStopSec=10`,
+user journal. macOS: `KeepAlive`, `ThrottleInterval=10`, `ExitTimeOut=10`, user-private
+`~/Library/Logs/os/sync.log` and a candidate copytruncate retention agent (1 MiB, every 600 s; not
+accepted by the owner). Checks: `checks.<system>.home-manager-fixtures` (both systems) and
+`checks.x86_64-linux.linux-vm` (NixOS VM with KVM; ~4 min).
+
+| Requirement | x86_64-linux | aarch64-darwin |
+| --- | --- | --- |
+| Module evaluates; CLI-only, Sync on/off, host override, secret reference | pass | pass (evaluated on Linux and on the Mac; built on the Mac) |
+| Generated settings reach `os` validation; no Nix schema | pass | pass |
+| Secret bytes absent from store, derivations and logs | pass (fixtures; VM journal and VM store writes) | pass (fixtures) |
+| Rendered unit / plist contents | pass | pass (plist); launchd behavior in the Tart stage |
+| Install/activation, absent service, repeated up/down | pass (VM) | Tart stage |
+| Same- and changed-generation activation | pass (VM) | Tart stage |
+| Persistent disablement keeps Atlas and state | pass (VM) | Tart stage |
+| Crash restart throttled, no tight loop | pass (VM; red without `RestartSec` / `StartLimit*`) | Tart stage |
+| Bounded stop | pass (VM: blocked run killed at 10.15 s, then recovered) | Tart stage |
+| Logs bounded and redacted | pass with a finding: journald ignores per-unit rate limits for user units | candidate mechanism defined; returned to owner |
+| Lingering off/on, logout/login, reboot | pass (VM) | not applicable |
+| API unavailable at boot, later recovery, no boot gate | pass (VM, API process only) | Tart stage |
+| Network interfaces / Tailscale down | not run | not run |
+| Service vs foreground writer | pass (VM) | Tart stage |
+| Stop and SIGKILL with pending and conflicted work | pass (VM, real prototype hub) | Tart stage |
+| Mismatch, coordinated update, old closure kept, compatible rollback, newer state refused | pass (VM; newer state is a fixture) | Tart stage |
+| Sleep/wake | not run (`nix/linux-sleep-wake.sh` for the owner) | Tart stage |
+
+| Platform | Where | Versions |
+| --- | --- | --- |
+| x86_64-linux host | NixOS, Linux 6.18.36, KVM | Nix 2.35.6, Nixpkgs `f9a75f41`, Home Manager `b787c48e` (26.11) |
+| x86_64-linux VM | NixOS test VM | kernel 6.18.60, systemd 262, Podman 6.1.4, PostgreSQL 18.4 hub, Node 26.13.0 |
+| aarch64-darwin host | macOS 14.7.1 (23H222) | Nix 2.35.6, sandbox off; eval and build only |
+
+Returned to owner: the macOS log-retention mechanism; whether refusals (bad settings, newer state)
+should get a no-restart exit status (today systemd retries them 5 times); the provisional restart and
+stop numbers.
+
 ## Sources
 
 - `python3 preflight.py` saves npm metadata for the pinned versions under

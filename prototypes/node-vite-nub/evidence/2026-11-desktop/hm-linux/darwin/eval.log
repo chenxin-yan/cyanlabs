@@ -1,0 +1,11 @@
+$ nix eval --raw path:.#checks.aarch64-darwin.home-manager-fixtures.drvPath; echo; nix eval --raw path:.#checks.aarch64-darwin.home-manager-fixtures.expectations; echo; for f in secret-path secret-store-string; do echo "== refused $f"; OS_SYSTEM=aarch64-darwin OS_FLAKE=path:/tmp/os-nix-desktop-hm-a834a6f/prototypes/node-vite-nub nix eval --impure -f evidence/2026-11-desktop/hm-linux/eval-fixtures.nix --raw refused.$f.activationPackage.drvPath 2>&1 | grep -E 'must not' && echo refused || { echo NOT REFUSED; exit 1; }; done
+# cwd: /tmp/os-nix-desktop-hm-a834a6f/prototypes/node-vite-nub; host: Darwin 23.6.0 arm64; utc: 2026-11-13T11:11:56Z
+/nix/store/gyd4pw1wmqpp8kcgscim630wcq473bjb-home-manager-fixtures.drv
+{"cli-only has no service":true,"cli-only has no settings file":true,"cli-only installs the package":true,"common value kept":true,"host override wins over the common default":true,"no lingering or global Home Manager setting changed":true,"secret reference stays a path string":true,"secret-path is refused at evaluation":true,"secret-store-string is refused at evaluation":true,"sync-disabled has settings but no service":true,"sync-enabled has the service and the package":true}
+== refused secret-path
+       error: programs.os.settings must not hold Nix paths or store references (secret files are referenced by absolute path strings, never copied): <path>
+refused
+== refused secret-store-string
+       error: programs.os.settings must not hold Nix paths or store references (secret files are referenced by absolute path strings, never copied): /nix/store/ij3gw72f4n5z4dz6nnzl1731p9kmjbwr-empty-file
+refused
+exit 0

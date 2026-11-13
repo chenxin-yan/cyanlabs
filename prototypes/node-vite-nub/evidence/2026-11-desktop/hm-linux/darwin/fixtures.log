@@ -1,0 +1,66 @@
+$ nix build --no-link --print-out-paths --rebuild -L path:.#checks.aarch64-darwin.home-manager-fixtures 2>&1 || nix build --no-link --print-out-paths -L path:.#checks.aarch64-darwin.home-manager-fixtures 2>&1
+# cwd: /tmp/os-nix-desktop-hm-a834a6f/prototypes/node-vite-nub; host: Darwin 23.6.0 arm64; utc: 2026-11-13T11:12:15Z
+checking outputs of '/nix/store/gyd4pw1wmqpp8kcgscim630wcq473bjb-home-manager-fixtures.drv'...
+home-manager-fixtures> eval-time expectations: {"cli-only has no service":true,"cli-only has no settings file":true,"cli-only installs the package":true,"common value kept":true,"host override wins over the common default":true,"no lingering or global Home Manager setting changed":true,"secret reference stays a path string":true,"secret-path is refused at evaluation":true,"secret-store-string is refused at evaluation":true,"sync-disabled has settings but no service":true,"sync-enabled has the service and the package":true}
+home-manager-fixtures> PASS cli-only: home-path/bin/os is the selected package
+home-manager-fixtures> PASS cli-only: no skill is linked into any agent configuration
+home-manager-fixtures> PASS sync-disabled: home-path/bin/os is the selected package
+home-manager-fixtures> PASS sync-disabled: no skill is linked into any agent configuration
+home-manager-fixtures> PASS sync-enabled: home-path/bin/os is the selected package
+home-manager-fixtures> PASS sync-enabled: no skill is linked into any agent configuration
+home-manager-fixtures> PASS unknown-key: home-path/bin/os is the selected package
+home-manager-fixtures> PASS unknown-key: no skill is linked into any agent configuration
+home-manager-fixtures> PASS cli-only: no settings file
+home-manager-fixtures> PASS cli-only: no LaunchAgent
+home-manager-fixtures> PASS sync-disabled: no LaunchAgent
+home-manager-fixtures> PASS sync-enabled settings: common values, host hub.url, secret as a path string: {"format": "os-sync-settings/provisional-1", "hub": {"tokenFile": "/tmp/os-nix-desktop-fixture/hub-token", "url": "http://127.0.0.1:8787"}, "root": "/Users/alice/Atlas", "service": {"launchdLabel": "dev.os.sync", "launchdPlist": "/Users/alice/Library/LaunchAgents/dev.os.sync.plist", "systemdUnit": "os-sync.service"}, "state": "/Users/alice/.local/state/os/sync"}
+home-manager-fixtures> PASS sync-disabled keeps the common hub.url default
+home-manager-fixtures> {
+home-manager-fixtures>   "ExitTimeOut": 10,
+home-manager-fixtures>   "KeepAlive": true,
+home-manager-fixtures>   "Label": "dev.os.sync",
+home-manager-fixtures>   "LimitLoadToSessionType": "Aqua",
+home-manager-fixtures>   "ProcessType": "Background",
+home-manager-fixtures>   "ProgramArguments": [
+home-manager-fixtures>     "/bin/sh",
+home-manager-fixtures>     "-c",
+home-manager-fixtures>     "/bin/wait4path /nix/store && exec /nix/store/ba67iyl1a0nl80y0hgv3gk1hii7q4d43-os-0.0.0/bin/os sync run --config /nix/store/hdmfdywl9a0hlbl9q85751crf64q416j-os-sync-settings.json"
+home-manager-fixtures>   ],
+home-manager-fixtures>   "RunAtLoad": true,
+home-manager-fixtures>   "StandardErrorPath": "/Users/alice/Library/Logs/os/sync.log",
+home-manager-fixtures>   "StandardOutPath": "/Users/alice/Library/Logs/os/sync.log",
+home-manager-fixtures>   "ThrottleInterval": 10,
+home-manager-fixtures>   "Umask": 63
+home-manager-fixtures> }
+home-manager-fixtures> PASS agent runs the same package's os sync run with the generated settings
+home-manager-fixtures> PASS agent Label='dev.os.sync'
+home-manager-fixtures> PASS agent RunAtLoad=True
+home-manager-fixtures> PASS agent KeepAlive=True
+home-manager-fixtures> PASS agent LimitLoadToSessionType='Aqua'
+home-manager-fixtures> PASS agent ProcessType='Background'
+home-manager-fixtures> PASS agent ThrottleInterval=10
+home-manager-fixtures> PASS agent ExitTimeOut=10
+home-manager-fixtures> PASS agent Umask=63
+home-manager-fixtures> PASS agent StandardOutPath='/Users/alice/Library/Logs/os/sync.log'
+home-manager-fixtures> PASS agent StandardErrorPath='/Users/alice/Library/Logs/os/sync.log'
+home-manager-fixtures> PASS agent has no environment
+home-manager-fixtures> {
+home-manager-fixtures>   "Label": "dev.os.sync.log-retention",
+home-manager-fixtures>   "LimitLoadToSessionType": "Aqua",
+home-manager-fixtures>   "ProcessType": "Background",
+home-manager-fixtures>   "ProgramArguments": [
+home-manager-fixtures>     "/bin/sh",
+home-manager-fixtures>     "-c",
+home-manager-fixtures>     "/bin/wait4path /nix/store && exec /nix/store/znjmzfc59kb3k25vig7gpray1ypfgmza-os-sync-log-retention /Users/alice/Library/Logs/os /Users/alice/Library/Logs/os/sync.log 1048576"
+home-manager-fixtures>   ],
+home-manager-fixtures>   "RunAtLoad": true,
+home-manager-fixtures>   "StartInterval": 600,
+home-manager-fixtures>   "Umask": 63
+home-manager-fixtures> }
+home-manager-fixtures> PASS retention agent runs the store script on sync.log with the 1 MiB limit
+home-manager-fixtures> PASS retention agent every 600 s in the gui session
+home-manager-fixtures> PASS activation creates the log directory
+home-manager-fixtures> PASS os accepts the generated settings and stops at the absent runtime secret/state: Error: secret file /tmp/os-nix-desktop-fixture/hub-token is missing; provision it outside Nix
+home-manager-fixtures> PASS os, not Nix, refuses an unknown key: Error: invalid settings /nix/store/y4d2fsw6ry6f8082m88n76jzkvk7l64g-os-sync-settings.json: Expected no excess property
+/nix/store/y6nlwpc6igm7ds52vib63g2fahhhgxfs-home-manager-fixtures
+exit 0

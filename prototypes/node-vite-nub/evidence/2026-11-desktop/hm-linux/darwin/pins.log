@@ -1,0 +1,29 @@
+$ echo source a834a6f; sw_vers; uname -a; nix --version; nix config show sandbox; nix flake metadata path:. --json | /usr/bin/python3 -c 'import json,sys; n=json.load(sys.stdin)["locks"]["nodes"]; print(json.dumps({k: n[k]["locked"] for k in ("nixpkgs", "home-manager")}, indent=1))'; nix eval --raw path:.#packages.aarch64-darwin.os.outPath; echo
+# cwd: /tmp/os-nix-desktop-hm-a834a6f/prototypes/node-vite-nub; host: Darwin 23.6.0 arm64; utc: 2026-11-13T11:11:54Z
+source a834a6f
+ProductName:		macOS
+ProductVersion:		14.7.1
+BuildVersion:		23H222
+Darwin macbook 23.6.0 Darwin Kernel Version 23.6.0: Thu Sep 12 23:35:29 PDT 2024; root:xnu-10063.141.1.701.1~1/RELEASE_ARM64_T6000 arm64
+nix (Nix) 2.35.6
+false
+{
+ "nixpkgs": {
+  "lastModified": 1793876309,
+  "narHash": "sha256-Wojg9lIH/hDH91iDVH2/EPw8oDSpxjxhXONbU1yf4Zg=",
+  "owner": "NixOS",
+  "repo": "nixpkgs",
+  "rev": "f9a75f41be3a74eab55d3a7679d34ad6cc0da977",
+  "type": "github"
+ },
+ "home-manager": {
+  "lastModified": 1793757180,
+  "narHash": "sha256-gyV7AtCwLnOImcrfSETP4J3Ie96bz19DY47B7m7Y3HM=",
+  "owner": "nix-community",
+  "repo": "home-manager",
+  "rev": "b787c48e2ec57a9d098f5c2721882a3bc1e16f97",
+  "type": "github"
+ }
+}
+/nix/store/ba67iyl1a0nl80y0hgv3gk1hii7q4d43-os-0.0.0
+exit 0

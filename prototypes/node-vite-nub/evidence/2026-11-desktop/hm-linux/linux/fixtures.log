@@ -1,0 +1,50 @@
+$ set -o pipefail; nix build --no-link --print-out-paths --rebuild -L 'git+file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop?rev=a78f8b1673051d81c129578f1b5f09f2f163b058&dir=prototypes/node-vite-nub#checks.x86_64-linux.home-manager-fixtures' 2>&1 || nix build --no-link --print-out-paths -L 'git+file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop?rev=a78f8b1673051d81c129578f1b5f09f2f163b058&dir=prototypes/node-vite-nub#checks.x86_64-linux.home-manager-fixtures' 2>&1
+# cwd: /home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop/prototypes/node-vite-nub; host: Linux 6.18.36 x86_64; utc: 2026-11-13T10:59:30Z
+checking outputs of '/nix/store/pqvwgcjqwq6jasc9k4grkbaizgrjg069-home-manager-fixtures.drv'...
+home-manager-fixtures> eval-time expectations: {"cli-only has no service":true,"cli-only has no settings file":true,"cli-only installs the package":true,"common value kept":true,"host override wins over the common default":true,"no lingering or global Home Manager setting changed":true,"secret reference stays a path string":true,"secret-path is refused at evaluation":true,"secret-store-string is refused at evaluation":true,"sync-disabled has settings but no service":true,"sync-enabled has the service and the package":true}
+home-manager-fixtures> PASS cli-only: home-path/bin/os is the selected package
+home-manager-fixtures> PASS cli-only: no skill is linked into any agent configuration
+home-manager-fixtures> PASS sync-disabled: home-path/bin/os is the selected package
+home-manager-fixtures> PASS sync-disabled: no skill is linked into any agent configuration
+home-manager-fixtures> PASS sync-enabled: home-path/bin/os is the selected package
+home-manager-fixtures> PASS sync-enabled: no skill is linked into any agent configuration
+home-manager-fixtures> PASS unknown-key: home-path/bin/os is the selected package
+home-manager-fixtures> PASS unknown-key: no skill is linked into any agent configuration
+home-manager-fixtures> PASS cli-only: no settings file
+home-manager-fixtures> PASS cli-only: no systemd user unit
+home-manager-fixtures> PASS sync-disabled: no systemd user unit
+home-manager-fixtures> PASS sync-enabled settings: common values, host hub.url, secret as a path string: {"format": "os-sync-settings/provisional-1", "hub": {"tokenFile": "/tmp/os-nix-desktop-fixture/hub-token", "url": "http://127.0.0.1:8787"}, "root": "/home/alice/Atlas", "service": {"launchdLabel": "dev.os.sync", "launchdPlist": "/home/alice/Library/LaunchAgents/dev.os.sync.plist", "systemdUnit": "os-sync.service"}, "state": "/home/alice/.local/state/os/sync"}
+home-manager-fixtures> PASS sync-disabled keeps the common hub.url default
+home-manager-fixtures> [Install]
+home-manager-fixtures> WantedBy=default.target
+home-manager-fixtures> 
+home-manager-fixtures> [Service]
+home-manager-fixtures> ExecStart=/nix/store/bqllcgm07yk1g7vj29k50sy38f2dzqmd-os-0.0.0/bin/os sync run --config /nix/store/81vs6722paq7bcq8gv7zdn11l8b5wib4-os-sync-settings.json
+home-manager-fixtures> KillMode=mixed
+home-manager-fixtures> Restart=on-failure
+home-manager-fixtures> RestartSec=5
+home-manager-fixtures> SuccessExitStatus=130
+home-manager-fixtures> TimeoutStopSec=10
+home-manager-fixtures> UMask=0077
+home-manager-fixtures> 
+home-manager-fixtures> [Unit]
+home-manager-fixtures> Description=OS Sync replica (os sync run)
+home-manager-fixtures> StartLimitBurst=5
+home-manager-fixtures> StartLimitIntervalSec=300
+home-manager-fixtures> 
+home-manager-fixtures> PASS unit Service.ExecStart=/nix/store/bqllcgm07yk1g7vj29k50sy38f2dzqmd-os-0.0.0/bin/os sync run --config /nix/store/81vs6722paq7bcq8gv7zdn11l8b5wib4-os-sync-settings.json
+home-manager-fixtures> PASS unit Service.Restart=on-failure
+home-manager-fixtures> PASS unit Service.RestartSec=5
+home-manager-fixtures> PASS unit Service.SuccessExitStatus=130
+home-manager-fixtures> PASS unit Service.KillMode=mixed
+home-manager-fixtures> PASS unit Service.TimeoutStopSec=10
+home-manager-fixtures> PASS unit Service.UMask=0077
+home-manager-fixtures> PASS unit Unit.StartLimitIntervalSec=300
+home-manager-fixtures> PASS unit Unit.StartLimitBurst=5
+home-manager-fixtures> PASS unit Install.WantedBy=default.target
+home-manager-fixtures> PASS unit has no network ordering and no environment
+home-manager-fixtures> PASS unit is wanted by default.target
+home-manager-fixtures> PASS os accepts the generated settings and stops at the absent runtime secret/state: Error: secret file /tmp/os-nix-desktop-fixture/hub-token is missing; provision it outside Nix
+home-manager-fixtures> PASS os, not Nix, refuses an unknown key: Error: invalid settings /nix/store/x42g5kdyynhlq3bnbdiw95dx7667hqc0-os-sync-settings.json: Expected no excess property
+/nix/store/5mr7xg7r1dwgdmknp15n6ra50kpnslhc-home-manager-fixtures
+exit 0

@@ -1,0 +1,62 @@
+$ git rev-parse HEAD; uname -srm; nix --version; nix flake metadata 'git+file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop?rev=a78f8b1673051d81c129578f1b5f09f2f163b058&dir=prototypes/node-vite-nub' --json | nix develop path:. -c node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const n=JSON.parse(s).locks.nodes; console.log(JSON.stringify({nixpkgs:n.nixpkgs.locked, homeManager:n["home-manager"].locked, homeManagerInputs:n["home-manager"].inputs}, null, 1))})' 2>&1 | grep -v ^warning; nix eval --impure --json --expr 'let p = (builtins.getFlake "git+file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop?rev=a78f8b1673051d81c129578f1b5f09f2f163b058&dir=prototypes/node-vite-nub").inputs.nixpkgs.legacyPackages.x86_64-linux; in { systemd = p.systemd.version; podman = p.podman.version; kernel = p.linuxPackages.kernel.version; node = p.nodejs-slim_26.version; homeManagerRelease = (builtins.fromJSON (builtins.readFile ((builtins.getFlake "git+file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop?rev=a78f8b1673051d81c129578f1b5f09f2f163b058&dir=prototypes/node-vite-nub").inputs.home-manager.outPath + "/release.json"))).release; os = "${(builtins.getFlake "git+file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop?rev=a78f8b1673051d81c129578f1b5f09f2f163b058&dir=prototypes/node-vite-nub").packages.x86_64-linux.os}"; }'; echo; nix flake show 'git+file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop?rev=a78f8b1673051d81c129578f1b5f09f2f163b058&dir=prototypes/node-vite-nub' 2>&1 | grep -v '^evaluating' | sed 's/\x1b\[[0-9;]*m//g'
+# cwd: /home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop/prototypes/node-vite-nub; host: Linux 6.18.36 x86_64; utc: 2026-11-13T10:59:21Z
+a78f8b1673051d81c129578f1b5f09f2f163b058
+Linux 6.18.36 x86_64
+nix (Nix) 2.35.6
+{
+ "nixpkgs": {
+  "lastModified": 1793876309,
+  "narHash": "sha256-Wojg9lIH/hDH91iDVH2/EPw8oDSpxjxhXONbU1yf4Zg=",
+  "owner": "NixOS",
+  "repo": "nixpkgs",
+  "rev": "f9a75f41be3a74eab55d3a7679d34ad6cc0da977",
+  "type": "github"
+ },
+ "homeManager": {
+  "lastModified": 1793757180,
+  "narHash": "sha256-gyV7AtCwLnOImcrfSETP4J3Ie96bz19DY47B7m7Y3HM=",
+  "owner": "nix-community",
+  "repo": "home-manager",
+  "rev": "b787c48e2ec57a9d098f5c2721882a3bc1e16f97",
+  "type": "github"
+ },
+ "homeManagerInputs": {
+  "nixpkgs": [
+   "nixpkgs"
+  ]
+ }
+}
+{"homeManagerRelease":"26.11","kernel":"6.18.60","node":"26.13.0","os":"/nix/store/bqllcgm07yk1g7vj29k50sy38f2dzqmd-os-0.0.0","podman":"6.1.4","systemd":"262"}
+
+git+file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop?dir=prototypes/node-vite-nub&ref=refs/heads/probe/nix-desktop&rev=a78f8b1673051d81c129578f1b5f09f2f163b058
+├───apps
+│   ├───aarch64-darwin
+│   │   └───os: app: no description
+│   └───x86_64-linux
+│       └───os: app: no description
+├───checks
+│   ├───aarch64-darwin
+│   │   ├───home-manager-fixtures omitted (use '--all-systems' to show)
+│   │   ├───os omitted (use '--all-systems' to show)
+│   │   ├───os-closure omitted (use '--all-systems' to show)
+│   │   └───os-smoke omitted (use '--all-systems' to show)
+│   └───x86_64-linux
+│       ├───home-manager-fixtures: derivation 'home-manager-fixtures'
+│       ├───linux-vm: derivation 'vm-test-run-os-sync-linux-lifecycle'
+│       ├───os: derivation 'os-0.0.0'
+│       ├───os-closure: derivation 'os-closure'
+│       └───os-smoke: derivation 'os-smoke'
+├───devShells
+│   ├───aarch64-darwin
+│   │   └───default omitted (use '--all-systems' to show)
+│   └───x86_64-linux
+│       └───default: development environment 'nix-shell'
+├───homeManagerModules: unknown
+└───packages
+    ├───aarch64-darwin
+    │   ├───default omitted (use '--all-systems' to show)
+    │   └───os omitted (use '--all-systems' to show)
+    └───x86_64-linux
+        ├───default: package 'os-0.0.0'
+        └───os: package 'os-0.0.0'
+exit 0
