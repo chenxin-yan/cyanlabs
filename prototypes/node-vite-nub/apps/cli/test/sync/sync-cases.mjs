@@ -53,6 +53,7 @@ function start(config, env = process.env) {
   let output = '';
   child.stdout.on('data', chunk => (output += chunk));
   child.stderr.on('data', chunk => (output += chunk));
+  child.output = () => output;
   const exited = once(child, 'exit').then(([code, signal]) => {
     children.delete(child);
     transcript.push(output);
@@ -584,7 +585,14 @@ async function hub() {
     const { root, hubDir, port, config } = await fresh('conflict');
     const stopApi = await api(port, '0.0.0');
     const runner = start(config);
-    await until(() => status(config).pending.outbox === 0 && entries(root).length === 1, 'first acceptance');
+    // One read of the outbox: the first capture must exist and be settled before another replica writes.
+    await until(
+      () =>
+        entries(root)
+          .map(entry => entry.settled)
+          .join() === 'true',
+      'first acceptance',
+    );
     submit(hubDir, request('remote', 2, 'hub!')); // another replica's accepted revision
     fs.writeFileSync(path.join(root, 'note.md'), 'mine');
     await until(() => status(config).conflicts.count === 1, 'a hub conflict');
@@ -630,6 +638,9 @@ try {
   pass(`${tokens.length} throwaway secret values absent from all CLI output and every scratch file except their own`);
   console.log('SYNC_CASES_PASSED');
 } finally {
-  for (const child of children) child.kill('SIGKILL');
+  for (const child of children) {
+    if (child.output) console.log(`unfinished sync run output:\n${child.output()}`);
+    child.kill('SIGKILL');
+  }
   fs.rmSync(scratch, { recursive: true, force: true });
 }
