@@ -353,10 +353,12 @@ function serviceState(settings: Settings) {
   if (process.platform === 'darwin') {
     const label = settings.service.launchdLabel;
     const domain = `gui/${process.getuid!()}`;
+    // Without the installed plist there is nothing to load; launchd is not queried.
+    if (!existsSync(settings.service.launchdPlist)) return { manager: 'launchd', label, state: 'absent' };
     if (launchctl('print', domain).status !== 0)
       return { manager: 'launchd', label, state: 'unavailable', error: `no ${domain} session` };
     if (launchctl('print', `${domain}/${label}`).status === 0) return { manager: 'launchd', label, state: 'loaded' };
-    return { manager: 'launchd', label, state: existsSync(settings.service.launchdPlist) ? 'not-loaded' : 'absent' };
+    return { manager: 'launchd', label, state: 'not-loaded' };
   }
   return { state: 'unavailable', error: `unsupported platform ${process.platform}` };
 }

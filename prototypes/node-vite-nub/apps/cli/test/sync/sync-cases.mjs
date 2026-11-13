@@ -236,6 +236,8 @@ async function portable() {
     return s.lifecycle.observation === 'fresh' && s.pending.outbox === 1 && s;
   }, 'the first capture');
   assert.equal(live.lifecycle.state, 'running');
+  // Linux: no user-manager session in this environment. macOS: no plist, so launchd is never queried.
+  assert.equal(live.service.state, process.platform === 'darwin' ? 'absent' : 'unavailable');
   assert.equal(live.connection.state, 'unreachable');
   assert.equal(live.conflicts.count, 0);
   assert.equal(live.remoteHead.observation, 'unavailable');
