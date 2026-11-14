@@ -1,0 +1,96 @@
+$ ssh -i /tmp/os-nix-desktop-final-tart/key -o StrictHostKeyChecking=no -o UserKnownHostsFile=/tmp/os-nix-desktop-final-tart/known_hosts -o LogLevel=ERROR -o ConnectTimeout=10 -o ServerAliveInterval=15 admin@$(cat /tmp/os-nix-desktop-final-tart/ip) 'bash ~/probe/prototypes/node-vite-nub/evidence/2026-11-desktop/final/vm-steps.sh hm-repro'
+# cwd: /tmp/os-nix-desktop-final-tart; host: Darwin 23.6.0 arm64; utc: 2026-11-14T19:54:41Z; bash -o pipefail
+these 12 derivations will be built:
+  /nix/store/0xhw5y7rh36j59slk6y7svgx5pjkmd0d-org.nix-community.home.slow-stop.domain.drv
+  /nix/store/1w7xg0cf6xi7hw5i5dx3i055xqdbgiig-home-manager-fonts.drv
+  /nix/store/2y5zf03nnl745ll401is7s1frgwkciss-org.nix-community.home.slow-stop.plist.drv
+  /nix/store/5k53l1y73gplsaj70q4xwf1pcbmlxgsc-home-manager-agent-domains.drv
+  /nix/store/9lwf2559zrhfmv1gjwsq09l5jqax030p-home-manager-path.drv
+  /nix/store/xmqyc88i3ifa324rf3vf6hhmfwbli3bm-hm_LibraryFonts.homemanagerfontsversion.drv
+  /nix/store/y3dgda9cn0b2by2j2dd964q6rvz4j5jz-home-manager-applications.drv
+  /nix/store/743xajzxa533c0yci80zqd47b1gsp30c-activation-script.drv
+  /nix/store/y9kr5jzy3mc1f95yqq4x047q2wmf8ynm-home-manager-files.drv
+  /nix/store/g7xc7vhpgsz3aq3j0rxs5yyi52qzrrng-hm-putter.json.drv
+  /nix/store/n739ps2fv4xhhb9rjpbss96ilcs9643i-home-manager-agents.drv
+  /nix/store/javwqbyci0kpzs5l6vsmnnk41sdcdsx7-home-manager-generation.drv
+building '/nix/store/9lwf2559zrhfmv1gjwsq09l5jqax030p-home-manager-path.drv'...
+building '/nix/store/y3dgda9cn0b2by2j2dd964q6rvz4j5jz-home-manager-applications.drv'...
+building '/nix/store/1w7xg0cf6xi7hw5i5dx3i055xqdbgiig-home-manager-fonts.drv'...
+building '/nix/store/0xhw5y7rh36j59slk6y7svgx5pjkmd0d-org.nix-community.home.slow-stop.domain.drv'...
+building '/nix/store/2y5zf03nnl745ll401is7s1frgwkciss-org.nix-community.home.slow-stop.plist.drv'...
+building '/nix/store/5k53l1y73gplsaj70q4xwf1pcbmlxgsc-home-manager-agent-domains.drv'...
+building '/nix/store/n739ps2fv4xhhb9rjpbss96ilcs9643i-home-manager-agents.drv'...
+building '/nix/store/xmqyc88i3ifa324rf3vf6hhmfwbli3bm-hm_LibraryFonts.homemanagerfontsversion.drv'...
+building '/nix/store/743xajzxa533c0yci80zqd47b1gsp30c-activation-script.drv'...
+building '/nix/store/y9kr5jzy3mc1f95yqq4x047q2wmf8ynm-home-manager-files.drv'...
+building '/nix/store/g7xc7vhpgsz3aq3j0rxs5yyi52qzrrng-hm-putter.json.drv'...
+building '/nix/store/javwqbyci0kpzs5l6vsmnnk41sdcdsx7-home-manager-generation.drv'...
+these 3 derivations will be built:
+  /nix/store/whnhdz5drpmx4lbfq4znh21gi80dpv8v-org.nix-community.home.slow-stop.plist.drv
+  /nix/store/nr1pfv2c3k773nxvmws95mh81qa5r5q2-home-manager-agents.drv
+  /nix/store/ffzvpx6cn8qcybnw24zw10ygqcbnm8l4-home-manager-generation.drv
+building '/nix/store/whnhdz5drpmx4lbfq4znh21gi80dpv8v-org.nix-community.home.slow-stop.plist.drv'...
+building '/nix/store/nr1pfv2c3k773nxvmws95mh81qa5r5q2-home-manager-agents.drv'...
+building '/nix/store/ffzvpx6cn8qcybnw24zw10ygqcbnm8l4-home-manager-generation.drv'...
+ProductName:		macOS
+ProductVersion:		14.8.7
+BuildVersion:		23J520
+rev1: /nix/store/6vk44dj423l7bixgz6bnc31sb46x4a3m-home-manager-generation
+rev2: /nix/store/vbyi2pgf09brsc8d0xi2zm30wc5n30wf-home-manager-generation
+== activate rev1
+Starting Home Manager activation
+Activating checkAppManagementPermission
+Activating checkFilesChanged
+Activating checkLinkTargets
+Activating writeBoundary
+Creating new profile generation
+Activating installPackages
+replacing old 'home-manager-path'
+installing 'home-manager-path'
+building '/nix/store/7y2hi2wbpx8c1l3l0mbc5h0xwxrgv2y5-user-environment.drv'...
+Activating linkGeneration
+Cleaning up orphan links from /Users/admin
+Creating home file links in /Users/admin
+Activating copyApps
+setting up ~/Applications/Home Manager Apps...
+Activating onFilesChange
+Activating setupLaunchAgents
+== after rev1: launchctl print gui/501/org.nix-community.home.slow-stop
+	state = running
+	program = /bin/sh
+	pid = 2311
+	last exit code = (never exited)
+ 2311 /bin/sh -c trap 'sleep 3; exit 0' TERM; echo rev 1; while :; do sleep 1; done
+== activate rev2
+Starting Home Manager activation
+Activating checkAppManagementPermission
+Activating checkFilesChanged
+Activating checkLinkTargets
+Activating writeBoundary
+Creating new profile generation
+Activating installPackages
+replacing old 'home-manager-path'
+installing 'home-manager-path'
+Activating linkGeneration
+Cleaning up orphan links from /Users/admin
+Creating home file links in /Users/admin
+Activating copyApps
+setting up ~/Applications/Home Manager Apps...
+Activating onFilesChange
+Activating setupLaunchAgents
+Failed to start agent 'gui/501/org.nix-community.home.slow-stop' with I/O error (code 5)
+This typically happens when the agent wasn't unloaded before attempting to bootstrap the new agent.
+Restoring previous agent 'gui/501/org.nix-community.home.slow-stop'
+Failed to start agent 'gui/501/org.nix-community.home.slow-stop' with I/O error (code 5)
+This typically happens when the agent wasn't unloaded before attempting to bootstrap the new agent.
+Failed to activate one or more LaunchAgents
+== rev2 activation exit 1 after 2 s
+== right after rev2: launchctl print gui/501/org.nix-community.home.slow-stop
+	state = SIGTERMed
+	program = /bin/sh
+	pid = 2311
+	last exit code = (never exited)
+== 12 s later: launchctl print gui/501/org.nix-community.home.slow-stop
+Could not find service "org.nix-community.home.slow-stop" in domain for user gui: 501
+no slow-stop process
+exit 1

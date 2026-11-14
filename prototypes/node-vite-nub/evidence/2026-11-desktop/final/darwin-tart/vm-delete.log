@@ -1,0 +1,7 @@
+$ /tmp/os-nix-desktop-final-tart/src-a626594/prototypes/node-vite-nub/evidence/2026-11-desktop/mac-vm/tart.sh stop os-desktop-final; /tmp/os-nix-desktop-final-tart/src-a626594/prototypes/node-vite-nub/evidence/2026-11-desktop/mac-vm/tart.sh delete os-desktop-final; /tmp/os-nix-desktop-final-tart/src-a626594/prototypes/node-vite-nub/evidence/2026-11-desktop/mac-vm/tart.sh delete ghcr.io/cirruslabs/macos-sonoma-base:latest; echo '== tart list'; /tmp/os-nix-desktop-final-tart/src-a626594/prototypes/node-vite-nub/evidence/2026-11-desktop/mac-vm/tart.sh list; rm -rf ~/.tart ~/Library/Caches/org.cirruslabs.tart ~/Library/HTTPStorages/org.cirruslabs.tart*; echo '== Tart folders and processes left:'; ! ls -d ~/.tart ~/Library/Caches/org.cirruslabs.tart ~/Library/HTTPStorages/org.cirruslabs.tart* 2>/dev/null && ! pgrep -x tart && echo none
+# cwd: /tmp/os-nix-desktop-final-tart; host: Darwin 23.6.0 arm64; utc: 2026-11-14T19:55:47Z; bash -o pipefail
+== tart list
+
+== Tart folders and processes left:
+none
+exit 0

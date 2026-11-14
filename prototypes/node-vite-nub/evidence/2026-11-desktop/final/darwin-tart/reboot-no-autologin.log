@@ -1,0 +1,11 @@
+$ ssh -i /tmp/os-nix-desktop-final-tart/key -o StrictHostKeyChecking=no -o UserKnownHostsFile=/tmp/os-nix-desktop-final-tart/known_hosts -o LogLevel=ERROR -o ConnectTimeout=10 -o ServerAliveInterval=15 admin@$(cat /tmp/os-nix-desktop-final-tart/ip) 'sudo defaults delete /Library/Preferences/com.apple.loginwindow autoLoginUser; sudo shutdown -r now'; sleep 30; for _ in $(seq 60); do /tmp/os-nix-desktop-final-tart/src-a626594/prototypes/node-vite-nub/evidence/2026-11-desktop/mac-vm/tart.sh ip os-desktop-final >/tmp/os-nix-desktop-final-tart/ip 2>/dev/null && ssh -i /tmp/os-nix-desktop-final-tart/key -o StrictHostKeyChecking=no -o UserKnownHostsFile=/tmp/os-nix-desktop-final-tart/known_hosts -o LogLevel=ERROR -o ConnectTimeout=10 -o ServerAliveInterval=15 admin@$(cat /tmp/os-nix-desktop-final-tart/ip) true 2>/dev/null && break; sleep 5; done; ssh -i /tmp/os-nix-desktop-final-tart/key -o StrictHostKeyChecking=no -o UserKnownHostsFile=/tmp/os-nix-desktop-final-tart/known_hosts -o LogLevel=ERROR -o ConnectTimeout=10 -o ServerAliveInterval=15 admin@$(cat /tmp/os-nix-desktop-final-tart/ip) 'uptime; . /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh; $(cat ~/node-path) ~/probe/prototypes/node-vite-nub/nix/darwin-vm.mjs ~/values.json prelogin'
+# cwd: /tmp/os-nix-desktop-final-tart; host: Darwin 23.6.0 arm64; utc: 2026-11-14T19:50:17Z; bash -o pipefail
+Shutdown NOW!
+
+System shutdown time has arrived
+Connection to 192.168.64.2 closed by remote host.
+19:50  up 24 secs, 0 users, load averages: 1.36 0.35 0.13
+OS-SYNC-MAC-SUBTEST after reboot without auto-login: no gui session, nothing runs, up refuses
+OS-SYNC-MAC prelogin {"uptime":"19:51  up 55 secs, 0 users, load averages: 1.47 0.47 0.18","gui":null,"pids":[],"who":"","up":{"exit":1,"output":"Error: no gui/501 login session; log in graphically. Not starting a fallback process."},"service":{"manager":"launchd","label":"dev.os.sync","state":"unavailable","error":"no gui/501 session"},"lifecycle":{"state":"stopped","observation":"recorded","ageMs":62241,"lastReported":"stopped","pid":795}}
+OS-SYNC-MAC-PHASE prelogin PASS
+exit 0

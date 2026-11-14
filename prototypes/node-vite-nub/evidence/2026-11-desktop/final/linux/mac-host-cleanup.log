@@ -1,0 +1,13 @@
+$ ssh macbook /bin/bash -s < evidence/2026-11-desktop/final/mac-host-cleanup.sh
+# cwd: /home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop/prototypes/node-vite-nub; host: Linux 6.18.36 x86_64; utc: 2026-11-14T20:03:09Z; bash -o pipefail
+== tart list (pinned Tart):
+
+== Tart folders after tart list:
+ls: /Users/yanchenxin/Library/HTTPStorages/org.cirruslabs.tart*: No such file or directory
+/Users/yanchenxin/.tart
+/Users/yanchenxin/Library/Caches/org.cirruslabs.tart
+== left by the probe:
+no tart process
+no sync run process
+nothing left
+exit 0

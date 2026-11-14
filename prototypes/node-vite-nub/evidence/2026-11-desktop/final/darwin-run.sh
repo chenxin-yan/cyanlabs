@@ -15,6 +15,8 @@ mkdir -p $D $X
 cd $P
 $L $D/pins.log "echo source $S; sw_vers; uname -a; nix --version; nix config show sandbox; nix eval --raw path:.#packages.aarch64-darwin.os.outPath"
 $L $D/package-rebuild.log "nix build --no-link --print-out-paths -L path:.#packages.aarch64-darwin.os 2>&1 | $NOISE && nix path-info --json \$(nix eval --raw path:.#packages.aarch64-darwin.os.outPath) | grep -o '\"narHash\":\"[^\"]*\"' && nix build --rebuild --no-link --print-out-paths -L path:.#packages.aarch64-darwin.os 2>&1 | $NOISE"
+# `nix flake check` reuses cached check results; this runs every darwin check again.
+$L $D/checks-rebuild.log "nix build --rebuild --no-link --print-out-paths -L path:.#checks.aarch64-darwin.os path:.#checks.aarch64-darwin.os-smoke path:.#checks.aarch64-darwin.os-closure path:.#checks.aarch64-darwin.home-manager-fixtures 2>&1 | grep -E 'PASS|FAIL|PACKAGE_SMOKE|rror|^/nix/store'"
 $L $D/flake-check.log "nix flake check -L path:. 2>&1 | grep -vE 'Mapping|interpreter directive|Progress|^os>  '"
 OUT=$(nix eval --raw path:.#packages.aarch64-darwin.os.outPath)
 $L $D/sync-cases-package.log "echo OS_CLI=$OUT/bin/os; OS_CLI=$OUT/bin/os SYNC_CASES_DIR=$X $DEV node apps/cli/test/sync/sync-cases.mjs 2>&1 | grep -v ^warning; s=\$?; echo \"scratch left behind: \$(ls -A $X)\"; exit \$s"

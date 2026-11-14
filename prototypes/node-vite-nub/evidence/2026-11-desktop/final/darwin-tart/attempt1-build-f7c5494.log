@@ -1,0 +1,46 @@
+$ ssh -i /tmp/os-nix-desktop-final-tart/key -o StrictHostKeyChecking=no -o UserKnownHostsFile=/tmp/os-nix-desktop-final-tart/known_hosts -o LogLevel=ERROR -o ConnectTimeout=10 -o ServerAliveInterval=15 admin@$(cat /tmp/os-nix-desktop-final-tart/ip) 'bash ~/probe/prototypes/node-vite-nub/evidence/2026-11-desktop/final/vm-steps.sh build'
+# cwd: /tmp/os-nix-desktop-final-tart; host: Darwin 23.6.0 arm64; utc: 2026-11-14T19:26:31Z; bash -o pipefail
+os-api-stand-in> + @effect/vitest 4.1.2
+os-api-stand-in> + @types/node 26.6.6
+os-api-stand-in> + effect 4.1.2
+os-api-stand-in> + svelte 5.57.3
+os-api-stand-in> + typescript 7.0.2
+os-api-stand-in> + vite <- @voidzero-dev/vite-plus-core 1.5.0
+os-api-stand-in> + vite-plus 1.5.0
+os-api-stand-in> + vitest 5.1.0
+os-api-stand-in> 
+os-api-stand-in> The integrity of 14582 files was checked, because their timestamps changed since the store recorded them. A backup tool, an antivirus scan, or a copied store can cause this.
+os-api-stand-in> Done in 3s using pnpm v12.9.0
+os-api-stand-in> Patching scripts
+os-api-stand-in> patching script interpreter paths in node_modules/@effect node_modules/@types node_modules/effect node_modules/svelte node_modules/typescript node_modules/vite node_modules/vite-plus node_modules/vitest node_modules/.bin node_modules/.modules.yaml node_modules/.pnpm node_modules/.pnpm-workspace-state-v1.json
+os-api-stand-in> Finished pnpmConfigHook
+os-api-stand-in> Running phase: buildPhase
+os-api-stand-in> warn: failed to read CA bundle from SSL_CERT_FILE=/no-cert-file.crt: No such file or directory (os error 2)
+os-api-stand-in> ℹ entry: src/main.ts, src/migrate.ts
+os-api-stand-in> ℹ tsconfig: ../../tsconfig.json
+os-api-stand-in> ℹ Build start
+os-api-stand-in> ℹ dist/main.mjs     2.58 kB │ gzip: 1.08 kB
+os-api-stand-in> ℹ dist/migrate.mjs  1.17 kB │ gzip: 0.63 kB
+os-api-stand-in> ℹ 2 files, total: 3.75 kB
+os-api-stand-in> ✔ Build complete in 28ms
+os-api-stand-in> Running phase: installPhase
+building '/nix/store/sydbmcr6vlgmbadnvhqx9c99qkxyi2gp-home-manager-files.drv'...
+building '/nix/store/r3pl0sfw51pv0dcffs8338nimd23s1lq-home-manager-agents.drv'...
+building '/nix/store/vrrdn8yr96kyj8wczi9qcp6bp2n9ywwb-hm-putter.json.drv'...
+hm-putter.json> structuredAttrs is enabled
+building '/nix/store/82icykhls49dy5r676y29rcqwhvswahg-home-manager-generation.drv'...
+building '/nix/store/xqywsfgv90c4hpw62rh09djaik16960q-home-manager-generation.drv'...
+building '/nix/store/7shpaqvcb11sjqzggcq819h9bvcmk76a-home-manager-generation.drv'...
+/nix/store/digf2kci69sck2viazwil7jgwsg6aqi6-home-manager-generation
+/nix/store/vmi6vagpzwzhmibzwa8lv0v9vx5vdikn-home-manager-generation
+/nix/store/dnjy5h4n1cawqyl80dzm8i8a47r6hsh2-home-manager-generation
+/nix/store/87y3gjzvap8r8qzbi3w3hzqkzjyr86hd-home-manager-generation
+/nix/store/fcm3xqq7aiginajgwwzwqjb9hbd2lizm-home-manager-generation
+/nix/store/kk2fk4sr13s8i5gwxvgr8iz4frxci37k-home-manager-generation
+/nix/store/m2apk3sinrplbarpy2sfixsnz0xdqh65-os-api-stand-in-0.0.0
+/nix/store/1idr9z95ygibcixdzgjbycr96prmgv6h-os-0.0.0
+/nix/store/cgx0ngbwfxc8xkr5j2prmdfg4p007pzf-os-0.0.1
+{"api":"/nix/store/m2apk3sinrplbarpy2sfixsnz0xdqh65-os-api-stand-in-0.0.0/bin/os-api-stand-in","generations":{"config":"/nix/store/dnjy5h4n1cawqyl80dzm8i8a47r6hsh2-home-manager-generation","off":"/nix/store/digf2kci69sck2viazwil7jgwsg6aqi6-home-manager-generation","on":"/nix/store/vmi6vagpzwzhmibzwa8lv0v9vx5vdikn-home-manager-generation","retention":"/nix/store/fcm3xqq7aiginajgwwzwqjb9hbd2lizm-home-manager-generation","unroutable":"/nix/store/kk2fk4sr13s8i5gwxvgr8iz4frxci37k-home-manager-generation","update":"/nix/store/87y3gjzvap8r8qzbi3w3hzqkzjyr86hd-home-manager-generation"},"helper":"/nix/store/cv8m95pb9s2gmks1vd8cjczbr60919i9-source/nix/linux-vm-helper.mjs","node":"/nix/store/jgyjf44yzvph1ds7hyixlkjj9spzb3w1-nodejs-slim-26.13.0/bin/node","os":"/nix/store/1idr9z95ygibcixdzgjbycr96prmgv6h-os-0.0.0","osNext":"/nix/store/cgx0ngbwfxc8xkr5j2prmdfg4p007pzf-os-0.0.1"}
+package: /nix/store/1idr9z95ygibcixdzgjbycr96prmgv6h-os-0.0.0
+{"nixpkgs":"f9a75f41be3a74eab55d3a7679d34ad6cc0da977","homeManager":"b787c48e2ec57a9d098f5c2721882a3bc1e16f97"}
+exit 0

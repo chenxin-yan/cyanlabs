@@ -1,0 +1,40 @@
+$ nix build --rebuild --no-link --print-out-paths -L path:.#checks.aarch64-darwin.os path:.#checks.aarch64-darwin.os-smoke path:.#checks.aarch64-darwin.os-closure path:.#checks.aarch64-darwin.home-manager-fixtures 2>&1 | grep -E 'PASS|FAIL|PACKAGE_SMOKE|rror|^/nix/store'
+# cwd: /tmp/os-nix-desktop-final-a626594/prototypes/node-vite-nub; host: Darwin 23.6.0 arm64; utc: 2026-11-14T19:56:03Z; bash -o pipefail
+home-manager-fixtures> PASS cli-only: home-path/bin/os is the selected package
+home-manager-fixtures> PASS cli-only: no skill is linked into any agent configuration
+home-manager-fixtures> PASS sync-disabled: home-path/bin/os is the selected package
+home-manager-fixtures> PASS sync-disabled: no skill is linked into any agent configuration
+home-manager-fixtures> PASS sync-enabled: home-path/bin/os is the selected package
+home-manager-fixtures> PASS sync-enabled: no skill is linked into any agent configuration
+home-manager-fixtures> PASS unknown-key: home-path/bin/os is the selected package
+home-manager-fixtures> PASS unknown-key: no skill is linked into any agent configuration
+home-manager-fixtures> PASS cli-only: no settings file
+home-manager-fixtures> PASS cli-only: no LaunchAgent
+home-manager-fixtures> PASS sync-disabled: no LaunchAgent
+home-manager-fixtures> PASS sync-enabled settings: common values, host hub.url, secret as a path string: {"format": "os-sync-settings/provisional-1", "hub": {"tokenFile": "/tmp/os-nix-desktop-fixture/hub-token", "url": "http://127.0.0.1:8787"}, "root": "/Users/alice/Atlas", "service": {"launchdLabel": "dev.os.sync", "launchdPlist": "/Users/alice/Library/LaunchAgents/dev.os.sync.plist", "systemdUnit": "os-sync.service"}, "state": "/Users/alice/.local/state/os/sync"}
+home-manager-fixtures> PASS sync-disabled keeps the common hub.url default
+home-manager-fixtures>   "StandardErrorPath": "/Users/alice/Library/Logs/os/sync.log",
+home-manager-fixtures> PASS agent runs the same package's os sync run with the generated settings
+home-manager-fixtures> PASS agent Label='dev.os.sync'
+home-manager-fixtures> PASS agent RunAtLoad=True
+home-manager-fixtures> PASS agent KeepAlive=True
+home-manager-fixtures> PASS agent LimitLoadToSessionType='Aqua'
+home-manager-fixtures> PASS agent ProcessType='Background'
+home-manager-fixtures> PASS agent ThrottleInterval=10
+home-manager-fixtures> PASS agent ExitTimeOut=10
+home-manager-fixtures> PASS agent Umask=63
+home-manager-fixtures> PASS agent StandardOutPath='/Users/alice/Library/Logs/os/sync.log'
+home-manager-fixtures> PASS agent StandardErrorPath='/Users/alice/Library/Logs/os/sync.log'
+home-manager-fixtures> PASS agent has no environment
+home-manager-fixtures> PASS retention agent runs the store script on sync.log with the 1 MiB limit
+home-manager-fixtures> PASS retention agent every 600 s in the gui session
+home-manager-fixtures> PASS activation creates the log directory
+home-manager-fixtures> PASS os accepts the generated settings and stops at the absent runtime secret/state: Error: secret file /tmp/os-nix-desktop-fixture/hub-token is missing; provision it outside Nix
+home-manager-fixtures> PASS os, not Nix, refuses an unknown key: Error: invalid settings /nix/store/y4d2fsw6ry6f8082m88n76jzkvk7l64g-os-sync-settings.json: Expected no excess property
+os-smoke> exit 1; stderr: Error: Transport error (GET http://127.0.0.1:9/value)
+os-smoke> PACKAGE_SMOKE_PASSED
+/nix/store/1idr9z95ygibcixdzgjbycr96prmgv6h-os-0.0.0
+/nix/store/0ak6miavzb2d36927a2xf76wz6pxqwcd-os-smoke
+/nix/store/5yj4nm56crw8ydws26jim8bcpmykkx5s-os-closure
+/nix/store/6j4v4kpdb87xdf4lxw9361lcbjrvibvm-home-manager-fixtures
+exit 0

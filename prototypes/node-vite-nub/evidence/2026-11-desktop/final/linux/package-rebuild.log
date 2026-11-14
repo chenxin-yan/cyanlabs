@@ -1,0 +1,69 @@
+$ nix build --no-link --print-out-paths -L 'git+file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop?rev=a62659496a5a0042c0bde9e88b9b8dd59ca1f164&dir=prototypes/node-vite-nub#packages.x86_64-linux.os' 2>&1 | grep -vE 'auto-patchelf|Mapping|interpreter directive|^os>  ' && nix path-info --json $(nix eval --raw 'git+file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop?rev=a62659496a5a0042c0bde9e88b9b8dd59ca1f164&dir=prototypes/node-vite-nub#packages.x86_64-linux.os.outPath') | grep -o '"narHash":"[^"]*"' && nix build --rebuild --no-link --print-out-paths -L 'git+file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop?rev=a62659496a5a0042c0bde9e88b9b8dd59ca1f164&dir=prototypes/node-vite-nub#packages.x86_64-linux.os' 2>&1 | grep -vE 'auto-patchelf|Mapping|interpreter directive|^os>  '
+# cwd: /home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop/prototypes/node-vite-nub; host: Linux 6.18.36 x86_64; utc: 2026-11-14T19:41:34Z; bash -o pipefail
+/nix/store/p13g62k8ihnfm3nw2kmw0kq73jybzvgq-os-0.0.0
+warning: '--json' without '--json-format' is deprecated; please specify '--json-format 1' or '--json-format 2'. This will become an error in a future release.
+"narHash":"sha256-U448pPVpNHd33tavKG8bGa0gOlWMbC5TLEKID3/jIVA="
+checking outputs of '/nix/store/nic0aw1jr11f7y51czj0z55qwj8dwmw1-os-0.0.0.drv'...
+os> Running phase: unpackPhase
+os> unpacking source archive /nix/store/iqq3d28564xr89994ryh1paz6z95jkf9-source
+os> source root is source
+os> Running phase: patchPhase
+os> Running phase: updateAutotoolsGnuConfigScriptsPhase
+os> Running phase: configurePhase
+os> no configure script, doing nothing
+os> Executing pnpmConfigHook
+os> ~ /build/source
+os> /build/source
+os> Found 'pnpm' with version '12.9.0'
+os> Using fetcherVersion: 5
+os> Configuring pnpm store
+os> Installing dependencies
+os> Final pnpm config:
+os> {
+os> }
+os> 
+os> Scope: 3 of 8 workspace projects
+os> Packages are copied from the content-addressable store to the virtual store.
+os> Packages: +138
+os> ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+os> Progress: resolved 138, reused 138, downloaded 0, added 138, done
+os> Lockfile is up to date, resolution step is skipped
+os> 
+os> devDependencies:
+os> + @effect/vitest 4.1.2
+os> + @types/node 26.6.6
+os> + effect 4.1.2
+os> + svelte 5.57.3
+os> + typescript 7.0.2
+os> + vite <- @voidzero-dev/vite-plus-core 1.5.0
+os> + vite-plus 1.5.0
+os> + vitest 5.1.0
+os> 
+os> The integrity of 11760 files was checked, because their timestamps changed since the store recorded them. A backup tool, an antivirus scan, or a copied store can cause this.
+os> Done in 475ms using pnpm v12.9.0
+os> Patching scripts
+os> patching script interpreter paths in node_modules/@effect node_modules/@types node_modules/effect node_modules/svelte node_modules/typescript node_modules/vite node_modules/vite-plus node_modules/vitest node_modules/.bin node_modules/.modules.yaml node_modules/.pnpm node_modules/.pnpm-workspace-state-v1.json
+os> Finished pnpmConfigHook
+os> Running phase: buildPhase
+os> automatically fixing dependencies for ELF files
+os> {'add_existing': True,
+os> setting interpreter of node_modules/.pnpm/@crustjs+crust-linux-x64@0.5.6_typescript@7.0.2/node_modules/@crustjs/crust-linux-x64/bin/crust-bun-linux-x64
+os> searching for dependencies of node_modules/.pnpm/@crustjs+crust-linux-x64@0.5.6_typescript@7.0.2/node_modules/@crustjs/crust-linux-x64/bin/crust-bun-linux-x64
+os> Runtime: node (from package.json)
+os> Artifact: package
+os> Preparing Command Snapshot for stack-probe...
+os> Staging a root-only npm package in /build/source/apps/cli/.crust...
+os> 
+os> ✓ Staged 1 npm package(s) successfully:
+os> 
+os> Manifest: /build/source/apps/cli/.crust/manifest.json
+os> Running phase: installPhase
+os> Running phase: fixupPhase
+os> shrinking RPATHs of ELF executables and libraries in /nix/store/p13g62k8ihnfm3nw2kmw0kq73jybzvgq-os-0.0.0
+os> checking for references to /build/ in /nix/store/p13g62k8ihnfm3nw2kmw0kq73jybzvgq-os-0.0.0...
+os> patching script interpreter paths in /nix/store/p13g62k8ihnfm3nw2kmw0kq73jybzvgq-os-0.0.0
+os> stripping (with command strip and flags -S -p) in /nix/store/p13g62k8ihnfm3nw2kmw0kq73jybzvgq-os-0.0.0/lib /nix/store/p13g62k8ihnfm3nw2kmw0kq73jybzvgq-os-0.0.0/bin
+os> automatically fixing dependencies for ELF files
+os> {'add_existing': True,
+/nix/store/p13g62k8ihnfm3nw2kmw0kq73jybzvgq-os-0.0.0
+exit 0

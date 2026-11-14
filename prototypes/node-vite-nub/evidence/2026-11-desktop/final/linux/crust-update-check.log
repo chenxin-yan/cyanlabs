@@ -1,0 +1,10 @@
+$ evidence/2026-11-desktop/final/crust-update-check.sh
+# cwd: /home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop/prototypes/node-vite-nub; host: Linux 6.18.36 x86_64; utc: 2026-11-14T19:49:14Z; bash -o pipefail
+embedded bundle: node_modules/.pnpm/@crustjs+crust-linux-x64@0.5.6_typescript@7.0.2/node_modules/@crustjs/crust-linux-x64/bin/crust-bun-linux-x64
+== the crust command and its extensions:
+new et("crust",{description:me.description}).extend(Cs(me.version),Is({currentVersion:me.version,packageName:me.name}),ks({mode:"help"}),As())
+== start of the notifier's post-run hook (no environment check before the cache read and fetch):
+return e.postRun(async(d,f)=>{if(f.status!=="completed")return;let p=n??d.rootCommand.meta.version;if(p===void 0)throw new b("DEFINITION","The update notifier extension requires a version in new Crust(name, { version }) or currentVersion");try{let m=ol;if(c!==!1)if(c?.adapter)m=c.adapter;else m=await al(r,i);let l=il(await m.read().catch(()=>null)),E=(O)=>{if(!
+== occurrences of NO_UPDATE_NOTIFIER in the bundle: 0
+== occurrences of process.env.CI in the bundle: 0
+exit 0

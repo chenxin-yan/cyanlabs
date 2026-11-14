@@ -1,0 +1,8 @@
+$ OS_CLI=/nix/store/1idr9z95ygibcixdzgjbycr96prmgv6h-os-0.0.0/bin/os SYNC_CASES_DIR=/tmp/os-nix-desktop-final-a626594-scratch nix develop path:. -c node apps/cli/test/sync/bind-race.mjs 300 2>&1 | grep -v ^warning; s=$?; echo "scratch left behind: $(ls -A /tmp/os-nix-desktop-final-a626594-scratch)"; exit $s
+# cwd: /tmp/os-nix-desktop-final-a626594/prototypes/node-vite-nub; host: Darwin 23.6.0 arm64; utc: 2026-11-14T19:56:54Z; bash -o pipefail
+{"cli":"/nix/store/1idr9z95ygibcixdzgjbycr96prmgv6h-os-0.0.0/bin/os","node":"v26.13.0","platform":"darwin","iterations":300}
+same-root: {"two":0,"one":300,"none":0,"refusalExit":{"78":300},"reasons":{"Error: root /private<dir>/root is bound to other replica state /private<dir>/sb; refusing":158,"Error: root /private<dir>/root is bound to other replica state /private<dir>/sa; refusing":142}}
+nested: {"two":0,"one":300,"none":0,"refusalExit":{"78":300},"reasons":{"Error: root /private<dir>/a/sub is inside bound root /private<dir>/a; refusing overlapping roots":155,"Error: root /private<dir>/a contains bound root /private<dir>/a/sub; refusing overlapping roots":145}}
+BIND_RACE_PASSED
+scratch left behind: 
+exit 0

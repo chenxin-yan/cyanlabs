@@ -1,0 +1,6 @@
+$ ssh -i /tmp/os-nix-desktop-final-tart/key -o StrictHostKeyChecking=no -o UserKnownHostsFile=/tmp/os-nix-desktop-final-tart/known_hosts -o LogLevel=ERROR -o ConnectTimeout=10 -o ServerAliveInterval=15 admin@$(cat /tmp/os-nix-desktop-final-tart/ip) '. /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh; $(cat ~/node-path) ~/probe/prototypes/node-vite-nub/nix/darwin-vm.mjs ~/values.json reenroll'
+# cwd: /tmp/os-nix-desktop-final-tart; host: Darwin 23.6.0 arm64; utc: 2026-11-14T19:50:15Z; bash -o pipefail
+OS-SYNC-MAC-SUBTEST test-only re-enrollment of a fresh root and state, then up
+OS-SYNC-MAC reenrolled {"identity":{"path":"/Users/admin/atlas","dev":"16777228","ino":"658462"},"devices":"/Users/admin/atlas dev=16777228 ino=658462\n/System/Volumes/Data dev=16777228 ino=1152921500311879682\n/nix/store dev=16777229 ino=32","agent":{"state":"running","pid":795,"runs":1,"lastExit":"(never exited)","lastSignal":null},"lifecycle":{"state":"running","observation":"fresh","ageMs":223,"lastReported":"running","pid":795}}
+OS-SYNC-MAC-PHASE reenroll PASS
+exit 0

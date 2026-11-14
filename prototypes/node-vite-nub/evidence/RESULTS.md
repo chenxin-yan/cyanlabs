@@ -1,8 +1,255 @@
+# Final pass: owner decisions Q49–Q51 and the fix-pass review (issue #35) — 2026-11-14
+
+Applies the owner's decisions Q49–Q51 and every finding of the fix-pass review (B1, non-blocking
+1–11, overclaims O1–O6). Code commits:
+
+- `f7c5494`: Q49 (explicit exit), the Linux VM subtest order, the macOS `stopProbe` phase, wording.
+- `a626594`, **the final code commit**: the macOS driver expects launchd's `78: EX_CONFIG` (its
+  refusal assertion had never run before this pass and compared against a bare `78`), plus a reset
+  step for the Tart runner. Only `nix/darwin-vm.mjs` and the runners changed.
+
+Every check below ran at `a626594`, except the Linux red run, which is a mutant of `f7c5494`. The
+package, the VM test and the fixtures checks have the same derivations at `f7c5494`, `a626594` and
+the evidence commit (`final/linux/same-drv.log`). Logs are in [2026-11-desktop/final/](2026-11-desktop/final/):
+
+- `linux/`: the Linux host and the NixOS VM, `linux-run.sh`.
+- `darwin/`: the Mac host, `darwin-run.sh`.
+- `darwin-tart/`: one throwaway Tart VM, `mac-run.sh` on the host and `vm-steps.sh` in the VM.
+
+Each log's `exit` line is the tested command's status. The test is the last command, an `&&`
+chain, or `s=$?; …; exit $s` (review B1).
+
+The requirement-by-requirement result for #35 is the final table in the
+[README](../README.md#issue-35-requirement-by-requirement-final-pass-2026-11-14).
+
+## Q49: `sync run` exits once its shutdown is done
+
+`apps/cli/src/cli.ts`: `sync run` sets a flag. After `app.execute()` returns, the main guard sets the
+exit status as before (130 on a signal stop, 78 on a refusal), waits for stderr to flush and calls
+`process.exit()`. By then `runSync` has done three things:
+
+- published its `stopped` status;
+- logged `sync: stopped; local work preserved`;
+- closed both locks.
+
+Every write it makes is synchronous, and the prototype's calls are synchronous too, so no write is
+pending. The exit only drops what keeps the event loop alive afterwards: the aborted connect that
+undici holds until its 10 s connect timeout (nodejs/undici#4405, still open:
+`final/linux/upstream-search.log`). Other commands are unchanged.
+
+The tests require a clean stop during an in-flight reachability probe:
+
+- Linux VM, network subtest: right after a new SYN-SENT socket to the blackholed hub appears,
+  `os sync down` must take at most 3 s and end with `Result=success` and exit 130. The stop line
+  must be logged by that PID, and the Atlas and state tree must be unchanged.
+- macOS, new `stopProbe` phase of `nix/darwin-vm.mjs`: the `unroutable` generation points the hub
+  at `192.0.2.1:8788` (TEST-NET-1; `curl` there times out, exit 28). The phase writes an edit, then
+  stops twice, each time right after a new SYN-SENT socket to that address appears:
+  - `launchctl kill SIGTERM`: the process must exit within 3 s and launchd must report exit 130;
+  - `os sync down`: it must return within 3 s.
+
+  The outbox bytes and the Atlas and state tree must be unchanged, and both stop lines logged.
+
+| Platform | Run | Log | Exit | Stop |
+| --- | --- | --- | --- | --- |
+| Linux | before (fix pass, `3c6d51c`) | `fix/linux/vm.log` | 0 | 10.47 s, `Result=timeout`, SIGKILL (the old test accepted ≤ 11 s) |
+| Linux | red: `f7c5494` without the exit line | `linux/red-vm-no-explicit-exit.log` | 1 | `down` 10.30 s, `Result=timeout`, `ExecMainStatus=9`; the assertion fails |
+| Linux | green: `a626594` | `linux/vm.log` (`net-stop-during-probe`) | 0 | `down` **0.25 s** (252 ms), `Result=success`, exit 130, stop line from that PID, tree unchanged |
+| macOS (Tart, launchd) | red: package `qx8frrw0…` built in the VM without the exit line | `darwin-tart/red-stop-probe.log` | 1 | SIGTERM: exit after 10.57 s (code 130, once undici's connect timeout fires); `down` 10.23 s |
+| macOS (Tart, launchd) | green: package `1idr9z95…` (`a626594`) | `darwin-tart/stop-probe.log` | 0 | SIGTERM: exit after **0.03 s**, code 130; `down` **0.21 s**; outbox and tree unchanged; two stop lines |
+
+What was pending at the stop:
+
+- Linux: the unresolved conflict entry and the newer save in the working file. The prototype
+  captures nothing while a conflict awaits review.
+- macOS: one unsettled outbox entry (no hub on the Mac) and a working file that differs from the
+  baseline.
+
+Both were byte-identical after the explicit exit. The process-level cases (25 on Linux, 22 on
+macOS) and the Linux VM's other stops pass unchanged:
+
+- Linux VM: offline stop 0.24 s; logout stop; refusal exit 78.
+- macOS main: stop with pending work 0.22 s; SIGTERM exit 130.
+
+## Q50: unsandboxed darwin builds accepted; Crust's update check has no switch in 0.5.6
+
+- Accepted limit: the darwin package builds only without the Nix sandbox. With `sandbox = true` it
+  stops in pnpm 12.9.0's `.bin/crust` shim (fix-pass Q48b). **Recheck when Nixpkgs ships pnpm
+  ≥ 12.19** (pnpm/pnpm#17750, fixed by #17757, first in v12.19.0; `final/linux/upstream-search.log`).
+  No workaround was built, so review non-blocking 9 (`patchShebangs` of the CLI's `.bin`) was not
+  done either.
+- Crust's update check:
+  - Crust's current documentation (crustjs.com, Extensions → Update Notifier) says the check is
+    skipped when `CI` or `NO_UPDATE_NOTIFIER` is set, or when stderr is not a TTY.
+  - The locked Crust 0.5.6 build tool implements none of these (`linux/crust-update-check.log`,
+    exit 0). It registers `updateNotifier({ currentVersion, packageName })`, and its post-run hook
+    goes straight to the cache read and the registry fetch. The bundle contains neither
+    `NO_UPDATE_NOTIFIER` nor `process.env.CI`.
+  - The darwin host build printed "Update available" again (`darwin/package-rebuild.log`) although
+    a Nix build's stderr is not a TTY.
+
+  So the locked version has no switch to set. Nothing was added to the Nix build; recheck with a
+  Crust upgrade. On Linux the sandbox blocks the check (`fix/linux/net-canary.log`).
+
+## Q51: macOS lifecycle on the final code (Tart VM)
+
+The VM was created from `ghcr.io/cirruslabs/macos-sonoma-base:latest`, which resolved to the same
+`@sha256:e2ebdfc4…` as before: macOS 14.8.7 (23J520), APFS case-insensitive, Nix 2.35.6. It ran
+Tart 2.30.0 (Nixpkgs `b6018f87`) on the Mac host. Inside the VM it built Nixpkgs `f9a75f41` and Home
+Manager `b787c48e` at `a626594`. The package was `1idr9z95…`, the same output path as the Mac
+host's.
+
+| Phase | Log | Exit | Result |
+| --- | --- | --- | --- |
+| VM, Nix, source, build | `vm-{create,run,ssh,nix-install}.log`, `copy-source.log`, `build.log` | 0 | generations as in the mac-vm stage plus `unroutable` |
+| `main` | `main.log` | 0 | all 22 subtests (see below) |
+| `stopProbe` red, then green | `red-build.log`, `red-stop-probe.log`, `stop-probe.log` | 0, 1, 0 | Q49 above |
+| `logout` (`bootout gui/501`, `launchctl reboot logout`) | `logout.log` | 0 | graceful stop each time; auto-login restarts it in ~9 s |
+| reboot with auto-login, `boot` | `reboot-autologin.log` | 0 | running after login, API absent then connected, `runs 1` |
+| `identity` | `identity-after-reboot.log` | 1 | the driver expects the device number to change (the mac-vm stage's finding); here it did not: 16777228 before and after, 0 refusals |
+| `reenroll` | `reenroll.log` | 0 | |
+| reboot without auto-login, `prelogin` | `reboot-no-autologin.log` | 0 | nothing runs; `up` refuses ("no gui/501 login session") |
+| reboot with auto-login again, `boot` | `reboot-login-again.log` | 0 | running; device number again 16777228 |
+| `scan` | `secret-scan.log` | 0 | throwaway secret absent from logs, settings, state, Atlas, plists and 107 generation store paths; no document text in the logs |
+| sync cases (portable) against the package | `sync-cases-package.log` | 0 | 22 PASS |
+| bind race, 300 per variant | `bind-race-package.log` | 0 | 600/600 admit exactly one; the other exits 78 (winners 155/145, 164/136) |
+| Home Manager restart-window repro | `hm-repro.log` | 1 (the `rev2` activation's own status) | see below |
+| VM and image deleted; Tart folders removed | `vm-delete.log` | 0 | `tart list` empty; no `~/.tart`, Tart caches or tart process |
+
+`main`, the parts this pass asked for or changed:
+
+- **Refusal exit 78 under launchd.** The newer local state is refused with `last exit code = 78:
+  EX_CONFIG`, 4 refusals in 35 s at gaps of 10.12 and 10.28 s, nothing changed (Q46 accepted
+  limit).
+- **Foreground duplicate.** Refused with exit 78 for the same path and for upper case.
+- **Bind lock under launchd.** The agent's first binding created
+  `-rw------- ~/.local/state/os/sync-bind.sqlite`; the binding then passed.
+- **Other values:**
+  - down/up and up during a teardown pass;
+  - normal stop 24–34 ms (median 30);
+  - overlapping-generation activation exits 1 (Home Manager's window, below);
+  - crash loop 10.0–10.2 s apart;
+  - mismatch reason, update to `0.0.1` and rollback, with pending work;
+  - log retention (`sync.log.1` 2071 bytes, writer continues at offset 0);
+  - screen lock.
+
+**Device numbers (Q43): new observation.** In this VM the Data volume kept `st_dev` 16777228 across
+all three reboots, so the replica ran after each one. In the mac-vm stage VM it changed on each of
+three boots (16777230 → 16777228 → 16777229) and the replica refused. Both VMs came from the same
+image. A suspicion, not checked: the order in which the Data and `/nix` APFS volumes mount assigns
+the numbers. Reboot with a working replica on macOS therefore depends on the boot. The requirement
+stays **fails** (Q43, a Sync specification condition).
+
+**Home Manager's restart window.** `final/hm-repro.nix` builds two generations of the draft's
+trivial agent (`slow-stop`: about 3 s to stop after SIGTERM), differing only in `rev`.
+
+1. Activating `rev1` runs it.
+2. Activating `rev2` exits 1 after 2 s. The log shows `Failed to start agent
+   'gui/501/org.nix-community.home.slow-stop' with I/O error (code 5)` twice (bootstrap, then the
+   restore), then "Failed to activate one or more LaunchAgents".
+3. Right after, the old instance is still listed as `SIGTERMed`. 12 s later launchd reports `Could
+   not find service` and no instance runs.
+
+The upstream draft now shows this output and the tested versions; it is still not posted
+(`fix/upstream-home-manager-draft.md`). Home Manager `master` (`82ce401a`) still has the `sleep 1`
+branch, and no open issue covers it (`final/linux/upstream-search.log`).
+
+Attempts kept:
+
+- `attempt1-main.log` (exit 1, at `f7c5494`): the refusal assertion expected `78`, while launchd
+  prints `78: EX_CONFIG`. The refusal itself was correct.
+- `attempt1-red-stop-probe.log` (no `exit` line): the failed assertion had left the newer-state
+  fixture in place, so this run was stopped.
+- `attempt1-{build,copy-source,red-build}-f7c5494.log`: these built the same generations.
+
+The VM state was then reset (`reset.log`: CLI-only generation; Atlas, state, secret, logs and red
+build removed) and everything above was rerun at `a626594`.
+
+## Review findings
+
+| Finding | Change | Proof | Exit |
+| --- | --- | --- | --- |
+| B1: four logs recorded a trailing command's exit | Runners now end with the test, an `&&` chain or `s=$?; …; exit $s`; rerun at the final code | `linux/package-rebuild.log` (`p13g62k8…`, NAR `sha256-U448pPVp…jIVA=`, `--rebuild` last); `darwin/package-rebuild.log` (`1idr9z95…`, NAR `sha256-AfUUxkgp…W5L4=`); `darwin/sync-cases-package.log` (22 PASS); `darwin/bind-race-package.log` (600/600) | 0 each |
+| O4: the fix-pass table listed those four as exit 0 | The fix-pass rows now say whose exit it was and point here | fix-pass section below | — |
+| N1: the macOS lifecycle was never run with exit 78 and the bind lock | Q51 above | `darwin-tart/main.log` | 0 |
+| N2, O1, O2: the VM had no pending work during the mismatch, update and rollback | Subtest order: mismatch → coordinated update with pending work → conflict → rollback with the conflict present | `linux/vm.log`, details below | 0 |
+| N3, O5: `darwin-tart/inputs.log` was a cache replay; `shim.log` ran under `relaxed` | Fix-pass Q48b table annotated | — | — |
+| N4: `/tmp/os-35-fix` left on Linux | Removed | `linux/host-cleanup.log` | see Machines |
+| N5: "candidate" in `nix/darwin-vm.nix` and `nix/darwin-vm.mjs` | Both removed; none left in code or docs | `grep -rni candidate nix apps/cli/src` finds nothing | — |
+| N6: README said `os-smoke` runs "in the sandbox" | "in the Nix sandbox on Linux only" | README packaging section | — |
+| N7: the bind lock is per `$HOME`, not per user | Code comment, error text, test comments and docs say "bind lock under HOME"; the one-writer section says per home folder | `apps/cli/src/sync.ts` `bindExclusively()`; RESULTS one-writer section | — |
+| N8: the draft's "Actual behaviour" was adapted, not run | Real repro output | `darwin-tart/hm-repro.log` | 1 (expected) |
+| N9: `patchShebangs` option for the darwin sandbox | Not done: a workaround, and Q50 accepts unsandboxed builds | — | — |
+| N10: Q46 consequence | Recorded: on Linux a refusal is final until the next `os sync up`, activation or login. A root missing at login (a late mount) is refused once (exit 78) and not retried; before Q46 it had 5 tries over 25 s | README table row 14 | — |
+| N11: "**fails** gracefully" | "graceful stop: **fails**" | README table rows 23, 32 | — |
+| O3: the M column rested on the mac-vm package `knmf488b` | Every M lifecycle row now cites `final/darwin-tart/` at `a626594`; the table states the commit per column | README | — |
+| O6: the writer report claimed "candidate" removed and no Linux scratch | Both corrected above (N4, N5) | — | — |
+
+Linux VM, new subtest order (`linux/vm.log`, 24 subtests, exit 0):
+
+| Step | Observation |
+| --- | --- |
+| Mismatch with pending work | API `0.0.1`, CLI `0.0.0`: an edit is captured (`pending.outbox: 1`), the reason is reported, hub `5|5|0` before and after: no remote mutation while work is pending |
+| Coordinated update | the `update` generation runs `os-0.0.1`; the paused submission is accepted (`local-4`, revision 6), outbox 0, hub `5|5|0` → `6|6|0`: the submission resumes after the update; the `config` generation stays in the profiles (old closure kept) |
+| Conflict | under `0.0.1`: a remote revision, then a local edit → conflict 1; offline `down` (0.25 s), `up`, SIGKILL, restart: outbox and `mine-2` unchanged, conflict 1, hub `7|8|1` |
+| Rollback with the conflict present | the `config` generation runs `os-0.0.0` on the same state: release mismatch reported, conflict 1, working file differs; outbox, working file, Atlas and state tree and hub `7|8|1` unchanged |
+
+## Final checks at `a626594`
+
+| Check | Log | Exit | Result |
+| --- | --- | --- | --- |
+| Pins (Linux): Nix 2.35.6, sandbox on; dev shell Node 26.13.0, pnpm 12.9.0 | `linux/pins.log` | 0 | |
+| `packages.x86_64-linux.os`, then `--rebuild` (last) | `linux/package-rebuild.log` | 0 | `p13g62k8…-os-0.0.0`, NAR `sha256-U448pPVpNHd33tavKG8bGa0gOlWMbC5TLEKID3/jIVA=` reproduced |
+| Sync cases, Linux package, real prototype hub | `linux/sync-cases-package.log` | 0 | 25 PASS |
+| Bind race, Linux package | `linux/bind-race-package.log` | 0 | 600/600 (winners 167/133, 151/149) |
+| `checks.x86_64-linux.linux-vm`, `--rebuild` | `linux/vm.log` | 0 | 24 subtests |
+| `checks.x86_64-linux.{os,os-smoke,os-closure,home-manager-fixtures}`, `--rebuild` | `linux/checks-rebuild.log` | 0 | `PACKAGE_SMOKE_PASSED`, fixtures 28 PASS |
+| `nix flake check -L --all-systems` | `linux/flake-check.log` | 0 | `all checks passed!`; it reran nothing ("running 0 flake checks"), because `vm.log` and `checks-rebuild.log` had just built the same derivations |
+| tsc, `vp lint`, `vp fmt --check`, CLI runtime test | `linux/static.log` | 0 | |
+| Crust update check (Q50) | `linux/crust-update-check.log` | 0 | no switch in 0.5.6 |
+| Upstream searches (read-only) | `linux/upstream-search.log` | 0 | unchanged: Home Manager `master` `82ce401a` with `sleep 1`; undici#4405 open; pnpm#17750 fixed in v12.19.0 |
+| Pins (Mac host): macOS 14.7.1, Nix 2.35.6, sandbox off | `darwin/pins.log` | 0 | |
+| `packages.aarch64-darwin.os`, then `--rebuild` (last; unsandboxed) | `darwin/package-rebuild.log` | 0 | `1idr9z95…-os-0.0.0`, NAR `sha256-AfUUxkgpmzzZJbxyLr/faeKlG+NLRux6NypHjyxW5L4=` reproduced |
+| `checks.aarch64-darwin.{os,os-smoke,os-closure,home-manager-fixtures}`, `--rebuild` | `darwin/checks-rebuild.log` | 0 | `PACKAGE_SMOKE_PASSED`, fixtures 30 PASS |
+| `nix flake check -L` (Mac host) | `darwin/flake-check.log` | 0 | `all checks passed!` (cached, as on Linux) |
+| Sync cases, darwin package (portable), Mac host | `darwin/sync-cases-package.log` | 0 | 22 PASS, no scratch left |
+| Bind race, darwin package, Mac host | `darwin/bind-race-package.log` | 0 | 600/600 (winners 158/142, 155/145) |
+| Tart VM | `darwin-tart/` | see Q51 | |
+| Derivations unchanged by the evidence commit | `linux/same-drv.log` | 0 | |
+
+Attempts: the first Linux `vm.log` (at `f7c5494`) exited 1 at once, because `--rebuild` needs an
+existing output. The `nix flake check` that followed built the VM test (it passed), so the rerun
+`--rebuild` really ran it. The logs of the whole green run at `f7c5494` were overwritten by the
+rerun at `a626594`; the derivations are the same.
+
+## Machines
+
+- **Linux host.**
+  - Store paths remain.
+  - The pinned Postgres image was already present; the scratch hub container was removed
+    (`with-sync-hub.sh`; `linux/hub-container-gone.log`).
+  - The bind lock lived in each test's scratch HOME.
+  - Cleanup: `/tmp/os-35-fix` (the fix-pass writer's) and this pass's `/tmp/os-nix-desktop-*`
+    were removed (`linux/host-cleanup.log`).
+  - Lingering, Home Manager, the user manager and the owner's Podman containers were not touched.
+- **Mac host.**
+  - Tart pulled the image to `~/.tart` and wrote its `~/Library` caches; `darwin-tart/vm-delete.log`
+    removed them.
+  - `final/mac-host-cleanup.sh` (`linux/mac-host-cleanup.log`, run over ssh) removed
+    `/tmp/os-nix-desktop-*` and logged `tart list`, which was empty. `tart list` itself recreates
+    `~/.tart` and `~/Library/Caches/org.cirruslabs.tart`, so the script removes them afterwards.
+    It then shows nothing left: no Tart folders, tart process, probe state or LaunchAgent. The
+    first run of that log removed `~/.tart` but missed the recreated cache folder; the logged rerun
+    removed it.
+  - Store paths remain (collectable).
+  - No sudo, launchctl, Home Manager or dotfile change on the host.
+
 # Fix pass: review findings and owner decisions Q43–Q48 (issue #35) — 2026-11-14
 
 Applies the owner's decisions Q43–Q48 and the leftovers of the two reviews of `c3a1d57..9d9a032`.
-Code commit `3c6d51c` (the final code commit: every later commit changes only `evidence/` and
-`README.md`, and the derivations are unchanged, `fix/linux/same-drv.log`). Logs:
+Code commit `3c6d51c` (this pass's code commit; the two commits after it change only `evidence/` and
+`README.md`, and the derivations are unchanged, `fix/linux/same-drv.log`). The final pass (top
+section) changed the code again at `f7c5494`. Logs:
 [2026-11-desktop/fix/](2026-11-desktop/fix/) — `linux/` (Linux host and NixOS VM, `linux-run.sh red|green`),
 `darwin/` (Mac host, `darwin-run.sh`), `darwin-tart/` (throwaway Tart VM, `mac-sandbox.sh`). From this
 pass on `log.sh` runs every command with `bash -o pipefail`, so the `exit` line is the tested command's.
@@ -11,8 +258,9 @@ Before it, nine logs recorded a filter's status (review N2): `package/{linux,dar
 `mac-vm/linux/{checks,vm}.log`, `mac-vm/darwin/build.log`. Their content shows success; the final
 checks below replace them.
 
-The requirement-by-requirement result for #35 is the table in the
-[README](../README.md#issue-35-requirement-by-requirement-fix-pass-2026-11-14).
+The requirement-by-requirement result for #35 is the final-pass table in the
+[README](../README.md#issue-35-requirement-by-requirement-final-pass-2026-11-14); this pass's table
+was replaced by it.
 
 ## One-writer strategy (the probe's design)
 
@@ -22,10 +270,13 @@ the decision brief has no lock). The probe's own design, now in one place:
 1. **State lock.** Every `sync run` holds `node:sqlite` `PRAGMA locking_mode=EXCLUSIVE; BEGIN IMMEDIATE`
    on `<state>/lock.sqlite` for its whole life. The kernel releases it on any exit, SIGKILL included.
    A second run on the same state is refused ("held by another sync run").
-2. **Per-user bind lock.** The same mechanism on one fixed per-user file,
-   `~/.local/state/os/sync-bind.sqlite`, held (waiting up to 10 s) around the whole binding step: the
+2. **Bind lock under HOME.** The same mechanism on one fixed file under HOME,
+   `$HOME/.local/state/os/sync-bind.sqlite`, held (waiting up to 10 s) around the whole binding step: the
    overlap check of ancestors and descendants plus the identity and marker writes. Without it two runs
-   with different state directories could bind one root, or `A` and `A/sub`, at the same moment.
+   with different state directories could bind one root, or `A` and `A/sub`, at the same moment. The
+   lock is per home folder, not per user: `sync.ts` takes the path from `homedir()`, which follows
+   `HOME`, so two runs with different `HOME` values do not exclude each other (the tests rely on this
+   for their scratch HOME).
 3. **Stored binding.** `<state>/identity.json` (realpath, device, inode, state id, state format) and
    `<root>/.os-sync-root.json` (state id and state identity). A later run accepts an alias only when
    the recorded path still resolves to the recorded device and inode and the root marker names this
@@ -48,7 +299,7 @@ builds no replacement.
 - A new portable case simulates the change (same inode, other recorded device): it is refused, and a
   mutant comparing inodes only admits it (below).
 
-## Q44: first-bind race fixed (per-user bind lock)
+## Q44: first-bind race fixed (bind lock under HOME)
 
 `apps/cli/src/sync.ts` `bindExclusively()`; test `apps/cli/test/sync/bind-race.mjs`: two `sync run`
 processes spawned in the same tick, with two fresh state directories, on one enrolled root
@@ -87,7 +338,8 @@ Production requirement: an in-flight submission must be abortable so a stop neve
   `NRestarts=5`, `start-limit-hit`.
 - macOS: launchd's `KeepAlive` cannot stop on an exit status, so a refusal is retried every ~10 s
   with one short log line each, bounded by the log retention. **Accepted** (Q46). `nix/darwin-vm.mjs`
-  now expects 78 for refusals; it was not rerun (no Tart lifecycle run in this pass).
+  now expects 78 for refusals; it was not rerun (no Tart lifecycle run in this pass). The assertion
+  compared against a bare `78`, while launchd prints `78: EX_CONFIG`; the final pass corrected and ran it.
 - `os sync up` on Linux runs `systemctl --user reset-failed <unit>` before `start`. The VM test no
   longer calls `reset-failed` itself; a new subtest runs seven `down`/`up` cycles in 4.51 s
   (`up-down-cycles`, all active). Red without the reset (`linux/red-vm-up-no-reset-failed.log`, exit 1):
@@ -97,8 +349,9 @@ Production requirement: an in-flight submission must be abortable so a stop neve
 
 ## Q47: macOS log retention and Home Manager's restart window
 
-- The copytruncate retention agent is accepted ("candidate" removed from the module and docs); lines
-  written between the copy and the truncate can be lost.
+- The copytruncate retention agent is accepted; lines written between the copy and the truncate can
+  be lost. This pass left "candidate" in `nix/darwin-vm.nix` and `nix/darwin-vm.mjs` (review
+  non-blocking 5); the final pass removed both.
 - Home Manager's `bootout`, `sleep 1`, `bootstrap` on macOS < 26 is accepted unpatched; the evidence
   stays (`mac-vm/darwin/main.log` `overlap-generation`; normal stop 23–35 ms, median 28 ms).
 - Upstream search (`linux/upstream-search.log`, read-only): #8829 (closed by #9222), #9222 (merged,
@@ -126,7 +379,8 @@ on the host with Node 26.13.0 / undici 8.12.2: the fetch rejects after 504 ms, t
 after 10529 ms. The VM shows two SYN-SENT sockets of the runner (an earlier timed-out probe's and the
 new one). An unlogged earlier VM run measured 10.32 s with exit 130 just before the deadline. A fix
 needs a workaround (exit explicitly after the lock is released, or a probe that destroys its socket);
-**returned to the owner**. With a Tailscale peer offline (a hung connect, not a refusal) every stop
+returned to the owner, who chose the explicit exit (Q49). The final pass applied it: the same stop now
+takes 0.24 s with exit 130 (top section). With a Tailscale peer offline (a hung connect, not a refusal) every stop
 can take up to 10 s.
 
 macOS: only the API-process outage was run (Tart stage). Interface-level loss on macOS was not run.
@@ -142,11 +396,11 @@ Tailscale itself is untested (accepted limit).
 
 | Step | Log | Exit | Result |
 | --- | --- | --- | --- |
-| Separate fetch: every input derivation of the package (dependency FOD `y5rq8…`, Node, pnpm, hooks) | `inputs.log` | 0 | same FOD path as the host |
+| Separate fetch: every input derivation of the package (dependency FOD `y5rq8…`, Node, pnpm, hooks) | `inputs.log` | 0 | same FOD path as the host. The logged run is a cache replay (about 1 s): the real fetch ran in an unlogged earlier run in the same VM (review non-blocking 3) |
 | Network canary in the sandbox (positive control outside: HTTP 200) | `canary.log` | 1 (expected) | `curl: (6) Could not resolve host` |
 | `packages.aarch64-darwin.os` (drv `48rldyh6…`, the host's drv) | `package.log` | **1** | `node_modules/.bin/crust: line 30: sed: command not found`, then `cd: : No such file or directory` |
 | `checks.aarch64-darwin.{os,os-smoke,os-closure,home-manager-fixtures}` | `checks.log` | 1 | all depend on the package |
-| What the shim sees | `shim.log`, `package-path-probe.log` | 0, 1 | see below |
+| What the shim sees | `shim.log`, `package-path-probe.log` | 0, 1 | see below; both ran after the switch to `sandbox = relaxed` (their headers say so); same result |
 | Once with `sandbox = relaxed` | `package-relaxed.log` | 1 | same failure (relaxed only unsandboxes `__noChroot` derivations) |
 | VM and image deleted; `tart list` empty; `~/.tart` and Tart's `~/Library` caches removed | `vm-delete.log`, `darwin/host-cleanup.log` | 0 | |
 
@@ -192,7 +446,7 @@ isolated: a build there reaches the network (`darwin/net-canary.log`, exit 0; Cr
 | `sync status` without `systemctl` | `command()` maps ENOENT to an unavailable service | `linux/red-mutant-status-no-systemctl.log` (`Cannot read properties of undefined (reading 'trim')`) | 1 |
 | Header comment "only sync run loads the prototype" | now says `sync status` loads it read-only | `apps/cli/src/sync.ts:1-3` | — |
 | N5: secret-scan fallback | `|| nix build …` dropped; header says the Linux scan covers evaluation only (the sandbox hides `/tmp`) | `linux/secret-scan.log`: 3635 paths, none found | 0 |
-| Rollback with pending and conflicted work | conflict subtest moved before the rollback | `vm.log` `rollback`: `0.0.0` again, outbox and note unchanged, `conflicts: 1`, working file differs; hub `6|7|1` throughout | 0 |
+| Rollback with conflicted work | conflict subtest moved before the rollback | `vm.log` `rollback`: `0.0.0` again, outbox and note unchanged, `conflicts: 1`, working file differs; hub `6|7|1` throughout. "Pending" there was only the working file: `pending.outbox` was 0 from the mismatch step on, so the mismatch's "hub unchanged" held trivially and "submission resumes after the update" had no proof at `3c6d51c` (review non-blocking 2, O1, O2). The final pass reorders the subtests | 0 |
 | `vite.config.ts` "vendored (unmodified)" | now: byte-identical except `lifecycle.mjs`'s guard and exports | — | — |
 
 In the rollback subtest the newer save stays in the working file: the prototype admits no new capture
@@ -205,22 +459,22 @@ an outbox entry. Capture while paused is still shown by the process-level hub ca
 | Check | Log | Exit | Result |
 | --- | --- | --- | --- |
 | Pins: Nix 2.35.6, sandbox on; dev shell Node 26.13.0, pnpm 12.9.0 (native binary, references glibc, gcc-lib, bash only); dependency fetch runs Nixpkgs' `pnpm.nodejs-slim` 24.21.0; package build and runtime Node 26.13.0 | `linux/pins.log` | 0 | |
-| `packages.x86_64-linux.os` built, then `--rebuild` | `linux/package-rebuild.log` | 0 | `fafv9diw…-os-0.0.0`, NAR `sha256-QIm4xg8U…GcY=` reproduced |
-| `packages.aarch64-darwin.os` on the Mac host, then `--rebuild` (unsandboxed) | `darwin/package-rebuild.log` | 0 | `p823r5j1…-os-0.0.0`, NAR `sha256-7aNh7+45…RHM=` reproduced |
+| `packages.x86_64-linux.os` built, then `--rebuild` | `linux/package-rebuild.log` | 0, but not the rebuild's: the `exit` line is the trailing `nix path-info \| grep`'s (review B1); the content shows the rebuild | `fafv9diw…-os-0.0.0`, NAR `sha256-QIm4xg8U…GcY=` reproduced; superseded by `final/linux/package-rebuild.log` |
+| `packages.aarch64-darwin.os` on the Mac host, then `--rebuild` (unsandboxed) | `darwin/package-rebuild.log` | 0, same caveat (B1) | `p823r5j1…-os-0.0.0`, NAR `sha256-7aNh7+45…RHM=` reproduced; superseded by `final/darwin/package-rebuild.log` |
 | Sync cases, Linux package with the real prototype hub | `linux/sync-cases-package.log` | 0 | 25 PASS |
-| Sync cases, darwin package on the Mac host (portable) | `darwin/sync-cases-package.log` | 0 | 22 PASS |
-| Bind race, both hosts | `linux/`, `darwin/bind-race-package.log` | 0, 0 | 600/600 each |
+| Sync cases, darwin package on the Mac host (portable) | `darwin/sync-cases-package.log` | 0, but the `exit` line is a trailing `echo`'s (B1); `SYNC_CASES_PASSED` shows the pass | 22 PASS; superseded by `final/darwin/sync-cases-package.log` |
+| Bind race, both hosts | `linux/`, `darwin/bind-race-package.log` | 0, 0 (the darwin one is a trailing `echo`'s, B1; `BIND_RACE_PASSED` shows the pass) | 600/600 each; superseded by `final/{linux,darwin}/bind-race-package.log` |
 | `checks.x86_64-linux.linux-vm` (`--rebuild`) | `linux/vm.log` | 0 | 23 subtests |
 | `nix flake check -L --all-systems` (Linux) | `linux/flake-check.log` | 0 | `all checks passed!` |
 | `nix flake check -L` (Mac host) | `darwin/flake-check.log` | 0 | fixtures 30 PASS |
 | Fixtures secret scan (Linux, evaluation scope) | `linux/secret-scan.log` | 0 | none found |
 | tsc, `vp lint`, `vp fmt --check`, CLI runtime test | `linux/static.log` | 0 | |
-| Scratch hub container gone; host state | `linux/hub-container-gone.log`, `linux/host-check.log`, `darwin/host-cleanup.log` | 0 | no probe container, unit, `~/.config/os`, `~/.local/state/os`, Tart folder or `/tmp/os-nix-desktop-*` |
+| Scratch hub container gone; host state | `linux/hub-container-gone.log`, `linux/host-check.log`, `darwin/host-cleanup.log` | 0 | no probe container, unit, `~/.config/os`, `~/.local/state/os`, Tart folder or `/tmp/os-nix-desktop-*`; but the writer's Linux scratch `/tmp/os-35-fix/` stayed (review non-blocking 4; removed in the final pass) |
 
 VM values (`fix/linux/vm.log`): stop with pending work 0.25 s; SIGKILL restart 5.16 s; seven
 `down`/`up` cycles 4.51 s; crash loop 5 starts, gaps 5.31–5.52 s; forced kill 10.33 s then accepted once;
-conflict `6|7|1` kept through `down` (0.25 s) and SIGKILL; mismatch: hub unchanged; update runs
-`0.0.1`, compatible; rollback as above; newer state one refusal, exit 78, no restart; network subtest
+conflict `6|7|1` kept through `down` (0.25 s) and SIGKILL; mismatch: hub unchanged (trivially: nothing
+was pending, see the rollback row above); update runs `0.0.1`, compatible; rollback as above; newer state one refusal, exit 78, no restart; network subtest
 as above; 236 journal entries, 87 of them the runner's own lines; reboots with and without lingering
 as before.
 
@@ -735,7 +989,7 @@ was settled; fixed in `f824cf4` (one outbox read); 3/3 unlogged local reruns and
   test-only fixture.
 - Two runs that first-bind the same unbound root to two different state directories at the same
   instant could both pass the marker check; the lock was per state. The same held for `A` and
-  `A/sub`. Closed in the fix pass by the per-user bind lock (red before, 600/600 after).
+  `A/sub`. Closed in the fix pass by the bind lock under HOME (red before, 600/600 after).
 - The overlap check walks the whole root at every start (`shortcut:` comment in `sync.ts`).
 - The prototype handles one fixed file (`note.md`); `sync run` inherits that.
 - The settings format, tick, backoff and stale threshold are provisional.

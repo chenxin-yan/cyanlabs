@@ -1,0 +1,9 @@
+$ rm -rf /tmp/os-35-fix /tmp/os-nix-desktop-*; ls -d /tmp/os-35-fix /tmp/os-nix-desktop-* ~/.local/state/os ~/.config/os 2>&1; systemctl --user list-units --all --no-legend 'os-sync*' | grep . && exit 1; echo 'no os-sync user unit'; podman ps -a --filter label=os.sync-safety=throwaway --format '{{.Names}}' | grep . && exit 1; echo 'no probe container'; ! ls -d /tmp/os-35-fix /tmp/os-nix-desktop-* ~/.local/state/os ~/.config/os >/dev/null 2>&1
+# cwd: /home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop/prototypes/node-vite-nub; host: Linux 6.18.36 x86_64; utc: 2026-11-14T20:03:03Z; bash -o pipefail
+ls: cannot access '/tmp/os-35-fix': No such file or directory
+ls: cannot access '/tmp/os-nix-desktop-*': No such file or directory
+ls: cannot access '/home/cyan/.local/state/os': No such file or directory
+ls: cannot access '/home/cyan/.config/os': No such file or directory
+no os-sync user unit
+no probe container
+exit 0

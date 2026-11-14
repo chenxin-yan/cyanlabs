@@ -1,0 +1,4 @@
+$ rsync -a --delete -e 'ssh -i /tmp/os-nix-desktop-final-tart/key -o StrictHostKeyChecking=no -o UserKnownHostsFile=/tmp/os-nix-desktop-final-tart/known_hosts -o LogLevel=ERROR' /tmp/os-nix-desktop-final-tart/src-f7c5494/ admin@$(cat /tmp/os-nix-desktop-final-tart/ip):probe/ && ssh -i /tmp/os-nix-desktop-final-tart/key -o StrictHostKeyChecking=no -o UserKnownHostsFile=/tmp/os-nix-desktop-final-tart/known_hosts -o LogLevel=ERROR -o ConnectTimeout=10 -o ServerAliveInterval=15 admin@$(cat /tmp/os-nix-desktop-final-tart/ip) 'cd probe && find . -type f | wc -l'
+# cwd: /tmp/os-nix-desktop-final-tart; host: Darwin 23.6.0 arm64; utc: 2026-11-14T19:26:30Z; bash -o pipefail
+    1490
+exit 0

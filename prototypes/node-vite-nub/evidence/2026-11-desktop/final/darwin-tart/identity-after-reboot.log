@@ -1,0 +1,13 @@
+$ ssh -i /tmp/os-nix-desktop-final-tart/key -o StrictHostKeyChecking=no -o UserKnownHostsFile=/tmp/os-nix-desktop-final-tart/known_hosts -o LogLevel=ERROR -o ConnectTimeout=10 -o ServerAliveInterval=15 admin@$(cat /tmp/os-nix-desktop-final-tart/ip) '. /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh; $(cat ~/node-path) ~/probe/prototypes/node-vite-nub/nix/darwin-vm.mjs ~/values.json identity'
+# cwd: /tmp/os-nix-desktop-final-tart; host: Darwin 23.6.0 arm64; utc: 2026-11-14T19:50:15Z; bash -o pipefail
+OS-SYNC-MAC-SUBTEST root identity after the reboot
+OS-SYNC-MAC identity-after-reboot {"uptime":"19:50  up 42 secs, 1 user, load averages: 43.62 12.81 4.79","bound":{"path":"/Users/admin/atlas","dev":"16777228","ino":"649093"},"marker":{"path":"/Users/admin/.local/state/os/sync","dev":"16777228","ino":"649098"},"prototypeRecords":{"outbox.json":"16777228:649093","baseline.json":"16777228:649093"},"now":{"dev":"16777228","ino":"649093"},"devices":"/Users/admin/atlas dev=16777228 ino=649093\n/Users/admin/.local/state/os/sync dev=16777228 ino=649098\n/System/Volumes/Data dev=16777228 ino=1152921500311879682\n/nix/store dev=16777229 ino=32","mounts":"/dev/disk2s1s1 on / (apfs, sealed, local, read-only, journaled)\n/dev/disk2s5 on /System/Volumes/Data (apfs, local, journaled, nobrowse, protect, root data)\n/dev/disk2s7 on /nix (apfs, local, nosuid, journaled, noatime, nobrowse, protect)","prototypeOutbox":{"exit":0},"agent":{"state":"running","pid":476,"runs":1,"lastExit":"(never exited)","lastSignal":null},"refusals":0}
+OS-SYNC-MAC-PHASE identity FAIL in "root identity after the reboot": AssertionError [ERR_ASSERTION]: Expected "actual" to be strictly unequal to:
+
+'16777228'
+    at Object.identity (file:///Users/admin/probe/prototypes/node-vite-nub/nix/darwin-vm.mjs:853:10)
+    at file:///Users/admin/probe/prototypes/node-vite-nub/nix/darwin-vm.mjs:880:22
+    at ModuleJob.run (node:internal/modules/esm/module_job:569:25)
+    at async node:internal/modules/esm/loader:650:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:105:5)
+exit 1

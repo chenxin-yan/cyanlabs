@@ -1,0 +1,12 @@
+$ ssh -i /tmp/os-nix-desktop-final-tart/key -o StrictHostKeyChecking=no -o UserKnownHostsFile=/tmp/os-nix-desktop-final-tart/known_hosts -o LogLevel=ERROR -o ConnectTimeout=10 -o ServerAliveInterval=15 admin@$(cat /tmp/os-nix-desktop-final-tart/ip) 'sudo shutdown -r now'; sleep 30; for _ in $(seq 60); do /tmp/os-nix-desktop-final-tart/src-a626594/prototypes/node-vite-nub/evidence/2026-11-desktop/mac-vm/tart.sh ip os-desktop-final >/tmp/os-nix-desktop-final-tart/ip 2>/dev/null && ssh -i /tmp/os-nix-desktop-final-tart/key -o StrictHostKeyChecking=no -o UserKnownHostsFile=/tmp/os-nix-desktop-final-tart/known_hosts -o LogLevel=ERROR -o ConnectTimeout=10 -o ServerAliveInterval=15 admin@$(cat /tmp/os-nix-desktop-final-tart/ip) true 2>/dev/null && break; sleep 5; done; ssh -i /tmp/os-nix-desktop-final-tart/key -o StrictHostKeyChecking=no -o UserKnownHostsFile=/tmp/os-nix-desktop-final-tart/known_hosts -o LogLevel=ERROR -o ConnectTimeout=10 -o ServerAliveInterval=15 admin@$(cat /tmp/os-nix-desktop-final-tart/ip) 'uptime; . /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh; $(cat ~/node-path) ~/probe/prototypes/node-vite-nub/nix/darwin-vm.mjs ~/values.json boot'
+# cwd: /tmp/os-nix-desktop-final-tart; host: Darwin 23.6.0 arm64; utc: 2026-11-14T19:49:24Z; bash -o pipefail
+Shutdown NOW!
+
+System shutdown time has arrived
+Connection to 192.168.64.2 closed by remote host.
+19:49  up 25 secs, 1 user, load averages: 53.48 12.99 4.71
+OS-SYNC-MAC-SUBTEST after reboot with auto-login: running offline, API absent; later recovery
+OS-SYNC-MAC boot {"uptime":"19:50  up 38 secs, 1 user, load averages: 46.81 12.91 4.77","gui":"gui/501 = {\n\ttype = login\n\thandle = 100003\n\tactive count = 373","agent":{"state":"running","pid":476,"runs":1,"lastExit":"(never exited)","lastSignal":null},"status":{"lifecycle":{"state":"running","observation":"fresh","ageMs":1890,"lastReported":"running","pid":476},"connection":{"state":"unreachable","error":"The operation was aborted due to timeout","retryInMs":250,"observation":"fresh","ageMs":1890,"last":{"state":"unreachable","error":"The operation was aborted due to timeout","retryInMs":250}},"pending":{"observation":"local-files","outbox":1,"workingFileDiffersFromBaseline":true}}}
+OS-SYNC-MAC boot-recovery {"agent":{"state":"running","pid":476,"runs":1,"lastExit":"(never exited)","lastSignal":null},"connection":{"state":"connected","observation":"fresh","ageMs":147,"last":{"state":"connected"}}}
+OS-SYNC-MAC-PHASE boot PASS
+exit 0

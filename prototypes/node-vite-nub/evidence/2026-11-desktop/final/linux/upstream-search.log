@@ -1,0 +1,83 @@
+$ evidence/2026-11-desktop/fix/upstream-search.sh
+# cwd: /home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop/prototypes/node-vite-nub; host: Linux 6.18.36 x86_64; utc: 2026-11-14T19:59:48Z; bash -o pipefail
+== gh search issues --repo nix-community/home-manager -- "bootout"
+#9585 closed 2026-07-02 darwin: launchd activation fails because launchctl bootout --wait is unsupported
+#9568 closed 2026-07-01 darwin: gui→user agent-domain migration (#9534) can silently leave a LaunchAgent unloaded; switch reports success
+#8829 closed 2026-06-15 bug: colima service module fails to restart when there's a change to the package
+#8179 closed 2025-11-21 bug: espanso module on darwin can't set accessibility permissions for tahoe
+#6536 closed 2025-03-29 bug: sops-nix activation in home-manager
+== gh search prs --repo nix-community/home-manager -- "bootout"
+#9586 closed 2026-07-01 launchd: replace bootout --wait with a poll loop
+#9222 merged 2026-07-01 launchd: use bootout --wait to wait for the service to stop
+#9587 merged 2026-07-02 launchd: only use --wait on macOS 26 and later
+#9579 merged 2026-07-01 launchd: fix user domain agents
+== gh search issues --repo nix-community/home-manager -- "launchctl bootstrap"
+#9656 open 2026-07-29 bug: launchd user domain does not persist across reboots
+#9568 closed 2026-07-01 darwin: gui→user agent-domain migration (#9534) can silently leave a LaunchAgent unloaded; switch reports success
+#8179 closed 2025-11-21 bug: espanso module on darwin can't set accessibility permissions for tahoe
+== gh search prs --repo nix-community/home-manager -- "launchctl bootstrap"
+#9579 merged 2026-07-01 launchd: fix user domain agents
+#3381 merged 2022-11-07 home-environment: reset PATH in activation script
+== gh search issues --repo nix-community/home-manager -- "Input/output error"
+#6536 closed 2025-03-29 bug: sops-nix activation in home-manager
+== gh search prs --repo nix-community/home-manager -- "Input/output error"
+== gh search issues --repo nix-community/home-manager -- "bootout --wait"
+#9585 closed 2026-07-02 darwin: launchd activation fails because launchctl bootout --wait is unsupported
+== gh search prs --repo nix-community/home-manager -- "bootout --wait"
+#9586 closed 2026-07-01 launchd: replace bootout --wait with a poll loop
+#9222 merged 2026-07-01 launchd: use bootout --wait to wait for the service to stop
+== gh search issues --repo nix-community/home-manager -- "LaunchAgent restart"
+== gh search prs --repo nix-community/home-manager -- "LaunchAgent restart"
+== gh search issues --repo nix-community/home-manager -- "setupLaunchAgents"
+#4758 open 2024-03-10 bug: uninstall home-manager incomplete
+#3270 open 2023-06-28 bug: PATH and Applications unchanged
+#9585 closed 2026-07-02 darwin: launchd activation fails because launchctl bootout --wait is unsupported
+#8829 closed 2026-06-15 bug: colima service module fails to restart when there's a change to the package
+#8434 closed 2026-01-04 bug: `launchd` activation script doesn't set `errexit` back properly
+#4784 closed 2026-01-26 FR: Config to default `home-manager` commands to `--impure`
+#6536 closed 2025-03-29 bug: sops-nix activation in home-manager
+#3516 closed 2023-02-07 bug: Activation fails on Darwin due to missing `readlink` `-m` option
+== gh search prs --repo nix-community/home-manager -- "setupLaunchAgents"
+#9586 closed 2026-07-01 launchd: replace bootout --wait with a poll loop
+#9587 merged 2026-07-02 launchd: only use --wait on macOS 26 and later
+#8431 merged 2026-01-04 launchd: Restore `errexit` after setting up `launchd` agents
+#8020 merged 2025-10-19 restic: decouple helper script from linux-specific systemd logic
+#5091 closed 2025-06-17 home-manager: use coreutils for readlink
+#5462 merged 2024-07-24 home-manager: check FQDN for '--flake .' attribute
+== gh issue view 8829 -R nix-community/home-manager
+bug: colima service module fails to restart when there's a change to the package [CLOSED COMPLETED 2026-05-01T23:52:53Z]
+== gh issue view 9585 -R nix-community/home-manager
+darwin: launchd activation fails because launchctl bootout --wait is unsupported [CLOSED COMPLETED 2026-07-02T03:54:32Z]
+== gh pr view 9222 -R nix-community/home-manager
+launchd: use bootout --wait to wait for the service to stop [MERGED merged=2026-05-01T23:52:52Z closed=2026-05-01T23:52:52Z]
+== gh pr view 9586 -R nix-community/home-manager
+launchd: replace bootout --wait with a poll loop [CLOSED merged=<no value> closed=2026-07-01T20:40:26Z]
+== gh pr view 9587 -R nix-community/home-manager
+launchd: only use --wait on macOS 26 and later [MERGED merged=2026-07-02T03:54:10Z closed=2026-07-02T03:54:10Z]
+== modules/launchd/default.nix on home-manager master: the macOS < 26 branch
+383:              if [[ "$version" -ge "26" ]]; then
+384-                if bootout_output=$(run /bin/launchctl bootout --wait "$domain/$agentName" 2>&1); then
+385-                  # --wait already makes sure it was unloaded (BUT we can only use it in >=26)
+386-                  return 0
+387-                fi
+388-              else
+389-                if bootout_output=$(run /bin/launchctl bootout "$domain/$agentName" 2>&1); then
+390-                  # Otherwise on <26 give the system a moment to fully unload the agent
+391-                  run sleep 1
+392-                  return 0
+393-                fi
+master: 82ce401aa350502897c3f2e85f384d61cd3b0b6d 2026-11-10T02:47:38Z
+== gh search issues --repo nodejs/undici -- "process does not exit after abort"
+#4405 open 2026-08-31 Process does not exit after aborting a request to an unresponsive host
+#5570 closed 2026-07-28 WebSocket.close() orderly TLS shutdown can pin process exit for many seconds; need terminate()/unref
+== gh issue view 4405 -R nodejs/undici
+Process does not exit after aborting a request to an unresponsive host [OPEN created 2025-08-12T11:17:25Z]
+== gh search issues --repo pnpm/pnpm -- "POSIX bin shims fail in the Nix darwin sandbox"
+#17750 closed 2026-11-05 POSIX bin shims fail in the Nix darwin sandbox
+== gh issue view 17750 -R pnpm/pnpm; gh pr view 17757 -R pnpm/pnpm
+POSIX bin shims fail in the Nix darwin sandbox [CLOSED COMPLETED 2026-11-05T21:39:38Z]
+fix(cmd-shim): run shim helpers from PATH in the macOS Nix sandbox [MERGED merged=2026-11-05T21:39:36Z eb9efbdf93e284df2783efc8249f4fffe6c68664]
+== first pnpm 12 release containing the merge commit
+v12.18.0: behind (ahead = contains it)
+v12.19.0: ahead (ahead = contains it)
+exit 0

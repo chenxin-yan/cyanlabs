@@ -1,0 +1,14 @@
+$ ssh -i /tmp/os-nix-desktop-final-tart/key -o StrictHostKeyChecking=no -o UserKnownHostsFile=/tmp/os-nix-desktop-final-tart/known_hosts -o LogLevel=ERROR -o ConnectTimeout=10 -o ServerAliveInterval=15 admin@$(cat /tmp/os-nix-desktop-final-tart/ip) 'set -e; cd /tmp; curl -sSfL -o nix-install https://releases.nixos.org/nix/nix-2.35.6/install; echo "6f7bf206efb54cd4941fb274930dbc74fdfc16fcb06757ef261c8d7d69cfd60e  nix-install" | shasum -a 256 -c; sh nix-install --daemon --yes 2>&1 | tail -5; . /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh; printf "experimental-features = nix-command flakes\n" | sudo tee -a /etc/nix/nix.conf; sudo launchctl kickstart -k system/org.nixos.nix-daemon; sleep 3; nix config show | grep -E "^(sandbox|experimental-features|substituters) "; nix --version'
+# cwd: /tmp/os-nix-desktop-final-tart; host: Darwin 23.6.0 arm64; utc: 2026-11-14T19:24:06Z; bash -o pipefail
+nix-install: OK
+
+[34m---- Reminders -----------------------------------------------------------------
+[0m[34m[ 1 ][0m
+Nix won't work in active shell sessions until you restart them.
+
+experimental-features = nix-command flakes
+experimental-features = fetch-tree flakes nix-command
+sandbox = false
+substituters = https://cache.nixos.org/
+nix (Nix) 2.35.6
+exit 0

@@ -1,0 +1,30 @@
+$ ssh -i /tmp/os-nix-desktop-final-tart/key -o StrictHostKeyChecking=no -o UserKnownHostsFile=/tmp/os-nix-desktop-final-tart/known_hosts -o LogLevel=ERROR -o ConnectTimeout=10 -o ServerAliveInterval=15 admin@$(cat /tmp/os-nix-desktop-final-tart/ip) 'bash ~/probe/prototypes/node-vite-nub/evidence/2026-11-desktop/final/vm-steps.sh cases'
+# cwd: /tmp/os-nix-desktop-final-tart; host: Darwin 23.6.0 arm64; utc: 2026-11-14T19:52:05Z; bash -o pipefail
+OS_CLI=/nix/store/1idr9z95ygibcixdzgjbycr96prmgv6h-os-0.0.0/bin/os
+{"cli":"/nix/store/1idr9z95ygibcixdzgjbycr96prmgv6h-os-0.0.0/bin/os","node":"v26.13.0","platform":"darwin","arch":"arm64","kernel":"23.6.0","scratch":"/tmp/os-nix-desktop-cases.WoLTR0/os-nix-desktop-sync-YYWrbH"}
+PASS invalid settings and a group/world-readable secret file are refused before any state is touched
+PASS help for the root, sync and sync run creates no lock, state or root file
+PASS an unenrolled root is refused with an actionable error; nothing is written to it
+status while running offline: {"lifecycle":{"state":"running","observation":"fresh","ageMs":134,"lastReported":"running","pid":759},"service":{"manager":"launchd","label":"dev.os.sync.probe-absent-749","state":"absent"},"connection":{"state":"unreachable","error":"ECONNREFUSED","retryInMs":250,"observation":"fresh","ageMs":134,"last":{"state":"unreachable","error":"ECONNREFUSED","retryInMs":250}},"release":{"cli":"0.0.0","observation":"fresh","ageMs":134,"last":{"cli":"0.0.0","api":null,"compatible":null}},"pending":{"observation":"local-files","outbox":1,"workingFileDiffersFromBaseline":true},"conflicts":{"observation":"local-files","count":0},"remoteHead":{"observation":"unavailable","reason":"not observed by this probe; a PID or empty outbox is not caught up"}}
+PASS status reports lifecycle, connection, release, pending, conflicts and an unavailable remote head separately
+PASS a second foreground run on the same root and state is refused
+PASS a symlinked root (with the same, a symlinked or a fresh state) is refused
+PASS case-insensitive filesystem: a different letter case of the root and state is refused
+PASS sync up/down with no user session or no installed service fail with an actionable error and leave the foreground run alone; status works without systemctl on PATH
+PASS competitors left the incumbent running and its root/state bytes unchanged
+PASS SIGTERM with pending work and no hub: exit 130 in 19 ms, pending capture preserved byte for byte
+PASS after SIGKILL status reports a stale observation (age 4019 ms), not a running replica
+PASS restart after SIGKILL acquires the lock the kernel released; SIGINT stops it with exit 130
+PASS the bound state with a different root is refused
+PASS a root inside a bound root and a root containing a bound root are both refused
+PASS missing root, missing state identity, missing state directory and a replaced root are refused; nothing is recreated
+PASS a renamed root whose settings follow it is refused: the recorded path no longer resolves to the bound root
+PASS the same inode with a different recorded device number is refused (device half of the identity check)
+PASS a bound state is refused when the root marker names another replica state
+PASS newer local state is refused before any write; every byte stays
+PASS SIGKILL after the outbox temp write: no acknowledged record; restart captures the current bytes
+PASS SIGKILL after the outbox publish: restart keeps the frozen capture once and the newer save in place
+PASS 20 throwaway secret values absent from all CLI output and every scratch file except their own
+SYNC_CASES_PASSED
+scratch left behind: 
+exit 0

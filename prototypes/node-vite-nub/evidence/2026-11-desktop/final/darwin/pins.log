@@ -1,0 +1,11 @@
+$ echo source a626594; sw_vers; uname -a; nix --version; nix config show sandbox; nix eval --raw path:.#packages.aarch64-darwin.os.outPath
+# cwd: /tmp/os-nix-desktop-final-a626594/prototypes/node-vite-nub; host: Darwin 23.6.0 arm64; utc: 2026-11-14T19:55:40Z; bash -o pipefail
+source a626594
+ProductName:		macOS
+ProductVersion:		14.7.1
+BuildVersion:		23H222
+Darwin macbook 23.6.0 Darwin Kernel Version 23.6.0: Thu Sep 12 23:35:29 PDT 2024; root:xnu-10063.141.1.701.1~1/RELEASE_ARM64_T6000 arm64
+nix (Nix) 2.35.6
+false
+/nix/store/1idr9z95ygibcixdzgjbycr96prmgv6h-os-0.0.0
+exit 0

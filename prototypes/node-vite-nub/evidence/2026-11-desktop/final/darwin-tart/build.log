@@ -1,0 +1,15 @@
+$ ssh -i /tmp/os-nix-desktop-final-tart/key -o StrictHostKeyChecking=no -o UserKnownHostsFile=/tmp/os-nix-desktop-final-tart/known_hosts -o LogLevel=ERROR -o ConnectTimeout=10 -o ServerAliveInterval=15 admin@$(cat /tmp/os-nix-desktop-final-tart/ip) 'bash ~/probe/prototypes/node-vite-nub/evidence/2026-11-desktop/final/vm-steps.sh build'
+# cwd: /tmp/os-nix-desktop-final-tart; host: Darwin 23.6.0 arm64; utc: 2026-11-14T19:41:30Z; bash -o pipefail
+/nix/store/digf2kci69sck2viazwil7jgwsg6aqi6-home-manager-generation
+/nix/store/vmi6vagpzwzhmibzwa8lv0v9vx5vdikn-home-manager-generation
+/nix/store/dnjy5h4n1cawqyl80dzm8i8a47r6hsh2-home-manager-generation
+/nix/store/87y3gjzvap8r8qzbi3w3hzqkzjyr86hd-home-manager-generation
+/nix/store/fcm3xqq7aiginajgwwzwqjb9hbd2lizm-home-manager-generation
+/nix/store/kk2fk4sr13s8i5gwxvgr8iz4frxci37k-home-manager-generation
+/nix/store/m2apk3sinrplbarpy2sfixsnz0xdqh65-os-api-stand-in-0.0.0
+/nix/store/1idr9z95ygibcixdzgjbycr96prmgv6h-os-0.0.0
+/nix/store/cgx0ngbwfxc8xkr5j2prmdfg4p007pzf-os-0.0.1
+{"api":"/nix/store/m2apk3sinrplbarpy2sfixsnz0xdqh65-os-api-stand-in-0.0.0/bin/os-api-stand-in","generations":{"config":"/nix/store/dnjy5h4n1cawqyl80dzm8i8a47r6hsh2-home-manager-generation","off":"/nix/store/digf2kci69sck2viazwil7jgwsg6aqi6-home-manager-generation","on":"/nix/store/vmi6vagpzwzhmibzwa8lv0v9vx5vdikn-home-manager-generation","retention":"/nix/store/fcm3xqq7aiginajgwwzwqjb9hbd2lizm-home-manager-generation","unroutable":"/nix/store/kk2fk4sr13s8i5gwxvgr8iz4frxci37k-home-manager-generation","update":"/nix/store/87y3gjzvap8r8qzbi3w3hzqkzjyr86hd-home-manager-generation"},"helper":"/nix/store/6ky5a9xk3rqp8l32mm9hd1ddpc2rr8pb-source/nix/linux-vm-helper.mjs","node":"/nix/store/jgyjf44yzvph1ds7hyixlkjj9spzb3w1-nodejs-slim-26.13.0/bin/node","os":"/nix/store/1idr9z95ygibcixdzgjbycr96prmgv6h-os-0.0.0","osNext":"/nix/store/cgx0ngbwfxc8xkr5j2prmdfg4p007pzf-os-0.0.1"}
+package: /nix/store/1idr9z95ygibcixdzgjbycr96prmgv6h-os-0.0.0
+{"nixpkgs":"f9a75f41be3a74eab55d3a7679d34ad6cc0da977","homeManager":"b787c48e2ec57a9d098f5c2721882a3bc1e16f97"}
+exit 0

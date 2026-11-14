@@ -1,12 +1,18 @@
 # Node / Vite+ probe — issue #32, and the desktop probe for issue #35
 
-**Issue #35 status (2026-11-14, fix pass):** the requirement-by-requirement result is in
-[Issue #35: requirement by requirement](#issue-35-requirement-by-requirement-fix-pass-2026-11-14).
-Still returned to the owner: the darwin build with the Nix sandbox on (fails in pnpm 12.9.0's
-`.bin` shim, fixed upstream in pnpm 12.19.0), a stop during a hung reachability probe (bounded only
-by the 10 s stop deadline, nodejs/undici#4405), graceful stop during a hub submission (production
-requirement, Q45), the root identity across reboots (Q43, a Sync specification condition) and
-macOS network-interface loss (not run). The branch is not pushed.
+**Issue #35 status (2026-11-14, final pass):** the requirement-by-requirement result is in
+[Issue #35: requirement by requirement](#issue-35-requirement-by-requirement-final-pass-2026-11-14),
+measured at the final code commit `a626594` on both platforms. `sync run` now exits as soon as its
+shutdown is done (Q49), so a stop during a hung reachability probe takes 0.25 s on Linux and 0.21 s
+on macOS instead of about 10 s. Still returned to the owner:
+
+- graceful stop during a hub submission (a production requirement, Q45);
+- the root identity across reboots (Q43, a Sync specification condition);
+- macOS network-interface loss (not run);
+- the unposted Home Manager draft;
+- the branch push.
+
+Unsandboxed darwin builds are an accepted limit until Nixpkgs ships pnpm ≥ 12.19 (Q50).
 
 **Issue #32 status (2026-11-08, final cleanup pass): gates 1–6 pass. No #32 owner decision is pending: the
 pnpm that `vp run` provisions for tasks is accepted as Vite+'s model (Q37); one observation
@@ -235,15 +241,16 @@ logs: [RESULTS](evidence/RESULTS.md#desktop-packaging-issue-35-stage-package--20
   release package) and the generated skills in `share/os/skills` (`lib/os/skills` links there).
 - `apps.<system>.os`: `bin/os` of that package.
 - `devShells.<system>.default`: the #32 toolchain shell (Linux derivation unchanged).
-- `checks.<system>`: `os` (the build), `os-smoke` (`tooling/package-smoke.sh` in the sandbox)
-  and `os-closure` (no build tool in the runtime closure).
+- `checks.<system>`: `os` (the build), `os-smoke` (`tooling/package-smoke.sh`; in the Nix sandbox
+  on Linux only: the darwin builds here are unsandboxed) and `os-closure` (no build tool in the
+  runtime closure).
 
 | Requirement | x86_64-linux | aarch64-darwin |
 | --- | --- | --- |
 | Exact pins (source, Nixpkgs, Node, pnpm, catalog/lockfile, FOD hash) | pass | pass |
 | Locked pnpm helper read, not guessed | pass | same helper |
 | Separate hash-locked dependency fetch | pass (re-fetch matched) | pass (same hash) |
-| Build without network, ambient node_modules, global CLIs, HOME config or task cache | pass (sandbox; node_modules red/green) | fails: with `sandbox = true` (Tart VM, fix pass) the build stops in pnpm 12.9.0's `.bin/crust` shim; the host builds unsandboxed and reaches the network; returned to owner |
+| Build without network, ambient node_modules, global CLIs, HOME config or task cache | pass (sandbox; node_modules red/green) | accepted limit (Q50): with `sandbox = true` (Tart VM, fix pass) the build stops in pnpm 12.9.0's `.bin/crust` shim; builds are unsandboxed and reach the network until Nixpkgs ships pnpm ≥ 12.19 (pnpm/pnpm#17750), then recheck |
 | Native assets and install scripts | pass (no install scripts; Bun ELF patched, red without) | pass (no install scripts; Bun Mach-O runs unmodified) |
 | `packages.os`: CLI, skills in `share/os/skills`, Node closure | pass | pass |
 | `apps.os` runs the packaged CLI | pass | pass |
@@ -252,7 +259,7 @@ logs: [RESULTS](evidence/RESULTS.md#desktop-packaging-issue-35-stage-package--20
 | Runs from an empty dir with `env -i`, no pnpm or network | pass (also `unshare -rn`) | pass |
 | Skills match the packaged CLI; linking stays opt-in | pass (stale-skill red) | pass |
 | Runtime closure free of build tools | pass (Node's own -dev/lief/gtest refs noted) | pass (same note) |
-| Repeated clean builds | identical NAR twice (`296f704`; final package `3c6d51c` again in the fix pass) | identical NAR twice (same) |
+| Repeated clean builds | identical NAR twice (`296f704`; again at the final code commit `f7c5494`) | identical NAR twice (same) |
 | Home Manager module, lifecycle | later stages | later stages |
 
 | Platform | Host | Nix | Package output | Closure |
@@ -275,11 +282,12 @@ Stage `sync-run`, 2026-11-13, source `8077e55`. Details and logs:
 `os sync run --config <file>` runs the replica in the foreground around the Sync prototype's own
 `capture()`/`recover()` (vendored from `prototype/sync-safety` `2d628bb` in
 `apps/cli/sync-prototype/`, main guard plus exports in `lifecycle.mjs`). It takes a `node:sqlite`
-exclusive lock on the state directory (and, while binding, a per-user bind lock: fix pass), checks the
+exclusive lock on the state directory (and, while binding, a bind lock under HOME: fix pass), checks the
 stored root identity (realpath, device, inode) and the root/state markers, never enrolls, keeps
 capturing offline, reconnects with bounded backoff, submits only when the API reports the same
-release, and exits 130 on SIGINT/SIGTERM after the current tick (a hung reachability probe can hold
-the exit up to 10 s, and a blocked hub submission until the stop deadline: fix pass).
+release, and exits 130 on SIGINT/SIGTERM after the current tick. It exits explicitly once its last
+status is written and its locks are closed, so an aborted reachability probe no longer holds the exit
+(Q49, final pass); a blocked hub submission still holds it until the stop deadline (Q45).
 `sync status` prints JSON with separate lifecycle, service, connection, release, pending, conflict and
 remote-head fields, each marked fresh, stale, recorded or unavailable. Refusals (settings, secret
 file, enrollment, lost or newer state, root identity, overlap, duplicate writer) exit 78 (fix pass). `sync up`/`down` call
@@ -293,7 +301,7 @@ inside `apps/cli/test/sync/with-sync-hub.sh`).
 | --- | --- | --- |
 | Lock and root identity before recovery and capture | pass (identity includes the device number: Q43) | pass (same) |
 | Two foreground runs on one root | pass | pass |
-| Two runs first-binding one root to two states, or A and A/sub, at the same moment | pass after the fix pass (per-user bind lock; 300 + 300 iterations; red before) | pass (same) |
+| Two runs first-binding one root to two states, or A and A/sub, at the same moment | pass after the fix pass (bind lock under HOME; 300 + 300 iterations; red before) | pass (same) |
 | Same root through a symlink | pass | pass |
 | Same root in a different letter case | not applicable (case-sensitive: a missing path, refused) | pass |
 | Overlapping roots (both directions) | pass | pass |
@@ -319,7 +327,7 @@ inside `apps/cli/test/sync/with-sync-hub.sh`).
 | aarch64-darwin | macOS 14.7.1 (23H222) host, APFS case-insensitive; no hub | 26.13.0 | `ba67iyl1…-os-0.0.0` |
 
 This stage left a first-bind race open (the lock was per state); the fix pass closed it with a
-per-user bind lock. The one-writer strategy, which is the probe's own design, is stated in
+bind lock under HOME (per HOME, not per user: runs with different HOME values do not exclude each other). The one-writer strategy, which is the probe's own design, is stated in
 [RESULTS](evidence/RESULTS.md#one-writer-strategy-the-probes-design).
 
 ## Home Manager module and Linux lifecycle (issue #35)
@@ -417,64 +425,107 @@ image are deleted. This stage changed `sync down` on macOS to wait until launchd
 | Tart VM | `macos-sonoma-base@sha256:e2ebdfc4…`, macOS 14.8.7 (23J520), APFS case-insensitive | Nix 2.35.6 (official installer), Nixpkgs `f9a75f41`, Home Manager `b787c48e`, Node 26.13.0, package `knmf488b…-os-0.0.0` |
 | x86_64-linux | NixOS, Linux 6.18.36 | package `zj04biwv…-os-0.0.0`; NixOS VM test rerun |
 
+The final pass reran every phase of `nix/darwin-vm.mjs` on the final code commit `a626594` in a new
+Tart VM from the same image, with the final package `1idr9z95…`
+(`evidence/2026-11-desktop/final/darwin-tart/`). Refusals exit `78: EX_CONFIG` under launchd, and the
+agent takes the bind lock under HOME. A stop during a hung reachability probe takes 0.21 s (Q49). In
+that VM the device number stayed the same across three reboots and the replica ran after each, so
+the reboot result depends on the boot (row 20 of the final table).
+
 This stage returned four items; the owner decided them in the fix pass: no device number in
 anything Sync stores (Q43, a Sync specification condition; the prototype's own `dev:ino` records are
 affected too); Home Manager's 1 s window on macOS < 26 and launchd's unlimited retries are accepted
 (Q46, Q47); the log retention is accepted (Q47).
 
-## Issue #35: requirement by requirement (fix pass, 2026-11-14)
+## Issue #35: requirement by requirement (final pass, 2026-11-14)
 
-Final code commit `3c6d51c`; logs under `evidence/2026-11-desktop/` (`fix/` unless another stage is
-named); details in [RESULTS](evidence/RESULTS.md#fix-pass-review-findings-and-owner-decisions-q43q48-issue-35--2026-11-14).
-Status: **pass**, **fails** (returned to the owner unless noted), **accepted limit** (owner-accepted),
-**manual** (owner runs it; not run). L = x86_64-linux, M = aarch64-darwin.
+Final code commit `a626594`. Logs are under `evidence/2026-11-desktop/`; details are in
+[RESULTS](evidence/RESULTS.md#final-pass-owner-decisions-q49q51-and-the-fix-pass-review-issue-35--2026-11-14).
+Status values:
+
+- **pass**
+- **fails**: returned to the owner unless noted
+- **accepted limit**: owner-accepted
+- **manual**: the owner runs it; not run here
+
+L = x86_64-linux (Linux host and NixOS test VM). M = aarch64-darwin (Mac host, unsandboxed builds
+and portable cases, plus one Tart VM with launchd).
 
 | # | Requirement | L | M | Evidence |
 | --- | --- | --- | --- | --- |
-| 1 | Exact pins: source, Nixpkgs, Home Manager, Node, pnpm, lockfile, FOD hash | pass | pass | `linux/pins.log`; `package/*/pins.log`. pnpm 12.9.0 is a native binary; the dependency fetch runs Nixpkgs' Node 24.21.0, the build and the CLI Node 26.13.0 |
+| 1 | Exact pins: source, Nixpkgs, Home Manager, Node, pnpm, lockfile, FOD hash | pass | pass | `final/{linux,darwin}/pins.log`, `final/darwin-tart/build.log`; `fix/linux/pins.log` (pnpm 12.9.0 is a native binary; the dependency fetch runs Nixpkgs' Node 24.21.0, the build and the CLI Node 26.13.0) |
 | 2 | Same catalog, lockfile and build scripts; locked pnpm helper read | pass | pass | `package/linux/helper-source.log` |
-| 3 | `packages`, `apps`, `devShells`, `homeManagerModules`, `checks` outputs | pass | pass | `linux/flake-check.log` (`--all-systems`), `darwin/flake-check.log` |
-| 4 | Module evaluated: CLI-only, Sync on/off, host override, secret reference | pass | pass | `linux/fixtures.log` (28 PASS), `darwin/flake-check.log` (30 PASS) |
-| 5 | Package builds and runs outside the checkout and dev shell | pass | pass | `package/*/smoke-outside.log`; final sync cases on the package |
-| 6 | Separate hash-locked fetch, then a network-isolated build | pass | **fails**: with `sandbox = true` the build stops in pnpm 12.9.0's `.bin` shim (fixed in pnpm 12.19.0); host builds are unsandboxed and reach the network | `linux/net-canary.log`; `darwin-tart/{inputs,package,shim}.log`; `darwin/net-canary.log` |
+| 3 | `packages`, `apps`, `devShells`, `homeManagerModules`, `checks` outputs | pass | pass | `final/linux/flake-check.log` (`--all-systems`), `final/darwin/flake-check.log` |
+| 4 | Module evaluated: CLI-only, Sync on/off, host override, secret reference | pass | pass | `final/linux/checks-rebuild.log` (28 PASS), `final/darwin/checks-rebuild.log` (30 PASS) |
+| 5 | Package builds and runs outside the checkout and dev shell | pass | pass | `final/*/checks-rebuild.log` (`os-smoke`: no checkout, empty HOME; no network on Linux only); the final sync cases run the package |
+| 6 | Separate hash-locked fetch, then a network-isolated build | pass | **accepted limit** (Q50): builds are unsandboxed and reach the network. With `sandbox = true` the build stops in pnpm 12.9.0's `.bin` shim. Crust 0.5.6's update check has no switch. Recheck when Nixpkgs ships pnpm ≥ 12.19 (pnpm/pnpm#17750) | `fix/linux/net-canary.log`; `fix/darwin-tart/{package,shim}.log`; `fix/darwin/net-canary.log`; `final/darwin/package-rebuild.log`; `final/linux/crust-update-check.log` |
 | 7 | Native assets and install scripts accounted for | pass | pass | `package/*/build-tree.log` |
-| 8 | Repeated clean builds compared | pass | pass | `linux/`, `darwin/package-rebuild.log` (`--rebuild`, NAR reproduced) |
-| 9 | Settings reach validation with no second schema; provisional format isolated | pass (CLI's provisional schema; no Core/Module loader yet) | pass (same) | `hm-linux/*/fixtures.log` |
-| 10 | Secret bytes out of derivations, store, logs | pass (VM journal, state and store scans; fixture scan covers evaluation only) | pass | `linux/secret-scan.log`, `hm-linux/linux/vm.log`, `mac-vm/darwin/secret-scan.log` |
-| 11 | Skills match the CLI; linking opt-in | pass | pass | `package/linux/red-smoke-stale-skill.log`; fixtures |
-| 12 | Install/activation, absent service, same/changed generation, disablement | pass | pass; changed generation with a stop over 1 s: accepted limit (Home Manager on macOS < 26) | `linux/vm.log`; `mac-vm/darwin/main.log`; `fix/upstream-home-manager-draft.md` |
-| 13 | Repeated up/down idempotent | pass (7 cycles in 4.5 s; red without the counter reset) | pass | `linux/vm.log`, `linux/red-vm-up-no-reset-failed.log`; `mac-vm/darwin/main.log` |
-| 14 | Restart throttling; refusals not restarted | pass (5 s, 5/300 s; refusals exit 78, no restart; red without `RestartPreventExitStatus`) | accepted limit: launchd retries every ~10 s, one log line each | `linux/vm.log`, `linux/red-vm-no-restart-prevent.log`; `mac-vm/darwin/main.log` |
-| 15 | Bounded, redacted logs | pass (journald system policy; per-unit limits ignored) | pass (copytruncate retention accepted; loss window documented) | `hm-linux/linux/vm.log`; `mac-vm/darwin/main.log` |
-| 16 | Lingering off/on without changing the owner's setting | pass (VM) | — | `linux/vm.log` |
-| 17 | macOS: `down` unloads, no KeepAlive respawn; `up` bootstraps | — | pass | `mac-vm/darwin/main.log`, `red-down-no-wait.log` |
-| 18 | Login/logout, screen lock | pass (login/logout) | pass | `linux/vm.log`; `mac-vm/darwin/{logout,main}.log` |
+| 8 | Repeated clean builds compared | pass | pass | `final/{linux,darwin}/package-rebuild.log` (`--rebuild` last, NAR reproduced) |
+| 9 | Settings reach validation with no second schema; provisional format isolated | pass (the CLI's provisional schema; no Core/Module loader yet) | pass (same) | `final/*/checks-rebuild.log` |
+| 10 | Secret bytes out of derivations, store, logs | pass (VM journal, state and store scans; the fixture scan covers evaluation only) | pass | `final/linux/vm.log` (logs subtest), `fix/linux/secret-scan.log`, `final/darwin-tart/secret-scan.log` |
+| 11 | Skills match the CLI; linking opt-in | pass | pass | `final/*/checks-rebuild.log` (`os-smoke`); red: `package/linux/red-smoke-stale-skill.log` |
+| 12 | Install/activation, absent service, same/changed generation, disablement | pass | pass. A changed generation whose old instance needs more than 1 s to stop is an accepted limit: Home Manager on macOS < 26 fails the activation and leaves the agent unloaded, reproduced with a trivial agent | `final/linux/vm.log`; `final/darwin-tart/{main,hm-repro}.log`; `fix/upstream-home-manager-draft.md` (not posted) |
+| 13 | Repeated up/down idempotent | pass (7 cycles in 4.47 s; red without the counter reset) | pass (`down` waits until launchd drops the agent; `up` refuses during a teardown) | `final/linux/vm.log`, `fix/linux/red-vm-up-no-reset-failed.log`; `final/darwin-tart/main.log` |
+| 14 | Restart throttling; refusals not restarted | pass: 5 s, 5 starts per 300 s (gaps 5.31–5.46 s); a refusal exits 78 with `NRestarts=0` (red without `RestartPreventExitStatus`). Q46 consequence: a refusal is final until the next `os sync up`, activation or login, so a root missing at login (a late mount) is not retried | accepted limit (Q46): launchd retries a refusal about every 10 s (`78: EX_CONFIG`, gaps 10.12–10.28 s), one log line each | `final/linux/vm.log`, `fix/linux/red-vm-no-restart-prevent.log`; `final/darwin-tart/main.log` |
+| 15 | Bounded, redacted logs | pass (journald system policy; per-unit limits are ignored for user units) | pass (copytruncate retention accepted; the loss window is documented) | `final/linux/vm.log`; `final/darwin-tart/{main,secret-scan}.log` |
+| 16 | Lingering off/on without changing the owner's setting | pass (VM) | — | `final/linux/vm.log` |
+| 17 | macOS: `down` unloads, no KeepAlive respawn; `up` bootstraps | — | pass | `final/darwin-tart/main.log`; red: `mac-vm/darwin/red-down-no-wait.log` |
+| 18 | Login/logout, screen lock | pass (login/logout) | pass | `final/linux/vm.log`; `final/darwin-tart/{logout,main}.log` |
 | 19 | Sleep/wake | manual: `nix/linux-sleep-wake.sh` | manual: `nix/darwin-sleep-wake.sh` | not run |
-| 20 | Reboot with a working replica | pass on one virtio ext4 disk; device numbers are not stable on Linux either (Q43) | **fails**: device number changed on each of three boots; Sync specification condition (Q43) | `linux/vm.log`; `mac-vm/darwin/identity-after-reboot.log` |
-| 21 | API unavailable at start, later recovery, no boot gate, no crash loop | pass | pass | `linux/vm.log`; `mac-vm/darwin/main.log` |
-| 22 | Network unavailable at start (non-loopback hub, link down, then blackholed), probe timeout, recovery | pass | not run (only the API outage on macOS) | `linux/vm.log` network subtest |
-| 23 | Stop during an in-flight reachability probe | **fails** gracefully: the exit waits for undici's 10 s connect timeout (nodejs/undici#4405); bounded only by the stop deadline (10.47 s, SIGKILL) | not run | `linux/vm.log`, `linux/undici-abort.log` |
+| 20 | Reboot with a working replica | pass on one virtio ext4 disk; device numbers are not guaranteed stable on Linux either (Q43) | **fails** (Q43, a Sync specification condition). The outcome depends on the boot: the mac-vm stage's VM got a new device number on 3 of 3 boots and the replica refused; this pass's VM kept it on 3 of 3 and the replica ran | `final/linux/vm.log`; `mac-vm/darwin/identity-after-reboot.log`; `final/darwin-tart/{reboot-autologin,identity-after-reboot,reboot-login-again}.log` |
+| 21 | API unavailable at start, later recovery, no boot gate, no crash loop | pass | pass | `final/linux/vm.log`; `final/darwin-tart/{main,reboot-autologin}.log` |
+| 22 | Network unavailable at start (non-loopback hub; link down, then blackholed), probe timeout, recovery | pass | not run for interface loss; with an unroutable hub address the agent reports probe timeouts on its first run | `final/linux/vm.log` network subtest; `final/darwin-tart/stop-probe.log` |
+| 23 | Stop during an in-flight reachability probe | pass (Q49): 0.25 s, exit 130. Red without the explicit exit: 10.30 s, SIGKILL | pass (Q49): SIGTERM exit 0.03 s with code 130; `down` 0.21 s. Red: 10.57 s and 10.23 s | `final/linux/{vm,red-vm-no-explicit-exit}.log`; `final/darwin-tart/{stop-probe,red-stop-probe}.log` |
 | 24 | Tailscale down | accepted limit: untested | accepted limit: untested | — |
-| 25 | Status separates lifecycle, connection, release, pending, conflicts, stale/unavailable | pass | pass | sync cases |
-| 26 | One writer: service vs foreground, two foreground, aliases, overlapping roots | pass | pass | `linux/vm.log`; sync cases; `mac-vm/darwin/main.log` |
-| 27 | One writer at first bind (two states on one root; A and A/sub) | pass (600/600; red before) | pass (600/600) | `linux/red-bind-race-prefix.log`, `{linux,darwin}/bind-race-package.log` |
-| 28 | Overlapping generation restarts | pass (old stops before the new starts) | pass: never two writers; activation fails if the stop exceeds 1 s (accepted limit, row 12) | `linux/vm.log`; `mac-vm/darwin/main.log` |
-| 29 | Duplicates fail without touching the incumbent; missing root/state never re-enrolls | pass | pass | sync cases (identity halves red-proven: `linux/red-mutant-*.log`) |
-| 30 | Stop offline with pending work; kill during local work, restart | pass | pass | `linux/vm.log`; sync cases |
-| 31 | Stop and kill with conflicted work | pass | accepted limit: Linux only (no hub container in the VM) | `linux/vm.log`, sync cases `--hub` |
-| 32 | Stop during an in-flight hub submission | forced kill at the deadline plus safe recovery: pass; graceful stop: **fails** (production requirement: abortable submission, Q45) | not run (no hub) | `linux/vm.log` `stop-timeout`, `after-timeout-kill` |
-| 33 | Mismatched release: reason, editable files, no remote mutation | pass | pass for reason and files; no remote mutation: accepted limit, Linux only | `linux/vm.log`; sync cases `--hub`; `mac-vm/darwin/main.log` |
-| 34 | Coordinated update, old closure kept, compatible rollback with pending and conflicted work | pass | pass (pending work only) | `linux/vm.log` `update`, `generations`, `rollback`; `mac-vm/darwin/main.log` |
-| 35 | Older build refuses newer state, nothing changed | pass (fixture format; no restart) | pass (retried every 10 s: accepted limit) | `linux/vm.log`; `mac-vm/darwin/main.log` |
+| 25 | Status separates lifecycle, connection, release, pending, conflicts, stale/unavailable | pass | pass | final sync cases |
+| 26 | One writer: service vs foreground, two foreground, aliases, overlapping roots | pass | pass (upper-case alias included; refusals exit 78) | `final/linux/vm.log`; final sync cases; `final/darwin-tart/main.log` |
+| 27 | One writer at first bind (two states on one root; A and A/sub); the bind lock is per HOME, not per user | pass (600/600; red before) | pass (600/600 on the host and in the VM; the agent takes the lock under launchd) | `fix/linux/red-bind-race-prefix.log`; `final/{linux,darwin,darwin-tart}/bind-race-package.log`; `final/darwin-tart/main.log` |
+| 28 | Overlapping generation restarts | pass (the old instance stops before the new one starts) | pass: never two writers; the activation fails if the stop exceeds 1 s (accepted limit, row 12) | `final/linux/vm.log`; `final/darwin-tart/main.log` |
+| 29 | Duplicates fail without touching the incumbent; a missing root or state never re-enrolls | pass | pass | final sync cases (identity halves red-proven: `fix/linux/red-mutant-*.log`) |
+| 30 | Stop offline with pending work; kill during local work, restart | pass | pass | `final/linux/vm.log`; final sync cases; `final/darwin-tart/main.log` |
+| 31 | Stop and kill with conflicted work | pass | accepted limit: Linux only (no hub container in the VM) | `final/linux/{vm,sync-cases-package}.log` |
+| 32 | Stop during an in-flight hub submission | forced kill at the deadline (10.27 s) plus safe recovery: pass. Graceful stop: **fails** (production requirement: an abortable submission, Q45) | not run (no hub) | `final/linux/vm.log` `stop-timeout`, `after-timeout-kill` |
+| 33 | Mismatched release: reason, editable files, no remote mutation | pass (hub unchanged while an outbox entry is pending) | pass for the reason and the files; no remote mutation: accepted limit, Linux only | `final/linux/vm.log` `mismatch`; `final/linux/sync-cases-package.log`; `final/darwin-tart/main.log` |
+| 34 | Coordinated update with pending work, old closure kept, compatible rollback | pass: the paused submission is accepted after the update (hub `5\|5\|0` → `6\|6\|0`). A rollback with a conflict present leaves the conflict, working file, outbox, tree and hub unchanged | pass with pending work (no submission: no hub) | `final/linux/vm.log` `update`, `generations`, `rollback`; `final/darwin-tart/main.log` |
+| 35 | Older build refuses newer state, nothing changed | pass (exit 78, no restart) | pass (exit 78; retried about every 10 s: accepted limit, Q46) | `final/linux/vm.log`; `final/darwin-tart/main.log` |
 | 36 | Linked probe commit | manual: the branch is not pushed | | — |
 
-One-writer strategy (the probe's own design; the prototype selected none): a state lock, a per-user
-bind lock and a stored binding, stated in
+**Measured at:** both columns at the final code commit `a626594`. The Linux red run of row 23 is a
+mutant of `f7c5494`, which has the same derivations. Some cells cite an older stage, but they rest on
+inputs this pass did not change:
+
+- rows 2 and 7: the package stage, `296f704`. The lockfile, the dependency hash and the pnpm helper
+  are unchanged.
+- row 1's pnpm runtime facts, row 6's sandbox failure, row 10's fixture scan: the fix pass,
+  `3c6d51c`. Same pnpm and module.
+- row 20 (M), mac-vm stage boots: `24b9d39`.
+- every red run: the commit named in its log.
+
+**One-writer strategy** (the probe's own design; the prototype selected none): a state lock, a bind
+lock under HOME and a stored binding. It is stated in
 [RESULTS](evidence/RESULTS.md#one-writer-strategy-the-probes-design).
 
-Returned to the owner: rows 6, 20 (M), 22 (M), 23, and 32 (graceful stop). Accepted limits
-(owner decisions Q46–Q48): rows 12 and 28 (M), 14 (M), 24, 31 (M), 33 (M), 35 (M), plus the
-copytruncate loss window. Manual: rows 19 and 36.
+**Returned to the owner:**
+
+1. Graceful stop during an in-flight hub submission (row 32): fails. It is a production
+   requirement (Q45): the submission must be abortable.
+2. Root identity across reboots (row 20, Q43): a Sync specification condition. New observation: on
+   macOS the device number is sometimes stable and sometimes not, from boot to boot.
+3. macOS network-interface loss (row 22, M): not run.
+4. The Home Manager upstream draft (`fix/upstream-home-manager-draft.md`): now with real
+   reproduction output; post it or drop it.
+5. Branch push for a linkable commit (row 36).
+
+**Accepted limits:**
+
+- row 6 (M), Q50: recheck when Nixpkgs ships pnpm ≥ 12.19; check Crust's update-check switch when
+  Crust is upgraded.
+- rows 12 and 28 (M) and the copytruncate loss window (Q47).
+- rows 14 and 35 (M), Q46.
+- row 24.
+- rows 31 and 33 (M), Q48d.
+
+**Manual:** row 19 (scripts written, not run) and row 36.
 
 ## Sources
 

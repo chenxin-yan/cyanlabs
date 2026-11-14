@@ -1,0 +1,9 @@
+$ ssh -i /tmp/os-nix-desktop-final-tart/key -o StrictHostKeyChecking=no -o UserKnownHostsFile=/tmp/os-nix-desktop-final-tart/known_hosts -o LogLevel=ERROR -o ConnectTimeout=10 -o ServerAliveInterval=15 admin@$(cat /tmp/os-nix-desktop-final-tart/ip) 'bash ~/probe/prototypes/node-vite-nub/evidence/2026-11-desktop/final/vm-steps.sh race'
+# cwd: /tmp/os-nix-desktop-final-tart; host: Darwin 23.6.0 arm64; utc: 2026-11-14T19:52:17Z; bash -o pipefail
+OS_CLI=/nix/store/1idr9z95ygibcixdzgjbycr96prmgv6h-os-0.0.0/bin/os
+{"cli":"/nix/store/1idr9z95ygibcixdzgjbycr96prmgv6h-os-0.0.0/bin/os","node":"v26.13.0","platform":"darwin","iterations":300}
+same-root: {"two":0,"one":300,"none":0,"refusalExit":{"78":300},"reasons":{"Error: root /private<dir>/root is bound to other replica state /private<dir>/sb; refusing":155,"Error: root /private<dir>/root is bound to other replica state /private<dir>/sa; refusing":145}}
+nested: {"two":0,"one":300,"none":0,"refusalExit":{"78":300},"reasons":{"Error: root /private<dir>/a/sub is inside bound root /private<dir>/a; refusing overlapping roots":164,"Error: root /private<dir>/a contains bound root /private<dir>/a/sub; refusing overlapping roots":136}}
+BIND_RACE_PASSED
+scratch left behind: 
+exit 0

@@ -1,0 +1,10 @@
+$ rsync -a --delete -e 'ssh -i /tmp/os-nix-desktop-final-tart/key -o StrictHostKeyChecking=no -o UserKnownHostsFile=/tmp/os-nix-desktop-final-tart/known_hosts -o LogLevel=ERROR' /tmp/os-nix-desktop-final-tart/src-a626594/ admin@$(cat /tmp/os-nix-desktop-final-tart/ip):probe/ && ssh -i /tmp/os-nix-desktop-final-tart/key -o StrictHostKeyChecking=no -o UserKnownHostsFile=/tmp/os-nix-desktop-final-tart/known_hosts -o LogLevel=ERROR -o ConnectTimeout=10 -o ServerAliveInterval=15 admin@$(cat /tmp/os-nix-desktop-final-tart/ip) 'bash ~/probe/prototypes/node-vite-nub/evidence/2026-11-desktop/final/vm-steps.sh reset'
+# cwd: /tmp/os-nix-desktop-final-tart; host: Darwin 23.6.0 arm64; utc: 2026-11-14T19:41:26Z; bash -o pipefail
+Activating setupLaunchAgents
+LaunchAgents: 
+ls: /Users/admin/.config/os-secrets: No such file or directory
+ls: /Users/admin/.local/state/os: No such file or directory
+ls: /Users/admin/Library/Logs/os: No such file or directory
+ls: /Users/admin/atlas: No such file or directory
+dev.os.sync not loaded
+exit 0

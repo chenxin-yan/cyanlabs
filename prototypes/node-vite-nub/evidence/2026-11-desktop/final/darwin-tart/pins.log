@@ -1,0 +1,11 @@
+$ echo source f7c5494; sw_vers; uname -a; nix --version; /tmp/os-nix-desktop-final-tart/src-f7c5494/prototypes/node-vite-nub/evidence/2026-11-desktop/mac-vm/tart.sh --version; /tmp/os-nix-desktop-final-tart/src-f7c5494/prototypes/node-vite-nub/evidence/2026-11-desktop/mac-vm/tart.sh list
+# cwd: /tmp/os-nix-desktop-final-tart; host: Darwin 23.6.0 arm64; utc: 2026-11-14T19:17:10Z; bash -o pipefail
+source f7c5494
+ProductName:		macOS
+ProductVersion:		14.7.1
+BuildVersion:		23H222
+Darwin macbook 23.6.0 Darwin Kernel Version 23.6.0: Thu Sep 12 23:35:29 PDT 2024; root:xnu-10063.141.1.701.1~1/RELEASE_ARM64_T6000 arm64
+nix (Nix) 2.35.6
+2.30.0
+
+exit 0

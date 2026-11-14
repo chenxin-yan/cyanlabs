@@ -1,0 +1,174 @@
+$ nix build --no-link --print-out-paths -L path:.#packages.aarch64-darwin.os 2>&1 | grep -vE 'Mapping|interpreter directive|Progress' && nix path-info --json $(nix eval --raw path:.#packages.aarch64-darwin.os.outPath) | grep -o '"narHash":"[^"]*"' && nix build --rebuild --no-link --print-out-paths -L path:.#packages.aarch64-darwin.os 2>&1 | grep -vE 'Mapping|interpreter directive|Progress'
+# cwd: /tmp/os-nix-desktop-final-a626594/prototypes/node-vite-nub; host: Darwin 23.6.0 arm64; utc: 2026-11-14T19:55:43Z; bash -o pipefail
+/nix/store/1idr9z95ygibcixdzgjbycr96prmgv6h-os-0.0.0
+warning: '--json' without '--json-format' is deprecated; please specify '--json-format 1' or '--json-format 2'. This will become an error in a future release.
+"narHash":"sha256-AfUUxkgpmzzZJbxyLr/faeKlG+NLRux6NypHjyxW5L4="
+checking outputs of '/nix/store/8qp0xaws24kc24d67sx7p5wrprg2dk8p-os-0.0.0.drv'...
+os> Running phase: unpackPhase
+os> unpacking source archive /nix/store/iqq3d28564xr89994ryh1paz6z95jkf9-source
+os> source root is source
+os> Running phase: patchPhase
+os> Running phase: updateAutotoolsGnuConfigScriptsPhase
+os> Running phase: configurePhase
+os> no configure script, doing nothing
+os> Executing pnpmConfigHook
+os> ~ /nix/var/nix/builds/nix-42489-138910919/source
+os> /nix/var/nix/builds/nix-42489-138910919/source
+os> Found 'pnpm' with version '12.9.0'
+os> Using fetcherVersion: 5
+os> Configuring pnpm store
+os> Installing dependencies
+os> Final pnpm config:
+os> {
+os>   "@jsr:registry": "https://npm.jsr.io/",
+os>   "catalog": {
+os>     "@crustjs/core": "0.5.6",
+os>     "@crustjs/crust": "0.5.6",
+os>     "@crustjs/effect": "0.2.3",
+os>     "@crustjs/extensions": "0.5.6",
+os>     "@crustjs/skills": "0.5.6",
+os>     "@effect/platform-node": "4.1.2",
+os>     "@effect/sql-pg": "4.1.2",
+os>     "@effect/vitest": "4.1.2",
+os>     "@playwright/test": "1.64.1",
+os>     "@sveltejs/adapter-node": "6.0.1",
+os>     "@sveltejs/kit": "3.1.1",
+os>     "@sveltejs/vite-plugin-svelte": "7.3.1",
+os>     "@tanstack/svelte-query": "6.4.1",
+os>     "@types/node": "26.6.6",
+os>     "@typescript/native": "npm:typescript@7.0.2",
+os>     "drizzle-kit": "1.0.0-rc.5",
+os>     "drizzle-orm": "1.0.0-rc.5",
+os>     "effect": "4.1.2",
+os>     "svelte": "5.57.3",
+os>     "svelte-check": "4.7.8",
+os>     "typescript": "7.0.2",
+os>     "vite": "npm:@voidzero-dev/vite-plus-core@1.5.0",
+os>     "vite-plus": "1.5.0",
+os>     "vitest": "5.1.0"
+os>   },
+os>   "catalogs": {
+os>     "default": {
+os>       "@crustjs/core": "0.5.6",
+os>       "@crustjs/crust": "0.5.6",
+os>       "@crustjs/effect": "0.2.3",
+os>       "@crustjs/extensions": "0.5.6",
+os>       "@crustjs/skills": "0.5.6",
+os>       "@effect/platform-node": "4.1.2",
+os>       "@effect/sql-pg": "4.1.2",
+os>       "@effect/vitest": "4.1.2",
+os>       "@playwright/test": "1.64.1",
+os>       "@sveltejs/adapter-node": "6.0.1",
+os>       "@sveltejs/kit": "3.1.1",
+os>       "@sveltejs/vite-plugin-svelte": "7.3.1",
+os>       "@tanstack/svelte-query": "6.4.1",
+os>       "@types/node": "26.6.6",
+os>       "@typescript/native": "npm:typescript@7.0.2",
+os>       "drizzle-kit": "1.0.0-rc.5",
+os>       "drizzle-orm": "1.0.0-rc.5",
+os>       "effect": "4.1.2",
+os>       "svelte": "5.57.3",
+os>       "svelte-check": "4.7.8",
+os>       "typescript": "7.0.2",
+os>       "vite": "npm:@voidzero-dev/vite-plus-core@1.5.0",
+os>       "vite-plus": "1.5.0",
+os>       "vitest": "5.1.0"
+os>     },
+os>     "svelte-api": {
+os>       "typescript": "6.0.3"
+os>     }
+os>   },
+os>   "minimumReleaseAge": 1440,
+os>   "minimumReleaseAgeStrict": true,
+os>   "overrides": {
+os>     "vite@*": "catalog:",
+os>     "vitest@*": "catalog:"
+os>   },
+os>   "packageImportMethod": "clone-or-copy",
+os>   "packages": [
+os>     "apps/*",
+os>     "packages/*"
+os>   ],
+os>   "peerDependencyRules": {
+os>     "allowedVersions": {
+os>       "@sveltejs/kit@3.1.1>vite": "1.5.0",
+os>       "@sveltejs/vite-plugin-svelte@7.3.1>vite": "1.5.0",
+os>       "@vitest/mocker@5.1.0>vite": "1.5.0",
+os>       "vitefu@1.1.3>vite": "1.5.0",
+os>       "vitest@5.1.0>vite": "1.5.0"
+os>     }
+os>   },
+os>   "pmOnFail": "ignore",
+os>   "registries": {
+os>     "https://npm.jsr.io/": {
+os>       "scopes": [
+os>         "@jsr"
+os>       ]
+os>     },
+os>     "https://npm.pkg.github.com/": {
+os>       "prefix": "gh"
+os>     },
+os>     "https://registry.npmjs.org/": {
+os>       "scopes": [
+os>         "@"
+os>       ],
+os>       "prefix": "npmjs"
+os>     }
+os>   },
+os>   "registry": "https://registry.npmjs.org/",
+os>   "reporter": "append-only",
+os>   "storeDir": "/nix/var/nix/builds/nix-42489-138910919/tmp.bmZxf3i4jN",
+os>   "strictPeerDependencies": true,
+os>   "trustLockfile": true,
+os>   "userAgent": "pnpm/12.9.0 npm/? node/? darwin arm64"
+os> }
+os> 
+os> Scope: 3 of 8 workspace projects
+os> Packages are cloned from the content-addressable store to the virtual store.
+os>   Content-addressable store is at: /nix/var/nix/builds/nix-42489-138910919/tmp.bmZxf3i4jN/v11
+os>   Virtual store is at:             node_modules/.pnpm
+os> Packages: +139
+os> ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+os> Lockfile is up to date, resolution step is skipped
+os> 
+os> devDependencies:
+os> + @effect/vitest 4.1.2
+os> + @types/node 26.6.6
+os> + effect 4.1.2
+os> + svelte 5.57.3
+os> + typescript 7.0.2
+os> + vite <- @voidzero-dev/vite-plus-core 1.5.0
+os> + vite-plus 1.5.0
+os> + vitest 5.1.0
+os> 
+os> The integrity of 11767 files was checked, because their timestamps changed since the store recorded them. A backup tool, an antivirus scan, or a copied store can cause this.
+os> Done in 2.3s using pnpm v12.9.0
+os> Patching scripts
+os> patching script interpreter paths in node_modules/@effect node_modules/@types node_modules/effect node_modules/svelte node_modules/typescript node_modules/vite node_modules/vite-plus node_modules/vitest node_modules/.bin node_modules/.modules.yaml node_modules/.pnpm node_modules/.pnpm-workspace-state-v1.json
+os> Finished pnpmConfigHook
+os> Running phase: buildPhase
+os> Runtime: node (from package.json)
+os> Artifact: package
+os> Preparing Command Snapshot for stack-probe...
+os>   crust:skills  14 files  skills/stack-probe/SKILL.md, skills/stack-probe/commands/stack-probe.md, skills/stack-probe/commands/get.md, +11 more
+os> Staging a root-only npm package in /nix/var/nix/builds/nix-42489-138910919/source/apps/cli/.crust...
+os>   → root: /nix/var/nix/builds/nix-42489-138910919/source/apps/cli/.crust/root/bin/stack-probe.js
+os> 
+os> ✓ Staged 1 npm package(s) successfully:
+os>   /nix/var/nix/builds/nix-42489-138910919/source/apps/cli/.crust/root
+os> 
+os> Manifest: /nix/var/nix/builds/nix-42489-138910919/source/apps/cli/.crust/manifest.json
+os> 
+os> ╭─────────────────────────────────────╮
+os> │                                     │
+os> │   Update available  0.5.6 → 0.6.0   │
+os> │                                     │
+os> ╰─────────────────────────────────────╯
+os> 
+os> Running phase: installPhase
+os> Running phase: fixupPhase
+os> checking for references to /nix/var/nix/builds/nix-42489-138910919/ in /nix/store/zszz8lrwg9y8x562c6z6a5mx94nxf6kk-os-0.0.0...
+os> patching script interpreter paths in /nix/store/zszz8lrwg9y8x562c6z6a5mx94nxf6kk-os-0.0.0
+os> stripping (with command strip and flags -S) in /nix/store/zszz8lrwg9y8x562c6z6a5mx94nxf6kk-os-0.0.0/lib /nix/store/zszz8lrwg9y8x562c6z6a5mx94nxf6kk-os-0.0.0/bin
+/nix/store/1idr9z95ygibcixdzgjbycr96prmgv6h-os-0.0.0
+exit 0

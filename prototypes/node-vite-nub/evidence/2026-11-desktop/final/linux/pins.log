@@ -1,0 +1,9 @@
+$ git rev-parse HEAD; uname -srm; nix --version; nix config show sandbox; echo dev shell: $(nix develop path:. -c node --version | tail -1), pnpm $(nix develop path:. -c pnpm --version | tail -1); nix build --no-link --print-out-paths 'git+file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop?rev=a62659496a5a0042c0bde9e88b9b8dd59ca1f164&dir=prototypes/node-vite-nub#packages.x86_64-linux.os'
+# cwd: /home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop/prototypes/node-vite-nub; host: Linux 6.18.36 x86_64; utc: 2026-11-14T19:41:26Z; bash -o pipefail
+a62659496a5a0042c0bde9e88b9b8dd59ca1f164
+Linux 6.18.36 x86_64
+nix (Nix) 2.35.6
+true
+dev shell: v26.13.0, pnpm 12.9.0
+/nix/store/p13g62k8ihnfm3nw2kmw0kq73jybzvgq-os-0.0.0
+exit 0
