@@ -121,7 +121,14 @@ The production Sync specification must carry these as acceptance tests. Failing 
 - **Enrollment and reset** of a many-file replica through the reviewed comparison above, including lost-baseline recovery. This must pass before Sync first touches the real Atlas.
 - **Manual conflict resolution** end to end: keep, accept, edited and deletion resolutions against the current revision and conflict state, rejecting stale reviews and keeping further candidates.
 - **Capture lifecycle:** resolved captures and candidates enter normal revision retention; unresolved ones are never aged out. The prototype keeps every capture forever.
-- **One writer per root and replica state**, verified by [Task: verify Nix desktop packaging and supervised Sync lifecycle](https://github.com/chenxin-yan/os/issues/35).
+- **One writer per root and replica state.** The [desktop probe](https://github.com/chenxin-yan/os/issues/35) showed a workable strategy, which production Sync must carry (or an equivalent) together with its race tests:
+  - a kernel-held exclusive lock on the replica state, taken through Node's built-in `node:sqlite`, so it dies with the process and needs no PID file;
+  - a second lock held while a root is first bound, because without it two simultaneous first starts were both admitted;
+  - a stored binding between root and state that refuses aliases, overlapping roots, an unenrolled root and lost state.
+
+  The prototype itself selected no strategy; this design comes from the probe.
+- **No device numbers in stored identity.** On macOS the APFS device number changed on every boot in the probe, so the prototype's own `dev:ino` records and the probe's binding refused to run after a reboot. Linux device numbers are not guaranteed stable either. Design an identity that survives reboots and test it across reboots on both platforms.
+- **A stop never waits for the hub.** The prototype's submission is synchronous: a stop during an in-flight submission waited until the supervisor killed it at the deadline. Recovery was safe, but production submissions must be abortable.
 - **Path portability:** define and test the Unicode-normalization and case-folding contract on Linux and default case-insensitive APFS. Prototype evidence covers ASCII names only.
 - **Cost:** measure whole-folder installs and capture growth on a representative Atlas within [Deployment contract](https://github.com/chenxin-yan/os/issues/22). A tiny fixture measured about 33\× pull write amplification for whole-folder versus 1.18\× for isolated changes; that is not a capacity estimate.
 

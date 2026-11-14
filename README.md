@@ -129,7 +129,11 @@ Follow the native user-manager lifecycle. On Linux, existing lingering may start
 - A later Home Manager activation or startup may restore declared enablement. Do not promise identical behavior for an unchanged stopped service across platforms or every same-generation activation. To keep Sync off, disable it declaratively and activate; leave Atlas and all replica state/pending/conflicted work intact.
 - Activation installs/replaces service definitions through Home Manager's native integration. A changed package/configuration must reach the running service after a safe stop/start, not leave an old executable silently running. Report activation/service failure rather than claiming synchronization succeeded. A stopped temporary state is not a persistent configuration override.
 - Tailscale is a separately enrolled host prerequisite, not something Sync logs into or provisions. No network-online startup gate: the replica can maintain local bookkeeping while disconnected. Network/API/Tailscale outages trigger bounded-backoff reconnects inside Sync, not repeated process exits. Configuration, permission, capacity and incompatible-state errors remain actionable and must not be treated as ordinary network outages.
-- Supervisors throttle unexpected-crash restarts using their native policies; no unbounded tight crash loop or custom daemon manager. Linux uses the user journal; macOS captures service diagnostics in user-private logs with bounded retention. Do not log secret values or document contents. Exact restart/stop bounds and the macOS log-retention mechanism must be demonstrated by the desktop verification task, not inferred from platform defaults.
+- Supervisors throttle unexpected-crash restarts using their native policies; no unbounded tight crash loop or custom daemon manager. Linux uses the user journal; macOS captures service diagnostics in user-private logs with bounded retention. Do not log secret values or document contents. The desktop probe demonstrated these owner-accepted settings:
+  - **Linux:** restart 5 s after a crash, give up after 5 failures in 300 s, 10 s stop deadline, exit 130 counted as success. `up` clears the failure counter first.
+  - **Refusals** (bad settings, unenrolled root, lost or newer state, second writer) exit 78. Linux does not restart them, so a root missing at login stays down until the next `up`, activation or login.
+  - **macOS:** launchd cannot give up. It retries crashes and refusals about every 10 s, one short log line each.
+  - **macOS logs:** a private file under `~/Library/Logs/os/`, bounded by a small periodic copy-and-truncate job (1 MiB by default). Lines written between the copy and the truncate can be lost.
 - `status` reports lifecycle (including absent/stopped/failed), connectivity/version compatibility, pending work and conflicts separately. Include actionable errors and distinguish unavailable or stale observations from zero pending work. A PID, successful start, or last known completed scan is not evidence that Atlas is currently caught up. Preserve the shared JSON/noninteractive CLI contract.
 
 ### Local safety and release changes
@@ -144,14 +148,23 @@ Keep previous Nix generations/closures while package rollback is needed; garbage
 
 ### Desktop verification boundary
 
-[Task: verify Nix desktop packaging and supervised Sync lifecycle](https://github.com/chenxin-yan/os/issues/35) depends on the Node-stack verification and Sync-safety prototype. It must record exact platform/toolchain pins and demonstrate:
+[Task: verify Nix desktop packaging and supervised Sync lifecycle](https://github.com/chenxin-yan/os/issues/35) ran this contract on real supervisors: systemd in NixOS test VMs and launchd in a throwaway macOS VM. Its [probe](https://github.com/chenxin-yan/os/tree/probe/nix-desktop/prototypes/node-vite-nub) (branch `probe/nix-desktop`) holds the flake outputs, the Home Manager module, a thin `os sync run` around the Sync prototype, and a requirement-by-requirement table. It is evidence, not production code.
 
-- Home Manager evaluation for both targets, common/per-host settings, CLI-only install, service enable/disable and external secret references. Generic flake output checks do not validate the reusable module by themselves.
-- Actual package builds and runtime smoke checks on both targets, with dependency prefetch separated from network-isolated builds, no ambient checkout/dev-shell/task-cache dependencies, all native assets present and matching generated skills. Repeat clean builds and report output differences; lockfiles alone do not establish reproducibility.
-- Real-supervisor startup/stop, absent services, same/changed-generation activation, disablement, throttled crash restart, bounded logs, native login/logout/lingering behavior, sleep/wake and offline recovery on disposable roots.
-- Competing foreground/service instances, aliases/overlapping roots, stop/forced termination with pending/conflicted work, update and compatible/incompatible rollback, and mismatched API releases. A supervisor stub cannot certify Sync durability; consume the actual recovery prototype's evidence.
+Demonstrated on both platforms:
+- the offline-fetched Nix package with matching skills, run outside the checkout, and rebuilt bit-for-bit;
+- Home Manager install, up/down, same and changed generations, disablement, logout and login;
+- API or network absent at start with later recovery and no restart;
+- one writer per root (see [ADR-0004](docs/adr/0004-sync-semantics.md) for the strategy);
+- stop and kill with pending work, update, rollback, and refusal of newer state.
 
-No flake, package, service implementation or real-machine verification is established by this specification. The follow-up must request missing test-host access and return failed assumptions to the owner, not silently weaken safety or introduce another installation/runtime path.
+Failures and limits the implementation must carry:
+- **macOS reboot:** Sync refused to run after reboots because stored identities contain a device number, which macOS may change per boot. ADR-0004 now forbids device numbers in stored identity.
+- **Stop during an upload** waits for the hub until the deadline kill. ADR-0004 now requires abortable submissions.
+- **Stop while the hub is unreachable** needed an explicit process exit after cleanup, because Node's `fetch` keeps an aborted connection alive for 10 s ([undici#4405](https://github.com/nodejs/undici/issues/4405)). With it, a stop takes about 0.2 s.
+- **macOS before 26:** `launchctl bootout` returns before the service has stopped. `os sync down` therefore waits until launchd drops the service. Home Manager's own restart waits a fixed 1 s ([home-manager#10177](https://github.com/nix-community/home-manager/issues/10177)); a normal stop takes about 30 ms, so this is accepted unpatched.
+- **macOS builds are unsandboxed** (the nix-darwin default). The sandboxed build fails in pnpm 12.9's launcher script; recheck when Nixpkgs ships pnpm 12.19 or later ([pnpm#17750](https://github.com/pnpm/pnpm/issues/17750)). Network-isolated builds are proven on Linux.
+- **Linux-only evidence:** uploads, conflicts and "no remote mutation on a release mismatch", because the macOS VM cannot run the prototype hub.
+- **Not tested:** Tailscale itself, network-interface loss on macOS, and garbage collection of old generations. Sleep and wake are manual checks with scripts in the probe.
 
 ### Hosted deployment
 
