@@ -1,0 +1,18 @@
+$ for rev in 3c6d51c352089b669dd0ca181e7dadc80ac44914 $(git rev-parse HEAD); do echo == $rev; for a in packages.x86_64-linux.os packages.aarch64-darwin.os checks.x86_64-linux.linux-vm checks.x86_64-linux.home-manager-fixtures checks.aarch64-darwin.home-manager-fixtures checks.x86_64-linux.os-smoke; do echo "$a $(nix eval --raw "git+file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop?rev=$rev&dir=prototypes/node-vite-nub#$a.drvPath")"; done; done > /tmp/os-35-fix/same-drv.txt; cat /tmp/os-35-fix/same-drv.txt; a=$(sed -n 2,7p /tmp/os-35-fix/same-drv.txt); b=$(sed -n 9,14p /tmp/os-35-fix/same-drv.txt); [ "$a" = "$b" ] && echo 'derivations identical'
+# cwd: /home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop/prototypes/node-vite-nub; host: Linux 6.18.36 x86_64; utc: 2026-11-14T10:15:11Z; bash -o pipefail
+== 3c6d51c352089b669dd0ca181e7dadc80ac44914
+packages.x86_64-linux.os /nix/store/4nvdyc04nh4sw9av95xhw0g623j78qg2-os-0.0.0.drv
+packages.aarch64-darwin.os /nix/store/48rldyh6azg03bl5sq9zh9m6zgcka6kh-os-0.0.0.drv
+checks.x86_64-linux.linux-vm /nix/store/krwim9h2dbxzcrhzsyxq9xs1606ydm6l-vm-test-run-os-sync-linux-lifecycle.drv
+checks.x86_64-linux.home-manager-fixtures /nix/store/xvw55cj2bdb76yidsj9p82l89k9q6whb-home-manager-fixtures.drv
+checks.aarch64-darwin.home-manager-fixtures /nix/store/f8zs4szy659szhsqrywmia0vahph4h3c-home-manager-fixtures.drv
+checks.x86_64-linux.os-smoke /nix/store/lk1ri7h3cvr3gs62wgx0c7qwl7nqv8j3-os-smoke.drv
+== 997fd7ba5fdb50cfd3e5ec4a231902945a08e8d2
+packages.x86_64-linux.os /nix/store/4nvdyc04nh4sw9av95xhw0g623j78qg2-os-0.0.0.drv
+packages.aarch64-darwin.os /nix/store/48rldyh6azg03bl5sq9zh9m6zgcka6kh-os-0.0.0.drv
+checks.x86_64-linux.linux-vm /nix/store/krwim9h2dbxzcrhzsyxq9xs1606ydm6l-vm-test-run-os-sync-linux-lifecycle.drv
+checks.x86_64-linux.home-manager-fixtures /nix/store/xvw55cj2bdb76yidsj9p82l89k9q6whb-home-manager-fixtures.drv
+checks.aarch64-darwin.home-manager-fixtures /nix/store/f8zs4szy659szhsqrywmia0vahph4h3c-home-manager-fixtures.drv
+checks.x86_64-linux.os-smoke /nix/store/lk1ri7h3cvr3gs62wgx0c7qwl7nqv8j3-os-smoke.drv
+derivations identical
+exit 0
