@@ -5,7 +5,7 @@
 #   evidence/2026-11-desktop/package/log.sh <log file> nix/linux-sleep-wake.sh
 # log.sh captures the output, so the prompt below goes to the terminal.
 # It uses a transient `systemd-run --user` unit with the module's service properties, a disposable
-# root, state and HOME (for the per-user bind lock) under a fresh /tmp directory, a throwaway token and
+# root, state and HOME (for the bind lock under HOME) under a fresh /tmp directory, a throwaway token and
 # no hub (the API URL is a closed local port, so the run stays offline). It changes no Home Manager
 # generation, unit file, lingering setting or dotfile, and removes the unit and the scratch directory
 # at the end. Needs: a logged-in user session with systemd --user, Nix with flakes, and `systemctl

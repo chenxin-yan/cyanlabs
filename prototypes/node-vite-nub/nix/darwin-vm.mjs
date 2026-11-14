@@ -11,6 +11,8 @@
 //   scan      the throwaway secret absent from logs, settings, state, Atlas, plists and generations
 //   identity  after a reboot: the stored root identity against the root's current device and inode
 //   reenroll  test-only re-enrollment of a fresh root and state, then `up`
+//   stopProbe after main: SIGTERM and `down` while a reachability probe hangs in connect (hub on an
+//             unroutable address); both must end well inside the 10 s ExitTimeOut, nothing changed
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
 import * as fs from 'node:fs';
@@ -213,6 +215,8 @@ async function main() {
     plist: out(`plutil -p ${plist(label)}`),
     retentionPlist: out(`plutil -p ${plist(retentionLabel)}`),
     logModes: out(`stat -f '%Sp %N' ${logDir} ${logFile}`),
+    // The bind lock under HOME that the agent's first binding took.
+    bindLock: out(`stat -f '%Sp %N' ${home}/.local/state/os/sync-bind.sqlite`),
   });
   assert.equal(installed.state, 'running');
   assert.equal(s.service.state, 'loaded');
@@ -583,7 +587,7 @@ async function main() {
   activate('config');
   await wait(fresh, 'running again');
 
-  subtest('candidate log retention: copy, truncate in place, writer continues at offset 0');
+  subtest('log retention: copy, truncate in place, writer continues at offset 0');
   pid = pidOf();
   activate('retention');
   assert.equal(pidOf(), pid);
@@ -636,6 +640,80 @@ async function main() {
   report('screen-lock', { session: locked, pid: { before: pid, after: pidOf() }, lifecycle: s.lifecycle });
   assert.equal(pidOf(), pid);
   assert.equal(s.lifecycle.observation, 'fresh');
+}
+
+// Local ports of SYN-SENT connections to the unroutable hub address (stop-probe phase).
+const UNROUTABLE = '192.0.2.1';
+const synSent = () =>
+  sh(`netstat -anp tcp | awk '$6 == "SYN_SENT" && $5 ~ /^192\\.0\\.2\\.1\\./ {print $4}'`)
+    .stdout.split('\n')
+    .filter(Boolean);
+// Returns right after a reachability probe opened a new connection to the hub.
+async function newProbeSocket() {
+  let seen = synSent();
+  for (let i = 0; i < 1000; i++) {
+    const current = synSent();
+    const added = current.filter(port => !seen.includes(port));
+    if (added.length) return { added, open: current };
+    seen = current;
+    await sleep(10);
+  }
+  throw new Error('no new reachability probe connection');
+}
+
+async function stopProbe() {
+  subtest('stop during an in-flight reachability probe, hub on an unroutable address');
+  const curl = sh(`curl -sS -o /dev/null --max-time 3 http://${UNROUTABLE}:8788/__probe/release`, { check: false });
+  report('unroutable', {
+    route: sh(`route -n get ${UNROUTABLE}`, { check: false }).output,
+    curl: { exit: curl.code, output: curl.output },
+  });
+  assert.equal(curl.code, 28, 'a connection to the unroutable address times out');
+  activate('unroutable');
+  if (!agent()) sh(`os sync up --config ${config}`);
+  let s = await wait(() => (s => s && /timeout/.test(s.connection.error ?? '') && s)(fresh()), 'a probe timeout');
+  fs.writeFileSync(`${home}/atlas/note.md`, 'unroutable-edit');
+  await sleep(1500);
+  s = status();
+  report('unroutable-running', {
+    agent: agent(),
+    connection: s.connection,
+    pending: s.pending,
+    cmdline: cmdline(pidOf()),
+  });
+  const box = outbox();
+  const before = tree();
+  const mark = logSize();
+  // SIGTERM outside `down`: the process exit time and launchd's `last exit code` of the old instance.
+  let pid = pidOf();
+  let socket = await newProbeSocket();
+  let start = now();
+  sh(`launchctl kill SIGTERM ${domain}/${label}`);
+  while (alive(pid)) await sleep(5);
+  const sigterm = { socket, exitedAfter: round(now() - start) };
+  await wait(() => (p => p && p !== pid)(pidOf()), 'respawn after SIGTERM', 30);
+  sigterm.lastExit = agent().lastExit;
+  report('stop-probe-sigterm', sigterm);
+  // `os sync down`: bootout, returns once the process is gone (launchd kills it at ExitTimeOut 10 s).
+  await wait(() => (s => s && /timeout/.test(s.connection.error ?? '') && s)(fresh()), 'probing again', 30);
+  pid = pidOf();
+  socket = await newProbeSocket();
+  start = now();
+  const down = sh(`os sync down --config ${config}`);
+  const downReport = { socket, output: down.output, returnedAfter: round(now() - start), oldAlive: alive(pid) };
+  const log = logSince(mark);
+  report('stop-probe-down', { ...downReport, log, status: status().lifecycle });
+  const unchanged = { outbox: outbox() === box, tree: tree() === before };
+  report('stop-probe-unchanged', unchanged);
+  activate('config');
+  if (!agent()) sh(`os sync up --config ${config}`);
+  await wait(fresh, 'running on the loopback hub again');
+  assert.equal(sigterm.lastExit, '130');
+  assert(sigterm.exitedAfter <= 3, `SIGTERM exit took ${sigterm.exitedAfter} s`);
+  assert(downReport.returnedAfter <= 3, `down took ${downReport.returnedAfter} s`);
+  assert(!downReport.oldAlive);
+  assert.equal(log.filter(l => l === 'sync: stopped; local work preserved').length, 2);
+  assert.deepEqual(unchanged, { outbox: true, tree: true });
 }
 
 async function logout() {
@@ -795,7 +873,7 @@ async function reenroll() {
   });
 }
 
-const phases = { main, logout, boot, prelogin, scan, identity, reenroll };
+const phases = { main, stopProbe, logout, boot, prelogin, scan, identity, reenroll };
 try {
   assert(phases[phase], `unknown phase ${phase}`);
   await phases[phase]();

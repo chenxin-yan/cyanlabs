@@ -26,7 +26,7 @@ const cliArgv = process.env.OS_CLI?.split(' ') ?? [
 ];
 const scratch = fs.mkdtempSync(path.join(process.env.SYNC_CASES_DIR ?? os.tmpdir(), 'os-nix-desktop-sync-'));
 const at = (...parts) => path.join(scratch, ...parts);
-// `sync run` keeps its per-user bind lock under HOME: a scratch HOME keeps it out of the real one.
+// `sync run` keeps its bind lock under HOME: a scratch HOME keeps it out of the real one.
 // Podman (the hub cases' prototype child) still finds the user's containers through XDG_*.
 const runEnv = {
   ...process.env,

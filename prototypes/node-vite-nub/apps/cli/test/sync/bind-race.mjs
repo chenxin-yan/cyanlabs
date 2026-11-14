@@ -5,7 +5,7 @@
 // Exactly one may run; the other must be refused with exit 78. Exits 1 if any iteration admits two or none.
 // Usage: node bind-race.mjs [iterations per variant, default 200]
 //   OS_CLI and SYNC_CASES_DIR as in sync-cases.mjs. Both processes share one scratch HOME, so they share
-//   the per-user bind lock (~/.local/state/os/sync-bind.sqlite).
+//   the bind lock under HOME (~/.local/state/os/sync-bind.sqlite).
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';

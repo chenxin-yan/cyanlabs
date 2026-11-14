@@ -41,9 +41,12 @@ in
     config = generation [ changed ];
     # The coordinated update: the next release with the same settings as `config`.
     update = generation [ changed { programs.os.package = osNext; } ];
-    # `config` with a small log bound and a short check interval (VM fixture) so the candidate
+    # `config` with a small log bound and a short check interval (VM fixture) so the log
     # retention agent acts during the test; the Sync agent's plist is the same as in `config`.
     retention = generation [ changed { programs.os.sync.macosLog = { maxBytes = 2048; checkInterval = 10; }; } ];
+    # The hub on an unroutable address (192.0.2.1, TEST-NET-1): every reachability probe hangs in
+    # connect until its timeout (stop-probe phase).
+    unroutable = generation [ { programs.os.sync.enable = true; programs.os.settings.hub.url = lib.mkForce "http://192.0.2.1:8788"; } ];
   };
   inherit os osNext;
   apiStandIn = import ./api-stand-in.nix { inherit pkgs lib; };

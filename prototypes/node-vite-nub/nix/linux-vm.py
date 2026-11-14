@@ -301,8 +301,32 @@ with subtest("stop during an in-flight hub submission: forced kill at TimeoutSto
     assert box["entries"][-1]["outcome"]["kind"] == "accepted"
 
 
+with subtest("mismatched release with pending work: captured, no remote mutation; coordinated update: the submission resumes, old closure retained"):
+    hub = helper("hub-counts")
+    api("0.0.1")
+    wait(lambda: status()["release"]["last"]["compatible"] is False, "mismatch observed")
+    alice("echo edited-while-mismatched > ~/atlas/note.md")
+    s = wait(lambda: (lambda s: s["pending"]["outbox"] == 1 and s)(status()), "capture while paused")
+    time.sleep(3)
+    report("mismatch", {"release": s["release"], "pending": s["pending"], "hub-before": hub, "hub-after": helper("hub-counts")})
+    assert helper("hub-counts") == hub and "remote synchronization paused" in s["release"]["last"]["reason"]
+    assert status()["pending"]["outbox"] == 1
+    old = main_pid()
+    activate("update")
+    machine.wait_for_unit(unit, "alice")
+    cmdline = machine.succeed(f"tr '\\0' ' ' < /proc/{main_pid()}/cmdline")
+    s = wait(lambda: (lambda s: s["pending"]["outbox"] == 0 and (s["release"]["last"] or {}).get("compatible") is True and s)(status()), "submission after the update")
+    last = json.loads(outbox())["entries"][-1]
+    report("update", {"cmdline": cmdline, "release": s["release"], "pending": s["pending"], "hub-before": hub, "hub-after": helper("hub-counts"), "last": {k: last[k] for k in ("origin", "outcome", "settled")}})
+    assert values["osNext"] in cmdline and main_pid() != old
+    assert last["outcome"]["kind"] == "accepted" and helper("hub-counts") != hub
+    profiles = alice("ls -l ~/.local/state/nix/profiles/ | grep home-manager")
+    roots = machine.succeed("nix-store --gc --print-roots | grep -F home-manager || true")
+    report("generations", {"profiles": profiles, "gc-roots": roots})
+    assert gens["config"] in profiles
+
 with subtest("conflicted work: stop and forced kill offline, then restart"):
-    api("0.0.0")
+    # The updated release (0.0.1) runs against the 0.0.1 API.
     wait(lambda: (lambda s: s["pending"]["outbox"] == 0 and s["release"]["last"]["compatible"])(status()), "caught up")
     report("hub-remote", helper("hub-remote", "/home/alice/hub"))
     alice("echo mine > ~/atlas/note.md")
@@ -322,38 +346,26 @@ with subtest("conflicted work: stop and forced kill offline, then restart"):
     report("conflict-preserved", {"down-seconds": down, "conflicts": s["conflicts"], "pending": s["pending"], "hub": helper("hub-counts")})
     assert outbox() == box and alice("cat ~/atlas/note.md").strip() == "mine-2" and s["conflicts"]["count"] == 1
 
-with subtest("mismatched release, coordinated update, old closure retained, compatible rollback with conflicted work"):
-    # The conflict above stays unresolved: the prototype admits no new capture while a conflict awaits
-    # review, so the local work is the conflict entry plus the newer save held in the working file.
-    hub = helper("hub-counts")
+with subtest("compatible rollback with a conflict present: the old release runs on the same state, nothing changed"):
+    # The prototype admits no new capture while a conflict awaits review, so the local work here is the
+    # conflict entry plus the newer save held in the working file.
     api("0.0.1")
-    wait(lambda: status()["release"]["last"]["compatible"] is False, "mismatch observed")
-    alice("echo edited-while-mismatched > ~/atlas/note.md")
-    time.sleep(3)
-    s = status()
-    report("mismatch", {"release": s["release"], "pending": s["pending"], "conflicts": s["conflicts"], "hub-before": hub, "hub-after": helper("hub-counts")})
-    assert helper("hub-counts") == hub and "remote synchronization paused" in s["release"]["last"]["reason"]
-    assert s["conflicts"]["count"] == 1 and s["pending"]["workingFileDiffersFromBaseline"] is True
-    old = main_pid()
-    activate("update")
-    machine.wait_for_unit(unit, "alice")
-    cmdline = machine.succeed(f"tr '\\0' ' ' < /proc/{main_pid()}/cmdline")
-    s = wait(lambda: (lambda s: s["lifecycle"]["observation"] == "fresh" and (s["release"]["last"] or {}).get("compatible") is True and s)(status()), "release compatible after the update")
-    report("update", {"cmdline": cmdline, "release": s["release"], "pending": s["pending"], "conflicts": s["conflicts"], "hub": helper("hub-counts")})
-    assert values["osNext"] in cmdline and main_pid() != old and s["conflicts"]["count"] == 1
-    profiles = alice("ls -l ~/.local/state/nix/profiles/ | grep home-manager")
-    roots = machine.succeed("nix-store --gc --print-roots | grep -F home-manager || true")
-    report("generations", {"profiles": profiles, "gc-roots": roots})
-    assert gens["config"] in profiles
+    wait(lambda: status()["connection"]["state"] == "connected", "hub reachable")
+    hub = helper("hub-counts")
     box = outbox()
     note = alice("cat ~/atlas/note.md")
+    tree = alice(TREE)
+    s = status()
+    report("before-rollback", {"release": s["release"], "pending": s["pending"], "conflicts": s["conflicts"], "hub": hub})
+    assert s["conflicts"]["count"] == 1 and s["pending"]["workingFileDiffersFromBaseline"] is True
     activate("config")
     machine.wait_for_unit(unit, "alice")
     cmdline = machine.succeed(f"tr '\\0' ' ' < /proc/{main_pid()}/cmdline")
-    s = wait(lambda: (lambda s: s["lifecycle"]["observation"] == "fresh" and s["release"]["last"] and s)(status()), "running after rollback")
-    report("rollback", {"cmdline": cmdline, "release": s["release"], "pending": s["pending"], "conflicts": s["conflicts"], "hub": helper("hub-counts")})
-    assert values["os"] in cmdline and outbox() == box and alice("cat ~/atlas/note.md") == note
-    assert s["release"]["last"]["compatible"] is False
+    s = wait(lambda: (lambda s: s["lifecycle"]["observation"] == "fresh" and s["lifecycle"]["pid"] == main_pid() and s["release"]["last"] and s)(status()), "running after rollback")
+    time.sleep(3)
+    report("rollback", {"cmdline": cmdline, "release": s["release"], "pending": s["pending"], "conflicts": s["conflicts"], "hub-before": hub, "hub-after": helper("hub-counts")})
+    assert values["os"] in cmdline and outbox() == box and alice("cat ~/atlas/note.md") == note and alice(TREE) == tree
+    assert s["release"]["last"]["compatible"] is False and helper("hub-counts") == hub
     assert s["conflicts"]["count"] == 1 and s["pending"]["workingFileDiffersFromBaseline"] is True
 
 with subtest("incompatible newer local state: one refusal with exit 78, no restart, nothing changed"):
@@ -386,7 +398,7 @@ with subtest("persistent disablement keeps Atlas and replica state"):
     activate("config")
     machine.wait_for_unit(unit, "alice")
 
-with subtest("network down at start, non-loopback hub address: no exit, bounded backoff, probe timeout, bounded stop during a probe, recovery"):
+with subtest("network down at start, non-loopback hub address: no exit, bounded backoff, probe timeout, clean stop during a probe, recovery"):
     # VM fixture: the API answers on 10.77.0.1:8788 in netns `hub`, reached over the veth link os-net0.
     api("0.0.0")
     machine.succeed("ip netns add hub && ip link add os-net0 type veth peer name os-net1 netns hub"
@@ -413,8 +425,10 @@ with subtest("network down at start, non-loopback hub address: no exit, bounded 
     assert status()["connection"]["retryInMs"] <= 4000
     assert len([m for m in output if "hub unreachable" in m]) <= 2
     # Stop just after a new reachability probe opened its socket (a new SYN-SENT port to the hub).
-    # Node's fetch keeps an aborted connect open until undici's 10 s connect timeout (nodejs/undici#4405),
-    # and the process cannot exit before that: the stop is bounded by TimeoutStopSec, not by the probe.
+    # Node's fetch keeps an aborted connect open until undici's 10 s connect timeout (nodejs/undici#4405);
+    # `sync run` exits explicitly once its shutdown is done (Q49), so the stop must not wait for it.
+    tree = alice(TREE)
+    since = "--since=@" + machine.succeed("date +%s").strip()
     ports = "ss -Htn state syn-sent dst 10.77.0.1 | awk '{print $3}' | sort"
     stop = machine.succeed(
         f"{ports} > /tmp/syn-a; for i in $(seq 500); do {ports} > /tmp/syn-b; "
@@ -424,9 +438,11 @@ with subtest("network down at start, non-loopback hub address: no exit, bounded 
         + "; echo elapsed-ms=$(( ($(date +%s%N) - t0) / 1000000 ))"
     )
     elapsed = int(stop.rsplit("elapsed-ms=", 1)[1])
-    report("net-stop-during-probe", {"output": stop.strip(), "elapsed-ms": elapsed, "props": props("Result", "ExecMainCode", "ExecMainStatus", "ActiveState")})
+    stopped = [m for _, p, m in messages(journal(since)) if p == str(pid) and "stopped; local work preserved" in m]
+    report("net-stop-during-probe", {"output": stop.strip(), "elapsed-ms": elapsed, "props": props("Result", "ExecMainCode", "ExecMainStatus", "ActiveState"), "stopped-line": stopped, "tree-unchanged": alice(TREE) == tree})
     assert "new-probe-socket: 10.77.0.2:" in stop and "users:" in stop
-    assert elapsed <= 11000 and prop("ActiveState") in ("inactive", "failed")
+    assert elapsed <= 3000 and prop("Result") == "success" and prop("ExecMainStatus") == "130"
+    assert stopped and alice(TREE) == tree
     alice(f"os sync up --config {config}")
     machine.wait_for_unit(unit, "alice")
     pid = main_pid()

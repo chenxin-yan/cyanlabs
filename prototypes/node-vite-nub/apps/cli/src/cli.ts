@@ -13,6 +13,8 @@ const release = '0.0.0';
 const config = { name: 'config', type: 'path', required: true, description: 'Generated Sync settings file' } as const;
 // Crust exits 1 for every failure; a `sync run` refusal gets its own status so supervisors do not restart it.
 let refused = false;
+// Set by `sync run`, which exits as soon as its shutdown is done (main guard below).
+let syncRun = false;
 
 const mark = (event: string) => {
   if (process.env.PROBE_RESOURCE_LOG) appendFileSync(process.env.PROBE_RESOURCE_LOG, `${event}\n`);
@@ -37,12 +39,13 @@ const client = Effect.suspend(() => {
 const sync = defineCommand('sync', c =>
   c
     .command('run', c =>
-      c.flags(config).action(({ flags, signal, stderr }) =>
-        runSync(flags.config, release, signal, stderr).catch(error => {
+      c.flags(config).action(({ flags, signal, stderr }) => {
+        syncRun = true;
+        return runSync(flags.config, release, signal, stderr).catch(error => {
           refused = error instanceof SyncError;
           throw error;
-        }),
-      ),
+        });
+      }),
     )
     .command('status', c =>
       c
@@ -103,4 +106,8 @@ if (import.meta.main) {
   process.once('SIGTERM', () => stop.abort());
   const code = await app.execute({ signal: stop.signal });
   process.exitCode = code === 1 && refused ? SYNC_REFUSAL_EXIT : code;
+  // Owner decision Q49: an aborted fetch connect keeps the event loop alive until undici's 10 s connect
+  // timeout (nodejs/undici#4405). runSync has written its last status and closed its locks by now (its
+  // writes are synchronous), so `sync run` exits once stderr has flushed instead of waiting for the loop.
+  if (syncRun) process.stderr.write('', () => process.exit());
 }

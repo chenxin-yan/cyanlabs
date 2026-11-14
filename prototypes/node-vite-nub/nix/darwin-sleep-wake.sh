@@ -6,7 +6,7 @@
 # log.sh captures the output, so the prompt below goes to the terminal.
 # It bootstraps a temporary gui-domain LaunchAgent with the module's keys (KeepAlive, ThrottleInterval
 # 10, ExitTimeOut 10, Umask 077) from a plist in a fresh /tmp directory, with a disposable root, state,
-# HOME (for the per-user bind lock), log and throwaway token, and no hub (the API URL is a closed
+# HOME (for the bind lock under HOME), log and throwaway token, and no hub (the API URL is a closed
 # local port, so the run stays offline). It changes no Home Manager generation, no file in
 # ~/Library/LaunchAgents and no dotfile; at the end it boots the agent out and removes the directory.
 # Needs: Nix with flakes, a graphical login session (gui/<uid>), bash 3.2 is enough.

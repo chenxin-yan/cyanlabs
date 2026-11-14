@@ -140,8 +140,9 @@ function refuseOverlap(root: string) {
 }
 
 // The state lock alone lets two runs with different state directories bind one root (or A and A/sub)
-// at the same moment. One lock per user at a fixed path serializes every binding: overlap check plus
-// marker and identity writes.
+// at the same moment. One lock at a fixed path under HOME serializes every binding: overlap check plus
+// marker and identity writes. It is per HOME, not per user: runs with different HOME values do not
+// exclude each other.
 function bindExclusively(settings: Settings, prototype: Prototype): Binding {
   const dir = join(homedir(), '.local', 'state', 'os');
   mkdirSync(dir, { recursive: true, mode: 0o700 });
@@ -149,7 +150,7 @@ function bindExclusively(settings: Settings, prototype: Prototype): Binding {
   try {
     lock = exclusive(join(dir, 'sync-bind.sqlite'), BIND_WAIT_MS);
   } catch (error) {
-    if (isLocked(error)) throw new Error(`another sync run held the per-user bind lock for ${BIND_WAIT_MS} ms`);
+    if (isLocked(error)) throw new Error(`another sync run held the bind lock under HOME for ${BIND_WAIT_MS} ms`);
     throw error;
   }
   try {
