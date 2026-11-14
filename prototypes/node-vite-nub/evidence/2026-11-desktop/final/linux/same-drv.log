@@ -1,0 +1,26 @@
+$ for rev in f7c54945a94566bc953fde1de82fd287b614cf88 a62659496a5a0042c0bde9e88b9b8dd59ca1f164 $(git rev-parse HEAD); do echo == $rev; for a in packages.x86_64-linux.os packages.aarch64-darwin.os checks.x86_64-linux.linux-vm checks.x86_64-linux.home-manager-fixtures checks.aarch64-darwin.home-manager-fixtures checks.x86_64-linux.os-smoke; do echo "$a $(nix eval --raw "git+file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop?rev=$rev&dir=prototypes/node-vite-nub#$a.drvPath")"; done; done > /tmp/os-nix-desktop-drv.txt; cat /tmp/os-nix-desktop-drv.txt; n=$(grep -c '^== ' /tmp/os-nix-desktop-drv.txt); u=$(grep -v '^== ' /tmp/os-nix-desktop-drv.txt | sort -u | wc -l); rm /tmp/os-nix-desktop-drv.txt; echo "$n revisions, $u distinct attribute lines"; [ $u -eq 6 ] && echo 'derivations identical'
+# cwd: /home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop/prototypes/node-vite-nub; host: Linux 6.18.36 x86_64; utc: 2026-11-14T20:03:21Z; bash -o pipefail
+== f7c54945a94566bc953fde1de82fd287b614cf88
+packages.x86_64-linux.os /nix/store/nic0aw1jr11f7y51czj0z55qwj8dwmw1-os-0.0.0.drv
+packages.aarch64-darwin.os /nix/store/8qp0xaws24kc24d67sx7p5wrprg2dk8p-os-0.0.0.drv
+checks.x86_64-linux.linux-vm /nix/store/ynckgzdc6n4cwj52z7v87vva6psvg7pc-vm-test-run-os-sync-linux-lifecycle.drv
+checks.x86_64-linux.home-manager-fixtures /nix/store/2k0rbpnjs8zwnkmns11rpcxxvsy4xwgz-home-manager-fixtures.drv
+checks.aarch64-darwin.home-manager-fixtures /nix/store/6r215ifl8csxcs5dhcksqp29mwdcilvw-home-manager-fixtures.drv
+checks.x86_64-linux.os-smoke /nix/store/07a75rnmg6fba5lwxhr2zg0dfj3qa4xw-os-smoke.drv
+== a62659496a5a0042c0bde9e88b9b8dd59ca1f164
+packages.x86_64-linux.os /nix/store/nic0aw1jr11f7y51czj0z55qwj8dwmw1-os-0.0.0.drv
+packages.aarch64-darwin.os /nix/store/8qp0xaws24kc24d67sx7p5wrprg2dk8p-os-0.0.0.drv
+checks.x86_64-linux.linux-vm /nix/store/ynckgzdc6n4cwj52z7v87vva6psvg7pc-vm-test-run-os-sync-linux-lifecycle.drv
+checks.x86_64-linux.home-manager-fixtures /nix/store/2k0rbpnjs8zwnkmns11rpcxxvsy4xwgz-home-manager-fixtures.drv
+checks.aarch64-darwin.home-manager-fixtures /nix/store/6r215ifl8csxcs5dhcksqp29mwdcilvw-home-manager-fixtures.drv
+checks.x86_64-linux.os-smoke /nix/store/07a75rnmg6fba5lwxhr2zg0dfj3qa4xw-os-smoke.drv
+== 3d2b9b406b95617f731d9363b8d0f809cf299ebf
+packages.x86_64-linux.os /nix/store/nic0aw1jr11f7y51czj0z55qwj8dwmw1-os-0.0.0.drv
+packages.aarch64-darwin.os /nix/store/8qp0xaws24kc24d67sx7p5wrprg2dk8p-os-0.0.0.drv
+checks.x86_64-linux.linux-vm /nix/store/ynckgzdc6n4cwj52z7v87vva6psvg7pc-vm-test-run-os-sync-linux-lifecycle.drv
+checks.x86_64-linux.home-manager-fixtures /nix/store/2k0rbpnjs8zwnkmns11rpcxxvsy4xwgz-home-manager-fixtures.drv
+checks.aarch64-darwin.home-manager-fixtures /nix/store/6r215ifl8csxcs5dhcksqp29mwdcilvw-home-manager-fixtures.drv
+checks.x86_64-linux.os-smoke /nix/store/07a75rnmg6fba5lwxhr2zg0dfj3qa4xw-os-smoke.drv
+3 revisions, 6 distinct attribute lines
+derivations identical
+exit 0
