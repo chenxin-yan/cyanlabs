@@ -38,10 +38,10 @@ let
       } cfg.settings));
   run = [ (lib.getExe' cfg.package "os") "sync" "run" "--config" "${settingsFile}" ];
 
-  # CANDIDATE macOS log retention (owner acceptance pending), copytruncate: launchd keeps its own
-  # descriptor on sync.log, so the file is copied to sync.log.1 and truncated in place. Lines written
-  # between the copy and the truncate are lost. Rejected: newsyslog (renames, so a running agent
-  # keeps writing to the rotated file) and unified logging (not user-private files).
+  # macOS log retention (owner-accepted), copytruncate: launchd keeps its own descriptor on sync.log,
+  # so the file is copied to sync.log.1 and truncated in place. Lines written between the copy and
+  # the truncate are lost. Rejected: newsyslog (renames, so a running agent keeps writing to the
+  # rotated file) and unified logging (not user-private files).
   logRetention = pkgs.writeShellScript "os-sync-log-retention" ''
     set -eu
     export PATH=${lib.makeBinPath [ pkgs.coreutils ]}
@@ -79,7 +79,7 @@ in
         maxBytes = lib.mkOption {
           type = lib.types.ints.positive;
           default = 1048576;
-          description = "Size above which the candidate retention agent moves sync.log to sync.log.1.";
+          description = "Size above which the retention agent copies sync.log to sync.log.1 and truncates it.";
         };
         checkInterval = lib.mkOption {
           type = lib.types.ints.positive;
@@ -110,6 +110,9 @@ in
           RestartSec = 5;
           # `sync run` exits 130 after SIGTERM.
           SuccessExitStatus = 130;
+          # 78: an actionable refusal (settings, enrollment, lost or newer state, root identity,
+          # duplicate writer); restarting cannot fix it. launchd has no equivalent and retries every 10 s.
+          RestartPreventExitStatus = 78;
           # SIGTERM to the main process only (it finishes its synchronous tick, like launchd's stop);
           # SIGKILL to the whole group at the deadline.
           KillMode = "mixed";

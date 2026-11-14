@@ -85,6 +85,7 @@ if platform == 'linux':
         'Service.Restart': 'on-failure',
         'Service.RestartSec': '5',
         'Service.SuccessExitStatus': '130',
+        'Service.RestartPreventExitStatus': '78',
         'Service.KillMode': 'mixed',
         'Service.TimeoutStopSec': '10',
         'Service.UMask': '0077',
@@ -119,7 +120,8 @@ else:
     check(re.search(r"mkdir -p '?/Users/alice/Library/Logs/os", activate) is not None, 'activation creates the log directory')
 
 status, stderr = core(settings_file)
-check(status == 1 and re.search(r'secret file .* is missing|replica state directory .* is missing', stderr) is not None,
+# 78: the CLI's refusal exit status (SYNC_REFUSAL_EXIT), which the unit's RestartPreventExitStatus names.
+check(status == 78 and re.search(r'secret file .* is missing|replica state directory .* is missing', stderr) is not None,
       f'os accepts the generated settings and stops at the absent runtime secret/state: {stderr}')
 status, stderr = core(settings_of(generations['unknown-key'])[0])
-check(status == 1 and 'excess property' in stderr, f'os, not Nix, refuses an unknown key: {stderr.splitlines()[0]}')
+check(status == 78 and 'excess property' in stderr, f'os, not Nix, refuses an unknown key: {stderr.splitlines()[0]}')

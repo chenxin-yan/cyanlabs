@@ -5,9 +5,11 @@
 #   evidence/2026-11-desktop/package/log.sh <log file> nix/linux-sleep-wake.sh
 # log.sh captures the output, so the prompt below goes to the terminal.
 # It uses a transient `systemd-run --user` unit with the module's service properties, a disposable
-# root and state under a fresh /tmp directory, a throwaway token and no hub (the API URL is a closed
-# local port, so the run stays offline). It changes no Home Manager generation, unit file, lingering
-# setting or dotfile, and removes the unit and the scratch directory at the end.
+# root, state and HOME (for the per-user bind lock) under a fresh /tmp directory, a throwaway token and
+# no hub (the API URL is a closed local port, so the run stays offline). It changes no Home Manager
+# generation, unit file, lingering setting or dotfile, and removes the unit and the scratch directory
+# at the end. Needs: a logged-in user session with systemd --user, Nix with flakes, and `systemctl
+# suspend` (or the desktop's suspend) permitted for the user.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 os=$(nix build --no-link --print-out-paths path:.#packages.x86_64-linux.os)
@@ -17,7 +19,7 @@ unit=os-sync-sleep-wake-$$
 trap 'systemctl --user stop "$unit" 2>/dev/null || true; systemctl --user reset-failed "$unit" 2>/dev/null || true; rm -rf "$scratch"' EXIT
 umask 077
 head -c 24 /dev/urandom | base64 >"$scratch/token"
-mkdir "$scratch/state"
+mkdir "$scratch/state" "$scratch/home"
 "$node" nix/linux-vm-helper.mjs "$os/lib/os/sync-prototype" enroll "$scratch/root"
 port=$("$node" -e 'const s = require("node:net").createServer().listen(0, "127.0.0.1", () => { console.log(s.address().port); s.close(); })')
 cat >"$scratch/settings.json" <<EOF
@@ -25,11 +27,12 @@ cat >"$scratch/settings.json" <<EOF
  "hub":{"url":"http://127.0.0.1:$port","tokenFile":"$scratch/token"},
  "service":{"systemdUnit":"$unit.service","launchdLabel":"dev.os.sync.sleep-wake","launchdPlist":"$scratch/none.plist"}}
 EOF
-status() { "$os/bin/os" sync status --config "$scratch/settings.json"; }
+status() { HOME="$scratch/home" "$os/bin/os" sync status --config "$scratch/settings.json"; }
 props() { systemctl --user show -p MainPID,NRestarts,ActiveState,ActiveEnterTimestamp "$unit"; }
 # Same service properties as homeManagerModules.default.
 systemd-run --user --unit="$unit" -p Restart=on-failure -p RestartSec=5 -p SuccessExitStatus=130 \
-  -p KillMode=mixed -p TimeoutStopSec=10 -p StartLimitIntervalSec=300 -p StartLimitBurst=5 \
+  -p RestartPreventExitStatus=78 -p KillMode=mixed -p TimeoutStopSec=10 -p StartLimitIntervalSec=300 \
+  -p StartLimitBurst=5 -p UMask=0077 -E HOME="$scratch/home" \
   "$os/bin/os" sync run --config "$scratch/settings.json"
 sleep 3
 echo "== before sleep ($(date -Is))"

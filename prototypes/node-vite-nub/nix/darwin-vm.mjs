@@ -97,7 +97,7 @@ const gui = () => {
   return r.code === 0 ? (r.stdout.match(/^\thandle = (\d+)$/m)?.[1] ?? 'present') : null;
 };
 
-// sync.log as written since a mark; the candidate retention agent may truncate it in between.
+// sync.log as written since a mark; the retention agent may truncate it in between.
 const logSize = () => fs.statSync(logFile, { throwIfNoEntry: false })?.size ?? 0;
 function logSince(mark) {
   const text = fs.existsSync(logFile) ? fs.readFileSync(logFile, 'utf8') : '';
@@ -349,9 +349,10 @@ async function main() {
     same: { exit: same.code, output: same.output },
     upperCase: { root: upper.root, state: upper.state, exit: caseRun.code, output: caseRun.output },
   });
-  assert.equal(same.code, 1);
+  // 78: SYNC_REFUSAL_EXIT, the CLI's exit status for a refusal.
+  assert.equal(same.code, 78);
   assert.match(same.output, /held by another sync run/);
-  assert.equal(caseRun.code, 1);
+  assert.equal(caseRun.code, 78);
   assert.match(caseRun.output, /held by another sync run/);
   assert.equal(pidOf(), pid);
   assert.equal(tree(), before_);
@@ -556,7 +557,7 @@ async function main() {
   });
   assert(Math.min(...gaps(refusals)) >= 9, 'throttled');
   assert(refused.length >= 3);
-  assert.equal(agent().lastExit, '1');
+  assert.equal(agent().lastExit, '78');
   assert.equal(tree(), before_);
   fs.writeFileSync(identity, v1);
   sh(`launchctl kickstart -k ${domain}/${label}`);

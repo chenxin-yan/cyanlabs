@@ -89,7 +89,8 @@
         let os = osFor pkgs;
         in {
           inherit os;
-          # Runs inside the build sandbox: no network, no checkout, empty HOME.
+          # No checkout and an empty HOME; no network only where the Nix sandbox is on (Linux here).
+          # With `sandbox = true` on darwin the package does not build (pnpm's .bin shim, RESULTS fix pass).
           os-smoke = pkgs.runCommand "os-smoke" { } ''
             bash ${./tooling/package-smoke.sh} ${os} | tee $out
           '';

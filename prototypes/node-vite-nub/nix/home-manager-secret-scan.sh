@@ -4,6 +4,8 @@
 # check so it runs with the file present), then greps for those bytes in every store path of the
 # check's derivation closure (.drv files and sources), the realised fixture generations' closures and
 # the build log. The bytes are never printed; the file is removed at the end.
+# Scope: with the Linux sandbox the build has a private /tmp and cannot read the token file, so on
+# Linux the scan shows the evaluation keeps the bytes out (the refusal of Nix paths), not a build.
 # Usage, from the probe dir: nix/home-manager-secret-scan.sh <flake ref> <system>  (bash 3.2 compatible)
 set -euo pipefail
 flake=$1 system=$2
@@ -15,7 +17,8 @@ trap 'rm -rf "$dir"' EXIT
 (umask 077 && head -c 24 /dev/urandom | base64 >"$token")
 check="$flake#checks.$system.home-manager-fixtures"
 drv=$(nix eval --raw "$check.drvPath")
-nix build --no-link --rebuild -L "$check" >"$dir/build.log" 2>&1 || nix build --no-link -L "$check" >"$dir/build.log" 2>&1
+# The check must already be built (--rebuild needs a previous output); no fallback, so a failed rebuild fails the scan.
+nix build --no-link --rebuild -L "$check" >"$dir/build.log" 2>&1
 out=$(nix eval --raw "$check.outPath")
 gens=$(nix eval --raw "$check.generations" | grep -o '/nix/store/[^"]*')
 echo "check: $drv -> $out"

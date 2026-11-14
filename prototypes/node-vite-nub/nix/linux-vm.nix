@@ -55,6 +55,8 @@ let
     config = generation [ { programs.os.sync.enable = true; programs.os.settings.hub.url = lib.mkForce "http://localhost:8787"; } ];
     # The coordinated update: the next release with the same settings as `config`.
     update = generation [ { programs.os.sync.enable = true; programs.os.settings.hub.url = lib.mkForce "http://localhost:8787"; programs.os.package = osNext; } ];
+    # The hub on a non-loopback address behind a veth link (network-down subtest).
+    net = generation [ { programs.os.sync.enable = true; programs.os.settings.hub.url = lib.mkForce "http://10.77.0.1:8788"; } ];
   };
   values = builtins.toJSON {
     generations = lib.mapAttrs (_: toString) generations;
@@ -89,6 +91,17 @@ pkgs.testers.runNixOSTest {
       environment.PORT = "8787";
       serviceConfig.ExecStart = "${apiStandIn}/bin/os-api-stand-in";
       serviceConfig.SuccessExitStatus = 130;
+    };
+    # Network subtest fixture: the stand-in API also answers on 10.77.0.1:8788, an address in the
+    # network namespace `hub` behind the veth link os-net0 (created by the test). The API listens on
+    # loopback only, so a Unix socket carries the connection between the namespaces.
+    systemd.services.os-api-unix = {
+      description = "Unix socket to the stand-in API (VM fixture)";
+      serviceConfig.ExecStart = "${pkgs.socat}/bin/socat UNIX-LISTEN:/run/os-api.sock,fork TCP:127.0.0.1:8787";
+    };
+    systemd.services.os-api-hub-ns = {
+      description = "10.77.0.1:8788 in netns hub to the stand-in API (VM fixture)";
+      serviceConfig.ExecStart = "${pkgs.iproute2}/bin/ip netns exec hub ${pkgs.socat}/bin/socat TCP-LISTEN:8788,bind=10.77.0.1,fork,reuseaddr UNIX-CONNECT:/run/os-api.sock";
     };
   };
   testScript = ''

@@ -1,8 +1,8 @@
 import { defineConfig } from 'vite-plus';
 
 // Workspace-root Oxfmt/Oxlint settings (Vite+ reads these from every package) and the
-// root tooling tests. Generated files, evidence, build output and the vendored (unmodified) Sync
-// prototype are not source formats.
+// root tooling tests. Generated files, evidence, build output and the vendored Sync prototype
+// (byte-identical except lifecycle.mjs's main guard and exports, see its SOURCE.md) are not source formats.
 const generated = [
   'evidence/**',
   '.sources/**',

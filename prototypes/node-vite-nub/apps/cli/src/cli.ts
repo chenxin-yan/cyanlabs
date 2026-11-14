@@ -6,11 +6,13 @@ import { help } from '@crustjs/extensions';
 import { skill } from '@crustjs/skills';
 import { Context, Effect, Layer } from 'effect';
 import { makeClient } from '@probe/api-client';
-import { runSync, syncService, syncStatus } from './sync.ts';
+import { runSync, SYNC_REFUSAL_EXIT, SyncError, syncService, syncStatus } from './sync.ts';
 
 // One OS release identity for the CLI, its skills and the API it may synchronize with.
 const release = '0.0.0';
 const config = { name: 'config', type: 'path', required: true, description: 'Generated Sync settings file' } as const;
+// Crust exits 1 for every failure; a `sync run` refusal gets its own status so supervisors do not restart it.
+let refused = false;
 
 const mark = (event: string) => {
   if (process.env.PROBE_RESOURCE_LOG) appendFileSync(process.env.PROBE_RESOURCE_LOG, `${event}\n`);
@@ -35,7 +37,12 @@ const client = Effect.suspend(() => {
 const sync = defineCommand('sync', c =>
   c
     .command('run', c =>
-      c.flags(config).action(({ flags, signal, stderr }) => runSync(flags.config, release, signal, stderr)),
+      c.flags(config).action(({ flags, signal, stderr }) =>
+        runSync(flags.config, release, signal, stderr).catch(error => {
+          refused = error instanceof SyncError;
+          throw error;
+        }),
+      ),
     )
     .command('status', c =>
       c
@@ -94,5 +101,6 @@ if (import.meta.main) {
   // Crust 0.5.6 handles only SIGINT; a supervisor's SIGTERM must cancel through the caller signal.
   const stop = new AbortController();
   process.once('SIGTERM', () => stop.abort());
-  process.exitCode = await app.execute({ signal: stop.signal });
+  const code = await app.execute({ signal: stop.signal });
+  process.exitCode = code === 1 && refused ? SYNC_REFUSAL_EXIT : code;
 }

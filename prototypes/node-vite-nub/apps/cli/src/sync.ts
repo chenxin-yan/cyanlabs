@@ -1,8 +1,10 @@
 // Issue #35 probe: the local Sync runtime entry around the vendored Sync prototype
-// (apps/cli/sync-prototype, SOURCE.md). Only `sync run` loads the prototype's replica code.
+// (apps/cli/sync-prototype, SOURCE.md). `sync run` runs the prototype's capture/recover; `sync status`
+// loads it read-only to count pending work and conflicts.
 import { spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { existsSync, readdirSync, readFileSync, realpathSync, statSync, type BigIntStats } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, statSync, type BigIntStats } from 'node:fs';
+import { homedir } from 'node:os';
 import { dirname, isAbsolute, join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { setTimeout as sleep } from 'node:timers/promises';
@@ -35,8 +37,14 @@ const PROBE_TIMEOUT_MS = 1000;
 const LAUNCHD_STOP_WAIT_MS = 15_000;
 const STATE_FORMAT = 1;
 const ROOT_MARKER = '.os-sync-root.json';
+// How long a run waits for another run's first binding before failing (as a restartable error).
+const BIND_WAIT_MS = 10_000;
 
-class SyncError extends Error {}
+// An actionable refusal: settings, secret file, enrollment, lost or newer state, root identity, duplicate
+// writer. `sync run` exits with SYNC_REFUSAL_EXIT for these, so the supervisor does not restart it.
+export class SyncError extends Error {}
+// EX_CONFIG from sysexits.h; systemd shows it as status=78/CONFIG.
+export const SYNC_REFUSAL_EXIT = 78;
 
 type Entry = { origin: string; outcome: { kind: string } | null; settled: boolean };
 interface Prototype {
@@ -80,21 +88,29 @@ function readToken(file: string) {
 }
 
 // The kernel holds this lock for the open file description and drops it on any exit, SIGKILL included.
-function acquire(state: string) {
-  if (!statSync(state, { throwIfNoEntry: false })?.isDirectory()) {
-    throw new SyncError(`replica state directory ${state} is missing; refusing to start or re-enroll`);
-  }
-  const db = new DatabaseSync(join(state, 'lock.sqlite'));
+function exclusive(file: string, timeout = 0) {
+  const db = new DatabaseSync(file, { timeout });
   try {
     db.exec('PRAGMA locking_mode=EXCLUSIVE; BEGIN IMMEDIATE');
   } catch (error) {
     db.close();
-    if (/database is locked/.test((error as Error).message)) {
-      throw new SyncError(`replica state ${state} is held by another sync run; leaving it untouched`);
-    }
     throw error;
   }
   return db;
+}
+const isLocked = (error: unknown) => /database is locked/.test((error as Error).message);
+
+function acquire(state: string) {
+  if (!statSync(state, { throwIfNoEntry: false })?.isDirectory()) {
+    throw new SyncError(`replica state directory ${state} is missing; refusing to start or re-enroll`);
+  }
+  try {
+    return exclusive(join(state, 'lock.sqlite'));
+  } catch (error) {
+    if (isLocked(error))
+      throw new SyncError(`replica state ${state} is held by another sync run; leaving it untouched`);
+    throw error;
+  }
 }
 
 type Identity = { path: string; dev: string; ino: string };
@@ -121,6 +137,26 @@ function refuseOverlap(root: string) {
     entry => entry.name === ROOT_MARKER && entry.parentPath !== root,
   );
   if (nested) throw new SyncError(`root ${root} contains bound root ${nested.parentPath}; refusing overlapping roots`);
+}
+
+// The state lock alone lets two runs with different state directories bind one root (or A and A/sub)
+// at the same moment. One lock per user at a fixed path serializes every binding: overlap check plus
+// marker and identity writes.
+function bindExclusively(settings: Settings, prototype: Prototype): Binding {
+  const dir = join(homedir(), '.local', 'state', 'os');
+  mkdirSync(dir, { recursive: true, mode: 0o700 });
+  let lock: DatabaseSync;
+  try {
+    lock = exclusive(join(dir, 'sync-bind.sqlite'), BIND_WAIT_MS);
+  } catch (error) {
+    if (isLocked(error)) throw new Error(`another sync run held the per-user bind lock for ${BIND_WAIT_MS} ms`);
+    throw error;
+  }
+  try {
+    return bind(settings, prototype);
+  } finally {
+    lock.close();
+  }
 }
 
 // Ties the canonical root and the replica state together. Never enrolls: enrollment is a separate, still-open step.
@@ -207,7 +243,7 @@ export async function runSync(configFile: string, release: string, signal: Abort
   const prototype = await loadPrototype();
   const lock = acquire(settings.state);
   try {
-    const root = bind(settings, prototype).root.path;
+    const root = bindExclusively(settings, prototype).root.path;
     // Probe-only hook: arms the prototype's own SIGKILL checkpoints (e.g. capture-written).
     const fault = process.env.OS_SYNC_PROBE_FAULT;
     const snapshot: Snapshot = {
@@ -339,7 +375,11 @@ export async function syncStatus(configFile: string, release: string) {
   };
 }
 
-const command = (file: string, ...args: string[]) => spawnSync(file, args, { encoding: 'utf8' });
+const command = (file: string, ...args: string[]) => {
+  const result = spawnSync(file, args, { encoding: 'utf8' });
+  // A missing executable (ENOENT) sets `error` and leaves stdout and stderr null.
+  return { status: result.status, stdout: result.stdout ?? '', stderr: result.stderr || result.error?.message || '' };
+};
 const systemctl = (...args: string[]) => command('systemctl', '--user', ...args);
 const launchctl = (...args: string[]) => command('/bin/launchctl', ...args);
 const firstLine = (text: string) => text.trim().split('\n')[0];
@@ -379,6 +419,12 @@ export async function syncService(configFile: string, action: 'up' | 'down') {
     }
     if (show.stdout.trim() === 'not-found') {
       throw new SyncError(`${unit} is not installed; enable Sync in Home Manager and activate. ${fallback}`);
+    }
+    // Manual starts count toward StartLimitBurst; clearing the counter keeps repeated `up` idempotent.
+    if (action === 'up') {
+      const reset = systemctl('reset-failed', unit);
+      if (reset.status !== 0)
+        throw new SyncError(`systemctl --user reset-failed ${unit} failed: ${firstLine(reset.stderr)}`);
     }
     const verb = action === 'up' ? 'start' : 'stop';
     const result = systemctl(verb, unit);

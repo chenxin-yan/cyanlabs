@@ -5,6 +5,7 @@
 //   --hub       Linux only: also the cases against the Sync prototype's real hub; run inside
 //               with-sync-hub.sh (scratch Postgres container) from a checkout with node_modules.
 // Portable cases need only Node and the vendored prototype, so they run unchanged on the Mac.
+// Every `sync run` refusal must exit 78 (SYNC_REFUSAL_EXIT); up/down errors exit 1.
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
@@ -25,10 +26,18 @@ const cliArgv = process.env.OS_CLI?.split(' ') ?? [
 ];
 const scratch = fs.mkdtempSync(path.join(process.env.SYNC_CASES_DIR ?? os.tmpdir(), 'os-nix-desktop-sync-'));
 const at = (...parts) => path.join(scratch, ...parts);
+// `sync run` keeps its per-user bind lock under HOME: a scratch HOME keeps it out of the real one.
+// Podman (the hub cases' prototype child) still finds the user's containers through XDG_*.
+const runEnv = {
+  ...process.env,
+  HOME: at('home'),
+  XDG_DATA_HOME: process.env.XDG_DATA_HOME ?? path.join(os.homedir(), '.local', 'share'),
+  XDG_CONFIG_HOME: process.env.XDG_CONFIG_HOME ?? path.join(os.homedir(), '.config'),
+};
 // No user-manager session for status/up/down unless a case asks for the real one.
 fs.mkdirSync(at('no-session'));
 const isolated = {
-  ...process.env,
+  ...runEnv,
   XDG_RUNTIME_DIR: at('no-session'),
   DBUS_SESSION_BUS_ADDRESS: 'unix:path=/nonexistent',
 };
@@ -44,7 +53,7 @@ function run(args, env = isolated) {
   return result;
 }
 // sync run never calls the user manager; the hub child (podman) needs the real XDG_RUNTIME_DIR.
-function start(config, env = process.env) {
+function start(config, env = runEnv) {
   const child = spawn(cliArgv[0], [...cliArgv.slice(1), 'sync', 'run', '--config', config], {
     env,
     stdio: ['ignore', 'pipe', 'pipe'],
@@ -87,8 +96,8 @@ async function until(check, what, ms = 15_000, describe = () => '') {
     await sleep(100);
   }
 }
-const refused = (result, pattern) => {
-  assert.equal(result.status, 1, result.stdout + result.stderr);
+const refused = (result, pattern, code = 78) => {
+  assert.equal(result.status, code, result.stdout + result.stderr);
   assert.match(result.stderr, pattern);
 };
 // Every file's bytes under the given directories, for "left untouched" checks.
@@ -314,15 +323,24 @@ async function portable() {
     refused(
       run(['sync', action, '--config', config]),
       process.platform === 'darwin' ? /is not installed/ : /no systemd user manager session/,
+      1,
     );
   if (process.platform === 'linux') {
     // Read-only query of the real user manager for a unit name that does not exist.
     for (const action of ['up', 'down'])
-      refused(run(['sync', action, '--config', config], process.env), /is not installed; enable Sync in Home Manager/);
+      refused(
+        run(['sync', action, '--config', config], process.env),
+        /is not installed; enable Sync in Home Manager/,
+        1,
+      );
   }
+  // A missing service-manager binary makes the service unavailable; status still answers.
+  const noManager = run(['sync', 'status', '--config', config], { ...isolated, PATH: at('no-session') });
+  assert.equal(noManager.status, 0, noManager.stderr);
+  assert.equal(JSON.parse(noManager.stdout).service.state, process.platform === 'darwin' ? 'absent' : 'unavailable');
   assert.equal(incumbent.child.exitCode, null);
   pass(
-    'sync up/down with no user session or no installed service fail with an actionable error and leave the foreground run alone',
+    'sync up/down with no user session or no installed service fail with an actionable error and leave the foreground run alone; status works without systemctl on PATH',
   );
 
   const observed = status(config).lifecycle.ageMs;
@@ -421,6 +439,49 @@ async function portable() {
     'missing root, missing state identity, missing state directory and a replaced root are refused; nothing is recreated',
   );
 
+  // Each half of the root-identity check, on its own root (review N1: each has a mutant that admits its case).
+  {
+    const idRoot = at('id-root');
+    enroll(idRoot);
+    const idState = makeState('id-state');
+    const idConfig = await configure('id', { root: idRoot, state: idState });
+    const first = start(idConfig);
+    await first.waitFor('sync: running');
+    assert.equal((await stop(first)).code, 130);
+
+    // The recorded path must still resolve to the bound root: renaming the root and its settings is refused.
+    const renamed = at('id-root-renamed');
+    fs.renameSync(idRoot, renamed);
+    const kept = tree(renamed, idState);
+    refused(
+      run(['sync', 'run', '--config', await configure('id-renamed', { root: renamed, state: idState })]),
+      /is a different, moved or replaced directory/,
+    );
+    assert.deepEqual(tree(renamed, idState), kept);
+    fs.renameSync(renamed, idRoot);
+    pass('a renamed root whose settings follow it is refused: the recorded path no longer resolves to the bound root');
+
+    // Same inode, other device number: what an APFS remount at boot looks like (fixture: the recorded device is edited).
+    const idFile = path.join(idState, 'identity.json');
+    const v1 = read(idFile);
+    const recorded = JSON.parse(v1);
+    fs.writeFileSync(
+      idFile,
+      JSON.stringify({ ...recorded, root: { ...recorded.root, dev: String(BigInt(recorded.root.dev) + 1n) } }),
+    );
+    refused(run(['sync', 'run', '--config', idConfig]), /is a different, moved or replaced directory/);
+    fs.writeFileSync(idFile, v1);
+    pass('the same inode with a different recorded device number is refused (device half of the identity check)');
+
+    // A bound state whose root marker now names another replica state.
+    fs.rmSync(path.join(idRoot, '.os-sync-root.json'));
+    const other = start(await configure('id-other', { root: idRoot, state: makeState('id-state-other') }));
+    await other.waitFor('sync: running');
+    assert.equal((await stop(other)).code, 130);
+    refused(run(['sync', 'run', '--config', idConfig]), /is bound to other replica state/);
+    pass('a bound state is refused when the root marker names another replica state');
+  }
+
   // An older build refuses newer local state without changing it (the newer state is a fixture).
   const identityFile = path.join(state, 'identity.json');
   fs.writeFileSync(identityFile, JSON.stringify({ ...JSON.parse(read(identityFile)), stateFormat: 2 }));
@@ -442,7 +503,7 @@ async function portable() {
       root: faultRoot,
       state: makeState(`fault-${fault}-state`),
     });
-    const crashed = start(faultConfig, { ...process.env, OS_SYNC_PROBE_FAULT: fault });
+    const crashed = start(faultConfig, { ...runEnv, OS_SYNC_PROBE_FAULT: fault });
     const result = await crashed.exited;
     assert.equal(result.signal, 'SIGKILL', result.output);
     fs.writeFileSync(path.join(faultRoot, 'note.md'), 'edit-2');
