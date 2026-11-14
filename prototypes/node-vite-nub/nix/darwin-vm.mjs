@@ -561,7 +561,8 @@ async function main() {
   });
   assert(Math.min(...gaps(refusals)) >= 9, 'throttled');
   assert(refused.length >= 3);
-  assert.equal(agent().lastExit, '78');
+  // launchd names sysexits codes: `last exit code = 78: EX_CONFIG`.
+  assert.equal(agent().lastExit, '78: EX_CONFIG');
   assert.equal(tree(), before_);
   fs.writeFileSync(identity, v1);
   sh(`launchctl kickstart -k ${domain}/${label}`);

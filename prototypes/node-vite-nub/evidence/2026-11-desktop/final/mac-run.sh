@@ -10,6 +10,7 @@
 #              reboot with auto-login (boot), identity, reenroll; reboot without auto-login (prelogin);
 #              reboot with auto-login again (boot); scan
 #   extra      sync cases and bind race against the package; the Home Manager restart-window repro
+#   reset      after a failed lifecycle attempt (vm-steps.sh reset); copies the source in again
 #   cleanup    stop and delete the VM and the image; remove ~/.tart and Tart's ~/Library caches
 set -u
 S=$1
@@ -60,6 +61,9 @@ extra)
   $L $D/sync-cases-package.log "$V '$STEPS cases'"
   $L $D/bind-race-package.log "$V '$STEPS race'"
   $L $D/hm-repro.log "$V '$STEPS hm-repro'"
+  ;;
+reset)
+  $L $D/reset.log "rsync -a --delete -e 'ssh -i $W/key -o StrictHostKeyChecking=no -o UserKnownHostsFile=$W/known_hosts -o LogLevel=ERROR' $W/src-$S/ admin@\$(cat $W/ip):probe/ && $V '$STEPS reset'"
   ;;
 cleanup)
   # The last command shows what is left; it fails if any Tart folder or process remains.

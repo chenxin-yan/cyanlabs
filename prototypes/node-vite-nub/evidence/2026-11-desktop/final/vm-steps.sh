@@ -1,6 +1,6 @@
 #!/bin/bash
 # Issue #35 final pass, run inside the throwaway Tart VM (as admin) from the copied source.
-# Usage: vm-steps.sh build|red-build|cases|race|hm-repro
+# Usage: vm-steps.sh build|red-build|cases|race|hm-repro|reset
 #   build      the package, the Home Manager generations and fixtures (nix/darwin-vm.nix); writes
 #              ~/values.json and ~/node-path for nix/darwin-vm.mjs
 #   red-build  the same from a copy without the explicit `sync run` exit (Q49 mutant); ~/values-red.json
@@ -8,6 +8,8 @@
 #   race       the first-bind race, 300 iterations per variant, against the package
 #   hm-repro   fix/upstream-home-manager-draft.md's reproduction: activate rev1, then rev2 (the tested
 #              command; exit is its status), then what launchd lists afterwards
+#   reset      after a failed lifecycle attempt: the CLI-only generation, then the Atlas, replica state,
+#              throwaway secret, logs and red build removed, so `main` starts from its fixtures again
 set -uo pipefail
 . /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
 cd "$(dirname "$0")/../../.."
@@ -51,6 +53,15 @@ cases | race)
   echo "scratch left behind: $(ls -A $X)"
   rm -rf $X
   exit $s
+  ;;
+reset)
+  set -e
+  "$(node -p 'require(process.env.HOME + "/values.json").generations.off')/activate" 2>&1 | grep -i agent || true
+  rm -rf ~/atlas ~/.local/state/os ~/.config/os-secrets ~/Library/Logs/os /tmp/os-sync-upper-case.json ~/values-red.json ~/probe-red
+  echo "LaunchAgents: $(ls -A ~/Library/LaunchAgents)"
+  ls -d ~/atlas ~/.local/state/os ~/.config/os-secrets ~/Library/Logs/os 2>&1 || true
+  ! launchctl print gui/$(id -u)/dev.os.sync >/dev/null 2>&1
+  echo "dev.os.sync not loaded"
   ;;
 hm-repro)
   export OS_FLAKE=path:$P
