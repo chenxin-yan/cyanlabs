@@ -1,0 +1,7 @@
+$ OUT=$(nix build --no-link --print-out-paths 'git+file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop?rev=3c6d51c352089b669dd0ca181e7dadc80ac44914&dir=prototypes/node-vite-nub#packages.x86_64-linux.os'); OS_CLI=$OUT/bin/os nix develop path:. -c node apps/cli/test/sync/bind-race.mjs 300 2>&1 | grep -v ^warning
+# cwd: /home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop/prototypes/node-vite-nub; host: Linux 6.18.36 x86_64; utc: 2026-11-14T09:59:52Z; bash -o pipefail
+{"cli":"/nix/store/fafv9diw0mjw17f16km4dcbjc8f2g4sa-os-0.0.0/bin/os","node":"v26.13.0","platform":"linux","iterations":300}
+same-root: {"two":0,"one":300,"none":0,"refusalExit":{"78":300},"reasons":{"Error: root <dir>/root is bound to other replica state <dir>/sb; refusing":141,"Error: root <dir>/root is bound to other replica state <dir>/sa; refusing":159}}
+nested: {"two":0,"one":300,"none":0,"refusalExit":{"78":300},"reasons":{"Error: root <dir>/a/sub is inside bound root <dir>/a; refusing overlapping roots":148,"Error: root <dir>/a contains bound root <dir>/a/sub; refusing overlapping roots":152}}
+BIND_RACE_PASSED
+exit 0

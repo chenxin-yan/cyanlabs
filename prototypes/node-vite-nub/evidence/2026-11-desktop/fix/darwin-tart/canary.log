@@ -1,0 +1,18 @@
+$ /tmp/os-nix-desktop-tart/src-3c6d51c/prototypes/node-vite-nub/evidence/2026-11-desktop/mac-vm/vssh.sh 'bash ~/probe/prototypes/node-vite-nub/evidence/2026-11-desktop/fix/vm-sandbox-build.sh canary'
+# cwd: /tmp/os-nix-desktop-tart; host: Darwin 23.6.0 arm64; utc: 2026-11-14T09:53:28Z; bash -o pipefail
+nix.conf: sandbox = true sandbox-fallback = false 
+effective: sandbox = true, sandbox-fallback = false
+outside the sandbox: HTTP 200
+this derivation will be built:
+  /nix/store/sskmyrx19pad467h6yyblfqs5yrcchcz-os-sandbox-net-canary-darwin-1794650008.drv
+building '/nix/store/sskmyrx19pad467h6yyblfqs5yrcchcz-os-sandbox-net-canary-darwin-1794650008.drv'...
+os-sandbox-net-canary-darwin> curl: (6) Could not resolve host: cache.nixos.org
+error: Cannot build '/nix/store/sskmyrx19pad467h6yyblfqs5yrcchcz-os-sandbox-net-canary-darwin-1794650008.drv'.
+       Reason: builder failed with exit code 6.
+       Output paths:
+         /nix/store/wdwh3p8d1izfp42k9ji86swczkwphldj-os-sandbox-net-canary-darwin-1794650008
+       Last 1 log lines:
+       > curl: (6) Could not resolve host: cache.nixos.org
+       For full logs, run:
+         nix log /nix/store/sskmyrx19pad467h6yyblfqs5yrcchcz-os-sandbox-net-canary-darwin-1794650008.drv
+exit 1

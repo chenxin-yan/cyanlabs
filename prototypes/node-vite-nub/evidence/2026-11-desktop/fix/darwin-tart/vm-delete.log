@@ -1,0 +1,10 @@
+$ /tmp/os-nix-desktop-tart/src-3c6d51c/prototypes/node-vite-nub/evidence/2026-11-desktop/mac-vm/tart.sh stop os-desktop-sandbox; /tmp/os-nix-desktop-tart/src-3c6d51c/prototypes/node-vite-nub/evidence/2026-11-desktop/mac-vm/tart.sh delete os-desktop-sandbox; /tmp/os-nix-desktop-tart/src-3c6d51c/prototypes/node-vite-nub/evidence/2026-11-desktop/mac-vm/tart.sh delete ghcr.io/cirruslabs/macos-sonoma-base@sha256:e2ebdfc4d354b336fe00d729c11a8136a019b8046f41cc183a2fe51b85d18f49; echo '== tart list'; /tmp/os-nix-desktop-tart/src-3c6d51c/prototypes/node-vite-nub/evidence/2026-11-desktop/mac-vm/tart.sh list; rm -rf ~/.tart ~/Library/Caches/org.cirruslabs.tart ~/Library/HTTPStorages/org.cirruslabs.tart*; echo '== Tart folders left:'; ls -d ~/.tart ~/Library/Caches/org.cirruslabs.tart ~/Library/HTTPStorages/org.cirruslabs.tart* 2>&1; pgrep -x tart || echo 'no tart process'
+# cwd: /tmp/os-nix-desktop-tart; host: Darwin 23.6.0 arm64; utc: 2026-11-14T09:57:43Z; bash -o pipefail
+== tart list
+
+== Tart folders left:
+ls: /Users/yanchenxin/.tart: No such file or directory
+ls: /Users/yanchenxin/Library/Caches/org.cirruslabs.tart: No such file or directory
+ls: /Users/yanchenxin/Library/HTTPStorages/org.cirruslabs.tart*: No such file or directory
+no tart process
+exit 0

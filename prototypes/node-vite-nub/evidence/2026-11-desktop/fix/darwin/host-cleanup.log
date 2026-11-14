@@ -1,0 +1,15 @@
+$ ssh macbook /bin/bash -s < evidence/2026-11-desktop/fix/mac-host-check.sh
+# cwd: /home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop/prototypes/node-vite-nub; host: Linux 6.18.36 x86_64; utc: 2026-11-14T10:13:38Z; bash -o pipefail
+== left in /tmp:
+ls: /tmp/os-nix-desktop-*: No such file or directory
+ls: /tmp/os-sleep-wake.*: No such file or directory
+== Tart and probe state:
+ls: /Users/yanchenxin/.config/os: No such file or directory
+ls: /Users/yanchenxin/.local/state/os: No such file or directory
+ls: /Users/yanchenxin/.tart: No such file or directory
+ls: /Users/yanchenxin/Library/Caches/org.cirruslabs.tart: No such file or directory
+ls: /Users/yanchenxin/Library/HTTPStorages/org.cirruslabs.tart*: No such file or directory
+ls: /Users/yanchenxin/Library/LaunchAgents/dev.os.sync.plist: No such file or directory
+no tart process
+no sync run process
+exit 0

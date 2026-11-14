@@ -1,0 +1,27 @@
+$ src-3c6d51c/prototypes/node-vite-nub/evidence/2026-11-desktop/mac-vm/vssh.sh 'bash ~/probe/prototypes/node-vite-nub/evidence/2026-11-desktop/fix/vm-sandbox-build.sh shim'
+# cwd: /tmp/os-nix-desktop-tart; host: Darwin 23.6.0 arm64; utc: 2026-11-14T09:56:48Z; bash -o pipefail
+nix.conf: sandbox = relaxed sandbox-fallback = false 
+effective: sandbox = relaxed, sandbox-fallback = false
+these 2 derivations will be built:
+  /nix/store/7s7r0dqxrrm5g30qg1faz0wr7i2zyd50-shim-helper-probe.sh.drv
+  /nix/store/x4qvf0rh1j1wjq05wyf3w5zbvv1ligyg-os-shim-helper-probe-darwin-1794650208.drv
+building '/nix/store/7s7r0dqxrrm5g30qg1faz0wr7i2zyd50-shim-helper-probe.sh.drv'...
+shim-helper-probe.sh> structuredAttrs is enabled
+building '/nix/store/x4qvf0rh1j1wjq05wyf3w5zbvv1ligyg-os-shim-helper-probe-darwin-1794650208.drv'...
+os-shim-helper-probe-darwin> == /bin/sh: 3.2.57(1)-release
+os-shim-helper-probe-darwin>   readlink: command -p -v -> /nix/store/913158w9ykwyzyhs2rgzr8rd45244qs6-coreutils-9.12/bin/readlink; command -v -> /nix/store/913158w9ykwyzyhs2rgzr8rd45244qs6-coreutils-9.12/bin/readlink
+os-shim-helper-probe-darwin>   readlink: command -p readlink --version -> exit 127
+os-shim-helper-probe-darwin>   sed: command -p -v -> /nix/store/8fyr2rna4vqibkqsbzyfd4z6fna5c09p-gnused-4.10/bin/sed; command -v -> /nix/store/8fyr2rna4vqibkqsbzyfd4z6fna5c09p-gnused-4.10/bin/sed
+os-shim-helper-probe-darwin>   sed: command -p sed --version -> exit 127
+os-shim-helper-probe-darwin>   the shim's sed call: /nix/store/n0pap0dmpdv1gfkng9ndhqfddv4fn9dh-shim-helper-probe.sh: line 6: sed: command not found
+os-shim-helper-probe-darwin> exit 127
+os-shim-helper-probe-darwin> == /nix/store/a8r42jvrfindh7hcbg535mab0kylnfr6-bash-interactive-5.3p20/bin/bash: 5.3.20(1)-release
+os-shim-helper-probe-darwin>   readlink: command -p -v -> not found; command -v -> /nix/store/913158w9ykwyzyhs2rgzr8rd45244qs6-coreutils-9.12/bin/readlink
+os-shim-helper-probe-darwin>   readlink: command -p readlink --version -> exit 127
+os-shim-helper-probe-darwin>   sed: command -p -v -> not found; command -v -> /nix/store/8fyr2rna4vqibkqsbzyfd4z6fna5c09p-gnused-4.10/bin/sed
+os-shim-helper-probe-darwin>   sed: command -p sed --version -> exit 127
+os-shim-helper-probe-darwin>   the shim's sed call: /nix/store/n0pap0dmpdv1gfkng9ndhqfddv4fn9dh-shim-helper-probe.sh: line 6: sed: command not found
+os-shim-helper-probe-darwin> exit 127
+os-shim-helper-probe-darwin> ls: cannot access '/usr/bin/sed': Operation not permitted
+os-shim-helper-probe-darwin> ls: cannot access '/usr/bin/readlink': Operation not permitted
+exit 0

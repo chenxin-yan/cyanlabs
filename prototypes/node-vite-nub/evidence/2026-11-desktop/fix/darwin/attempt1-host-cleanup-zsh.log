@@ -1,0 +1,5 @@
+$ ssh macbook 'cd /tmp/os-nix-desktop-fix-3c6d51c/prototypes/node-vite-nub && echo darwin package drv on the host: $(nix eval --raw path:.#packages.aarch64-darwin.os.drvPath) "(Tart VM: /nix/store/48rldyh6azg03bl5sq9zh9m6zgcka6kh-os-0.0.0.drv)"; cd /tmp && rm -rf /tmp/os-nix-desktop-fix-3c6d51c /tmp/os-nix-desktop-fix-3c6d51c-evidence /tmp/os-nix-desktop-fix-3c6d51c-scratch /tmp/os-nix-desktop-fix-3c6d51c-run.out; echo == left in /tmp:; ls -d /tmp/os-nix-desktop-* /tmp/os-sleep-wake.* 2>&1; echo == Tart and probe state:; ls -d ~/.tart ~/Library/Caches/org.cirruslabs.tart ~/Library/HTTPStorages/org.cirruslabs.tart* ~/.local/state/os ~/.config/os ~/Library/LaunchAgents/dev.os.sync.plist 2>&1; pgrep -x tart || echo no tart process; pgrep -fl "sync run" || echo no sync run process'
+# cwd: /home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop/prototypes/node-vite-nub; host: Linux 6.18.36 x86_64; utc: 2026-11-14T10:13:30Z; bash -o pipefail
+darwin package drv on the host: /nix/store/48rldyh6azg03bl5sq9zh9m6zgcka6kh-os-0.0.0.drv (Tart VM: /nix/store/48rldyh6azg03bl5sq9zh9m6zgcka6kh-os-0.0.0.drv)
+zsh:1: = not found
+exit 1

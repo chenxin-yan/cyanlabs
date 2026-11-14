@@ -1,0 +1,23 @@
+$ /tmp/os-nix-desktop-tart/src-wip/prototypes/node-vite-nub/evidence/2026-11-desktop/mac-vm/vssh.sh 'set -e; cd /tmp; curl -sSfL -o nix-install https://releases.nixos.org/nix/nix-2.35.6/install; echo "6f7bf206efb54cd4941fb274930dbc74fdfc16fcb06757ef261c8d7d69cfd60e  nix-install" | shasum -a 256 -c; sh nix-install --daemon --yes 2>&1 | tail -5; . /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh; nix --version; printf "experimental-features = nix-command flakes\nsandbox = true\nsandbox-fallback = false\n" | sudo tee -a /etc/nix/nix.conf; sudo launchctl kickstart -k system/org.nixos.nix-daemon; sleep 3; cat /etc/nix/nix.conf; nix config show | grep -E "^(sandbox|sandbox-fallback|sandbox-paths|experimental-features|substituters) "'
+# cwd: /tmp/os-nix-desktop-tart; host: Darwin 23.6.0 arm64; utc: 2026-11-14T09:43:11Z; bash -o pipefail
+nix-install: OK
+
+[34m---- Reminders -----------------------------------------------------------------
+[0m[34m[ 1 ][0m
+Nix won't work in active shell sessions until you restart them.
+
+nix (Nix) 2.35.6
+experimental-features = nix-command flakes
+sandbox = true
+sandbox-fallback = false
+
+build-users-group = nixbld
+experimental-features = nix-command flakes
+sandbox = true
+sandbox-fallback = false
+experimental-features = fetch-tree flakes nix-command
+sandbox = true
+sandbox-fallback = false
+sandbox-paths = /System/Library/Frameworks /System/Library/PrivateFrameworks /bin/bash /bin/sh /private/tmp /private/var/tmp /usr/lib
+substituters = https://cache.nixos.org/
+exit 0

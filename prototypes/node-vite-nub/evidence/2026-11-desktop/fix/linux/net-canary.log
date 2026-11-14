@@ -1,0 +1,15 @@
+$ OS_FLAKE='git+file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop?rev=3c6d51c352089b669dd0ca181e7dadc80ac44914&dir=prototypes/node-vite-nub' nix build --impure --no-link -L -f evidence/2026-11-desktop/fix/net-canary.nix --argstr nonce linux-$(date +%s)
+# cwd: /home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop/prototypes/node-vite-nub; host: Linux 6.18.36 x86_64; utc: 2026-11-14T10:02:53Z; bash -o pipefail
+this derivation will be built:
+  /nix/store/hhf5j7cn5kq8nrscpxwp716i1ya3kbxn-os-sandbox-net-canary-linux-1794650573.drv
+building '/nix/store/hhf5j7cn5kq8nrscpxwp716i1ya3kbxn-os-sandbox-net-canary-linux-1794650573.drv'...
+os-sandbox-net-canary-linux> curl: (6) Could not resolve host: cache.nixos.org
+error: Cannot build '/nix/store/hhf5j7cn5kq8nrscpxwp716i1ya3kbxn-os-sandbox-net-canary-linux-1794650573.drv'.
+       Reason: builder failed with exit code 6.
+       Output paths:
+         /nix/store/xf7mbb08dpbm04r971yq4ay6gzriaimn-os-sandbox-net-canary-linux-1794650573
+       Last 1 log lines:
+       > curl: (6) Could not resolve host: cache.nixos.org
+       For full logs, run:
+         nix log /nix/store/hhf5j7cn5kq8nrscpxwp716i1ya3kbxn-os-sandbox-net-canary-linux-1794650573.drv
+exit 1

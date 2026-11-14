@@ -1,8 +1,7 @@
 # DRAFT — not posted. Upstream issue for nix-community/home-manager
 
 Prepared by the issue #35 probe (owner decision Q47: the behaviour is accepted unpatched; this draft
-is for the owner to post or drop). Search before drafting: `upstream-search.sh`, log
-`darwin/../linux/upstream-search.log` in this directory. Related upstream items, none open for macOS < 26:
+is for the owner to post or drop). Search before drafting: `upstream-search.sh`, log `linux/upstream-search.log` in this directory. Related upstream items, none open for macOS < 26:
 
 - #8829 (closed by #9222): colima's agent stops in more than 1 s, so its restart fails with I/O error 5.
 - #9222 (merged 2026-05-01): `launchctl bootout --wait`.

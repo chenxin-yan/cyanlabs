@@ -1,0 +1,21 @@
+$ /tmp/os-nix-desktop-tart/src-3c6d51c/prototypes/node-vite-nub/evidence/2026-11-desktop/mac-vm/vssh.sh 'bash ~/probe/prototypes/node-vite-nub/evidence/2026-11-desktop/fix/vm-sandbox-build.sh inputs'
+# cwd: /tmp/os-nix-desktop-tart; host: Darwin 23.6.0 arm64; utc: 2026-11-14T09:53:26Z; bash -o pipefail
+nix.conf: sandbox = true sandbox-fallback = false 
+effective: sandbox = true, sandbox-fallback = false
+package derivation: /nix/store/48rldyh6azg03bl5sq9zh9m6zgcka6kh-os-0.0.0.drv
+warning: you did not specify '--add-root'; the result might be removed by the garbage collector
+/nix/store/2p819ssq7918b5s7z4cgqbrviza7ppmz-bash-5.3p20-info
+/nix/store/63wlr7g8q4nzgyzhx7000asi571ghmn8-bash-5.3p20-doc
+/nix/store/hkgc64nm0vgp8jvy4bivcj106ryb2g47-bash-5.3p20-dev
+/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20
+/nix/store/p1fiqk5a5zpaakdaz6dlr43yvsfjlllm-bash-5.3p20-man
+/nix/store/31s5k66q35jahgjgd86azshrw03h84xy-make-shell-wrapper-hook
+/nix/store/4gqzn5ia76rp74p8fb6nvry3arbn3l7j-stdenv-darwin
+/nix/store/rjgyzpcaia2wf3by6n0k2w0syvnifr24-pnpm-12.9.0
+/nix/store/y5rq8bxjs4rv78s2g2ksaw6bz1ibsdz9-os-pnpm-deps
+/nix/store/h6ni6yxk0ipn1an1anv5xm7saqamr9cy-pnpm-config-hook
+/nix/store/1y12xxbm4j4022ic86c105mc515kg7b9-nodejs-slim-26.13.0-npm
+/nix/store/9ydf5wr3kchfzajhiaq43mnh720drhhs-nodejs-slim-26.13.0-libv8
+/nix/store/jgyjf44yzvph1ds7hyixlkjj9spzb3w1-nodejs-slim-26.13.0
+/nix/store/q5wzyr0x6mshchp23kdv3xi281xq6gig-nodejs-slim-26.13.0-dev
+exit 0

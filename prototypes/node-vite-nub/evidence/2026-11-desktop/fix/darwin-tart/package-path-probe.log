@@ -1,0 +1,441 @@
+$ src-3c6d51c/prototypes/node-vite-nub/evidence/2026-11-desktop/mac-vm/vssh.sh 'bash ~/probe/prototypes/node-vite-nub/evidence/2026-11-desktop/fix/vm-sandbox-build.sh path'
+# cwd: /tmp/os-nix-desktop-tart; host: Darwin 23.6.0 arm64; utc: 2026-11-14T09:55:52Z; bash -o pipefail
+nix.conf: sandbox = relaxed sandbox-fallback = false 
+effective: sandbox = relaxed, sandbox-fallback = false
+these 2 derivations will be built:
+  /nix/store/ks6k5jcdhrhb0b62d0s3gaz8f103m5pa-os-path-probe-darwin-1794650152-pnpm-deps.drv
+  /nix/store/qvnaphfywd8vyvky6c0gfqv3n7cp7b23-os-path-probe-darwin-1794650152-0.0.0.drv
+building '/nix/store/ks6k5jcdhrhb0b62d0s3gaz8f103m5pa-os-path-probe-darwin-1794650152-pnpm-deps.drv'...
+os-path-probe-darwin> Running phase: unpackPhase
+os-path-probe-darwin> unpacking source archive /nix/store/z4pyixmlr77ssaq294g6bfm32c4jfrvq-source
+os-path-probe-darwin> source root is source
+os-path-probe-darwin> Running phase: patchPhase
+os-path-probe-darwin> Running phase: updateAutotoolsGnuConfigScriptsPhase
+os-path-probe-darwin> Running phase: installPhase
+os-path-probe-darwin> ~ /nix/var/nix/builds/nix-7158-3851868567/source
+os-path-probe-darwin> /nix/var/nix/builds/nix-7158-3851868567/source
+os-path-probe-darwin> Final pnpm config:
+os-path-probe-darwin> {
+os-path-probe-darwin>   "@jsr:registry": "https://npm.jsr.io/",
+os-path-probe-darwin>   "catalog": {
+os-path-probe-darwin>     "@crustjs/core": "0.5.6",
+os-path-probe-darwin>     "@crustjs/crust": "0.5.6",
+os-path-probe-darwin>     "@crustjs/effect": "0.2.3",
+os-path-probe-darwin>     "@crustjs/extensions": "0.5.6",
+os-path-probe-darwin>     "@crustjs/skills": "0.5.6",
+os-path-probe-darwin>     "@effect/platform-node": "4.1.2",
+os-path-probe-darwin>     "@effect/sql-pg": "4.1.2",
+os-path-probe-darwin>     "@effect/vitest": "4.1.2",
+os-path-probe-darwin>     "@playwright/test": "1.64.1",
+os-path-probe-darwin>     "@sveltejs/adapter-node": "6.0.1",
+os-path-probe-darwin>     "@sveltejs/kit": "3.1.1",
+os-path-probe-darwin>     "@sveltejs/vite-plugin-svelte": "7.3.1",
+os-path-probe-darwin>     "@tanstack/svelte-query": "6.4.1",
+os-path-probe-darwin>     "@types/node": "26.6.6",
+os-path-probe-darwin>     "@typescript/native": "npm:typescript@7.0.2",
+os-path-probe-darwin>     "drizzle-kit": "1.0.0-rc.5",
+os-path-probe-darwin>     "drizzle-orm": "1.0.0-rc.5",
+os-path-probe-darwin>     "effect": "4.1.2",
+os-path-probe-darwin>     "svelte": "5.57.3",
+os-path-probe-darwin>     "svelte-check": "4.7.8",
+os-path-probe-darwin>     "typescript": "7.0.2",
+os-path-probe-darwin>     "vite": "npm:@voidzero-dev/vite-plus-core@1.5.0",
+os-path-probe-darwin>     "vite-plus": "1.5.0",
+os-path-probe-darwin>     "vitest": "5.1.0"
+os-path-probe-darwin>   },
+os-path-probe-darwin>   "catalogs": {
+os-path-probe-darwin>     "default": {
+os-path-probe-darwin>       "@crustjs/core": "0.5.6",
+os-path-probe-darwin>       "@crustjs/crust": "0.5.6",
+os-path-probe-darwin>       "@crustjs/effect": "0.2.3",
+os-path-probe-darwin>       "@crustjs/extensions": "0.5.6",
+os-path-probe-darwin>       "@crustjs/skills": "0.5.6",
+os-path-probe-darwin>       "@effect/platform-node": "4.1.2",
+os-path-probe-darwin>       "@effect/sql-pg": "4.1.2",
+os-path-probe-darwin>       "@effect/vitest": "4.1.2",
+os-path-probe-darwin>       "@playwright/test": "1.64.1",
+os-path-probe-darwin>       "@sveltejs/adapter-node": "6.0.1",
+os-path-probe-darwin>       "@sveltejs/kit": "3.1.1",
+os-path-probe-darwin>       "@sveltejs/vite-plugin-svelte": "7.3.1",
+os-path-probe-darwin>       "@tanstack/svelte-query": "6.4.1",
+os-path-probe-darwin>       "@types/node": "26.6.6",
+os-path-probe-darwin>       "@typescript/native": "npm:typescript@7.0.2",
+os-path-probe-darwin>       "drizzle-kit": "1.0.0-rc.5",
+os-path-probe-darwin>       "drizzle-orm": "1.0.0-rc.5",
+os-path-probe-darwin>       "effect": "4.1.2",
+os-path-probe-darwin>       "svelte": "5.57.3",
+os-path-probe-darwin>       "svelte-check": "4.7.8",
+os-path-probe-darwin>       "typescript": "7.0.2",
+os-path-probe-darwin>       "vite": "npm:@voidzero-dev/vite-plus-core@1.5.0",
+os-path-probe-darwin>       "vite-plus": "1.5.0",
+os-path-probe-darwin>       "vitest": "5.1.0"
+os-path-probe-darwin>     },
+os-path-probe-darwin>     "svelte-api": {
+os-path-probe-darwin>       "typescript": "6.0.3"
+os-path-probe-darwin>     }
+os-path-probe-darwin>   },
+os-path-probe-darwin>   "forceIgnoresPlatform": true,
+os-path-probe-darwin>   "globalVirtualStoreDir": "/nix/var/nix/builds/nix-7158-3851868567/tmp.iv69l8QXMa",
+os-path-probe-darwin>   "minimumReleaseAge": 1440,
+os-path-probe-darwin>   "minimumReleaseAgeStrict": true,
+os-path-probe-darwin>   "overrides": {
+os-path-probe-darwin>     "vite@*": "catalog:",
+os-path-probe-darwin>     "vitest@*": "catalog:"
+os-path-probe-darwin>   },
+os-path-probe-darwin>   "packages": [
+os-path-probe-darwin>     "apps/*",
+os-path-probe-darwin>     "packages/*"
+os-path-probe-darwin>   ],
+os-path-probe-darwin>   "peerDependencyRules": {
+os-path-probe-darwin>     "allowedVersions": {
+os-path-probe-darwin>       "@sveltejs/kit@3.1.1>vite": "1.5.0",
+os-path-probe-darwin>       "@sveltejs/vite-plugin-svelte@7.3.1>vite": "1.5.0",
+os-path-probe-darwin>       "@vitest/mocker@5.1.0>vite": "1.5.0",
+os-path-probe-darwin>       "vitefu@1.1.3>vite": "1.5.0",
+os-path-probe-darwin>       "vitest@5.1.0>vite": "1.5.0"
+os-path-probe-darwin>     }
+os-path-probe-darwin>   },
+os-path-probe-darwin>   "pmOnFail": "ignore",
+os-path-probe-darwin>   "registries": {
+os-path-probe-darwin>     "https://npm.jsr.io/": {
+os-path-probe-darwin>       "scopes": [
+os-path-probe-darwin>         "@jsr"
+os-path-probe-darwin>       ]
+os-path-probe-darwin>     },
+os-path-probe-darwin>     "https://npm.pkg.github.com/": {
+os-path-probe-darwin>       "prefix": "gh"
+os-path-probe-darwin>     },
+os-path-probe-darwin>     "https://registry.npmjs.org/": {
+os-path-probe-darwin>       "scopes": [
+os-path-probe-darwin>         "@"
+os-path-probe-darwin>       ],
+os-path-probe-darwin>       "prefix": "npmjs"
+os-path-probe-darwin>     }
+os-path-probe-darwin>   },
+os-path-probe-darwin>   "registry": "https://registry.npmjs.org/",
+os-path-probe-darwin>   "reporter": "append-only",
+os-path-probe-darwin>   "sideEffectsCache": false,
+os-path-probe-darwin>   "storeDir": "/nix/var/nix/builds/nix-7158-3851868567/tmp.4AE0d682Q2",
+os-path-probe-darwin>   "strictPeerDependencies": true,
+os-path-probe-darwin>   "updateNotifier": false,
+os-path-probe-darwin>   "userAgent": "pnpm/12.9.0 npm/? node/? darwin arm64",
+os-path-probe-darwin>   "virtualStoreDir": "/nix/var/nix/builds/nix-7158-3851868567/tmp.iv69l8QXMa"
+os-path-probe-darwin> }
+os-path-probe-darwin> 
+os-path-probe-darwin> Scope: 3 of 8 workspace projects
+os-path-probe-darwin> ? Verifying lockfile against supply-chain policies (277 entries)...
+os-path-probe-darwin> ✓ Lockfile passes supply-chain policies (277 entries in 1.1s)
+os-path-probe-darwin> Lockfile is up to date, resolution step is skipped
+os-path-probe-darwin> Downloading @rolldown/binding-openharmony-arm64@1.2.16: 0.00 B/8.25 MB
+os-path-probe-darwin> Downloading @oxlint/binding-linux-x64-gnu@1.91.0: 0.00 B/6.57 MB
+os-path-probe-darwin> Downloading @oxlint/binding-darwin-x64@1.91.0: 0.00 B/6.11 MB
+os-path-probe-darwin> Downloading @rolldown/binding-linux-x64-musl@1.2.16: 0.00 B/8.80 MB
+os-path-probe-darwin> Downloading @typescript/typescript-linux-ppc64@7.0.2: 0.00 B/8.98 MB
+os-path-probe-darwin> Downloading @typescript/typescript-sunos-x64@7.0.2: 0.00 B/9.60 MB
+os-path-probe-darwin> Downloading @voidzero-dev/vite-plus-win32-x64-msvc@1.5.0: 0.00 B/13.72 MB
+os-path-probe-darwin> Downloading @typescript/typescript-freebsd-x64@7.0.2: 0.00 B/9.63 MB
+os-path-probe-darwin> Downloading @voidzero-dev/vite-plus-darwin-x64@1.5.0: 0.00 B/20.84 MB
+os-path-probe-darwin> Downloading @typescript/typescript-openbsd-arm64@7.0.2: 0.00 B/8.85 MB
+os-path-probe-darwin> Downloading @rolldown/binding-linux-x64-gnu@1.2.16: 0.00 B/8.82 MB
+os-path-probe-darwin> Downloading @rolldown/binding-android-arm-eabi@1.2.16: 0.00 B/7.29 MB
+os-path-probe-darwin> Downloading @oxlint/binding-linux-arm64-musl@1.91.0: 0.00 B/6.18 MB
+os-path-probe-darwin> Downloading @oxlint/binding-linux-riscv64-musl@1.91.0: 0.00 B/6.51 MB
+os-path-probe-darwin> Downloading @oxlint/binding-linux-arm-musleabihf@1.91.0: 0.00 B/5.89 MB
+os-path-probe-darwin> Downloading @oxlint/binding-linux-x64-musl@1.91.0: 0.00 B/6.51 MB
+os-path-probe-darwin> Downloading @oxlint/binding-win32-ia32-msvc@1.91.0: 0.00 B/5.75 MB
+os-path-probe-darwin> Downloading @oxlint/binding-linux-arm64-gnu@1.91.0: 0.00 B/6.19 MB
+os-path-probe-darwin> Downloading @oxlint/binding-win32-arm64-msvc@1.91.0: 0.00 B/5.78 MB
+os-path-probe-darwin> Downloading @rolldown/binding-darwin-x64@1.2.16: 0.00 B/8.41 MB
+os-path-probe-darwin> Downloading @oxlint/binding-android-arm64@1.91.0: 0.00 B/6.19 MB
+os-path-probe-darwin> Downloading @oxlint/binding-linux-ppc64-gnu@1.91.0: 0.00 B/7.60 MB
+os-path-probe-darwin> Downloading @oxlint-tsgolint/linux-arm64@7.0.2005: 0.00 B/7.24 MB
+os-path-probe-darwin> Downloading @typescript/typescript-openbsd-x64@7.0.2: 0.00 B/9.62 MB
+os-path-probe-darwin> Downloading @typescript/typescript-darwin-arm64@7.0.2: 0.00 B/9.27 MB
+os-path-probe-darwin> Downloading @typescript/typescript-aix-ppc64@7.0.2: 0.00 B/9.67 MB
+os-path-probe-darwin> Downloading @oxlint-tsgolint/darwin-arm64@7.0.2005: 0.00 B/7.52 MB
+os-path-probe-darwin> Downloading @crustjs/crust-windows-arm64@0.5.6: 0.00 B/41.29 MB
+os-path-probe-darwin> Downloading @crustjs/crust-linux-x64-musl@0.5.6: 0.00 B/39.41 MB
+os-path-probe-darwin> Downloading @crustjs/crust-linux-arm64-musl@0.5.6: 0.00 B/39.48 MB
+os-path-probe-darwin> Downloading @oxlint-tsgolint/win32-arm64@7.0.2005: 0.00 B/7.31 MB
+os-path-probe-darwin> Downloading @rolldown/binding-darwin-arm64@1.2.16: 0.00 B/8.01 MB
+os-path-probe-darwin> Downloading @typescript/typescript-linux-riscv64@7.0.2: 0.00 B/9.11 MB
+os-path-probe-darwin> Downloading @rolldown/binding-linux-arm64-gnu@1.2.16: 0.00 B/8.33 MB
+os-path-probe-darwin> Downloading @typescript/typescript-win32-x64@7.0.2: 0.00 B/9.77 MB
+os-path-probe-darwin> Downloading @rolldown/binding-win32-arm64-msvc@1.2.16: 0.00 B/8.46 MB
+os-path-probe-darwin> Downloading @voidzero-dev/vite-plus-darwin-arm64@1.5.0: 0.00 B/19.54 MB
+os-path-probe-darwin> Packages are cloned from the content-addressable store to the virtual store.
+os-path-probe-darwin>   Content-addressable store is at: /nix/var/nix/builds/nix-7158-3851868567/tmp.4AE0d682Q2/v11
+os-path-probe-darwin>   Virtual store is at:             ../tmp.iv69l8QXMa
+os-path-probe-darwin> Downloading @voidzero-dev/vite-plus-win32-arm64-msvc@1.5.0: 0.00 B/13.02 MB
+os-path-probe-darwin> Downloading @oxlint/binding-linux-s390x-gnu@1.91.0: 0.00 B/6.87 MB
+os-path-probe-darwin> Downloading @rolldown/binding-win32-x64-msvc@1.2.16: 0.00 B/8.91 MB
+os-path-probe-darwin> Downloading @rolldown/binding-android-arm64@1.2.16: 0.00 B/8.32 MB
+os-path-probe-darwin> Downloading @rolldown/binding-linux-s390x-gnu@1.2.16: 0.00 B/9.06 MB
+os-path-probe-darwin> Downloading @oxlint-tsgolint/win32-x64@7.0.2005: 0.00 B/7.98 MB
+os-path-probe-darwin> Downloading @crustjs/crust-windows-x64@0.5.6: 0.00 B/45.76 MB
+os-path-probe-darwin> Downloading @voidzero-dev/vite-plus-linux-x64-gnu@1.5.0: 0.00 B/15.25 MB
+os-path-probe-darwin> Downloading @crustjs/crust-darwin-x64@0.5.6: 0.00 B/33.95 MB
+os-path-probe-darwin> Downloading @typescript/typescript-linux-arm@7.0.2: 0.00 B/9.12 MB
+os-path-probe-darwin> Downloading @voidzero-dev/vite-plus-linux-arm64-musl@1.5.0: 0.00 B/14.06 MB
+os-path-probe-darwin> Downloading @crustjs/crust-darwin-arm64@0.5.6: 0.00 B/32.06 MB
+os-path-probe-darwin> Downloading @typescript/typescript-linux-arm64@7.0.2: 0.00 B/8.90 MB
+os-path-probe-darwin> Downloading @rolldown/binding-linux-arm64-musl@1.2.16: 0.00 B/8.34 MB
+os-path-probe-darwin> Downloading @oxlint/binding-freebsd-x64@1.91.0: 0.00 B/6.30 MB
+os-path-probe-darwin> Downloading @oxlint/binding-darwin-arm64@1.91.0: 0.00 B/5.70 MB
+os-path-probe-darwin> Downloading @typescript/typescript-linux-mips64el@7.0.2: 0.00 B/8.61 MB
+os-path-probe-darwin> Downloading @oxlint/binding-win32-x64-msvc@1.91.0: 0.00 B/6.04 MB
+os-path-probe-darwin> Downloading @voidzero-dev/vite-plus-linux-x64-musl@1.5.0: 0.00 B/14.76 MB
+os-path-probe-darwin> Downloading @typescript/typescript-netbsd-x64@7.0.2: 0.00 B/9.61 MB
+os-path-probe-darwin> Downloading @typescript/typescript-freebsd-arm64@7.0.2: 0.00 B/8.86 MB
+os-path-probe-darwin> Downloading @oxlint-tsgolint/darwin-x64@7.0.2005: 0.00 B/7.93 MB
+os-path-probe-darwin> Downloading @crustjs/crust-linux-arm64@0.5.6: 0.00 B/43.21 MB
+os-path-probe-darwin> Downloading @typescript/typescript-win32-arm64@7.0.2: 0.00 B/8.90 MB
+os-path-probe-darwin> Downloading @oxlint/binding-openharmony-arm64@1.91.0: 0.00 B/6.20 MB
+os-path-probe-darwin> Downloading @oxlint-tsgolint/linux-x64@7.0.2005: 0.00 B/7.83 MB
+os-path-probe-darwin> Downloading effect@4.1.2: 0.00 B/10.38 MB
+os-path-probe-darwin> Downloading @typescript/typescript-netbsd-arm64@7.0.2: 0.00 B/8.84 MB
+os-path-probe-darwin> Downloading @rolldown/binding-linux-arm-gnueabihf@1.2.16: 0.00 B/8.08 MB
+os-path-probe-darwin> Downloading @oxlint/binding-linux-riscv64-gnu@1.91.0: 0.00 B/6.48 MB
+os-path-probe-darwin> Downloading @rolldown/binding-freebsd-x64@1.2.16: 0.00 B/8.78 MB
+os-path-probe-darwin> Downloading @oxlint/binding-linux-arm-gnueabihf@1.91.0: 0.00 B/5.86 MB
+os-path-probe-darwin> Downloading @rolldown/binding-linux-ppc64-gnu@1.2.16: 0.00 B/9.72 MB
+os-path-probe-darwin> Downloading @typescript/typescript-linux-x64@7.0.2: 0.00 B/9.66 MB
+os-path-probe-darwin> Downloading @crustjs/crust-linux-x64@0.5.6: 0.00 B/42.90 MB
+os-path-probe-darwin> Downloading @typescript/typescript-linux-s390x@7.0.2: 0.00 B/9.41 MB
+os-path-probe-darwin> Downloading @typescript/typescript-darwin-x64@7.0.2: 0.00 B/10.05 MB
+os-path-probe-darwin> Downloading @voidzero-dev/vite-plus-linux-arm64-gnu@1.5.0: 0.00 B/14.38 MB
+os-path-probe-darwin> Downloading @typescript/typescript-linux-loong64@7.0.2: 0.00 B/9.25 MB
+os-path-probe-darwin> Downloading @typescript/typescript-linux-loong64@7.0.2: 1.50 MB/9.25 MB
+os-path-probe-darwin> Downloading @typescript/typescript-linux-loong64@7.0.2: 3.29 MB/9.25 MB
+os-path-probe-darwin> Downloading @typescript/typescript-linux-x64@7.0.2: 3.34 MB/9.66 MB
+os-path-probe-darwin> Downloading @voidzero-dev/vite-plus-linux-arm64-gnu@1.5.0: 14.38 MB/14.38 MB, done
+os-path-probe-darwin> Downloading @typescript/typescript-linux-x64@7.0.2: 9.34 MB/9.66 MB
+os-path-probe-darwin> Downloading @crustjs/crust-linux-x64@0.5.6: 42.90 MB/42.90 MB, done
+os-path-probe-darwin> Packages: +248
+os-path-probe-darwin> ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+os-path-probe-darwin> 
+os-path-probe-darwin> devDependencies:
+os-path-probe-darwin> + @effect/vitest 4.1.2
+os-path-probe-darwin> + @types/node 26.6.6
+os-path-probe-darwin> + effect 4.1.2
+os-path-probe-darwin> + svelte 5.57.3
+os-path-probe-darwin> + typescript 7.0.2
+os-path-probe-darwin> + vite <- @voidzero-dev/vite-plus-core 1.5.0
+os-path-probe-darwin> + vite-plus 1.5.0
+os-path-probe-darwin> + vitest 5.1.0
+os-path-probe-darwin> 
+os-path-probe-darwin> Done in 16s using pnpm v12.9.0
+os-path-probe-darwin> Running phase: fixupPhase
+building '/nix/store/qvnaphfywd8vyvky6c0gfqv3n7cp7b23-os-path-probe-darwin-1794650152-0.0.0.drv'...
+os-path-probe-darwin> Running phase: unpackPhase
+os-path-probe-darwin> unpacking source archive /nix/store/z4pyixmlr77ssaq294g6bfm32c4jfrvq-source
+os-path-probe-darwin> source root is source
+os-path-probe-darwin> Running phase: patchPhase
+os-path-probe-darwin> Running phase: updateAutotoolsGnuConfigScriptsPhase
+os-path-probe-darwin> Running phase: configurePhase
+os-path-probe-darwin> no configure script, doing nothing
+os-path-probe-darwin> Executing pnpmConfigHook
+os-path-probe-darwin> ~ /nix/var/nix/builds/nix-7158-3851868569/source
+os-path-probe-darwin> /nix/var/nix/builds/nix-7158-3851868569/source
+os-path-probe-darwin> Found 'pnpm' with version '12.9.0'
+os-path-probe-darwin> Using fetcherVersion: 5
+os-path-probe-darwin> Configuring pnpm store
+os-path-probe-darwin> Installing dependencies
+os-path-probe-darwin> Final pnpm config:
+os-path-probe-darwin> {
+os-path-probe-darwin>   "@jsr:registry": "https://npm.jsr.io/",
+os-path-probe-darwin>   "catalog": {
+os-path-probe-darwin>     "@crustjs/core": "0.5.6",
+os-path-probe-darwin>     "@crustjs/crust": "0.5.6",
+os-path-probe-darwin>     "@crustjs/effect": "0.2.3",
+os-path-probe-darwin>     "@crustjs/extensions": "0.5.6",
+os-path-probe-darwin>     "@crustjs/skills": "0.5.6",
+os-path-probe-darwin>     "@effect/platform-node": "4.1.2",
+os-path-probe-darwin>     "@effect/sql-pg": "4.1.2",
+os-path-probe-darwin>     "@effect/vitest": "4.1.2",
+os-path-probe-darwin>     "@playwright/test": "1.64.1",
+os-path-probe-darwin>     "@sveltejs/adapter-node": "6.0.1",
+os-path-probe-darwin>     "@sveltejs/kit": "3.1.1",
+os-path-probe-darwin>     "@sveltejs/vite-plugin-svelte": "7.3.1",
+os-path-probe-darwin>     "@tanstack/svelte-query": "6.4.1",
+os-path-probe-darwin>     "@types/node": "26.6.6",
+os-path-probe-darwin>     "@typescript/native": "npm:typescript@7.0.2",
+os-path-probe-darwin>     "drizzle-kit": "1.0.0-rc.5",
+os-path-probe-darwin>     "drizzle-orm": "1.0.0-rc.5",
+os-path-probe-darwin>     "effect": "4.1.2",
+os-path-probe-darwin>     "svelte": "5.57.3",
+os-path-probe-darwin>     "svelte-check": "4.7.8",
+os-path-probe-darwin>     "typescript": "7.0.2",
+os-path-probe-darwin>     "vite": "npm:@voidzero-dev/vite-plus-core@1.5.0",
+os-path-probe-darwin>     "vite-plus": "1.5.0",
+os-path-probe-darwin>     "vitest": "5.1.0"
+os-path-probe-darwin>   },
+os-path-probe-darwin>   "catalogs": {
+os-path-probe-darwin>     "default": {
+os-path-probe-darwin>       "@crustjs/core": "0.5.6",
+os-path-probe-darwin>       "@crustjs/crust": "0.5.6",
+os-path-probe-darwin>       "@crustjs/effect": "0.2.3",
+os-path-probe-darwin>       "@crustjs/extensions": "0.5.6",
+os-path-probe-darwin>       "@crustjs/skills": "0.5.6",
+os-path-probe-darwin>       "@effect/platform-node": "4.1.2",
+os-path-probe-darwin>       "@effect/sql-pg": "4.1.2",
+os-path-probe-darwin>       "@effect/vitest": "4.1.2",
+os-path-probe-darwin>       "@playwright/test": "1.64.1",
+os-path-probe-darwin>       "@sveltejs/adapter-node": "6.0.1",
+os-path-probe-darwin>       "@sveltejs/kit": "3.1.1",
+os-path-probe-darwin>       "@sveltejs/vite-plugin-svelte": "7.3.1",
+os-path-probe-darwin>       "@tanstack/svelte-query": "6.4.1",
+os-path-probe-darwin>       "@types/node": "26.6.6",
+os-path-probe-darwin>       "@typescript/native": "npm:typescript@7.0.2",
+os-path-probe-darwin>       "drizzle-kit": "1.0.0-rc.5",
+os-path-probe-darwin>       "drizzle-orm": "1.0.0-rc.5",
+os-path-probe-darwin>       "effect": "4.1.2",
+os-path-probe-darwin>       "svelte": "5.57.3",
+os-path-probe-darwin>       "svelte-check": "4.7.8",
+os-path-probe-darwin>       "typescript": "7.0.2",
+os-path-probe-darwin>       "vite": "npm:@voidzero-dev/vite-plus-core@1.5.0",
+os-path-probe-darwin>       "vite-plus": "1.5.0",
+os-path-probe-darwin>       "vitest": "5.1.0"
+os-path-probe-darwin>     },
+os-path-probe-darwin>     "svelte-api": {
+os-path-probe-darwin>       "typescript": "6.0.3"
+os-path-probe-darwin>     }
+os-path-probe-darwin>   },
+os-path-probe-darwin>   "minimumReleaseAge": 1440,
+os-path-probe-darwin>   "minimumReleaseAgeStrict": true,
+os-path-probe-darwin>   "overrides": {
+os-path-probe-darwin>     "vite@*": "catalog:",
+os-path-probe-darwin>     "vitest@*": "catalog:"
+os-path-probe-darwin>   },
+os-path-probe-darwin>   "packageImportMethod": "clone-or-copy",
+os-path-probe-darwin>   "packages": [
+os-path-probe-darwin>     "apps/*",
+os-path-probe-darwin>     "packages/*"
+os-path-probe-darwin>   ],
+os-path-probe-darwin>   "peerDependencyRules": {
+os-path-probe-darwin>     "allowedVersions": {
+os-path-probe-darwin>       "@sveltejs/kit@3.1.1>vite": "1.5.0",
+os-path-probe-darwin>       "@sveltejs/vite-plugin-svelte@7.3.1>vite": "1.5.0",
+os-path-probe-darwin>       "@vitest/mocker@5.1.0>vite": "1.5.0",
+os-path-probe-darwin>       "vitefu@1.1.3>vite": "1.5.0",
+os-path-probe-darwin>       "vitest@5.1.0>vite": "1.5.0"
+os-path-probe-darwin>     }
+os-path-probe-darwin>   },
+os-path-probe-darwin>   "pmOnFail": "ignore",
+os-path-probe-darwin>   "registries": {
+os-path-probe-darwin>     "https://npm.jsr.io/": {
+os-path-probe-darwin>       "scopes": [
+os-path-probe-darwin>         "@jsr"
+os-path-probe-darwin>       ]
+os-path-probe-darwin>     },
+os-path-probe-darwin>     "https://npm.pkg.github.com/": {
+os-path-probe-darwin>       "prefix": "gh"
+os-path-probe-darwin>     },
+os-path-probe-darwin>     "https://registry.npmjs.org/": {
+os-path-probe-darwin>       "scopes": [
+os-path-probe-darwin>         "@"
+os-path-probe-darwin>       ],
+os-path-probe-darwin>       "prefix": "npmjs"
+os-path-probe-darwin>     }
+os-path-probe-darwin>   },
+os-path-probe-darwin>   "registry": "https://registry.npmjs.org/",
+os-path-probe-darwin>   "reporter": "append-only",
+os-path-probe-darwin>   "storeDir": "/nix/var/nix/builds/nix-7158-3851868569/tmp.Z1uWzRaLcY",
+os-path-probe-darwin>   "strictPeerDependencies": true,
+os-path-probe-darwin>   "trustLockfile": true,
+os-path-probe-darwin>   "userAgent": "pnpm/12.9.0 npm/? node/? darwin arm64"
+os-path-probe-darwin> }
+os-path-probe-darwin> 
+os-path-probe-darwin> Scope: 3 of 8 workspace projects
+os-path-probe-darwin> Packages are cloned from the content-addressable store to the virtual store.
+os-path-probe-darwin>   Content-addressable store is at: /nix/var/nix/builds/nix-7158-3851868569/tmp.Z1uWzRaLcY/v11
+os-path-probe-darwin>   Virtual store is at:             node_modules/.pnpm
+os-path-probe-darwin> Packages: +139
+os-path-probe-darwin> ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+os-path-probe-darwin> Lockfile is up to date, resolution step is skipped
+os-path-probe-darwin> 
+os-path-probe-darwin> devDependencies:
+os-path-probe-darwin> + @effect/vitest 4.1.2
+os-path-probe-darwin> + @types/node 26.6.6
+os-path-probe-darwin> + effect 4.1.2
+os-path-probe-darwin> + svelte 5.57.3
+os-path-probe-darwin> + typescript 7.0.2
+os-path-probe-darwin> + vite <- @voidzero-dev/vite-plus-core 1.5.0
+os-path-probe-darwin> + vite-plus 1.5.0
+os-path-probe-darwin> + vitest 5.1.0
+os-path-probe-darwin> 
+os-path-probe-darwin> The integrity of 11765 files was checked, because their timestamps changed since the store recorded them. A backup tool, an antivirus scan, or a copied store can cause this.
+os-path-probe-darwin> Done in 2.2s using pnpm v12.9.0
+os-path-probe-darwin> Patching scripts
+os-path-probe-darwin> patching script interpreter paths in node_modules/@effect node_modules/@types node_modules/effect node_modules/svelte node_modules/typescript node_modules/vite node_modules/vite-plus node_modules/vitest node_modules/.bin node_modules/.modules.yaml node_modules/.pnpm node_modules/.pnpm-workspace-state-v1.json
+os-path-probe-darwin> Finished pnpmConfigHook
+os-path-probe-darwin> Running phase: buildPhase
+os-path-probe-darwin> PATH entries:
+os-path-probe-darwin> /nix/store/q5wzyr0x6mshchp23kdv3xi281xq6gig-nodejs-slim-26.13.0-dev/bin
+os-path-probe-darwin> /nix/store/jgyjf44yzvph1ds7hyixlkjj9spzb3w1-nodejs-slim-26.13.0/bin
+os-path-probe-darwin> /nix/store/rjgyzpcaia2wf3by6n0k2w0syvnifr24-pnpm-12.9.0/bin
+os-path-probe-darwin> /nix/store/x37fr3v57954sdqaw6sksqs47183p3wx-sqlite-3.53.3-bin/bin
+os-path-probe-darwin> /nix/store/31dnpvd5v8dv69f06iymv9qjkwkgfdja-zstd-1.5.7-bin/bin
+os-path-probe-darwin> /nix/store/qa3j5zvp29rdwfs7ykb4cnx6wzacn1lr-zstd-1.5.7/bin
+os-path-probe-darwin> /nix/store/8z7gv889g2cxbvmwcibdzvmikllc51qv-clang-wrapper-21.1.8/bin
+os-path-probe-darwin> /nix/store/hbj4a922mmhd5nlg34fsybyw439iz09p-clang-21.1.8/bin
+os-path-probe-darwin> /nix/store/913158w9ykwyzyhs2rgzr8rd45244qs6-coreutils-9.12/bin
+os-path-probe-darwin> /nix/store/3j53paxbcd4k06zk75jzv018798wjrjm-cctools-binutils-darwin-wrapper-1010.6/bin
+os-path-probe-darwin> /nix/store/c9risrjiq2jy4piadiy7l2nl92vgb1bm-cctools-binutils-darwin-1010.6/bin
+os-path-probe-darwin> /nix/store/3j7f0im9vb3mfmi4y0s7y6b6alj3c025-xcbuild-0.1.1-unstable-2019-11-20-xcrun/bin
+os-path-probe-darwin> /nix/store/jaixg82zxmqjbn2s6grpd31jq0yygzc1-libiconv-115.100.1/bin
+os-path-probe-darwin> /nix/store/913158w9ykwyzyhs2rgzr8rd45244qs6-coreutils-9.12/bin
+os-path-probe-darwin> /nix/store/14nzy6b98s1xi2q4w6anj9civfdp1jcq-findutils-4.11.0/bin
+os-path-probe-darwin> /nix/store/gy0qyg8p2vbzyq5zb2p601i2n0m5xnk6-diffutils-3.12/bin
+os-path-probe-darwin> /nix/store/8fyr2rna4vqibkqsbzyfd4z6fna5c09p-gnused-4.10/bin
+os-path-probe-darwin> /nix/store/7ihxb15yxm8345fdazx323iljjsi1i5i-gnugrep-3.12/bin
+os-path-probe-darwin> /nix/store/nksa7zv2dxx8vdxqci27iiwqnzxl72ys-gawk-5.4.1/bin
+os-path-probe-darwin> /nix/store/k5zhhnxn3pa7d8fgs7glys6hwl96q5cm-gnutar-1.35/bin
+os-path-probe-darwin> /nix/store/x4nl6d72j5jdncz8vip5h5g8dxgcdfhy-gzip-1.15/bin
+os-path-probe-darwin> /nix/store/kds0dhsl4gp9fy71n612pykqarqpygca-bzip2-1.0.8-bin/bin
+os-path-probe-darwin> /nix/store/306s97mvw5slpgg7hnb26xy37dhy4xk0-gnumake-4.4.1/bin
+os-path-probe-darwin> /nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin
+os-path-probe-darwin> /nix/store/y8g50am7v50c9hlz50cl489vig0kl7aj-patch-2.8/bin
+os-path-probe-darwin> /nix/store/zcj9x8w3pvajyjj48gm16fq8zzij0vlv-xz-5.8.4-bin/bin
+os-path-probe-darwin> /nix/store/my66hfzlnfn7w0l99jydlmfxxddjd6kx-file-5.48/bin
+os-path-probe-darwin> readlink: PATH -> /nix/store/913158w9ykwyzyhs2rgzr8rd45244qs6-coreutils-9.12/bin/readlink; default path -> none
+os-path-probe-darwin> sed: PATH -> /nix/store/8fyr2rna4vqibkqsbzyfd4z6fna5c09p-gnused-4.10/bin/sed; default path -> /nix/store/8fyr2rna4vqibkqsbzyfd4z6fna5c09p-gnused-4.10/bin/sed
+os-path-probe-darwin> printf: PATH -> printf; default path -> printf
+os-path-probe-darwin> dirname: PATH -> /nix/store/913158w9ykwyzyhs2rgzr8rd45244qs6-coreutils-9.12/bin/dirname; default path -> none
+os-path-probe-darwin> uname: PATH -> /nix/store/913158w9ykwyzyhs2rgzr8rd45244qs6-coreutils-9.12/bin/uname; default path -> none
+os-path-probe-darwin> #!/bin/sh
+os-path-probe-darwin> node_modules/.bin/crust: line 30: sed: command not found
+os-path-probe-darwin> node_modules/.bin/crust: line 50: cd: : No such file or directory
+error: Cannot build '/nix/store/qvnaphfywd8vyvky6c0gfqv3n7cp7b23-os-path-probe-darwin-1794650152-0.0.0.drv'.
+       Reason: builder failed with exit code 1.
+       Output paths:
+         /nix/store/8026gchgm2jy4l6ryww9qc7dvs5rkaps-os-path-probe-darwin-1794650152-0.0.0
+       Last 25 log lines:
+       > /nix/store/c9risrjiq2jy4piadiy7l2nl92vgb1bm-cctools-binutils-darwin-1010.6/bin
+       > /nix/store/3j7f0im9vb3mfmi4y0s7y6b6alj3c025-xcbuild-0.1.1-unstable-2019-11-20-xcrun/bin
+       > /nix/store/jaixg82zxmqjbn2s6grpd31jq0yygzc1-libiconv-115.100.1/bin
+       > /nix/store/913158w9ykwyzyhs2rgzr8rd45244qs6-coreutils-9.12/bin
+       > /nix/store/14nzy6b98s1xi2q4w6anj9civfdp1jcq-findutils-4.11.0/bin
+       > /nix/store/gy0qyg8p2vbzyq5zb2p601i2n0m5xnk6-diffutils-3.12/bin
+       > /nix/store/8fyr2rna4vqibkqsbzyfd4z6fna5c09p-gnused-4.10/bin
+       > /nix/store/7ihxb15yxm8345fdazx323iljjsi1i5i-gnugrep-3.12/bin
+       > /nix/store/nksa7zv2dxx8vdxqci27iiwqnzxl72ys-gawk-5.4.1/bin
+       > /nix/store/k5zhhnxn3pa7d8fgs7glys6hwl96q5cm-gnutar-1.35/bin
+       > /nix/store/x4nl6d72j5jdncz8vip5h5g8dxgcdfhy-gzip-1.15/bin
+       > /nix/store/kds0dhsl4gp9fy71n612pykqarqpygca-bzip2-1.0.8-bin/bin
+       > /nix/store/306s97mvw5slpgg7hnb26xy37dhy4xk0-gnumake-4.4.1/bin
+       > /nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin
+       > /nix/store/y8g50am7v50c9hlz50cl489vig0kl7aj-patch-2.8/bin
+       > /nix/store/zcj9x8w3pvajyjj48gm16fq8zzij0vlv-xz-5.8.4-bin/bin
+       > /nix/store/my66hfzlnfn7w0l99jydlmfxxddjd6kx-file-5.48/bin
+       > readlink: PATH -> /nix/store/913158w9ykwyzyhs2rgzr8rd45244qs6-coreutils-9.12/bin/readlink; default path -> none
+       > sed: PATH -> /nix/store/8fyr2rna4vqibkqsbzyfd4z6fna5c09p-gnused-4.10/bin/sed; default path -> /nix/store/8fyr2rna4vqibkqsbzyfd4z6fna5c09p-gnused-4.10/bin/sed
+       > printf: PATH -> printf; default path -> printf
+       > dirname: PATH -> /nix/store/913158w9ykwyzyhs2rgzr8rd45244qs6-coreutils-9.12/bin/dirname; default path -> none
+       > uname: PATH -> /nix/store/913158w9ykwyzyhs2rgzr8rd45244qs6-coreutils-9.12/bin/uname; default path -> none
+       > #!/bin/sh
+       > node_modules/.bin/crust: line 30: sed: command not found
+       > node_modules/.bin/crust: line 50: cd: : No such file or directory
+       For full logs, run:
+         nix log /nix/store/qvnaphfywd8vyvky6c0gfqv3n7cp7b23-os-path-probe-darwin-1794650152-0.0.0.drv
+exit 1

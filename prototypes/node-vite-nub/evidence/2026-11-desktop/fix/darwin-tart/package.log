@@ -1,0 +1,293 @@
+$ /tmp/os-nix-desktop-tart/src-3c6d51c/prototypes/node-vite-nub/evidence/2026-11-desktop/mac-vm/vssh.sh 'bash ~/probe/prototypes/node-vite-nub/evidence/2026-11-desktop/fix/vm-sandbox-build.sh package'
+# cwd: /tmp/os-nix-desktop-tart; host: Darwin 23.6.0 arm64; utc: 2026-11-14T09:53:29Z; bash -o pipefail
+nix.conf: sandbox = true sandbox-fallback = false 
+effective: sandbox = true, sandbox-fallback = false
+this derivation will be built:
+  /nix/store/48rldyh6azg03bl5sq9zh9m6zgcka6kh-os-0.0.0.drv
+building '/nix/store/48rldyh6azg03bl5sq9zh9m6zgcka6kh-os-0.0.0.drv'...
+os> Running phase: unpackPhase
+os> unpacking source archive /nix/store/z4pyixmlr77ssaq294g6bfm32c4jfrvq-source
+os> source root is source
+os> Running phase: patchPhase
+os> Running phase: updateAutotoolsGnuConfigScriptsPhase
+os> Running phase: configurePhase
+os> no configure script, doing nothing
+os> Executing pnpmConfigHook
+os> ~ /nix/var/nix/builds/nix-4291-1238626456/source
+os> /nix/var/nix/builds/nix-4291-1238626456/source
+os> Found 'pnpm' with version '12.9.0'
+os> Using fetcherVersion: 5
+os> Configuring pnpm store
+os> Installing dependencies
+os> Final pnpm config:
+os> {
+os>   "@jsr:registry": "https://npm.jsr.io/",
+os>   "catalog": {
+os>     "@crustjs/core": "0.5.6",
+os>     "@crustjs/crust": "0.5.6",
+os>     "@crustjs/effect": "0.2.3",
+os>     "@crustjs/extensions": "0.5.6",
+os>     "@crustjs/skills": "0.5.6",
+os>     "@effect/platform-node": "4.1.2",
+os>     "@effect/sql-pg": "4.1.2",
+os>     "@effect/vitest": "4.1.2",
+os>     "@playwright/test": "1.64.1",
+os>     "@sveltejs/adapter-node": "6.0.1",
+os>     "@sveltejs/kit": "3.1.1",
+os>     "@sveltejs/vite-plugin-svelte": "7.3.1",
+os>     "@tanstack/svelte-query": "6.4.1",
+os>     "@types/node": "26.6.6",
+os>     "@typescript/native": "npm:typescript@7.0.2",
+os>     "drizzle-kit": "1.0.0-rc.5",
+os>     "drizzle-orm": "1.0.0-rc.5",
+os>     "effect": "4.1.2",
+os>     "svelte": "5.57.3",
+os>     "svelte-check": "4.7.8",
+os>     "typescript": "7.0.2",
+os>     "vite": "npm:@voidzero-dev/vite-plus-core@1.5.0",
+os>     "vite-plus": "1.5.0",
+os>     "vitest": "5.1.0"
+os>   },
+os>   "catalogs": {
+os>     "default": {
+os>       "@crustjs/core": "0.5.6",
+os>       "@crustjs/crust": "0.5.6",
+os>       "@crustjs/effect": "0.2.3",
+os>       "@crustjs/extensions": "0.5.6",
+os>       "@crustjs/skills": "0.5.6",
+os>       "@effect/platform-node": "4.1.2",
+os>       "@effect/sql-pg": "4.1.2",
+os>       "@effect/vitest": "4.1.2",
+os>       "@playwright/test": "1.64.1",
+os>       "@sveltejs/adapter-node": "6.0.1",
+os>       "@sveltejs/kit": "3.1.1",
+os>       "@sveltejs/vite-plugin-svelte": "7.3.1",
+os>       "@tanstack/svelte-query": "6.4.1",
+os>       "@types/node": "26.6.6",
+os>       "@typescript/native": "npm:typescript@7.0.2",
+os>       "drizzle-kit": "1.0.0-rc.5",
+os>       "drizzle-orm": "1.0.0-rc.5",
+os>       "effect": "4.1.2",
+os>       "svelte": "5.57.3",
+os>       "svelte-check": "4.7.8",
+os>       "typescript": "7.0.2",
+os>       "vite": "npm:@voidzero-dev/vite-plus-core@1.5.0",
+os>       "vite-plus": "1.5.0",
+os>       "vitest": "5.1.0"
+os>     },
+os>     "svelte-api": {
+os>       "typescript": "6.0.3"
+os>     }
+os>   },
+os>   "minimumReleaseAge": 1440,
+os>   "minimumReleaseAgeStrict": true,
+os>   "overrides": {
+os>     "vite@*": "catalog:",
+os>     "vitest@*": "catalog:"
+os>   },
+os>   "packageImportMethod": "clone-or-copy",
+os>   "packages": [
+os>     "apps/*",
+os>     "packages/*"
+os>   ],
+os>   "peerDependencyRules": {
+os>     "allowedVersions": {
+os>       "@sveltejs/kit@3.1.1>vite": "1.5.0",
+os>       "@sveltejs/vite-plugin-svelte@7.3.1>vite": "1.5.0",
+os>       "@vitest/mocker@5.1.0>vite": "1.5.0",
+os>       "vitefu@1.1.3>vite": "1.5.0",
+os>       "vitest@5.1.0>vite": "1.5.0"
+os>     }
+os>   },
+os>   "pmOnFail": "ignore",
+os>   "registries": {
+os>     "https://npm.jsr.io/": {
+os>       "scopes": [
+os>         "@jsr"
+os>       ]
+os>     },
+os>     "https://npm.pkg.github.com/": {
+os>       "prefix": "gh"
+os>     },
+os>     "https://registry.npmjs.org/": {
+os>       "scopes": [
+os>         "@"
+os>       ],
+os>       "prefix": "npmjs"
+os>     }
+os>   },
+os>   "registry": "https://registry.npmjs.org/",
+os>   "reporter": "append-only",
+os>   "storeDir": "/nix/var/nix/builds/nix-4291-1238626456/tmp.wd1oFhT1BM",
+os>   "strictPeerDependencies": true,
+os>   "trustLockfile": true,
+os>   "userAgent": "pnpm/12.9.0 npm/? node/? darwin arm64"
+os> }
+os> 
+os> Scope: 3 of 8 workspace projects
+os> Packages are cloned from the content-addressable store to the virtual store.
+os>   Content-addressable store is at: /nix/var/nix/builds/nix-4291-1238626456/tmp.wd1oFhT1BM/v11
+os>   Virtual store is at:             node_modules/.pnpm
+os> Progress: resolved 139, reused 139, downloaded 0, added 136
+os> Packages: +139
+os> ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+os> Progress: resolved 139, reused 139, downloaded 0, added 139, done
+os> Lockfile is up to date, resolution step is skipped
+os> 
+os> devDependencies:
+os> + @effect/vitest 4.1.2
+os> + @types/node 26.6.6
+os> + effect 4.1.2
+os> + svelte 5.57.3
+os> + typescript 7.0.2
+os> + vite <- @voidzero-dev/vite-plus-core 1.5.0
+os> + vite-plus 1.5.0
+os> + vitest 5.1.0
+os> 
+os> The integrity of 11764 files was checked, because their timestamps changed since the store recorded them. A backup tool, an antivirus scan, or a copied store can cause this.
+os> Done in 2.2s using pnpm v12.9.0
+os> Patching scripts
+os> patching script interpreter paths in node_modules/@effect node_modules/@types node_modules/effect node_modules/svelte node_modules/typescript node_modules/vite node_modules/vite-plus node_modules/vitest node_modules/.bin node_modules/.modules.yaml node_modules/.pnpm node_modules/.pnpm-workspace-state-v1.json
+os> node_modules/.bin/vpr: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+os> node_modules/.bin/vitest: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+os> node_modules/.bin/tsc: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+os> node_modules/.bin/vp: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+os> node_modules/.bin/vpx: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+os> node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/node_modules/.bin/lz-string: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+os> node_modules/.pnpm/postcss@8.5.32/node_modules/postcss/node_modules/.bin/nanoid: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+os> node_modules/.pnpm/@crustjs+progress@0.1.5_typescript@7.0.2/node_modules/@crustjs/progress/node_modules/.bin/tsc: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+os> node_modules/.pnpm/@crustjs+core@0.5.6_typescript@7.0.2/node_modules/@crustjs/core/node_modules/.bin/tsc: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+os> node_modules/.pnpm/@effect+vitest@4.1.2_effect@4.1.2_vitest@5.1.0/node_modules/@effect/vitest/node_modules/.bin/vitest: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+os> node_modules/.pnpm/@voidzero-dev+vite-plus-core@1.5.0_@types+node@26.6.6_typescript@7.0.2/node_modules/@voidzero-dev/vite-plus-core/node_modules/.bin/tsc: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+os> node_modules/.pnpm/typescript@7.0.2/node_modules/typescript/bin/tsc: interpreter directive changed from "#!/usr/bin/env node" to "/nix/store/jgyjf44yzvph1ds7hyixlkjj9spzb3w1-nodejs-slim-26.13.0/bin/node"
+os> node_modules/.pnpm/typescript@7.0.2/node_modules/typescript/node_modules/.bin/tsc: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+os> node_modules/.pnpm/oxfmt@0.76.0_svelte@5.57.3_vite-plus@1.5.0_@types+node@26.6.6_@vitest+ui@5.1.0_playwrig_b3074517bcc1724169091ab1e2e1a695/node_modules/oxfmt/bin/oxfmt: interpreter directive changed from "#!/usr/bin/env node" to "/nix/store/jgyjf44yzvph1ds7hyixlkjj9spzb3w1-nodejs-slim-26.13.0/bin/node"
+os> node_modules/.pnpm/oxfmt@0.76.0_svelte@5.57.3_vite-plus@1.5.0_@types+node@26.6.6_@vitest+ui@5.1.0_playwrig_b3074517bcc1724169091ab1e2e1a695/node_modules/oxfmt/node_modules/.bin/oxfmt: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+os> node_modules/.pnpm/oxfmt@0.76.0_svelte@5.57.3_vite-plus@1.5.0_@types+node@26.6.6_@vitest+ui@5.1.0_playwrig_b3074517bcc1724169091ab1e2e1a695/node_modules/oxfmt/node_modules/.bin/vpr: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+os> node_modules/.pnpm/oxfmt@0.76.0_svelte@5.57.3_vite-plus@1.5.0_@types+node@26.6.6_@vitest+ui@5.1.0_playwrig_b3074517bcc1724169091ab1e2e1a695/node_modules/oxfmt/node_modules/.bin/vp: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+os> node_modules/.pnpm/oxfmt@0.76.0_svelte@5.57.3_vite-plus@1.5.0_@types+node@26.6.6_@vitest+ui@5.1.0_playwrig_b3074517bcc1724169091ab1e2e1a695/node_modules/oxfmt/node_modules/.bin/vpx: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+os> node_modules/.pnpm/@crustjs+extensions@0.5.6_@crustjs+core@0.5.6_typescript@7.0.2__typescript@7.0.2/node_modules/@crustjs/extensions/node_modules/.bin/tsc: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+os> node_modules/.pnpm/vite-plus@1.5.0_@types+node@26.6.6_@vitest+ui@5.1.0_playwright@1.64.1_svelte@5.57.3_typescript@7.0.2/node_modules/vite-plus/bin/vpr: interpreter directive changed from "#!/usr/bin/env node" to "/nix/store/jgyjf44yzvph1ds7hyixlkjj9spzb3w1-nodejs-slim-26.13.0/bin/node"
+os> node_modules/.pnpm/vite-plus@1.5.0_@types+node@26.6.6_@vitest+ui@5.1.0_playwright@1.64.1_svelte@5.57.3_typescript@7.0.2/node_modules/vite-plus/bin/vp: interpreter directive changed from "#!/usr/bin/env node" to "/nix/store/jgyjf44yzvph1ds7hyixlkjj9spzb3w1-nodejs-slim-26.13.0/bin/node"
+os> node_modules/.pnpm/vite-plus@1.5.0_@types+node@26.6.6_@vitest+ui@5.1.0_playwright@1.64.1_svelte@5.57.3_typescript@7.0.2/node_modules/vite-plus/bin/vpx: interpreter directive changed from "#!/usr/bin/env node" to "/nix/store/jgyjf44yzvph1ds7hyixlkjj9spzb3w1-nodejs-slim-26.13.0/bin/node"
+os> node_modules/.pnpm/vite-plus@1.5.0_@types+node@26.6.6_@vitest+ui@5.1.0_playwright@1.64.1_svelte@5.57.3_typescript@7.0.2/node_modules/vite-plus/node_modules/.bin/oxfmt: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+os> node_modules/.pnpm/vite-plus@1.5.0_@types+node@26.6.6_@vitest+ui@5.1.0_playwright@1.64.1_svelte@5.57.3_typescript@7.0.2/node_modules/vite-plus/node_modules/.bin/vpr: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+os> node_modules/.pnpm/vite-plus@1.5.0_@types+node@26.6.6_@vitest+ui@5.1.0_playwright@1.64.1_svelte@5.57.3_typescript@7.0.2/node_modules/vite-plus/node_modules/.bin/vitest: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+os> node_modules/.pnpm/vite-plus@1.5.0_@types+node@26.6.6_@vitest+ui@5.1.0_playwright@1.64.1_svelte@5.57.3_typescript@7.0.2/node_modules/vite-plus/node_modules/.bin/oxlint: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+os> node_modules/.pnpm/vite-plus@1.5.0_@types+node@26.6.6_@vitest+ui@5.1.0_playwright@1.64.1_svelte@5.57.3_typescript@7.0.2/node_modules/vite-plus/node_modules/.bin/playwright: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+os> node_modules/.pnpm/vite-plus@1.5.0_@types+node@26.6.6_@vitest+ui@5.1.0_playwright@1.64.1_svelte@5.57.3_typescript@7.0.2/node_modules/vite-plus/node_modules/.bin/vp: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+os> node_modules/.pnpm/vite-plus@1.5.0_@types+node@26.6.6_@vitest+ui@5.1.0_playwright@1.64.1_svelte@5.57.3_typescript@7.0.2/node_modules/vite-plus/node_modules/.bin/tsgolint: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+os> node_modules/.pnpm/vite-plus@1.5.0_@types+node@26.6.6_@vitest+ui@5.1.0_playwright@1.64.1_svelte@5.57.3_typescript@7.0.2/node_modules/vite-plus/node_modules/.bin/vpx: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+os> node_modules/.pnpm/vite-plus@1.5.0_@types+node@26.6.6_@vitest+ui@5.1.0_playwright@1.64.1_svelte@5.57.3_typescript@7.0.2/node_modules/vite-plus/templates/generator/bin/index.ts: interpreter directive changed from "#!/usr/bin/env node" to "/nix/store/jgyjf44yzvph1ds7hyixlkjj9spzb3w1-nodejs-slim-26.13.0/bin/node"
+os> node_modules/.pnpm/@vitest+browser@5.1.0_@voidzero-dev+vite-plus-core@1.5.0_@types+node@26.6.6_typescript@7.0.2__vitest@5.1.0/node_modules/@vitest/browser/node_modules/.bin/vitest: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+os> node_modules/.pnpm/node_modules/.bin/playwright-core: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+os> node_modules/.pnpm/node_modules/.bin/nanoid: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+os> node_modules/.pnpm/node_modules/.bin/acorn: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+os> node_modules/.pnpm/node_modules/.bin/oxfmt: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+os> node_modules/.pnpm/node_modules/.bin/rolldown: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+os> node_modules/.pnpm/node_modules/.bin/oxlint: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+os> node_modules/.pnpm/node_modules/.bin/playwright: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+os> node_modules/.pnpm/node_modules/.bin/tsdown: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+os> node_modules/.pnpm/node_modules/.bin/tsgolint: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+os> node_modules/.pnpm/node_modules/.bin/crust: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+os> node_modules/.pnpm/node_modules/.bin/why-is-node-running: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+os> node_modules/.pnpm/node_modules/.bin/lz-string: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+os> node_modules/.pnpm/node_modules/.bin/tree-kill: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+os> node_modules/.pnpm/@crustjs+style@0.3.6_typescript@7.0.2/node_modules/@crustjs/style/node_modules/.bin/tsc: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+os> node_modules/.pnpm/vitest@5.1.0_@types+node@26.6.6_@vitest+browser-preview@5.1.0_@vitest+ui@5.1.0_@voidzer_405b4c89596071908991cd97e55ad3e7/node_modules/vitest/node_modules/.bin/vitest: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+os> node_modules/.pnpm/vitest@5.1.0_@types+node@26.6.6_@vitest+browser-preview@5.1.0_@vitest+ui@5.1.0_@voidzer_405b4c89596071908991cd97e55ad3e7/node_modules/vitest/node_modules/.bin/why-is-node-running: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+os> node_modules/.pnpm/vitest@5.1.0_@types+node@26.6.6_@vitest+browser-preview@5.1.0_@vitest+ui@5.1.0_@voidzer_405b4c89596071908991cd97e55ad3e7/node_modules/vitest/vitest.mjs: interpreter directive changed from "#!/usr/bin/env node" to "/nix/store/jgyjf44yzvph1ds7hyixlkjj9spzb3w1-nodejs-slim-26.13.0/bin/node"
+os> node_modules/.pnpm/playwright-core@1.64.1/node_modules/playwright-core/bin/reinstall_msedge_beta_linux.sh: interpreter directive changed from "#!/usr/bin/env bash" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/bash"
+os> node_modules/.pnpm/playwright-core@1.64.1/node_modules/playwright-core/bin/reinstall_chrome_beta_linux.sh: interpreter directive changed from "#!/usr/bin/env bash" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/bash"
+os> node_modules/.pnpm/playwright-core@1.64.1/node_modules/playwright-core/bin/reinstall_msedge_beta_mac.sh: interpreter directive changed from "#!/usr/bin/env bash" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/bash"
+os> node_modules/.pnpm/playwright-core@1.64.1/node_modules/playwright-core/bin/reinstall_msedge_stable_mac.sh: interpreter directive changed from "#!/usr/bin/env bash" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/bash"
+os> node_modules/.pnpm/playwright-core@1.64.1/node_modules/playwright-core/bin/reinstall_chrome_stable_mac.sh: interpreter directive changed from "#!/usr/bin/env bash" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/bash"
+os> node_modules/.pnpm/playwright-core@1.64.1/node_modules/playwright-core/bin/reinstall_msedge_stable_linux.sh: interpreter directive changed from "#!/usr/bin/env bash" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/bash"
+os> node_modules/.pnpm/playwright-core@1.64.1/node_modules/playwright-core/bin/reinstall_chrome_beta_mac.sh: interpreter directive changed from "#!/usr/bin/env bash" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/bash"
+os> node_modules/.pnpm/playwright-core@1.64.1/node_modules/playwright-core/bin/reinstall_msedge_dev_linux.sh: interpreter directive changed from "#!/usr/bin/env bash" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/bash"
+os> node_modules/.pnpm/playwright-core@1.64.1/node_modules/playwright-core/bin/reinstall_chrome_stable_linux.sh: interpreter directive changed from "#!/usr/bin/env bash" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/bash"
+os> node_modules/.pnpm/playwright-core@1.64.1/node_modules/playwright-core/bin/reinstall_msedge_dev_mac.sh: interpreter directive changed from "#!/usr/bin/env bash" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/bash"
+os> node_modules/.pnpm/playwright-core@1.64.1/node_modules/playwright-core/node_modules/.bin/playwright-core: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+os> node_modules/.pnpm/playwright-core@1.64.1/node_modules/playwright-core/lib/xdg-open: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+os> node_modules/.pnpm/playwright-core@1.64.1/node_modules/playwright-core/cli.js: interpreter directive changed from "#!/usr/bin/env node" to "/nix/store/jgyjf44yzvph1ds7hyixlkjj9spzb3w1-nodejs-slim-26.13.0/bin/node"
+os> node_modules/.pnpm/nanoid@3.3.20/node_modules/nanoid/bin/nanoid.cjs: interpreter directive changed from "#!/usr/bin/env node" to "/nix/store/jgyjf44yzvph1ds7hyixlkjj9spzb3w1-nodejs-slim-26.13.0/bin/node"
+os> node_modules/.pnpm/nanoid@3.3.20/node_modules/nanoid/node_modules/.bin/nanoid: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+os> node_modules/.pnpm/@sveltejs+acorn-typescript@1.0.13_acorn@8.19.0/node_modules/@sveltejs/acorn-typescript/node_modules/.bin/acorn: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+os> node_modules/.pnpm/@vitest+ui@5.1.0_vitest@5.1.0/node_modules/@vitest/ui/node_modules/.bin/vitest: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+os> node_modules/.pnpm/@crustjs+prompts@0.2.6_typescript@7.0.2/node_modules/@crustjs/prompts/node_modules/.bin/tsc: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+os> node_modules/.pnpm/rolldown-plugin-dts@0.28.8_rolldown@1.2.16_typescript@7.0.2/node_modules/rolldown-plugin-dts/node_modules/.bin/rolldown: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+os> node_modules/.pnpm/rolldown-plugin-dts@0.28.8_rolldown@1.2.16_typescript@7.0.2/node_modules/rolldown-plugin-dts/node_modules/.bin/tsc: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+os> node_modules/.pnpm/@crustjs+skills@0.5.6_@crustjs+core@0.5.6_typescript@7.0.2__typescript@7.0.2/node_modules/@crustjs/skills/node_modules/.bin/tsc: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+os> node_modules/.pnpm/@crustjs+effect@0.2.3_@crustjs+core@0.5.6_typescript@7.0.2__effect@4.1.2_typescript@7.0.2/node_modules/@crustjs/effect/node_modules/.bin/tsc: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+os> node_modules/.pnpm/oxlint-tsgolint@7.0.2005/node_modules/oxlint-tsgolint/bin/tsgolint.js: interpreter directive changed from "#!/usr/bin/env node" to "/nix/store/jgyjf44yzvph1ds7hyixlkjj9spzb3w1-nodejs-slim-26.13.0/bin/node"
+os> node_modules/.pnpm/oxlint-tsgolint@7.0.2005/node_modules/oxlint-tsgolint/node_modules/.bin/tsgolint: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+os> node_modules/.pnpm/why-is-node-running@3.2.1/node_modules/why-is-node-running/node_modules/.bin/why-is-node-running: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+os> node_modules/.pnpm/why-is-node-running@3.2.1/node_modules/why-is-node-running/cli.js: interpreter directive changed from "#!/usr/bin/env node" to "/nix/store/jgyjf44yzvph1ds7hyixlkjj9spzb3w1-nodejs-slim-26.13.0/bin/node"
+os> node_modules/.pnpm/acorn@8.19.0/node_modules/acorn/bin/acorn: interpreter directive changed from "#!/usr/bin/env node" to "/nix/store/jgyjf44yzvph1ds7hyixlkjj9spzb3w1-nodejs-slim-26.13.0/bin/node"
+os> node_modules/.pnpm/acorn@8.19.0/node_modules/acorn/node_modules/.bin/acorn: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+os> node_modules/.pnpm/svelte@5.57.3/node_modules/svelte/node_modules/.bin/acorn: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+os> node_modules/.pnpm/playwright@1.64.1/node_modules/playwright/node_modules/.bin/playwright-core: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+os> node_modules/.pnpm/playwright@1.64.1/node_modules/playwright/node_modules/.bin/playwright: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+os> node_modules/.pnpm/playwright@1.64.1/node_modules/playwright/cli.js: interpreter directive changed from "#!/usr/bin/env node" to "/nix/store/jgyjf44yzvph1ds7hyixlkjj9spzb3w1-nodejs-slim-26.13.0/bin/node"
+os> node_modules/.pnpm/@tsdown+exe@0.23.1_tsdown@0.23.1/node_modules/@tsdown/exe/node_modules/.bin/tsdown: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+os> node_modules/.pnpm/oxlint@1.91.0_oxlint-tsgolint@7.0.2005_vite-plus@1.5.0_@types+node@26.6.6_@vitest+ui@5._ecee1dfdfbaf6f6ac88e05ee4ec0470c/node_modules/oxlint/bin/oxlint: interpreter directive changed from "#!/usr/bin/env node" to "/nix/store/jgyjf44yzvph1ds7hyixlkjj9spzb3w1-nodejs-slim-26.13.0/bin/node"
+os> node_modules/.pnpm/oxlint@1.91.0_oxlint-tsgolint@7.0.2005_vite-plus@1.5.0_@types+node@26.6.6_@vitest+ui@5._ecee1dfdfbaf6f6ac88e05ee4ec0470c/node_modules/oxlint/node_modules/.bin/vpr: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+os> node_modules/.pnpm/oxlint@1.91.0_oxlint-tsgolint@7.0.2005_vite-plus@1.5.0_@types+node@26.6.6_@vitest+ui@5._ecee1dfdfbaf6f6ac88e05ee4ec0470c/node_modules/oxlint/node_modules/.bin/oxlint: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+os> node_modules/.pnpm/oxlint@1.91.0_oxlint-tsgolint@7.0.2005_vite-plus@1.5.0_@types+node@26.6.6_@vitest+ui@5._ecee1dfdfbaf6f6ac88e05ee4ec0470c/node_modules/oxlint/node_modules/.bin/vp: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+os> node_modules/.pnpm/oxlint@1.91.0_oxlint-tsgolint@7.0.2005_vite-plus@1.5.0_@types+node@26.6.6_@vitest+ui@5._ecee1dfdfbaf6f6ac88e05ee4ec0470c/node_modules/oxlint/node_modules/.bin/tsgolint: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+os> node_modules/.pnpm/oxlint@1.91.0_oxlint-tsgolint@7.0.2005_vite-plus@1.5.0_@types+node@26.6.6_@vitest+ui@5._ecee1dfdfbaf6f6ac88e05ee4ec0470c/node_modules/oxlint/node_modules/.bin/vpx: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+os> node_modules/.pnpm/tree-kill@1.2.2/node_modules/tree-kill/node_modules/.bin/tree-kill: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+os> node_modules/.pnpm/tree-kill@1.2.2/node_modules/tree-kill/cli.js: interpreter directive changed from "#!/usr/bin/env node" to "/nix/store/jgyjf44yzvph1ds7hyixlkjj9spzb3w1-nodejs-slim-26.13.0/bin/node"
+os> node_modules/.pnpm/@crustjs+crust-darwin-arm64@0.5.6_typescript@7.0.2/node_modules/@crustjs/crust-darwin-arm64/node_modules/.bin/tsdown: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+os> node_modules/.pnpm/@crustjs+crust-darwin-arm64@0.5.6_typescript@7.0.2/node_modules/@crustjs/crust-darwin-arm64/node_modules/.bin/crust: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+os> node_modules/.pnpm/@crustjs+store@0.4.4_typescript@7.0.2/node_modules/@crustjs/store/node_modules/.bin/tsc: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+os> node_modules/.pnpm/tsdown@0.23.1_@tsdown+exe@0.23.1_typescript@7.0.2/node_modules/tsdown/dist/run.mjs: interpreter directive changed from "#!/usr/bin/env node" to "/nix/store/jgyjf44yzvph1ds7hyixlkjj9spzb3w1-nodejs-slim-26.13.0/bin/node"
+os> node_modules/.pnpm/tsdown@0.23.1_@tsdown+exe@0.23.1_typescript@7.0.2/node_modules/tsdown/node_modules/.bin/rolldown: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+os> node_modules/.pnpm/tsdown@0.23.1_@tsdown+exe@0.23.1_typescript@7.0.2/node_modules/tsdown/node_modules/.bin/tsc: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+os> node_modules/.pnpm/tsdown@0.23.1_@tsdown+exe@0.23.1_typescript@7.0.2/node_modules/tsdown/node_modules/.bin/tsdown: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+os> node_modules/.pnpm/tsdown@0.23.1_@tsdown+exe@0.23.1_typescript@7.0.2/node_modules/tsdown/node_modules/.bin/tree-kill: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+os> node_modules/.pnpm/@crustjs+crust@0.5.6_@crustjs+core@0.5.6_typescript@7.0.2__typescript@7.0.2/node_modules/@crustjs/crust/bin/crust.js: interpreter directive changed from "#!/usr/bin/env node" to "/nix/store/jgyjf44yzvph1ds7hyixlkjj9spzb3w1-nodejs-slim-26.13.0/bin/node"
+os> node_modules/.pnpm/@crustjs+crust@0.5.6_@crustjs+core@0.5.6_typescript@7.0.2__typescript@7.0.2/node_modules/@crustjs/crust/node_modules/.bin/tsdown: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+os> node_modules/.pnpm/@crustjs+crust@0.5.6_@crustjs+core@0.5.6_typescript@7.0.2__typescript@7.0.2/node_modules/@crustjs/crust/node_modules/.bin/crust: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+os> node_modules/.pnpm/lz-string@1.5.0/node_modules/lz-string/bin/bin.js: interpreter directive changed from "#! /usr/bin/env node" to "/nix/store/jgyjf44yzvph1ds7hyixlkjj9spzb3w1-nodejs-slim-26.13.0/bin/node"
+os> node_modules/.pnpm/lz-string@1.5.0/node_modules/lz-string/node_modules/.bin/lz-string: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+os> node_modules/.pnpm/@vitest+browser-preview@5.1.0_@voidzero-dev+vite-plus-core@1.5.0_@types+node@26.6.6_typescript@7.0.2__vitest@5.1.0/node_modules/@vitest/browser-preview/node_modules/.bin/vitest: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+os> node_modules/.pnpm/rolldown@1.2.16/node_modules/rolldown/bin/cli.mjs: interpreter directive changed from "#!/usr/bin/env node" to "/nix/store/jgyjf44yzvph1ds7hyixlkjj9spzb3w1-nodejs-slim-26.13.0/bin/node"
+os> node_modules/.pnpm/rolldown@1.2.16/node_modules/rolldown/node_modules/.bin/rolldown: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+os> Finished pnpmConfigHook
+os> Running phase: buildPhase
+os> node_modules/.bin/crust: line 30: sed: command not found
+os> node_modules/.bin/crust: line 50: cd: : No such file or directory
+error: Cannot build '/nix/store/48rldyh6azg03bl5sq9zh9m6zgcka6kh-os-0.0.0.drv'.
+       Reason: builder failed with exit code 1.
+       Output paths:
+         /nix/store/p823r5j1x8l0995rlqdscqyljbmhp1mb-os-0.0.0
+       Last 25 log lines:
+       > node_modules/.pnpm/oxlint@1.91.0_oxlint-tsgolint@7.0.2005_vite-plus@1.5.0_@types+node@26.6.6_@vitest+ui@5._ecee1dfdfbaf6f6ac88e05ee4ec0470c/node_modules/oxlint/node_modules/.bin/vp: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+       > node_modules/.pnpm/oxlint@1.91.0_oxlint-tsgolint@7.0.2005_vite-plus@1.5.0_@types+node@26.6.6_@vitest+ui@5._ecee1dfdfbaf6f6ac88e05ee4ec0470c/node_modules/oxlint/node_modules/.bin/tsgolint: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+       > node_modules/.pnpm/oxlint@1.91.0_oxlint-tsgolint@7.0.2005_vite-plus@1.5.0_@types+node@26.6.6_@vitest+ui@5._ecee1dfdfbaf6f6ac88e05ee4ec0470c/node_modules/oxlint/node_modules/.bin/vpx: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+       > node_modules/.pnpm/tree-kill@1.2.2/node_modules/tree-kill/node_modules/.bin/tree-kill: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+       > node_modules/.pnpm/tree-kill@1.2.2/node_modules/tree-kill/cli.js: interpreter directive changed from "#!/usr/bin/env node" to "/nix/store/jgyjf44yzvph1ds7hyixlkjj9spzb3w1-nodejs-slim-26.13.0/bin/node"
+       > node_modules/.pnpm/@crustjs+crust-darwin-arm64@0.5.6_typescript@7.0.2/node_modules/@crustjs/crust-darwin-arm64/node_modules/.bin/tsdown: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+       > node_modules/.pnpm/@crustjs+crust-darwin-arm64@0.5.6_typescript@7.0.2/node_modules/@crustjs/crust-darwin-arm64/node_modules/.bin/crust: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+       > node_modules/.pnpm/@crustjs+store@0.4.4_typescript@7.0.2/node_modules/@crustjs/store/node_modules/.bin/tsc: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+       > node_modules/.pnpm/tsdown@0.23.1_@tsdown+exe@0.23.1_typescript@7.0.2/node_modules/tsdown/dist/run.mjs: interpreter directive changed from "#!/usr/bin/env node" to "/nix/store/jgyjf44yzvph1ds7hyixlkjj9spzb3w1-nodejs-slim-26.13.0/bin/node"
+       > node_modules/.pnpm/tsdown@0.23.1_@tsdown+exe@0.23.1_typescript@7.0.2/node_modules/tsdown/node_modules/.bin/rolldown: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+       > node_modules/.pnpm/tsdown@0.23.1_@tsdown+exe@0.23.1_typescript@7.0.2/node_modules/tsdown/node_modules/.bin/tsc: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+       > node_modules/.pnpm/tsdown@0.23.1_@tsdown+exe@0.23.1_typescript@7.0.2/node_modules/tsdown/node_modules/.bin/tsdown: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+       > node_modules/.pnpm/tsdown@0.23.1_@tsdown+exe@0.23.1_typescript@7.0.2/node_modules/tsdown/node_modules/.bin/tree-kill: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+       > node_modules/.pnpm/@crustjs+crust@0.5.6_@crustjs+core@0.5.6_typescript@7.0.2__typescript@7.0.2/node_modules/@crustjs/crust/bin/crust.js: interpreter directive changed from "#!/usr/bin/env node" to "/nix/store/jgyjf44yzvph1ds7hyixlkjj9spzb3w1-nodejs-slim-26.13.0/bin/node"
+       > node_modules/.pnpm/@crustjs+crust@0.5.6_@crustjs+core@0.5.6_typescript@7.0.2__typescript@7.0.2/node_modules/@crustjs/crust/node_modules/.bin/tsdown: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+       > node_modules/.pnpm/@crustjs+crust@0.5.6_@crustjs+core@0.5.6_typescript@7.0.2__typescript@7.0.2/node_modules/@crustjs/crust/node_modules/.bin/crust: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+       > node_modules/.pnpm/lz-string@1.5.0/node_modules/lz-string/bin/bin.js: interpreter directive changed from "#! /usr/bin/env node" to "/nix/store/jgyjf44yzvph1ds7hyixlkjj9spzb3w1-nodejs-slim-26.13.0/bin/node"
+       > node_modules/.pnpm/lz-string@1.5.0/node_modules/lz-string/node_modules/.bin/lz-string: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+       > node_modules/.pnpm/@vitest+browser-preview@5.1.0_@voidzero-dev+vite-plus-core@1.5.0_@types+node@26.6.6_typescript@7.0.2__vitest@5.1.0/node_modules/@vitest/browser-preview/node_modules/.bin/vitest: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+       > node_modules/.pnpm/rolldown@1.2.16/node_modules/rolldown/bin/cli.mjs: interpreter directive changed from "#!/usr/bin/env node" to "/nix/store/jgyjf44yzvph1ds7hyixlkjj9spzb3w1-nodejs-slim-26.13.0/bin/node"
+       > node_modules/.pnpm/rolldown@1.2.16/node_modules/rolldown/node_modules/.bin/rolldown: interpreter directive changed from "#!/bin/sh" to "/nix/store/i1pdjlwb27ki88zssg5q2h696v1r1m15-bash-5.3p20/bin/sh"
+       > Finished pnpmConfigHook
+       > Running phase: buildPhase
+       > node_modules/.bin/crust: line 30: sed: command not found
+       > node_modules/.bin/crust: line 50: cd: : No such file or directory
+       For full logs, run:
+         nix log /nix/store/48rldyh6azg03bl5sq9zh9m6zgcka6kh-os-0.0.0.drv
+exit 1

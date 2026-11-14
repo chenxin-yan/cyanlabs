@@ -1,0 +1,22 @@
+$ OS_FLAKE='git+file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop?rev=3c6d51c352089b669dd0ca181e7dadc80ac44914&dir=prototypes/node-vite-nub' nix build --impure --no-link -L -f evidence/2026-11-desktop/fix/shim-helper-probe.nix --argstr nonce linux-$(date +%s)
+# cwd: /home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop/prototypes/node-vite-nub; host: Linux 6.18.36 x86_64; utc: 2026-11-14T10:02:54Z; bash -o pipefail
+this derivation will be built:
+  /nix/store/fpd2iv9c25d01vqi8qx8abars9llcl0l-os-shim-helper-probe-linux-1794650574.drv
+building '/nix/store/fpd2iv9c25d01vqi8qx8abars9llcl0l-os-shim-helper-probe-linux-1794650574.drv'...
+os-shim-helper-probe-linux> == /bin/sh:
+os-shim-helper-probe-linux>   readlink: command -p -v -> not found; command -v -> /nix/store/cb987zkxvsv0490753ilrvn5yk7ylgxi-coreutils-9.12/bin/readlink
+os-shim-helper-probe-linux>   readlink: command -p readlink --version -> exit 127
+os-shim-helper-probe-linux>   sed: command -p -v -> not found; command -v -> /nix/store/9wc73n5izv0m7ppjbibi4hbr68rba1lj-gnused-4.10/bin/sed
+os-shim-helper-probe-linux>   sed: command -p sed --version -> exit 127
+os-shim-helper-probe-linux>   the shim's sed call: /nix/store/rcmbdypz1cynq27rr9581py64fw558n2-shim-helper-probe.sh: line 6: sed: not found
+os-shim-helper-probe-linux> exit 127
+os-shim-helper-probe-linux> == /nix/store/kwyi4bq5s2qgwbhz6cs4gjy57c2zdxws-bash-interactive-5.3p20/bin/bash: 5.3.20(1)-release
+os-shim-helper-probe-linux>   readlink: command -p -v -> not found; command -v -> /nix/store/cb987zkxvsv0490753ilrvn5yk7ylgxi-coreutils-9.12/bin/readlink
+os-shim-helper-probe-linux>   readlink: command -p readlink --version -> exit 127
+os-shim-helper-probe-linux>   sed: command -p -v -> not found; command -v -> /nix/store/9wc73n5izv0m7ppjbibi4hbr68rba1lj-gnused-4.10/bin/sed
+os-shim-helper-probe-linux>   sed: command -p sed --version -> exit 127
+os-shim-helper-probe-linux>   the shim's sed call: /nix/store/rcmbdypz1cynq27rr9581py64fw558n2-shim-helper-probe.sh: line 6: sed: command not found
+os-shim-helper-probe-linux> exit 127
+os-shim-helper-probe-linux> ls: cannot access '/usr/bin/sed': No such file or directory
+os-shim-helper-probe-linux> ls: cannot access '/usr/bin/readlink': No such file or directory
+exit 0

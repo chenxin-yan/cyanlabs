@@ -1,0 +1,37 @@
+$ git rev-parse HEAD; sed -i 's/return { status: result.status, stdout: result.stdout ?? .., stderr: result.stderr || result.error?.message || .. };/return result as unknown as { status: number; stdout: string; stderr: string };/' apps/cli/src/sync.ts; git diff -U0 -- apps/cli/src/sync.ts | grep '^[-+] '; nix develop path:. -c node apps/cli/test/sync/sync-cases.mjs 2>&1 | grep -v ^warning | grep -vE '^    at '; s=$?; git checkout -- apps/cli/src/sync.ts; git status --short -- . ':(exclude)evidence'; exit $s
+# cwd: /home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop/prototypes/node-vite-nub; host: Linux 6.18.36 x86_64; utc: 2026-11-14T09:55:20Z; bash -o pipefail
+3c6d51c352089b669dd0ca181e7dadc80ac44914
+-  return { status: result.status, stdout: result.stdout ?? '', stderr: result.stderr || result.error?.message || '' };
++  return result as unknown as { status: number; stdout: string; stderr: string };
+{"cli":"/nix/store/z00clixvf009lpzwz7z6mbha2yy7h6gv-nodejs-slim-26.13.0/bin/node /home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop/prototypes/node-vite-nub/apps/cli/src/cli.ts","node":"v26.13.0","platform":"linux","arch":"x64","kernel":"6.18.36","scratch":"/tmp/nix-shell.Q1cYye/os-nix-desktop-sync-A22Hy1"}
+PASS invalid settings and a group/world-readable secret file are refused before any state is touched
+PASS help for the root, sync and sync run creates no lock, state or root file
+PASS an unenrolled root is refused with an actionable error; nothing is written to it
+status while running offline: {"lifecycle":{"state":"running","observation":"fresh","ageMs":353,"lastReported":"running","pid":3036754},"service":{"manager":"systemd","unit":"os-sync-probe-absent-3036589.service","state":"unavailable","error":"Failed to connect to user scope bus via local transport: No such file or directory"},"connection":{"state":"unreachable","error":"ECONNREFUSED","retryInMs":250,"observation":"fresh","ageMs":353,"last":{"state":"unreachable","error":"ECONNREFUSED","retryInMs":250}},"release":{"cli":"0.0.0","observation":"fresh","ageMs":353,"last":{"cli":"0.0.0","api":null,"compatible":null}},"pending":{"observation":"local-files","outbox":1,"workingFileDiffersFromBaseline":true},"conflicts":{"observation":"local-files","count":0},"remoteHead":{"observation":"unavailable","reason":"not observed by this probe; a PID or empty outbox is not caught up"}}
+PASS status reports lifecycle, connection, release, pending, conflicts and an unavailable remote head separately
+PASS a second foreground run on the same root and state is refused
+PASS a symlinked root (with the same, a symlinked or a fresh state) is refused
+PASS case-sensitive filesystem: a different letter case is a different, missing path and is refused
+unfinished sync run output:
+sync: running root=/tmp/nix-shell.Q1cYye/os-nix-desktop-sync-A22Hy1/atlas state=/tmp/nix-shell.Q1cYye/os-nix-desktop-sync-A22Hy1/state
+sync: hub unreachable (ECONNREFUSED), retrying with backoff up to 4000 ms
+
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Error: Cannot read properties of undefined (reading 'trim')
+
+
+1 !== 0
+
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 1,
+  expected: 0,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v26.13.0
+exit 1

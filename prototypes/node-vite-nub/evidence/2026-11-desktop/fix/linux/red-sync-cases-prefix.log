@@ -1,0 +1,23 @@
+$ OLD=$(nix build --no-link --print-out-paths 'git+file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop?rev=9d9a03212f93eaf2f8b5eec56a91224d72291dc9&dir=prototypes/node-vite-nub#packages.x86_64-linux.os'); OS_CLI=$OLD/bin/os nix develop path:. -c node apps/cli/test/sync/sync-cases.mjs 2>&1 | grep -v ^warning | grep -vE '^    at '
+# cwd: /home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop/prototypes/node-vite-nub; host: Linux 6.18.36 x86_64; utc: 2026-11-14T09:53:32Z; bash -o pipefail
+{"cli":"/nix/store/zj04biwv1x8l0lp7a46d1qwx7mr5q91z-os-0.0.0/bin/os","node":"v26.13.0","platform":"linux","arch":"x64","kernel":"6.18.36","scratch":"/tmp/nix-shell.HDTdbj/os-nix-desktop-sync-Hz6hCf"}
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Error: invalid settings /tmp/nix-shell.HDTdbj/os-nix-desktop-sync-Hz6hCf/cfg-extra.json: Expected no excess property
+  at ["surprise"]
+
+
+1 !== 78
+
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 1,
+  expected: 78,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v26.13.0
+exit 1

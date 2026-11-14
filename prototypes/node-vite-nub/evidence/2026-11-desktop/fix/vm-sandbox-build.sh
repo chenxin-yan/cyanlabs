@@ -1,6 +1,6 @@
 #!/bin/bash
 # Issue #35 fix pass (Q48b), run inside the throwaway Tart VM from the probe dir of the copied source.
-# Usage: vm-sandbox-build.sh inputs|canary|package|checks|shim|relaxed
+# Usage: vm-sandbox-build.sh inputs|canary|package|checks|shim|path|relaxed
 set -euo pipefail
 . /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
 cd "$(dirname "$0")/../../.."
@@ -29,6 +29,10 @@ checks)
   ;;
 shim)
   OS_FLAKE=$F nix build --impure --no-link -L -f evidence/2026-11-desktop/fix/shim-helper-probe.nix --argstr nonce "darwin-$(date +%s)"
+  ;;
+path)
+  OS_FLAKE=$F nix build --impure --no-link -L -f evidence/2026-11-desktop/fix/package-path-probe.nix --argstr nonce "darwin-$(date +%s)" 2>&1 |
+    grep -vE 'interpreter directive|Mapping|Progress'
   ;;
 relaxed)
   sudo sed -i '' 's/^sandbox = true$/sandbox = relaxed/' /etc/nix/nix.conf

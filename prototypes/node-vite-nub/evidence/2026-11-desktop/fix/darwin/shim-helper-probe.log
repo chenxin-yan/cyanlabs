@@ -1,0 +1,25 @@
+$ OS_FLAKE=path:/tmp/os-nix-desktop-fix-3c6d51c/prototypes/node-vite-nub nix build --impure --no-link -L -f evidence/2026-11-desktop/fix/shim-helper-probe.nix --argstr nonce host-$(date +%s)
+# cwd: /tmp/os-nix-desktop-fix-3c6d51c/prototypes/node-vite-nub; host: Darwin 23.6.0 arm64; utc: 2026-11-14T10:02:48Z; bash -o pipefail
+these 2 derivations will be built:
+  /nix/store/7s7r0dqxrrm5g30qg1faz0wr7i2zyd50-shim-helper-probe.sh.drv
+  /nix/store/a3fz1mg3f598lmkgd2s57p9a56w7ip4z-os-shim-helper-probe-host-1794650568.drv
+building '/nix/store/7s7r0dqxrrm5g30qg1faz0wr7i2zyd50-shim-helper-probe.sh.drv'...
+shim-helper-probe.sh> structuredAttrs is enabled
+building '/nix/store/a3fz1mg3f598lmkgd2s57p9a56w7ip4z-os-shim-helper-probe-host-1794650568.drv'...
+os-shim-helper-probe-host> == /bin/sh: 3.2.57(1)-release
+os-shim-helper-probe-host>   readlink: command -p -v -> /nix/store/913158w9ykwyzyhs2rgzr8rd45244qs6-coreutils-9.12/bin/readlink; command -v -> /nix/store/913158w9ykwyzyhs2rgzr8rd45244qs6-coreutils-9.12/bin/readlink
+os-shim-helper-probe-host>   readlink: command -p readlink --version -> exit 1
+os-shim-helper-probe-host>   sed: command -p -v -> /nix/store/8fyr2rna4vqibkqsbzyfd4z6fna5c09p-gnused-4.10/bin/sed; command -v -> /nix/store/8fyr2rna4vqibkqsbzyfd4z6fna5c09p-gnused-4.10/bin/sed
+os-shim-helper-probe-host>   sed: command -p sed --version -> exit 1
+os-shim-helper-probe-host>   the shim's sed call: a/b
+os-shim-helper-probe-host> exit 0
+os-shim-helper-probe-host> == /nix/store/a8r42jvrfindh7hcbg535mab0kylnfr6-bash-interactive-5.3p20/bin/bash: 5.3.20(1)-release
+os-shim-helper-probe-host>   readlink: command -p -v -> /usr/bin/readlink; command -v -> /nix/store/913158w9ykwyzyhs2rgzr8rd45244qs6-coreutils-9.12/bin/readlink
+os-shim-helper-probe-host>   readlink: command -p readlink --version -> exit 1
+os-shim-helper-probe-host>   sed: command -p -v -> /usr/bin/sed; command -v -> /nix/store/8fyr2rna4vqibkqsbzyfd4z6fna5c09p-gnused-4.10/bin/sed
+os-shim-helper-probe-host>   sed: command -p sed --version -> exit 1
+os-shim-helper-probe-host>   the shim's sed call: a/b
+os-shim-helper-probe-host> exit 0
+os-shim-helper-probe-host> -rwxr-xr-x 2 root wheel 118624 Oct 15  2024 /usr/bin/readlink
+os-shim-helper-probe-host> -rwxr-xr-x 1 root wheel 170272 Oct 15  2024 /usr/bin/sed
+exit 0

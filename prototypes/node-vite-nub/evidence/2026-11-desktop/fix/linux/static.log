@@ -1,0 +1,21 @@
+$ git rev-parse HEAD; nix develop path:. -c sh -c 'set -e; echo == tsc; node_modules/.bin/tsc --noEmit -p tsconfig.json; echo == vp lint; node_modules/.bin/vp lint apps/cli/src apps/cli/test nix/darwin-vm.mjs; echo == vp fmt --check; node_modules/.bin/vp fmt --check apps/cli/src apps/cli/test nix/darwin-vm.mjs; echo == cli runtime test; cd apps/cli; ../../node_modules/.bin/vp test run --project runtime' 2>&1 | grep -v ^warning
+# cwd: /home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop/prototypes/node-vite-nub; host: Linux 6.18.36 x86_64; utc: 2026-11-14T10:03:09Z; bash -o pipefail
+3c6d51c352089b669dd0ca181e7dadc80ac44914
+== tsc
+== vp lint
+== vp fmt --check
+Checking formatting...
+
+All matched files use the correct format.
+Finished in 153ms on 8 files using 16 threads.
+== cli runtime test
+
+ RUN  v5.1.0 /home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop/prototypes/node-vite-nub/apps/cli
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  02:03:15
+   Duration  2.92s (tests 99%)
+
+exit 0

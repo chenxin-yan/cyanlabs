@@ -1,0 +1,4 @@
+$ rsync -a --delete -e 'ssh -i /tmp/os-nix-desktop-tart/key -o StrictHostKeyChecking=no -o UserKnownHostsFile=/tmp/os-nix-desktop-tart/known_hosts -o LogLevel=ERROR' /tmp/os-nix-desktop-tart/src-3c6d51c/ admin@$(cat /tmp/os-nix-desktop-tart/ip):probe/; /tmp/os-nix-desktop-tart/src-3c6d51c/prototypes/node-vite-nub/evidence/2026-11-desktop/mac-vm/vssh.sh 'cd probe && find . -type f | wc -l'
+# cwd: /tmp/os-nix-desktop-tart; host: Darwin 23.6.0 arm64; utc: 2026-11-14T09:53:25Z; bash -o pipefail
+    1433
+exit 0

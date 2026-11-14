@@ -5,6 +5,7 @@ let
   pkgs = (builtins.getFlake (builtins.getEnv "OS_FLAKE")).inputs.nixpkgs.legacyPackages.${builtins.currentSystem};
 in
 pkgs.runCommand "os-sandbox-net-canary-${nonce}" { nativeBuildInputs = [ pkgs.curl ]; } ''
-  curl -sS --max-time 10 -o /dev/null https://cache.nixos.org/nix-cache-info
+  # Plain HTTP: no CA bundle exists in a build, so HTTPS would fail before connecting.
+  curl -sS --max-time 10 -o /dev/null http://cache.nixos.org/nix-cache-info
   echo "network reachable from the build" >$out
 ''

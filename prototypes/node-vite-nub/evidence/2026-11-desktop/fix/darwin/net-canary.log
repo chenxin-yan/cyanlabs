@@ -1,0 +1,6 @@
+$ OS_FLAKE=path:/tmp/os-nix-desktop-fix-3c6d51c/prototypes/node-vite-nub nix build --impure --no-link -L -f evidence/2026-11-desktop/fix/net-canary.nix --argstr nonce host-$(date +%s)
+# cwd: /tmp/os-nix-desktop-fix-3c6d51c/prototypes/node-vite-nub; host: Darwin 23.6.0 arm64; utc: 2026-11-14T10:02:46Z; bash -o pipefail
+this derivation will be built:
+  /nix/store/zr0lz2bwc7nh8d76ibgs6l20csg5vnp8-os-sandbox-net-canary-host-1794650566.drv
+building '/nix/store/zr0lz2bwc7nh8d76ibgs6l20csg5vnp8-os-sandbox-net-canary-host-1794650566.drv'...
+exit 0

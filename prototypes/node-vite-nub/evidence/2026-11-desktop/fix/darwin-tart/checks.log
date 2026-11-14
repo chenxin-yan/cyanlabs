@@ -1,0 +1,7 @@
+$ /tmp/os-nix-desktop-tart/src-3c6d51c/prototypes/node-vite-nub/evidence/2026-11-desktop/mac-vm/vssh.sh 'bash ~/probe/prototypes/node-vite-nub/evidence/2026-11-desktop/fix/vm-sandbox-build.sh checks'
+# cwd: /tmp/os-nix-desktop-tart; host: Darwin 23.6.0 arm64; utc: 2026-11-14T09:53:42Z; bash -o pipefail
+nix.conf: sandbox = true sandbox-fallback = false 
+effective: sandbox = true, sandbox-fallback = false
+error: Cannot build '/nix/store/48rldyh6azg03bl5sq9zh9m6zgcka6kh-os-0.0.0.drv'.
+error: Cannot build '/nix/store/48rldyh6azg03bl5sq9zh9m6zgcka6kh-os-0.0.0.drv'.
+exit 1

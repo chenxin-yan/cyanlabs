@@ -1,0 +1,46 @@
+$ OLD=$(nix build --no-link --print-out-paths 'git+file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop?rev=9d9a03212f93eaf2f8b5eec56a91224d72291dc9&dir=prototypes/node-vite-nub#packages.x86_64-linux.os'); echo "pre-fix package (9d9a032): $OLD"; OS_CLI=$OLD/bin/os nix develop path:. -c node apps/cli/test/sync/bind-race.mjs 25 2>&1 | grep -v ^warning | grep -vE '^sync: |^    at '
+# cwd: /home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop/prototypes/node-vite-nub; host: Linux 6.18.36 x86_64; utc: 2026-11-14T09:53:19Z; bash -o pipefail
+pre-fix package (9d9a032): /nix/store/zj04biwv1x8l0lp7a46d1qwx7mr5q91z-os-0.0.0
+{"cli":"/nix/store/zj04biwv1x8l0lp7a46d1qwx7mr5q91z-os-0.0.0/bin/os","node":"v26.13.0","platform":"linux","iterations":25}
+same-root: {"two":0,"one":25,"none":0,"refusalExit":{"1":25},"reasons":{"Error: ENOENT: no such file or directory, rename '<dir>/root/.os-sync-root.json.next' -> '<dir>/root/.os-sync-root.json'":25}}
+nested 1: 2 admitted
+nested 2: 2 admitted
+nested 3: 2 admitted
+nested 4: 2 admitted
+nested 5: 2 admitted
+nested 6: 2 admitted
+nested 7: 2 admitted
+nested 8: 2 admitted
+nested 9: 2 admitted
+nested 10: 2 admitted
+nested 11: 2 admitted
+nested 12: 2 admitted
+nested 13: 2 admitted
+nested 14: 2 admitted
+nested 15: 2 admitted
+nested 16: 2 admitted
+nested 17: 2 admitted
+nested 18: 2 admitted
+nested 19: 2 admitted
+nested 20: 2 admitted
+nested 21: 2 admitted
+nested 22: 2 admitted
+nested 23: 2 admitted
+nested 24: 2 admitted
+nested 25: 2 admitted
+nested: {"two":25,"one":0,"none":0,"refusalExit":{},"reasons":{}}
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: every iteration must admit exactly one run and refuse the other with exit 78
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v26.13.0
+exit 1

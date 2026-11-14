@@ -1,6 +1,14 @@
-# Node / Vite+ probe — issue #32
+# Node / Vite+ probe — issue #32, and the desktop probe for issue #35
 
-**Status (2026-11-08, final cleanup pass): gates 1–6 pass. No owner decision is pending: the
+**Issue #35 status (2026-11-14, fix pass):** the requirement-by-requirement result is in
+[Issue #35: requirement by requirement](#issue-35-requirement-by-requirement-fix-pass-2026-11-14).
+Still returned to the owner: the darwin build with the Nix sandbox on (fails in pnpm 12.9.0's
+`.bin` shim, fixed upstream in pnpm 12.19.0), a stop during a hung reachability probe (bounded only
+by the 10 s stop deadline, nodejs/undici#4405), graceful stop during a hub submission (production
+requirement, Q45), the root identity across reboots (Q43, a Sync specification condition) and
+macOS network-interface loss (not run). The branch is not pushed.
+
+**Issue #32 status (2026-11-08, final cleanup pass): gates 1–6 pass. No #32 owner decision is pending: the
 pnpm that `vp run` provisions for tasks is accepted as Vite+'s model (Q37); one observation
 (the Kit `/api` forwarder answers an API connection reset with an unretried 500) is in RESULTS. Two owner-accepted
 known limits stay in place: the two `--tsgo` false negatives (Q31; tripwired so an upstream fix
@@ -235,7 +243,7 @@ logs: [RESULTS](evidence/RESULTS.md#desktop-packaging-issue-35-stage-package--20
 | Exact pins (source, Nixpkgs, Node, pnpm, catalog/lockfile, FOD hash) | pass | pass |
 | Locked pnpm helper read, not guessed | pass | same helper |
 | Separate hash-locked dependency fetch | pass (re-fetch matched) | pass (same hash) |
-| Build without network, ambient node_modules, global CLIs, HOME config or task cache | pass (sandbox; node_modules red/green) | partial: same recipe, but the host sandbox is off; returned to owner |
+| Build without network, ambient node_modules, global CLIs, HOME config or task cache | pass (sandbox; node_modules red/green) | fails: with `sandbox = true` (Tart VM, fix pass) the build stops in pnpm 12.9.0's `.bin/crust` shim; the host builds unsandboxed and reaches the network; returned to owner |
 | Native assets and install scripts | pass (no install scripts; Bun ELF patched, red without) | pass (no install scripts; Bun Mach-O runs unmodified) |
 | `packages.os`: CLI, skills in `share/os/skills`, Node closure | pass | pass |
 | `apps.os` runs the packaged CLI | pass | pass |
@@ -244,7 +252,7 @@ logs: [RESULTS](evidence/RESULTS.md#desktop-packaging-issue-35-stage-package--20
 | Runs from an empty dir with `env -i`, no pnpm or network | pass (also `unshare -rn`) | pass |
 | Skills match the packaged CLI; linking stays opt-in | pass (stale-skill red) | pass |
 | Runtime closure free of build tools | pass (Node's own -dev/lief/gtest refs noted) | pass (same note) |
-| Repeated clean builds | identical NAR twice | identical NAR twice |
+| Repeated clean builds | identical NAR twice (`296f704`; final package `3c6d51c` again in the fix pass) | identical NAR twice (same) |
 | Home Manager module, lifecycle | later stages | later stages |
 
 | Platform | Host | Nix | Package output | Closure |
@@ -253,6 +261,10 @@ logs: [RESULTS](evidence/RESULTS.md#desktop-packaging-issue-35-stage-package--20
 | aarch64-darwin | macOS 14.7.1 (23H222), Apple silicon | 2.35.6, sandbox off, user not trusted | `q6419rby…-os-0.0.0`, NAR `sha256-s9DG…2yA=` | 193.2 MiB |
 
 The package installs the #32 CLI as `os`; its Crust name and skill are still `stack-probe`.
+pnpm 12.9.0 at the locked Nixpkgs is a native (Rust) binary. The dependency fetch puts Nixpkgs'
+`pnpm.nodejs-slim` 24.21.0 on PATH (its store-index fixup script runs on it); `crust build` and
+the packaged CLI run on Node 26.13.0 (`fix/linux/pins.log`). The package stage's "pnpm runs on
+Node 24" read that passthru attribute as pnpm's runtime.
 
 ## Sync runtime entry (issue #35)
 
@@ -263,11 +275,14 @@ Stage `sync-run`, 2026-11-13, source `8077e55`. Details and logs:
 `os sync run --config <file>` runs the replica in the foreground around the Sync prototype's own
 `capture()`/`recover()` (vendored from `prototype/sync-safety` `2d628bb` in
 `apps/cli/sync-prototype/`, main guard plus exports in `lifecycle.mjs`). It takes a `node:sqlite`
-exclusive lock on the state directory, checks the stored root identity (realpath, device, inode) and
-the root/state markers, never enrolls, keeps capturing offline, reconnects with bounded backoff, submits
-only when the API reports the same release, and exits 130 on SIGINT/SIGTERM after the current tick.
+exclusive lock on the state directory (and, while binding, a per-user bind lock: fix pass), checks the
+stored root identity (realpath, device, inode) and the root/state markers, never enrolls, keeps
+capturing offline, reconnects with bounded backoff, submits only when the API reports the same
+release, and exits 130 on SIGINT/SIGTERM after the current tick (a hung reachability probe can hold
+the exit up to 10 s, and a blocked hub submission until the stop deadline: fix pass).
 `sync status` prints JSON with separate lifecycle, service, connection, release, pending, conflict and
-remote-head fields, each marked fresh, stale, recorded or unavailable. `sync up`/`down` call
+remote-head fields, each marked fresh, stale, recorded or unavailable. Refusals (settings, secret
+file, enrollment, lost or newer state, root identity, overlap, duplicate writer) exit 78 (fix pass). `sync up`/`down` call
 `systemctl --user start/stop` or `launchctl bootstrap/bootout gui/<uid>` for the configured service
 and fail with an actionable error when the service or session is missing. The settings file format
 (`os-sync-settings/provisional-1`) is provisional. Run the cases with
@@ -276,8 +291,9 @@ inside `apps/cli/test/sync/with-sync-hub.sh`).
 
 | Requirement | x86_64-linux | aarch64-darwin |
 | --- | --- | --- |
-| Lock and root identity before recovery and capture | pass | pass |
+| Lock and root identity before recovery and capture | pass (identity includes the device number: Q43) | pass (same) |
 | Two foreground runs on one root | pass | pass |
+| Two runs first-binding one root to two states, or A and A/sub, at the same moment | pass after the fix pass (per-user bind lock; 300 + 300 iterations; red before) | pass (same) |
 | Same root through a symlink | pass | pass |
 | Same root in a different letter case | not applicable (case-sensitive: a missing path, refused) | pass |
 | Overlapping roots (both directions) | pass | pass |
@@ -285,10 +301,10 @@ inside `apps/cli/test/sync/with-sync-hub.sh`).
 | Missing root, missing state or replaced root after binding: refuse, no re-enrollment | pass | pass |
 | Competitor fails without touching the incumbent | pass | pass |
 | SIGTERM offline with pending work: bounded exit, work preserved | pass | pass |
-| SIGTERM offline with conflicted work | pass (real prototype hub) | not run (no hub on the Mac) |
+| SIGTERM offline with conflicted work | pass (real prototype hub) | accepted limit: Linux only (no hub on the Mac) |
 | SIGKILL during a local write, restart recovers per the prototype | pass | pass |
-| Hub unreachable at start, reachable later, no process exit | pass (real prototype hub) | not run |
-| Mismatched CLI/API release: no remote mutation, files editable, reason reported | pass (real prototype hub) | not run |
+| Hub unreachable at start, reachable later, no process exit | pass (real prototype hub) | accepted limit: Linux only (Tart stage: API outage pass) |
+| Mismatched CLI/API release: no remote mutation, files editable, reason reported | pass (real prototype hub) | accepted limit: Linux only (Tart stage: reason and editable files pass) |
 | Older build refuses newer local state, nothing changed | pass (newer state is a fixture) | pass (same) |
 | `status` separates lifecycle, connection, release, pending, conflicts, stale/unavailable | pass | pass |
 | `up`/`down`: absent service or session is an actionable error; foreground untouched | partial: error paths only | partial: absent plist only |
@@ -302,8 +318,9 @@ inside `apps/cli/test/sync/with-sync-hub.sh`).
 | x86_64-linux | NixOS, Linux 6.18.36; Podman 6.1.4 scratch hub (PostgreSQL 18.4) | 26.13.0 | `bqllcgm0…-os-0.0.0` |
 | aarch64-darwin | macOS 14.7.1 (23H222) host, APFS case-insensitive; no hub | 26.13.0 | `ba67iyl1…-os-0.0.0` |
 
-Nothing from this stage is returned to the owner. Not covered: a race where two runs first-bind the
-same unbound root to two different state directories at the same moment (the lock is per state).
+This stage left a first-bind race open (the lock was per state); the fix pass closed it with a
+per-user bind lock. The one-writer strategy, which is the probe's own design, is stated in
+[RESULTS](evidence/RESULTS.md#one-writer-strategy-the-probes-design).
 
 ## Home Manager module and Linux lifecycle (issue #35)
 
@@ -320,9 +337,9 @@ are refused, so secrets stay runtime file references; `sync.enable` adds the sys
 package's `os sync run --config <generated file>`. Put shared values in one module (`mkDefault` where
 a host may differ) and host values in the host's configuration. Linux: `Restart=on-failure`,
 `RestartSec=5`, 5 starts per 300 s, `SuccessExitStatus=130`, `KillMode=mixed`, `TimeoutStopSec=10`,
-user journal. macOS: `KeepAlive`, `ThrottleInterval=10`, `ExitTimeOut=10`, user-private
-`~/Library/Logs/os/sync.log` and a candidate copytruncate retention agent (1 MiB, every 600 s; not
-accepted by the owner). Checks: `checks.<system>.home-manager-fixtures` (both systems) and
+`RestartPreventExitStatus=78` (fix pass), user journal. macOS: `KeepAlive`, `ThrottleInterval=10`,
+`ExitTimeOut=10`, user-private `~/Library/Logs/os/sync.log` and the owner-accepted copytruncate
+retention agent (1 MiB, every 600 s; lines written between the copy and the truncate are lost). Checks: `checks.<system>.home-manager-fixtures` (both systems) and
 `checks.x86_64-linux.linux-vm` (NixOS VM with KVM; ~4 min).
 
 | Requirement | x86_64-linux | aarch64-darwin |
@@ -334,16 +351,17 @@ accepted by the owner). Checks: `checks.<system>.home-manager-fixtures` (both sy
 | Install/activation, absent service, repeated up/down | pass (VM) | Tart stage |
 | Same- and changed-generation activation | pass (VM) | Tart stage |
 | Persistent disablement keeps Atlas and state | pass (VM) | Tart stage |
-| Crash restart throttled, no tight loop | pass (VM; red without `RestartSec` / `StartLimit*`) | Tart stage |
-| Bounded stop | pass (VM: blocked run killed at 10.15 s, then recovered) | Tart stage |
-| Logs bounded and redacted | pass with a finding: journald ignores per-unit rate limits for user units | candidate mechanism defined; returned to owner |
-| Lingering off/on, logout/login, reboot | pass (VM) | not applicable |
-| API unavailable at boot, later recovery, no boot gate | pass (VM, API process only) | Tart stage |
-| Network interfaces / Tailscale down | not run | not run |
+| Crash restart throttled, no tight loop | pass (VM; red without `RestartSec` / `StartLimit*`); refusals exit 78 and are not restarted (fix pass) | Tart stage |
+| Stop during an in-flight hub submission | forced kill at the 10 s deadline plus safe recovery: pass; graceful stop: fails (the prototype's submission is synchronous) | Tart stage |
+| Logs bounded and redacted | pass with a finding: journald ignores per-unit rate limits for user units | copytruncate agent (accepted in the fix pass) |
+| Lingering off/on, logout/login, reboot | pass (VM, one virtio ext4 disk; the device number in the root identity held there, which Linux does not guarantee: Q43) | not applicable |
+| API unavailable at boot, later recovery, no boot gate | pass (VM, API process) | Tart stage |
+| Network interface down / path blackholed at start, later recovery | pass (fix pass, VM, non-loopback hub address) | not run |
+| Tailscale down | untested (accepted limit) | untested (accepted limit) |
 | Service vs foreground writer | pass (VM) | Tart stage |
 | Stop and SIGKILL with pending and conflicted work | pass (VM, real prototype hub) | Tart stage |
 | Mismatch, coordinated update, old closure kept, compatible rollback, newer state refused | pass (VM; newer state is a fixture) | Tart stage |
-| Sleep/wake | not run (`nix/linux-sleep-wake.sh` for the owner) | Tart stage |
+| Sleep/wake | manual: `nix/linux-sleep-wake.sh` (not run) | Tart stage |
 
 | Platform | Where | Versions |
 | --- | --- | --- |
@@ -351,9 +369,9 @@ accepted by the owner). Checks: `checks.<system>.home-manager-fixtures` (both sy
 | x86_64-linux VM | NixOS test VM | kernel 6.18.60, systemd 262, Podman 6.1.4, PostgreSQL 18.4 hub, Node 26.13.0 |
 | aarch64-darwin host | macOS 14.7.1 (23H222) | Nix 2.35.6, sandbox off; eval and build only |
 
-Returned to owner: the macOS log-retention mechanism; whether refusals (bad settings, newer state)
-should get a no-restart exit status (today systemd retries them 5 times); the provisional restart and
-stop numbers.
+This stage returned three items; the owner decided them (Q46, Q47) and the fix pass applied them:
+refusals exit 78 and the unit sets `RestartPreventExitStatus=78`; `os sync up` clears the unit's
+failure counter; the restart and stop numbers and the copytruncate retention are accepted.
 
 ## macOS lifecycle in a Tart VM (issue #35)
 
@@ -375,22 +393,22 @@ image are deleted. This stage changed `sync down` on macOS to wait until launchd
 | `up` bootstraps; repeated up/down | pass |
 | `up` during a teardown | pass: refused (red: reported "loaded", then nothing ran) |
 | Same-generation activation | pass (untouched when running; loaded again after `down`) |
-| Changed-generation activation | pass with a normal stop (23–35 ms); returned to owner when the stop exceeds 1 s (Home Manager upstream: activation fails, Sync left unloaded) |
+| Changed-generation activation | pass with a normal stop (23–35 ms); accepted limit when the stop exceeds 1 s (Home Manager's `bootout`, `sleep 1`, `bootstrap` on macOS < 26: activation fails, Sync left unloaded; Q47, upstream draft in `fix/`) |
 | Persistent disablement keeps Atlas and state | pass |
-| Crash restart throttling | partial: 10 s apart, but launchd never stops retrying; returned to owner |
-| Logs user-private, redacted, bounded | pass for modes and redaction; bound is the candidate retention agent (works here); acceptance returned to owner |
+| Crash restart throttling | accepted limit (Q46): 10 s apart, launchd never stops; each retry adds one short log line, bounded by the log retention |
+| Logs user-private, redacted, bounded | pass (copytruncate retention accepted, Q47; loss window documented) |
 | Logout / login | pass (graceful stop; auto-login restarts it in ~7 s) |
 | Before login | pass (nothing runs; `up` refuses) |
-| Reboot | returned to owner: the APFS device number changes at each boot, so the stored root identity no longer matches and the replica refuses (safely, nothing written) |
+| Reboot with a working replica | fails: the APFS device number changed on each of three boots, so the stored root identity no longer matches and the replica refuses (safely, nothing written); returned as a Sync specification condition (Q43) |
 | Screen lock | pass (keeps running) |
-| Sleep/wake | not run (manual steps in RESULTS) |
+| Sleep/wake | manual: `nix/darwin-sleep-wake.sh` (not run) |
 | API unavailable at start, later recovery, no crash loop | pass |
 | Service vs foreground writer, incl. different letter case | pass |
 | Stop and SIGKILL with pending work | pass (outbox and working file unchanged) |
-| Stop and SIGKILL with conflicted work | not run on macOS (no prototype hub in the VM); Linux VM pass |
-| Mismatched release: reason reported, files editable | pass; "no remote mutation" not observable without the hub (Linux VM pass) |
+| Stop and SIGKILL with conflicted work | accepted limit: Linux only (the VM cannot run the prototype hub's container); Linux VM pass |
+| Mismatched release: reason reported, files editable | pass; "no remote mutation": accepted limit, Linux only (Linux VM pass) |
 | Coordinated update, old closure kept, compatible rollback | pass |
-| Newer local state refused, nothing changed | pass (retried every 10 s) |
+| Newer local state refused, nothing changed | pass (retried every 10 s: accepted, Q46) |
 | Secret bytes absent from logs, settings, state, plists and generation closures | pass |
 | Linux after the `down`/`up` change | pass (checks, sync cases with hub, NixOS VM test) |
 
@@ -399,9 +417,64 @@ image are deleted. This stage changed `sync down` on macOS to wait until launchd
 | Tart VM | `macos-sonoma-base@sha256:e2ebdfc4…`, macOS 14.8.7 (23J520), APFS case-insensitive | Nix 2.35.6 (official installer), Nixpkgs `f9a75f41`, Home Manager `b787c48e`, Node 26.13.0, package `knmf488b…-os-0.0.0` |
 | x86_64-linux | NixOS, Linux 6.18.36 | package `zj04biwv…-os-0.0.0`; NixOS VM test rerun |
 
-Returned to owner: the root identity across reboots (owner decision 4 and the prototype's
-`dev:ino` records); Home Manager's 1 s restart window on macOS < 26; launchd's unlimited
-restarts; acceptance of the log retention mechanism.
+This stage returned four items; the owner decided them in the fix pass: no device number in
+anything Sync stores (Q43, a Sync specification condition; the prototype's own `dev:ino` records are
+affected too); Home Manager's 1 s window on macOS < 26 and launchd's unlimited retries are accepted
+(Q46, Q47); the log retention is accepted (Q47).
+
+## Issue #35: requirement by requirement (fix pass, 2026-11-14)
+
+Final code commit `3c6d51c`; logs under `evidence/2026-11-desktop/` (`fix/` unless another stage is
+named); details in [RESULTS](evidence/RESULTS.md#fix-pass-review-findings-and-owner-decisions-q43q48-issue-35--2026-11-14).
+Status: **pass**, **fails** (returned to the owner unless noted), **accepted limit** (owner-accepted),
+**manual** (owner runs it; not run). L = x86_64-linux, M = aarch64-darwin.
+
+| # | Requirement | L | M | Evidence |
+| --- | --- | --- | --- | --- |
+| 1 | Exact pins: source, Nixpkgs, Home Manager, Node, pnpm, lockfile, FOD hash | pass | pass | `linux/pins.log`; `package/*/pins.log`. pnpm 12.9.0 is a native binary; the dependency fetch runs Nixpkgs' Node 24.21.0, the build and the CLI Node 26.13.0 |
+| 2 | Same catalog, lockfile and build scripts; locked pnpm helper read | pass | pass | `package/linux/helper-source.log` |
+| 3 | `packages`, `apps`, `devShells`, `homeManagerModules`, `checks` outputs | pass | pass | `linux/flake-check.log` (`--all-systems`), `darwin/flake-check.log` |
+| 4 | Module evaluated: CLI-only, Sync on/off, host override, secret reference | pass | pass | `linux/fixtures.log` (28 PASS), `darwin/flake-check.log` (30 PASS) |
+| 5 | Package builds and runs outside the checkout and dev shell | pass | pass | `package/*/smoke-outside.log`; final sync cases on the package |
+| 6 | Separate hash-locked fetch, then a network-isolated build | pass | **fails**: with `sandbox = true` the build stops in pnpm 12.9.0's `.bin` shim (fixed in pnpm 12.19.0); host builds are unsandboxed and reach the network | `linux/net-canary.log`; `darwin-tart/{inputs,package,shim}.log`; `darwin/net-canary.log` |
+| 7 | Native assets and install scripts accounted for | pass | pass | `package/*/build-tree.log` |
+| 8 | Repeated clean builds compared | pass | pass | `linux/`, `darwin/package-rebuild.log` (`--rebuild`, NAR reproduced) |
+| 9 | Settings reach validation with no second schema; provisional format isolated | pass (CLI's provisional schema; no Core/Module loader yet) | pass (same) | `hm-linux/*/fixtures.log` |
+| 10 | Secret bytes out of derivations, store, logs | pass (VM journal, state and store scans; fixture scan covers evaluation only) | pass | `linux/secret-scan.log`, `hm-linux/linux/vm.log`, `mac-vm/darwin/secret-scan.log` |
+| 11 | Skills match the CLI; linking opt-in | pass | pass | `package/linux/red-smoke-stale-skill.log`; fixtures |
+| 12 | Install/activation, absent service, same/changed generation, disablement | pass | pass; changed generation with a stop over 1 s: accepted limit (Home Manager on macOS < 26) | `linux/vm.log`; `mac-vm/darwin/main.log`; `fix/upstream-home-manager-draft.md` |
+| 13 | Repeated up/down idempotent | pass (7 cycles in 4.5 s; red without the counter reset) | pass | `linux/vm.log`, `linux/red-vm-up-no-reset-failed.log`; `mac-vm/darwin/main.log` |
+| 14 | Restart throttling; refusals not restarted | pass (5 s, 5/300 s; refusals exit 78, no restart; red without `RestartPreventExitStatus`) | accepted limit: launchd retries every ~10 s, one log line each | `linux/vm.log`, `linux/red-vm-no-restart-prevent.log`; `mac-vm/darwin/main.log` |
+| 15 | Bounded, redacted logs | pass (journald system policy; per-unit limits ignored) | pass (copytruncate retention accepted; loss window documented) | `hm-linux/linux/vm.log`; `mac-vm/darwin/main.log` |
+| 16 | Lingering off/on without changing the owner's setting | pass (VM) | — | `linux/vm.log` |
+| 17 | macOS: `down` unloads, no KeepAlive respawn; `up` bootstraps | — | pass | `mac-vm/darwin/main.log`, `red-down-no-wait.log` |
+| 18 | Login/logout, screen lock | pass (login/logout) | pass | `linux/vm.log`; `mac-vm/darwin/{logout,main}.log` |
+| 19 | Sleep/wake | manual: `nix/linux-sleep-wake.sh` | manual: `nix/darwin-sleep-wake.sh` | not run |
+| 20 | Reboot with a working replica | pass on one virtio ext4 disk; device numbers are not stable on Linux either (Q43) | **fails**: device number changed on each of three boots; Sync specification condition (Q43) | `linux/vm.log`; `mac-vm/darwin/identity-after-reboot.log` |
+| 21 | API unavailable at start, later recovery, no boot gate, no crash loop | pass | pass | `linux/vm.log`; `mac-vm/darwin/main.log` |
+| 22 | Network unavailable at start (non-loopback hub, link down, then blackholed), probe timeout, recovery | pass | not run (only the API outage on macOS) | `linux/vm.log` network subtest |
+| 23 | Stop during an in-flight reachability probe | **fails** gracefully: the exit waits for undici's 10 s connect timeout (nodejs/undici#4405); bounded only by the stop deadline (10.47 s, SIGKILL) | not run | `linux/vm.log`, `linux/undici-abort.log` |
+| 24 | Tailscale down | accepted limit: untested | accepted limit: untested | — |
+| 25 | Status separates lifecycle, connection, release, pending, conflicts, stale/unavailable | pass | pass | sync cases |
+| 26 | One writer: service vs foreground, two foreground, aliases, overlapping roots | pass | pass | `linux/vm.log`; sync cases; `mac-vm/darwin/main.log` |
+| 27 | One writer at first bind (two states on one root; A and A/sub) | pass (600/600; red before) | pass (600/600) | `linux/red-bind-race-prefix.log`, `{linux,darwin}/bind-race-package.log` |
+| 28 | Overlapping generation restarts | pass (old stops before the new starts) | pass: never two writers; activation fails if the stop exceeds 1 s (accepted limit, row 12) | `linux/vm.log`; `mac-vm/darwin/main.log` |
+| 29 | Duplicates fail without touching the incumbent; missing root/state never re-enrolls | pass | pass | sync cases (identity halves red-proven: `linux/red-mutant-*.log`) |
+| 30 | Stop offline with pending work; kill during local work, restart | pass | pass | `linux/vm.log`; sync cases |
+| 31 | Stop and kill with conflicted work | pass | accepted limit: Linux only (no hub container in the VM) | `linux/vm.log`, sync cases `--hub` |
+| 32 | Stop during an in-flight hub submission | forced kill at the deadline plus safe recovery: pass; graceful stop: **fails** (production requirement: abortable submission, Q45) | not run (no hub) | `linux/vm.log` `stop-timeout`, `after-timeout-kill` |
+| 33 | Mismatched release: reason, editable files, no remote mutation | pass | pass for reason and files; no remote mutation: accepted limit, Linux only | `linux/vm.log`; sync cases `--hub`; `mac-vm/darwin/main.log` |
+| 34 | Coordinated update, old closure kept, compatible rollback with pending and conflicted work | pass | pass (pending work only) | `linux/vm.log` `update`, `generations`, `rollback`; `mac-vm/darwin/main.log` |
+| 35 | Older build refuses newer state, nothing changed | pass (fixture format; no restart) | pass (retried every 10 s: accepted limit) | `linux/vm.log`; `mac-vm/darwin/main.log` |
+| 36 | Linked probe commit | manual: the branch is not pushed | | — |
+
+One-writer strategy (the probe's own design; the prototype selected none): a state lock, a per-user
+bind lock and a stored binding, stated in
+[RESULTS](evidence/RESULTS.md#one-writer-strategy-the-probes-design).
+
+Returned to the owner: rows 6, 20 (M), 22 (M), 23, and 32 (graceful stop). Accepted limits
+(owner decisions Q46–Q48): rows 12 and 28 (M), 14 (M), 24, 31 (M), 33 (M), 35 (M), plus the
+copytruncate loss window. Manual: rows 19 and 36.
 
 ## Sources
 

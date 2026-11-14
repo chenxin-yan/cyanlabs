@@ -1,0 +1,13 @@
+$ ls -d ~/.local/state/os ~/.config/os /tmp/os-nix-desktop-* /tmp/os-35-review* 2>&1; systemctl --user list-units --all --no-legend 'os-sync*' | grep . || echo 'no os-sync user unit'; podman ps -a --filter label=os.sync-safety=throwaway --format '{{.Names}}' | grep . || echo 'no probe container'; git status --short | head -3
+# cwd: /home/cyan/dev/github.com/chenxin-yan/os-prototypes/nix-desktop/prototypes/node-vite-nub; host: Linux 6.18.36 x86_64; utc: 2026-11-14T10:13:39Z; bash -o pipefail
+ls: cannot access '/home/cyan/.local/state/os': No such file or directory
+ls: cannot access '/home/cyan/.config/os': No such file or directory
+ls: cannot access '/tmp/os-nix-desktop-*': No such file or directory
+/tmp/os-35-review-ev
+/tmp/os-35-review-spec
+no os-sync user unit
+no probe container
+ M README.md
+ M evidence/2026-11-desktop/fix/linux-run.sh
+ M evidence/2026-11-desktop/fix/net-canary.nix
+exit 0
