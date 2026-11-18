@@ -1,0 +1,6 @@
+
+$ node scenarios.mjs index-atomic-reader
+# index-atomic-reader node=v26.13.0 PostgreSQL 18.6 fsync=on mutant=
+  ok index applies the move commit (rename + 2 rewrites) in one transaction: readers see all of it or none, even across an aborted apply
+PASS index-atomic-reader
+[exit 0] node scenarios.mjs index-atomic-reader

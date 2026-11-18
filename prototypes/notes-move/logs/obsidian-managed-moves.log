@@ -1,0 +1,12 @@
+
+$ node scenarios.mjs obsidian-managed-moves
+# obsidian-managed-moves node=v26.13.0 PostgreSQL 18.6 fsync=on mutant=
+  ok stage target rename: Notes keeps the inline YAML list (Obsidian rewrote it as a block list)
+  ok Notes keeps [relative](../Renamed.md) portable and [[../Renamed]] relative (Obsidian: Renamed.md / [[Renamed]]); block embed listed, not rewritten
+  ok stage source move: nothing to repair in Notes or Obsidian
+  ok stage folder move: links inside the folder keep resolving; nothing rewritten (Obsidian also unchanged)
+  ok stage asset rename: ![image](../Assets/renamed.svg) stays file-relative (Obsidian: renamed.svg, not portable); embed matches Obsidian
+  ok stage unsupported-format asset rename: same spelling as Obsidian
+  ok stage case-only rename: Notes changes no bytes (links resolve case-insensitively); Obsidian lowercased spellings
+PASS obsidian-managed-moves
+[exit 0] node scenarios.mjs obsidian-managed-moves

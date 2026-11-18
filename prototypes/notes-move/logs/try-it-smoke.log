@@ -1,0 +1,104 @@
+
+$ ./try-it.sh
+PROTOTYPE (throwaway) — safe Notes move and link repair, issue #34. Private scratch database; nothing real is touched.
+Commands:
+  ls                          list the Atlas (accepted state from Sync)
+  cat <note>                  show a note's accepted bytes
+  links <note>                show each link and what it resolves to (from the index)
+  mv <from> <to> [--no-repair]  move/rename through OS (Notes plans + one Sync batch)
+  edit <note>                 change a note ($EDITOR, or type lines and end with a single ".")
+  external-mv <from> <to>     simulate another device's file manager move (no OS involvement)
+  suggestions                 list retarget suggestions for external moves
+  retarget [n]                confirm suggestion n (default 1)
+  index stop|start|status     control the link index worker
+  quit
+Paths are Atlas paths like Notes/Seeds.md. Folder and file names for moves: letters, digits, . _ - only (Sync prototype rule).
+
+[index ready at 1; Atlas at 1]
+>   Archive/
+  Assets/
+  Assets/bed.svg
+  Notes/
+  Notes/Seeds.md
+  Notes/Tomatoes.md
+  Projects/
+  Projects/Garden.md
+  Topics/
+  Topics/Gardening.md
+
+[index ready at 1; Atlas at 1]
+>   (index position 1; frontmatter ok)
+  [[Gardening]]  ->  Topics/Gardening.md [metadata]
+  [[Seeds]]  ->  Notes/Seeds.md
+  [tomato notes](../Notes/Tomatoes.md#Varieties)  ->  Notes/Tomatoes.md
+  ![bed](../Assets/bed.svg)  ->  Assets/bed.svg
+
+[index ready at 1; Atlas at 1]
+>   operation id op-mwlvhsle-1
+Moved Notes/Tomatoes.md → Archive/Tomatoes.md. All 1 affected links repaired.
+
+[index ready at 2; Atlas at 2]
+> ---
+topics: ["[[Gardening]]"]
+---
+# Garden plan
+
+Start the [[Seeds]] in March. See [tomato notes](../Archive/Tomatoes.md#Varieties).
+
+Photo: ![bed](../Assets/bed.svg)
+
+
+[index ready at 2; Atlas at 2]
+> Another device moved Projects/Garden.md -> Archive/Garden.md. Sync recorded a removal plus a NEW file (it never claims a rename). Links were not repaired; see "suggestions".
+
+[index ready at 3; Atlas at 3]
+>   (index position 3; frontmatter none)
+  [[Seeds#Storage|how to store seeds]]  ->  Notes/Seeds.md
+  [plan](../Projects/Garden.md)  ->  missing
+
+[index ready at 3; Atlas at 3]
+>   1. Projects/Garden.md was replaced by identical Archive/Garden.md in one change; 1 link(s) would follow it. Confirm with: retarget 1
+
+[index ready at 3; Atlas at 3]
+>   operation id op-mwlvhszg-3
+Retargeted links for Projects/Garden.md → Archive/Garden.md. All 1 affected links repaired.
+
+[index ready at 4; Atlas at 4]
+> # Tomatoes
+
+## Varieties
+Roma, cherry. Seed storage: [[Seeds#Storage|how to store seeds]].
+Back to the [plan](Garden.md).
+
+
+[index ready at 4; Atlas at 4]
+> No suggestions.
+
+[index ready at 4; Atlas at 4]
+> {"state":"stopped","position":4,"observedHead":4}
+
+[index stopped at 4; Atlas at 4]
+> Type the new full text; end with a line containing only "."
+Saved Topics/Gardening.md.
+
+[index stopped at 4; Atlas at 5]
+>   operation id op-mwlvhtby-5
+Not moved: the link index has not caught up with the Atlas (index: stopped). Nothing was changed.
+
+[index stopped at 4; Atlas at 5]
+>   operation id op-mwlvhul7-6
+Moved Archive/Tomatoes.md → Notes/Tomatoes.md. Links were NOT repaired (--no-repair was requested). (Search index: stopped; the move itself is saved.)
+
+[index stopped at 4; Atlas at 6]
+> {"state":"ready","position":6,"observedHead":6}
+
+[index ready at 6; Atlas at 6]
+>   (index position 6; frontmatter ok)
+  [[Gardening]]  ->  Topics/Gardening.md [metadata]
+  [[Seeds]]  ->  Notes/Seeds.md
+  [tomato notes](../Archive/Tomatoes.md#Varieties)  ->  missing
+  ![bed](../Assets/bed.svg)  ->  Assets/bed.svg
+
+[index ready at 6; Atlas at 6]
+> Bye. Scratch data removed.
+[exit 0] ./try-it.sh

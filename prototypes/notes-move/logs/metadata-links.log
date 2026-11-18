@@ -1,0 +1,7 @@
+
+$ node scenarios.mjs metadata-links
+# metadata-links node=v26.13.0 PostgreSQL 18.6 fsync=on mutant=
+  ok quoted metadata links in inline and block lists, single and double quotes, with alias: destination bytes only
+  ok CRLF, comment, unknown property and inline-list YAML formatting are byte-identical
+PASS metadata-links
+[exit 0] node scenarios.mjs metadata-links

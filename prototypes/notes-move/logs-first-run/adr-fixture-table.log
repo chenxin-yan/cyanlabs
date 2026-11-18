@@ -1,0 +1,14 @@
+
+$ node scenarios.mjs adr-fixture-table
+# adr-fixture-table node=v26.13.0 PostgreSQL 18.6 fsync=on mutant=
+  ok [[Target]] (root) vs [[./Target]] (A): only the relative one follows the move, staying relative
+  ok strict [[./Target]] from B is missing before and after: untouched, no fallback
+  ok [[Unique]] from B resolved to B; moving B/Unique away would make it ambiguous: full path generated
+  ok [[Tie]] ambiguous before and after (B is not Beta): untouched
+  ok handwritten unique suffix [[One/Leaf]]: after folder rename the generated link is the full path [[Deep/Uno/Leaf]]
+  ok case-variant spellings resolve by normalized comparison and are repaired
+  ok decoded Markdown target repaired with encoding; literal %20 wikilink stays missing and untouched
+  ok alias-only link stays missing; [[Collision]] is the actual file and still resolves after its move
+  ok prospective targets: no file created on write; a move that creates the target leaves the authored text alone
+PASS adr-fixture-table
+[exit 0] node scenarios.mjs adr-fixture-table

@@ -1,0 +1,7 @@
+
+$ node scenarios.mjs sync-refusal-recorded
+# sync-refusal-recorded node=v26.13.0 PostgreSQL 18.6 fsync=on mutant=
+  ok Sync refusal at the planned position is a recorded not-moved outcome: same id returns it again, different input under it is rejected
+  ok LIMIT: the Sync prototype only admits ASCII [A-Za-z0-9_.-] names for moves/creates
+PASS sync-refusal-recorded
+[exit 0] node scenarios.mjs sync-refusal-recorded

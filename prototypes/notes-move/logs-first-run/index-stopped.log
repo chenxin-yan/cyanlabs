@@ -1,0 +1,8 @@
+
+$ node scenarios.mjs index-stopped
+# index-stopped node=v26.13.0 PostgreSQL 18.6 fsync=on mutant=
+  ok index stopped: waited 870 ms (bound 800 ms) then refused "index not ready"; nothing changed
+  ok empty folder moved without the index in 88 ms
+  ok --no-repair moves anyway and says links were not repaired; the link is left as written
+PASS index-stopped
+[exit 0] node scenarios.mjs index-stopped

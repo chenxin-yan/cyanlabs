@@ -1,0 +1,6 @@
+
+$ env NOTES_MOVE_MUTANT=no-revision node scenarios.mjs race-affected-note-edited
+# race-affected-note-edited node=v26.13.0 PostgreSQL 18.6 fsync=on mutant=no-revision
+  ok first submit refused (Atlas moved past P); replanned against the edit: concurrent line kept and its new link repaired too
+PASS race-affected-note-edited
+[exit 0] env NOTES_MOVE_MUTANT=no-revision node scenarios.mjs race-affected-note-edited

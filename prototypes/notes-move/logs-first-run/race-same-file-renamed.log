@@ -1,0 +1,6 @@
+
+$ node scenarios.mjs race-same-file-renamed
+# race-same-file-renamed node=v26.13.0 PostgreSQL 18.6 fsync=on mutant=
+  ok another rename of the same file wins first; this move is refused on replan, no receipt, no stale rewrite
+PASS race-same-file-renamed
+[exit 0] node scenarios.mjs race-same-file-renamed

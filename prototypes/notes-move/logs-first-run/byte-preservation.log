@@ -1,0 +1,7 @@
+
+$ node scenarios.mjs byte-preservation
+# byte-preservation node=v26.13.0 PostgreSQL 18.6 fsync=on mutant=
+  ok CRLF, mixed newlines, no trailing newline, tabs and prose kept; code spans and fenced blocks untouched
+  ok three links on one line all rewritten; [[Targets]] decoy untouched
+PASS byte-preservation
+[exit 0] node scenarios.mjs byte-preservation

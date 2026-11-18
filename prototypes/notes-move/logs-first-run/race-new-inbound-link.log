@@ -1,0 +1,6 @@
+
+$ node scenarios.mjs race-new-inbound-link
+# race-new-inbound-link node=v26.13.0 PostgreSQL 18.6 fsync=on mutant=
+  ok a note created between plan and submit with an inbound link is included after the refusal and replan
+PASS race-new-inbound-link
+[exit 0] node scenarios.mjs race-new-inbound-link

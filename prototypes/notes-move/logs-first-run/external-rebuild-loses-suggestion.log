@@ -1,0 +1,6 @@
+
+$ node scenarios.mjs external-rebuild-loses-suggestion
+# external-rebuild-loses-suggestion node=v26.13.0 PostgreSQL 18.6 fsync=on mutant=
+  ok LIMIT (as designed): suggestions are derived rows of the generation that processed the change; a rebuild from a later snapshot loses them, links stay visibly broken
+PASS external-rebuild-loses-suggestion
+[exit 0] node scenarios.mjs external-rebuild-loses-suggestion

@@ -1,0 +1,6 @@
+
+$ node scenarios.mjs durable-move-index-failure
+# durable-move-index-failure node=v26.13.0 PostgreSQL 18.6 fsync=on mutant=
+  ok durable move + failed indexing stays "moved" (also on lookup); the index recovers from its checkpoint without a second move
+PASS durable-move-index-failure
+[exit 0] node scenarios.mjs durable-move-index-failure

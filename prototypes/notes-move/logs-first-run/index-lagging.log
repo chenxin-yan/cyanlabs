@@ -1,0 +1,6 @@
+
+$ node scenarios.mjs index-lagging
+# index-lagging node=v26.13.0 PostgreSQL 18.6 fsync=on mutant=
+  ok index behind the Atlas: the move waited until the index covered the head, so the link added meanwhile was repaired
+PASS index-lagging
+[exit 0] node scenarios.mjs index-lagging

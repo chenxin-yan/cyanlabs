@@ -1,0 +1,6 @@
+
+$ node scenarios.mjs race-churn-limit
+# race-churn-limit node=v26.13.0 PostgreSQL 18.6 fsync=on mutant=
+  ok constant churn: 3 refusals, then not-moved with no receipt and no partial change
+PASS race-churn-limit
+[exit 0] node scenarios.mjs race-churn-limit

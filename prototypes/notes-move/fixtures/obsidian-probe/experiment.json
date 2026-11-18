@@ -1,0 +1,1357 @@
+[
+  {
+    "stage": "parsed-baseline",
+    "links": [
+      {
+        "original": "[[Target]]",
+        "parsed": "Target",
+        "path": "A/Target.md",
+        "fragment": null
+      },
+      {
+        "original": "[[A/Target]]",
+        "parsed": "A/Target",
+        "path": "A/Target.md",
+        "fragment": null
+      },
+      {
+        "original": "[[/A/Target]]",
+        "parsed": "/A/Target",
+        "path": "A/Target.md",
+        "fragment": null
+      },
+      {
+        "original": "[[./Target]]",
+        "parsed": "./Target",
+        "path": "A/Target.md",
+        "fragment": null
+      },
+      {
+        "original": "[[../Target]]",
+        "parsed": "../Target",
+        "path": "A/Target.md",
+        "fragment": null
+      },
+      {
+        "original": "[[Sub/../Target]]",
+        "parsed": "Sub/../Target",
+        "path": null,
+        "fragment": null
+      },
+      {
+        "original": "[[Unique]]",
+        "parsed": "Unique",
+        "path": "A/Unique.md",
+        "fragment": null
+      },
+      {
+        "original": "[[AliasOnly]]",
+        "parsed": "AliasOnly",
+        "path": null,
+        "fragment": null
+      },
+      {
+        "original": "[[Collision]]",
+        "parsed": "Collision",
+        "path": "B/Collision.md",
+        "fragment": null
+      },
+      {
+        "original": "[[MixedCase]]",
+        "parsed": "MixedCase",
+        "path": "A/MixedCase.md",
+        "fragment": null
+      },
+      {
+        "original": "[[mixedcase]]",
+        "parsed": "mixedcase",
+        "path": "A/MixedCase.md",
+        "fragment": null
+      },
+      {
+        "original": "[[A/mixedcase]]",
+        "parsed": "A/mixedcase",
+        "path": "A/MixedCase.md",
+        "fragment": null
+      },
+      {
+        "original": "[[a/MixedCase]]",
+        "parsed": "a/MixedCase",
+        "path": "A/MixedCase.md",
+        "fragment": null
+      },
+      {
+        "original": "[[Café]]",
+        "parsed": "Café",
+        "path": "A/Café.md",
+        "fragment": null
+      },
+      {
+        "original": "[[Café]]",
+        "parsed": "Café",
+        "path": "A/Café.md",
+        "fragment": null
+      },
+      {
+        "original": "[[Space Note]]",
+        "parsed": "Space Note",
+        "path": "A/Space Note.md",
+        "fragment": null
+      },
+      {
+        "original": "[[Space%20Note]]",
+        "parsed": "Space%20Note",
+        "path": null,
+        "fragment": null
+      },
+      {
+        "original": "[[Assets/image.svg]]",
+        "parsed": "Assets/image.svg",
+        "path": "Assets/image.svg",
+        "fragment": null
+      },
+      {
+        "original": "[[image.svg]]",
+        "parsed": "image.svg",
+        "path": "Assets/image.svg",
+        "fragment": null
+      },
+      {
+        "original": "[[file.xyz]]",
+        "parsed": "file.xyz",
+        "path": "Assets/file.xyz",
+        "fragment": null
+      },
+      {
+        "original": "[[Future Topic]]",
+        "parsed": "Future Topic",
+        "path": null,
+        "fragment": null
+      },
+      {
+        "original": "[[Topics/Future Topic]]",
+        "parsed": "Topics/Future Topic",
+        "path": null,
+        "fragment": null
+      },
+      {
+        "original": "[md:Target.md](Target.md)",
+        "parsed": "Target.md",
+        "path": "A/Target.md",
+        "fragment": null
+      },
+      {
+        "original": "[md:./Target.md](./Target.md)",
+        "parsed": "./Target.md",
+        "path": "A/Target.md",
+        "fragment": null
+      },
+      {
+        "original": "[md:../A/Target.md](../A/Target.md)",
+        "parsed": "../A/Target.md",
+        "path": "A/Target.md",
+        "fragment": null
+      },
+      {
+        "original": "[md:/A/Target.md](/A/Target.md)",
+        "parsed": "/A/Target.md",
+        "path": "A/Target.md",
+        "fragment": null
+      },
+      {
+        "original": "[md:A/Target.md](A/Target.md)",
+        "parsed": "A/Target.md",
+        "path": "A/Target.md",
+        "fragment": null
+      },
+      {
+        "original": "[md:Space%20Note.md](Space%20Note.md)",
+        "parsed": "Space Note.md",
+        "path": "A/Space Note.md",
+        "fragment": null
+      },
+      {
+        "original": "[md:AliasOnly](AliasOnly)",
+        "parsed": "AliasOnly",
+        "path": null,
+        "fragment": null
+      },
+      {
+        "original": "[md:#Local](#Local)",
+        "parsed": "#Local",
+        "path": "A/Source.md",
+        "fragment": {
+          "type": "heading",
+          "line": 0
+        }
+      },
+      {
+        "original": "[md:Target.md#Hello,%20World!](Target.md#Hello,%20World!)",
+        "parsed": "Target.md#Hello, World!",
+        "path": "A/Target.md",
+        "fragment": {
+          "type": "heading",
+          "line": 2
+        }
+      },
+      {
+        "original": "[md:Target.md#hello-world](Target.md#hello-world)",
+        "parsed": "Target.md#hello-world",
+        "path": "A/Target.md",
+        "fragment": null
+      },
+      {
+        "original": "[md:Target.md#^block-id](Target.md#^block-id)",
+        "parsed": "Target.md#^block-id",
+        "path": "A/Target.md",
+        "fragment": {
+          "type": "block",
+          "line": 26
+        }
+      },
+      {
+        "original": "[[#Local]]",
+        "parsed": "#Local",
+        "path": "A/Source.md",
+        "fragment": {
+          "type": "heading",
+          "line": 0
+        }
+      },
+      {
+        "original": "[[#^local]]",
+        "parsed": "#^local",
+        "path": "A/Source.md",
+        "fragment": {
+          "type": "block",
+          "line": 2
+        }
+      },
+      {
+        "original": "[[Target#Missing]]",
+        "parsed": "Target#Missing",
+        "path": "A/Target.md",
+        "fragment": null
+      }
+    ]
+  },
+  {
+    "stage": "unique-before",
+    "lookups": [
+      {
+        "source": "A/Source.md",
+        "target": "Unique",
+        "path": "A/Unique.md"
+      },
+      {
+        "source": "B/Source.md",
+        "target": "Unique",
+        "path": "A/Unique.md"
+      },
+      {
+        "source": "RootSource.md",
+        "target": "Unique",
+        "path": "A/Unique.md"
+      }
+    ],
+    "generated": [
+      {
+        "path": "A/Unique.md",
+        "source": "A/Source.md",
+        "link": "[[Unique]]"
+      }
+    ]
+  },
+  {
+    "stage": "unique-after",
+    "lookups": [
+      {
+        "source": "A/Source.md",
+        "target": "Unique",
+        "path": "A/Unique.md"
+      },
+      {
+        "source": "B/Source.md",
+        "target": "Unique",
+        "path": "B/Unique.md"
+      },
+      {
+        "source": "RootSource.md",
+        "target": "Unique",
+        "path": "A/Unique.md"
+      }
+    ],
+    "generated": [
+      {
+        "path": "A/Unique.md",
+        "source": "A/Source.md",
+        "link": "[[A/Unique]]"
+      },
+      {
+        "path": "B/Unique.md",
+        "source": "A/Source.md",
+        "link": "[[B/Unique]]"
+      }
+    ],
+    "source": {
+      "A/Source.md": "# Local\n\nLocal paragraph. ^local\n\n[[Target]]\n\n[[A/Target]]\n\n[[/A/Target]]\n\n[[./Target]]\n\n[[../Target]]\n\n[[Sub/../Target]]\n\n[[Unique]]\n\n[[AliasOnly]]\n\n[[Collision]]\n\n[[MixedCase]]\n\n[[mixedcase]]\n\n[[A/mixedcase]]\n\n[[a/MixedCase]]\n\n[[Café]]\n\n[[Café]]\n\n[[Space Note]]\n\n[[Space%20Note]]\n\n[[Assets/image.svg]]\n\n[[image.svg]]\n\n[[file.xyz]]\n\n[[Future Topic]]\n\n[[Topics/Future Topic]]\n\n[md:Target.md](Target.md)\n\n[md:./Target.md](./Target.md)\n\n[md:../A/Target.md](../A/Target.md)\n\n[md:/A/Target.md](/A/Target.md)\n\n[md:A/Target.md](A/Target.md)\n\n[md:Space%20Note.md](Space%20Note.md)\n\n[md:AliasOnly](AliasOnly)\n\n[md:#Local](#Local)\n\n[md:Target.md#Hello,%20World!](Target.md#Hello,%20World!)\n\n[md:Target.md#hello-world](Target.md#hello-world)\n\n[md:Target.md#^block-id](Target.md#^block-id)\n\n[[#Local]]\n[[#^local]]\n[[Target#Missing]]\n"
+    }
+  },
+  {
+    "stage": "path-matrix",
+    "lookups": [
+      {
+        "source": "A/Source.md",
+        "target": "Target",
+        "path": "Target.md"
+      },
+      {
+        "source": "A/Source.md",
+        "target": "./Target",
+        "path": "A/Target.md"
+      },
+      {
+        "source": "A/Source.md",
+        "target": "../Target",
+        "path": "Target.md"
+      },
+      {
+        "source": "A/Source.md",
+        "target": "../../Target",
+        "path": "Target.md"
+      },
+      {
+        "source": "A/Source.md",
+        "target": "A/Target",
+        "path": "A/Target.md"
+      },
+      {
+        "source": "A/Source.md",
+        "target": "/A/Target",
+        "path": "A/Target.md"
+      },
+      {
+        "source": "A/Source.md",
+        "target": "Sub/Target",
+        "path": "A/Sub/Target.md"
+      },
+      {
+        "source": "A/Source.md",
+        "target": "One/Leaf",
+        "path": "Deep/One/Leaf.md"
+      },
+      {
+        "source": "A/Source.md",
+        "target": "Deep/One/Leaf",
+        "path": "Deep/One/Leaf.md"
+      },
+      {
+        "source": "A/Source.md",
+        "target": "Leaf",
+        "path": "Deep/One/Leaf.md"
+      },
+      {
+        "source": "A/Source.md",
+        "target": "MixedCase",
+        "path": "A/MixedCase.md"
+      },
+      {
+        "source": "A/Source.md",
+        "target": "mixedcase",
+        "path": "A/MixedCase.md"
+      },
+      {
+        "source": "A/Source.md",
+        "target": "MIXEDCASE",
+        "path": "A/MixedCase.md"
+      },
+      {
+        "source": "A/Source.md",
+        "target": "A/MIXEDCASE",
+        "path": "A/MixedCase.md"
+      },
+      {
+        "source": "A/Source.md",
+        "target": "Café",
+        "path": "A/Café.md"
+      },
+      {
+        "source": "A/Source.md",
+        "target": "Café",
+        "path": null
+      },
+      {
+        "source": "A/Source.md",
+        "target": "Unicode/Café",
+        "path": "Unicode/Café.md"
+      },
+      {
+        "source": "A/Source.md",
+        "target": "Unicode/Café",
+        "path": null
+      },
+      {
+        "source": "A/Source.md",
+        "target": "Tie",
+        "path": "Zeta/Tie.md"
+      },
+      {
+        "source": "A/Source.md",
+        "target": "Draw",
+        "path": "Reverse/Beta/Draw.md"
+      },
+      {
+        "source": "A/Sub/Source.md",
+        "target": "Target",
+        "path": "Target.md"
+      },
+      {
+        "source": "A/Sub/Source.md",
+        "target": "./Target",
+        "path": "A/Sub/Target.md"
+      },
+      {
+        "source": "A/Sub/Source.md",
+        "target": "../Target",
+        "path": "A/Target.md"
+      },
+      {
+        "source": "A/Sub/Source.md",
+        "target": "../../Target",
+        "path": "Target.md"
+      },
+      {
+        "source": "A/Sub/Source.md",
+        "target": "A/Target",
+        "path": "A/Target.md"
+      },
+      {
+        "source": "A/Sub/Source.md",
+        "target": "/A/Target",
+        "path": "A/Target.md"
+      },
+      {
+        "source": "A/Sub/Source.md",
+        "target": "Sub/Target",
+        "path": "A/Sub/Target.md"
+      },
+      {
+        "source": "A/Sub/Source.md",
+        "target": "One/Leaf",
+        "path": "Deep/One/Leaf.md"
+      },
+      {
+        "source": "A/Sub/Source.md",
+        "target": "Deep/One/Leaf",
+        "path": "Deep/One/Leaf.md"
+      },
+      {
+        "source": "A/Sub/Source.md",
+        "target": "Leaf",
+        "path": "Deep/One/Leaf.md"
+      },
+      {
+        "source": "A/Sub/Source.md",
+        "target": "MixedCase",
+        "path": "A/MixedCase.md"
+      },
+      {
+        "source": "A/Sub/Source.md",
+        "target": "mixedcase",
+        "path": "A/MixedCase.md"
+      },
+      {
+        "source": "A/Sub/Source.md",
+        "target": "MIXEDCASE",
+        "path": "A/MixedCase.md"
+      },
+      {
+        "source": "A/Sub/Source.md",
+        "target": "A/MIXEDCASE",
+        "path": "A/MixedCase.md"
+      },
+      {
+        "source": "A/Sub/Source.md",
+        "target": "Café",
+        "path": "A/Café.md"
+      },
+      {
+        "source": "A/Sub/Source.md",
+        "target": "Café",
+        "path": null
+      },
+      {
+        "source": "A/Sub/Source.md",
+        "target": "Unicode/Café",
+        "path": "Unicode/Café.md"
+      },
+      {
+        "source": "A/Sub/Source.md",
+        "target": "Unicode/Café",
+        "path": null
+      },
+      {
+        "source": "A/Sub/Source.md",
+        "target": "Tie",
+        "path": "Zeta/Tie.md"
+      },
+      {
+        "source": "A/Sub/Source.md",
+        "target": "Draw",
+        "path": "Reverse/Beta/Draw.md"
+      },
+      {
+        "source": "B/Source.md",
+        "target": "Target",
+        "path": "Target.md"
+      },
+      {
+        "source": "B/Source.md",
+        "target": "./Target",
+        "path": "A/Sub/Target.md"
+      },
+      {
+        "source": "B/Source.md",
+        "target": "../Target",
+        "path": "Target.md"
+      },
+      {
+        "source": "B/Source.md",
+        "target": "../../Target",
+        "path": "Target.md"
+      },
+      {
+        "source": "B/Source.md",
+        "target": "A/Target",
+        "path": "A/Target.md"
+      },
+      {
+        "source": "B/Source.md",
+        "target": "/A/Target",
+        "path": "A/Target.md"
+      },
+      {
+        "source": "B/Source.md",
+        "target": "Sub/Target",
+        "path": "A/Sub/Target.md"
+      },
+      {
+        "source": "B/Source.md",
+        "target": "One/Leaf",
+        "path": "Deep/One/Leaf.md"
+      },
+      {
+        "source": "B/Source.md",
+        "target": "Deep/One/Leaf",
+        "path": "Deep/One/Leaf.md"
+      },
+      {
+        "source": "B/Source.md",
+        "target": "Leaf",
+        "path": "Deep/One/Leaf.md"
+      },
+      {
+        "source": "B/Source.md",
+        "target": "MixedCase",
+        "path": "B/mixedcase.md"
+      },
+      {
+        "source": "B/Source.md",
+        "target": "mixedcase",
+        "path": "B/mixedcase.md"
+      },
+      {
+        "source": "B/Source.md",
+        "target": "MIXEDCASE",
+        "path": "B/mixedcase.md"
+      },
+      {
+        "source": "B/Source.md",
+        "target": "A/MIXEDCASE",
+        "path": "A/MixedCase.md"
+      },
+      {
+        "source": "B/Source.md",
+        "target": "Café",
+        "path": "A/Café.md"
+      },
+      {
+        "source": "B/Source.md",
+        "target": "Café",
+        "path": null
+      },
+      {
+        "source": "B/Source.md",
+        "target": "Unicode/Café",
+        "path": "Unicode/Café.md"
+      },
+      {
+        "source": "B/Source.md",
+        "target": "Unicode/Café",
+        "path": null
+      },
+      {
+        "source": "B/Source.md",
+        "target": "Tie",
+        "path": "Beta/Tie.md"
+      },
+      {
+        "source": "B/Source.md",
+        "target": "Draw",
+        "path": "Reverse/Beta/Draw.md"
+      },
+      {
+        "source": "RootSource.md",
+        "target": "Target",
+        "path": "Target.md"
+      },
+      {
+        "source": "RootSource.md",
+        "target": "./Target",
+        "path": "Target.md"
+      },
+      {
+        "source": "RootSource.md",
+        "target": "../Target",
+        "path": "Target.md"
+      },
+      {
+        "source": "RootSource.md",
+        "target": "../../Target",
+        "path": "Target.md"
+      },
+      {
+        "source": "RootSource.md",
+        "target": "A/Target",
+        "path": "A/Target.md"
+      },
+      {
+        "source": "RootSource.md",
+        "target": "/A/Target",
+        "path": "A/Target.md"
+      },
+      {
+        "source": "RootSource.md",
+        "target": "Sub/Target",
+        "path": "A/Sub/Target.md"
+      },
+      {
+        "source": "RootSource.md",
+        "target": "One/Leaf",
+        "path": "Deep/One/Leaf.md"
+      },
+      {
+        "source": "RootSource.md",
+        "target": "Deep/One/Leaf",
+        "path": "Deep/One/Leaf.md"
+      },
+      {
+        "source": "RootSource.md",
+        "target": "Leaf",
+        "path": "Deep/One/Leaf.md"
+      },
+      {
+        "source": "RootSource.md",
+        "target": "MixedCase",
+        "path": "A/MixedCase.md"
+      },
+      {
+        "source": "RootSource.md",
+        "target": "mixedcase",
+        "path": "A/MixedCase.md"
+      },
+      {
+        "source": "RootSource.md",
+        "target": "MIXEDCASE",
+        "path": "A/MixedCase.md"
+      },
+      {
+        "source": "RootSource.md",
+        "target": "A/MIXEDCASE",
+        "path": "A/MixedCase.md"
+      },
+      {
+        "source": "RootSource.md",
+        "target": "Café",
+        "path": "A/Café.md"
+      },
+      {
+        "source": "RootSource.md",
+        "target": "Café",
+        "path": null
+      },
+      {
+        "source": "RootSource.md",
+        "target": "Unicode/Café",
+        "path": "Unicode/Café.md"
+      },
+      {
+        "source": "RootSource.md",
+        "target": "Unicode/Café",
+        "path": null
+      },
+      {
+        "source": "RootSource.md",
+        "target": "Tie",
+        "path": "Zeta/Tie.md"
+      },
+      {
+        "source": "RootSource.md",
+        "target": "Draw",
+        "path": "Reverse/Beta/Draw.md"
+      }
+    ],
+    "generated": [
+      {
+        "path": "Deep/One/Leaf.md",
+        "source": "A/Source.md",
+        "link": "[[Deep/One/Leaf]]"
+      },
+      {
+        "path": "Deep/Two/Leaf.md",
+        "source": "A/Source.md",
+        "link": "[[Deep/Two/Leaf]]"
+      },
+      {
+        "path": "A/MixedCase.md",
+        "source": "A/Source.md",
+        "link": "[[A/MixedCase]]"
+      },
+      {
+        "path": "B/mixedcase.md",
+        "source": "A/Source.md",
+        "link": "[[B/mixedcase]]"
+      }
+    ]
+  },
+  {
+    "stage": "generation",
+    "newLinkFormat": "shortest",
+    "useMarkdownLinks": false,
+    "generated": [
+      {
+        "path": "A/Unique.md",
+        "source": "A/Source.md",
+        "link": "[[A/Unique]]"
+      },
+      {
+        "path": "Deep/One/Leaf.md",
+        "source": "A/Source.md",
+        "link": "[[Deep/One/Leaf]]"
+      },
+      {
+        "path": "A/Space Note.md",
+        "source": "A/Source.md",
+        "link": "[[Space Note]]"
+      },
+      {
+        "path": "Assets/image.svg",
+        "source": "A/Source.md",
+        "link": "[[image.svg]]"
+      }
+    ],
+    "alias": "[[A/Unique#Unique|AliasOnly]]"
+  },
+  {
+    "stage": "generation",
+    "newLinkFormat": "shortest",
+    "useMarkdownLinks": true,
+    "generated": [
+      {
+        "path": "A/Unique.md",
+        "source": "A/Source.md",
+        "link": "[Unique](A/Unique.md)"
+      },
+      {
+        "path": "Deep/One/Leaf.md",
+        "source": "A/Source.md",
+        "link": "[Leaf](Deep/One/Leaf.md)"
+      },
+      {
+        "path": "A/Space Note.md",
+        "source": "A/Source.md",
+        "link": "[Space Note](Space%20Note.md)"
+      },
+      {
+        "path": "Assets/image.svg",
+        "source": "A/Source.md",
+        "link": "[](image.svg)"
+      }
+    ],
+    "alias": "[AliasOnly](A/Unique.md#Unique)"
+  },
+  {
+    "stage": "generation",
+    "newLinkFormat": "relative",
+    "useMarkdownLinks": false,
+    "generated": [
+      {
+        "path": "A/Unique.md",
+        "source": "A/Source.md",
+        "link": "[[Unique]]"
+      },
+      {
+        "path": "Deep/One/Leaf.md",
+        "source": "A/Source.md",
+        "link": "[[../Deep/One/Leaf]]"
+      },
+      {
+        "path": "A/Space Note.md",
+        "source": "A/Source.md",
+        "link": "[[Space Note]]"
+      },
+      {
+        "path": "Assets/image.svg",
+        "source": "A/Source.md",
+        "link": "[[../Assets/image.svg]]"
+      }
+    ],
+    "alias": "[[Unique#Unique|AliasOnly]]"
+  },
+  {
+    "stage": "generation",
+    "newLinkFormat": "relative",
+    "useMarkdownLinks": true,
+    "generated": [
+      {
+        "path": "A/Unique.md",
+        "source": "A/Source.md",
+        "link": "[Unique](Unique.md)"
+      },
+      {
+        "path": "Deep/One/Leaf.md",
+        "source": "A/Source.md",
+        "link": "[Leaf](../Deep/One/Leaf.md)"
+      },
+      {
+        "path": "A/Space Note.md",
+        "source": "A/Source.md",
+        "link": "[Space Note](Space%20Note.md)"
+      },
+      {
+        "path": "Assets/image.svg",
+        "source": "A/Source.md",
+        "link": "[](../Assets/image.svg)"
+      }
+    ],
+    "alias": "[AliasOnly](Unique.md#Unique)"
+  },
+  {
+    "stage": "generation",
+    "newLinkFormat": "absolute",
+    "useMarkdownLinks": false,
+    "generated": [
+      {
+        "path": "A/Unique.md",
+        "source": "A/Source.md",
+        "link": "[[A/Unique]]"
+      },
+      {
+        "path": "Deep/One/Leaf.md",
+        "source": "A/Source.md",
+        "link": "[[Deep/One/Leaf]]"
+      },
+      {
+        "path": "A/Space Note.md",
+        "source": "A/Source.md",
+        "link": "[[A/Space Note]]"
+      },
+      {
+        "path": "Assets/image.svg",
+        "source": "A/Source.md",
+        "link": "[[Assets/image.svg]]"
+      }
+    ],
+    "alias": "[[A/Unique#Unique|AliasOnly]]"
+  },
+  {
+    "stage": "generation",
+    "newLinkFormat": "absolute",
+    "useMarkdownLinks": true,
+    "generated": [
+      {
+        "path": "A/Unique.md",
+        "source": "A/Source.md",
+        "link": "[Unique](A/Unique.md)"
+      },
+      {
+        "path": "Deep/One/Leaf.md",
+        "source": "A/Source.md",
+        "link": "[Leaf](Deep/One/Leaf.md)"
+      },
+      {
+        "path": "A/Space Note.md",
+        "source": "A/Source.md",
+        "link": "[Space Note](A/Space%20Note.md)"
+      },
+      {
+        "path": "Assets/image.svg",
+        "source": "A/Source.md",
+        "link": "[](Assets/image.svg)"
+      }
+    ],
+    "alias": "[AliasOnly](A/Unique.md#Unique)"
+  },
+  {
+    "stage": "navigation",
+    "link": "A/Target#Hello, World!",
+    "path": "A/Target.md",
+    "state": {
+      "type": "markdown",
+      "state": {
+        "file": "A/Target.md",
+        "mode": "source",
+        "source": false
+      },
+      "icon": "lucide-file",
+      "title": "Target"
+    }
+  },
+  {
+    "stage": "navigation",
+    "link": "A/Target#hello-world",
+    "path": "A/Target.md",
+    "state": {
+      "type": "markdown",
+      "state": {
+        "file": "A/Target.md",
+        "mode": "source",
+        "source": false
+      },
+      "icon": "lucide-file",
+      "title": "Target"
+    }
+  },
+  {
+    "stage": "navigation",
+    "link": "A/Target#Parent#Child",
+    "path": "A/Target.md",
+    "state": {
+      "type": "markdown",
+      "state": {
+        "file": "A/Target.md",
+        "mode": "source",
+        "source": false
+      },
+      "icon": "lucide-file",
+      "title": "Target"
+    }
+  },
+  {
+    "stage": "navigation",
+    "link": "A/Target#^block-id",
+    "path": "A/Target.md",
+    "state": {
+      "type": "markdown",
+      "state": {
+        "file": "A/Target.md",
+        "mode": "source",
+        "source": false
+      },
+      "icon": "lucide-file",
+      "title": "Target"
+    }
+  },
+  {
+    "stage": "navigation",
+    "link": "#Local",
+    "path": "A/Source.md",
+    "state": {
+      "type": "markdown",
+      "state": {
+        "file": "A/Source.md",
+        "mode": "source",
+        "source": false
+      },
+      "icon": "lucide-file",
+      "title": "Source"
+    }
+  },
+  {
+    "stage": "navigation",
+    "link": "#^local",
+    "path": "A/Source.md",
+    "state": {
+      "type": "markdown",
+      "state": {
+        "file": "A/Source.md",
+        "mode": "source",
+        "source": false
+      },
+      "icon": "lucide-file",
+      "title": "Source"
+    }
+  },
+  {
+    "stage": "navigation",
+    "link": "A/Target#Missing",
+    "path": "A/Target.md",
+    "state": {
+      "type": "markdown",
+      "state": {
+        "file": "A/Target.md",
+        "mode": "source",
+        "source": false
+      },
+      "icon": "lucide-file",
+      "title": "Target"
+    }
+  },
+  {
+    "stage": "navigation",
+    "link": "Café",
+    "path": "Café.md",
+    "state": {
+      "type": "markdown",
+      "state": {
+        "file": "Café.md",
+        "mode": "source",
+        "source": false
+      },
+      "icon": "lucide-file",
+      "title": "Café"
+    }
+  },
+  {
+    "stage": "prospective-before",
+    "exists": false,
+    "unresolved": {
+      "Sub/../Target": 1,
+      "AliasOnly": 2,
+      "Space%20Note": 1,
+      "Future Topic": 1,
+      "Topics/Future Topic": 1
+    }
+  },
+  {
+    "stage": "prospective-created-by-open",
+    "path": "Topics/Future Topic.md",
+    "exists": true,
+    "links": [
+      {
+        "original": "[[Target]]",
+        "parsed": "Target",
+        "path": "Target.md",
+        "fragment": null
+      },
+      {
+        "original": "[[A/Target]]",
+        "parsed": "A/Target",
+        "path": "A/Target.md",
+        "fragment": null
+      },
+      {
+        "original": "[[/A/Target]]",
+        "parsed": "/A/Target",
+        "path": "A/Target.md",
+        "fragment": null
+      },
+      {
+        "original": "[[./Target]]",
+        "parsed": "./Target",
+        "path": "A/Target.md",
+        "fragment": null
+      },
+      {
+        "original": "[[../Target]]",
+        "parsed": "../Target",
+        "path": "Target.md",
+        "fragment": null
+      },
+      {
+        "original": "[[Sub/../Target]]",
+        "parsed": "Sub/../Target",
+        "path": null,
+        "fragment": null
+      },
+      {
+        "original": "[[Unique]]",
+        "parsed": "Unique",
+        "path": "A/Unique.md",
+        "fragment": null
+      },
+      {
+        "original": "[[AliasOnly]]",
+        "parsed": "AliasOnly",
+        "path": null,
+        "fragment": null
+      },
+      {
+        "original": "[[Collision]]",
+        "parsed": "Collision",
+        "path": "B/Collision.md",
+        "fragment": null
+      },
+      {
+        "original": "[[MixedCase]]",
+        "parsed": "MixedCase",
+        "path": "A/MixedCase.md",
+        "fragment": null
+      },
+      {
+        "original": "[[mixedcase]]",
+        "parsed": "mixedcase",
+        "path": "A/MixedCase.md",
+        "fragment": null
+      },
+      {
+        "original": "[[A/mixedcase]]",
+        "parsed": "A/mixedcase",
+        "path": "A/MixedCase.md",
+        "fragment": null
+      },
+      {
+        "original": "[[a/MixedCase]]",
+        "parsed": "a/MixedCase",
+        "path": "A/MixedCase.md",
+        "fragment": null
+      },
+      {
+        "original": "[[Café]]",
+        "parsed": "Café",
+        "path": "Café.md",
+        "fragment": null
+      },
+      {
+        "original": "[[Café]]",
+        "parsed": "Café",
+        "path": "Café.md",
+        "fragment": null
+      },
+      {
+        "original": "[[Space Note]]",
+        "parsed": "Space Note",
+        "path": "A/Space Note.md",
+        "fragment": null
+      },
+      {
+        "original": "[[Space%20Note]]",
+        "parsed": "Space%20Note",
+        "path": null,
+        "fragment": null
+      },
+      {
+        "original": "[[Assets/image.svg]]",
+        "parsed": "Assets/image.svg",
+        "path": "Assets/image.svg",
+        "fragment": null
+      },
+      {
+        "original": "[[image.svg]]",
+        "parsed": "image.svg",
+        "path": "Assets/image.svg",
+        "fragment": null
+      },
+      {
+        "original": "[[file.xyz]]",
+        "parsed": "file.xyz",
+        "path": "Assets/file.xyz",
+        "fragment": null
+      },
+      {
+        "original": "[[Future Topic]]",
+        "parsed": "Future Topic",
+        "path": "Topics/Future Topic.md",
+        "fragment": null
+      },
+      {
+        "original": "[[Topics/Future Topic]]",
+        "parsed": "Topics/Future Topic",
+        "path": "Topics/Future Topic.md",
+        "fragment": null
+      },
+      {
+        "original": "[md:Target.md](Target.md)",
+        "parsed": "Target.md",
+        "path": "Target.md",
+        "fragment": null
+      },
+      {
+        "original": "[md:./Target.md](./Target.md)",
+        "parsed": "./Target.md",
+        "path": "A/Target.md",
+        "fragment": null
+      },
+      {
+        "original": "[md:../A/Target.md](../A/Target.md)",
+        "parsed": "../A/Target.md",
+        "path": "A/Target.md",
+        "fragment": null
+      },
+      {
+        "original": "[md:/A/Target.md](/A/Target.md)",
+        "parsed": "/A/Target.md",
+        "path": "A/Target.md",
+        "fragment": null
+      },
+      {
+        "original": "[md:A/Target.md](A/Target.md)",
+        "parsed": "A/Target.md",
+        "path": "A/Target.md",
+        "fragment": null
+      },
+      {
+        "original": "[md:Space%20Note.md](Space%20Note.md)",
+        "parsed": "Space Note.md",
+        "path": "A/Space Note.md",
+        "fragment": null
+      },
+      {
+        "original": "[md:AliasOnly](AliasOnly)",
+        "parsed": "AliasOnly",
+        "path": null,
+        "fragment": null
+      },
+      {
+        "original": "[md:#Local](#Local)",
+        "parsed": "#Local",
+        "path": "A/Source.md",
+        "fragment": {
+          "type": "heading",
+          "line": 0
+        }
+      },
+      {
+        "original": "[md:Target.md#Hello,%20World!](Target.md#Hello,%20World!)",
+        "parsed": "Target.md#Hello, World!",
+        "path": "Target.md",
+        "fragment": null
+      },
+      {
+        "original": "[md:Target.md#hello-world](Target.md#hello-world)",
+        "parsed": "Target.md#hello-world",
+        "path": "Target.md",
+        "fragment": null
+      },
+      {
+        "original": "[md:Target.md#^block-id](Target.md#^block-id)",
+        "parsed": "Target.md#^block-id",
+        "path": "Target.md",
+        "fragment": null
+      },
+      {
+        "original": "[[#Local]]",
+        "parsed": "#Local",
+        "path": "A/Source.md",
+        "fragment": {
+          "type": "heading",
+          "line": 0
+        }
+      },
+      {
+        "original": "[[#^local]]",
+        "parsed": "#^local",
+        "path": "A/Source.md",
+        "fragment": {
+          "type": "block",
+          "line": 2
+        }
+      },
+      {
+        "original": "[[Target#Missing]]",
+        "parsed": "Target#Missing",
+        "path": "Target.md",
+        "fragment": null
+      }
+    ],
+    "unresolved": {
+      "Sub/../Target": 1,
+      "AliasOnly": 2,
+      "Space%20Note": 1
+    }
+  },
+  {
+    "stage": "unqualified-create-root",
+    "path": "Plain Future.md"
+  },
+  {
+    "stage": "unqualified-create-current",
+    "path": "A/Local Future.md"
+  },
+  {
+    "stage": "managed-move",
+    "from": "Moves/Target.md",
+    "to": "Moves/Renamed.md",
+    "before": {
+      "Moves/Source.md": "---\ntopics: [\"[[Moves/Target]]\"]\n---\n\n[[Moves/Target]]\n[[Moves/Target#Heading|display]]\n![[Moves/Target#^block]]\n[markdown](Target.md#Heading)\n![image](../Assets/image.svg)\n![[Assets/image.svg|20]]\n[[Assets/file.xyz]]\n",
+      "Moves/Sub/Inside.md": "[[../Target]]\n[relative](../Target.md)\n[[A/Unique]]\n"
+    },
+    "after": {
+      "Moves/Source.md": "---\ntopics:\n  - \"[[Renamed]]\"\n---\n\n[[Renamed]]\n[[Renamed#Heading|display]]\n![[Renamed#^block]]\n[markdown](Target.md#Heading)\n![image](../Assets/image.svg)\n![[Assets/image.svg|20]]\n[[Assets/file.xyz]]\n",
+      "Moves/Sub/Inside.md": "[[Renamed]]\n[relative](Renamed.md)\n[[A/Unique]]\n"
+    }
+  },
+  {
+    "stage": "managed-move",
+    "from": "Moves/Source.md",
+    "to": "A/MovedSource.md",
+    "before": {
+      "Moves/Source.md": "---\ntopics:\n  - \"[[Renamed]]\"\n---\n\n[[Renamed]]\n[[Renamed#Heading|display]]\n![[Renamed#^block]]\n[markdown](Target.md#Heading)\n![image](../Assets/image.svg)\n![[Assets/image.svg|20]]\n[[Assets/file.xyz]]\n"
+    },
+    "after": {
+      "A/MovedSource.md": "---\ntopics:\n  - \"[[Renamed]]\"\n---\n\n[[Renamed]]\n[[Renamed#Heading|display]]\n![[Renamed#^block]]\n[markdown](Target.md#Heading)\n![image](../Assets/image.svg)\n![[Assets/image.svg|20]]\n[[Assets/file.xyz]]\n"
+    }
+  },
+  {
+    "stage": "managed-move",
+    "from": "Moves",
+    "to": "MovedFolder",
+    "before": {
+      "A/MovedSource.md": "---\ntopics:\n  - \"[[Renamed]]\"\n---\n\n[[Renamed]]\n[[Renamed#Heading|display]]\n![[Renamed#^block]]\n[markdown](Target.md#Heading)\n![image](../Assets/image.svg)\n![[Assets/image.svg|20]]\n[[Assets/file.xyz]]\n",
+      "Moves/Sub/Inside.md": "[[Renamed]]\n[relative](Renamed.md)\n[[A/Unique]]\n"
+    },
+    "after": {
+      "A/MovedSource.md": "---\ntopics:\n  - \"[[Renamed]]\"\n---\n\n[[Renamed]]\n[[Renamed#Heading|display]]\n![[Renamed#^block]]\n[markdown](Target.md#Heading)\n![image](../Assets/image.svg)\n![[Assets/image.svg|20]]\n[[Assets/file.xyz]]\n",
+      "MovedFolder/Sub/Inside.md": "[[Renamed]]\n[relative](Renamed.md)\n[[A/Unique]]\n"
+    }
+  },
+  {
+    "stage": "managed-move",
+    "from": "Assets/image.svg",
+    "to": "Assets/renamed.svg",
+    "before": {
+      "A/MovedSource.md": "---\ntopics:\n  - \"[[Renamed]]\"\n---\n\n[[Renamed]]\n[[Renamed#Heading|display]]\n![[Renamed#^block]]\n[markdown](Target.md#Heading)\n![image](../Assets/image.svg)\n![[Assets/image.svg|20]]\n[[Assets/file.xyz]]\n"
+    },
+    "after": {
+      "A/MovedSource.md": "---\ntopics:\n  - \"[[Renamed]]\"\n---\n\n[[Renamed]]\n[[Renamed#Heading|display]]\n![[Renamed#^block]]\n[markdown](Target.md#Heading)\n![image](renamed.svg)\n![[renamed.svg|20]]\n[[Assets/file.xyz]]\n"
+    }
+  },
+  {
+    "stage": "managed-move",
+    "from": "Assets/file.xyz",
+    "to": "Assets/renamed.xyz",
+    "before": {
+      "A/MovedSource.md": "---\ntopics:\n  - \"[[Renamed]]\"\n---\n\n[[Renamed]]\n[[Renamed#Heading|display]]\n![[Renamed#^block]]\n[markdown](Target.md#Heading)\n![image](renamed.svg)\n![[renamed.svg|20]]\n[[Assets/file.xyz]]\n"
+    },
+    "after": {
+      "A/MovedSource.md": "---\ntopics:\n  - \"[[Renamed]]\"\n---\n\n[[Renamed]]\n[[Renamed#Heading|display]]\n![[Renamed#^block]]\n[markdown](Target.md#Heading)\n![image](renamed.svg)\n![[renamed.svg|20]]\n[[renamed.xyz]]\n"
+    }
+  },
+  {
+    "stage": "managed-move",
+    "from": "MovedFolder/Renamed.md",
+    "to": "MovedFolder/renamed.md",
+    "before": {
+      "A/MovedSource.md": "---\ntopics:\n  - \"[[Renamed]]\"\n---\n\n[[Renamed]]\n[[Renamed#Heading|display]]\n![[Renamed#^block]]\n[markdown](Target.md#Heading)\n![image](renamed.svg)\n![[renamed.svg|20]]\n[[renamed.xyz]]\n",
+      "MovedFolder/Sub/Inside.md": "[[Renamed]]\n[relative](Renamed.md)\n[[A/Unique]]\n"
+    },
+    "after": {
+      "A/MovedSource.md": "---\ntopics:\n  - \"[[renamed]]\"\n---\n\n[[renamed]]\n[[renamed#Heading|display]]\n![[renamed#^block]]\n[markdown](Target.md#Heading)\n![image](renamed.svg)\n![[renamed.svg|20]]\n[[renamed.xyz]]\n",
+      "MovedFolder/Sub/Inside.md": "[[renamed]]\n[relative](renamed.md)\n[[A/Unique]]\n"
+    }
+  },
+  {
+    "stage": "external-open",
+    "before": {
+      "External/Source.md": "---\ntopics: [\"[[External/Target]]\"]\n---\n\n[[External/Target]]\n[link](Target.md)\n"
+    },
+    "after": {
+      "External/Source.md": "---\ntopics: [\"[[External/Target]]\"]\n---\n\n[[External/Target]]\n[link](Target.md)\n"
+    },
+    "oldExists": false,
+    "newExists": true,
+    "unresolved": {
+      "External/Target": 2
+    }
+  }
+]

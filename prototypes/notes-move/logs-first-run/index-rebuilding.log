@@ -1,0 +1,7 @@
+
+$ node scenarios.mjs index-rebuilding
+# index-rebuilding node=v26.13.0 PostgreSQL 18.6 fsync=on mutant=
+  ok rebuilding: the old generation serves stale-but-coherent reads; a move that needs repair refuses
+  ok after the rebuild publishes, the same request (refusals left no receipt) moves and repairs
+PASS index-rebuilding
+[exit 0] node scenarios.mjs index-rebuilding

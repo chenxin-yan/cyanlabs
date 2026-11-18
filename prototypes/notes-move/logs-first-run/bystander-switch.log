@@ -1,0 +1,8 @@
+
+$ node scenarios.mjs bystander-switch
+# bystander-switch node=v26.13.0 PostgreSQL 18.6 fsync=on mutant=
+  ok a file moved INTO the source folder would capture [[Unique]] (source-folder preference): rewritten to [[A/Unique]]
+  ok a move that would make [[Tie]] ambiguous (Beta/Tie vs Zeta/Tie) pins the original target
+  ok a new Atlas-root exact match would supersede contextual [[Target]]: rewritten to [[A/Target]]
+PASS bystander-switch
+[exit 0] node scenarios.mjs bystander-switch

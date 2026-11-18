@@ -1,0 +1,32 @@
+
+$ env NOTES_MOVE_MUTANT=reserialize node scenarios.mjs byte-preservation
+# byte-preservation node=v26.13.0 PostgreSQL 18.6 fsync=on mutant=reserialize
+FAIL byte-preservation: AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
+  {
++   'Notes/Bytes.md': 'crlf [[Goal]]\n' +
+-   'Notes/Bytes.md': 'crlf [[Goal]]\r\n' +
+      'lf [t](Goal.md)\n' +
++     'mixed `[[Target]]` code span and ``[[Target]] `x` `` double\n' +
+-     'mixed `[[Target]]` code span and ``[[Target]] `x` `` double\r\n' +
+      '```\n' +
+      '[[Target]] in fence\n' +
+      '```\n' +
+      '~~~md\n' +
+      '[t](Target.md) in tilde fence\n' +
+      '~~~\n' +
++     'three [[Goal]] [x](Goal.md) ![[Goal]] on one line\tTarget\n' +
++     'Targets [[Targets]] prose Target\n' +
++     'last [[Goal|label]]\n',
+-     'three [[Goal]] [x](Goal.md) ![[Goal]] on one line\tTarget\r\n' +
+-     'Targets [[Targets]] prose Target\r\n' +
+-     'last [[Goal|label]]',
+    'Notes/Goal.md': '# T\n',
+    'Notes/Targets.md': 'decoy\n'
+  }
+
+    at expectAtlas (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/scenarios.mjs:28:51)
+    at Object.byte-preservation (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/scenarios.mjs:200:3)
+    at file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/scenarios.mjs:650:23
+[exit 1] env NOTES_MOVE_MUTANT=reserialize node scenarios.mjs byte-preservation

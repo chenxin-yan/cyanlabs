@@ -1,0 +1,13 @@
+
+$ node scenarios.mjs unrepairable-listed
+# unrepairable-listed node=v26.13.0 PostgreSQL 18.6 fsync=on mutant=
+    Moved Notes/Target.md → Notes/Goal.md. 2 links repaired; 5 need review:
+      - Notes/Blocks.md: [[Target#^block-id]] (block-reference-unsupported)
+      - Notes/Blocks.md: ![[Target#^block-id]] (block-reference-unsupported)
+      - Notes/Blocks.md: [b](Target.md#^block-id) (block-reference-unsupported)
+      - Notes/BadYaml.md: [[Target]] (unparseable-frontmatter)
+      - Notes/Conflicted.md: [[Target]] (unresolved-sync-conflict)
+  ok block links/embeds, unparseable-frontmatter metadata link and conflicted note are listed, not rewritten; the move still happens
+  ok body link of the malformed-YAML note and plain link beside block links are repaired; "All" is never claimed
+PASS unrepairable-listed
+[exit 0] node scenarios.mjs unrepairable-listed

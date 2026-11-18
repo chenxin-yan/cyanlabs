@@ -1,0 +1,12 @@
+
+$ env NOTES_MOVE_MUTANT=no-position node scenarios.mjs race-duplicate-name
+# race-duplicate-name node=v26.13.0 PostgreSQL 18.6 fsync=on mutant=no-position
+FAIL race-duplicate-name: AssertionError [ERR_ASSERTION]: link must still point at the moved file
++ actual - expected
+
++ 'Other/Target.md'
+- 'Archive/Target.md'
+
+    at Object.race-duplicate-name (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/scenarios.mjs:354:10)
+    at file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/scenarios.mjs:677:23
+[exit 1] env NOTES_MOVE_MUTANT=no-position node scenarios.mjs race-duplicate-name

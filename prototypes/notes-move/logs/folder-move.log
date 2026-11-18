@@ -1,0 +1,7 @@
+
+$ node scenarios.mjs folder-move
+# folder-move node=v26.13.0 PostgreSQL 18.6 fsync=on mutant=
+  ok links inside the moved folder staying inside are untouched; links crossing the boundary both ways are rewritten
+  ok descendant identities (and the empty folder) move with the folder in one commit; [[Moves/Target]] still resolves by suffix
+PASS folder-move
+[exit 0] node scenarios.mjs folder-move

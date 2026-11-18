@@ -1,0 +1,8 @@
+
+$ node scenarios.mjs case-and-unicode
+# case-and-unicode node=v26.13.0 PostgreSQL 18.6 fsync=on mutant=
+  ok case-only rename: every link still resolves under the case-insensitive profile, so no bytes change
+  ok LIMIT: spellings keep the old case; plain Markdown on a case-sensitive filesystem would not follow [y](../Notes/Target.md)
+  ok decomposed relative link to A/Café resolves by NFC; after folder move only its destination is rewritten (NFC spelling from the path)
+PASS case-and-unicode
+[exit 0] node scenarios.mjs case-and-unicode

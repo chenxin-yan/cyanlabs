@@ -1,0 +1,7 @@
+
+$ node scenarios.mjs fragments-and-labels
+# fragments-and-labels node=v26.13.0 PostgreSQL 18.6 fsync=on mutant=
+  ok chained/repeated/unresolved heading fragments, encoded and angle-bracket Markdown, titles, embeds and labels kept byte-for-byte
+  ok same-note fragments [[#Local]] and [s](#Local) are untouched
+PASS fragments-and-labels
+[exit 0] node scenarios.mjs fragments-and-labels

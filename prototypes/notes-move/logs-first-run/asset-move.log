@@ -1,0 +1,6 @@
+
+$ node scenarios.mjs asset-move
+# asset-move node=v26.13.0 PostgreSQL 18.6 fsync=on mutant=
+  ok image link, sized embed and plain embed repaired with extension kept; unaffected asset link untouched
+PASS asset-move
+[exit 0] node scenarios.mjs asset-move

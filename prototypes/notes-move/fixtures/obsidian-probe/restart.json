@@ -1,0 +1,72 @@
+{
+  "version": "1.13.7",
+  "config": {
+    "alwaysUpdateLinks": true,
+    "newLinkFormat": "shortest",
+    "useMarkdownLinks": false,
+    "newFileLocation": "root",
+    "showUnsupportedFiles": true
+  },
+  "sources": {
+    "Closed/Source.md": "[[Closed/Target]]\n[link](Target.md)\n",
+    "ExternalMoved/Source.md": "---\ntopics: [\"[[External/Target]]\"]\n---\n\n[[External/Target]]\n[link](Target.md)\n"
+  },
+  "unresolved": {
+    "Closed/Source.md": {
+      "Closed/Target": 1
+    },
+    "ExternalMoved/Source.md": {
+      "External/Target": 2
+    }
+  },
+  "ties": [
+    {
+      "target": "Tie",
+      "path": "Beta/Tie.md"
+    },
+    {
+      "target": "Draw",
+      "path": "Reverse/Beta/Draw.md"
+    }
+  ],
+  "files": [
+    "A/Café.md",
+    "A/Local Future.md",
+    "A/MixedCase.md",
+    "A/MovedSource.md",
+    "A/Source.md",
+    "A/Space Note.md",
+    "A/Sub/Source.md",
+    "A/Sub/Target.md",
+    "A/Target.md",
+    "A/Unique.md",
+    "Assets/renamed.svg",
+    "Assets/renamed.xyz",
+    "B/Collision.md",
+    "B/Moves2.md",
+    "B/Source.md",
+    "B/Unique.md",
+    "B/mixedcase.md",
+    "Beta/Tie.md",
+    "Closed/Renamed.md",
+    "Closed/Source.md",
+    "ExternalMoved/Renamed.md",
+    "ExternalMoved/Source.md",
+    "FolderLinks.md",
+    "MovedFolder/Sub/Inside.md",
+    "MovedFolder/renamed.md",
+    "Plain Future.md",
+    "Probe.md",
+    "Relocated/One/Leaf.md",
+    "Relocated/Two/Leaf.md",
+    "Reverse/Beta/Draw.md",
+    "Reverse/Zeta/Draw.md",
+    "RootSource.md",
+    "Target.md",
+    "Toggle/Renamed.md",
+    "Toggle/Source.md",
+    "Topics/Future Topic.md",
+    "Unicode/Café.md",
+    "Zeta/Tie.md"
+  ]
+}

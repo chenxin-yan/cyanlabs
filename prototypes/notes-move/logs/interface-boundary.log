@@ -1,0 +1,6 @@
+
+$ node scenarios.mjs interface-boundary
+# interface-boundary node=v26.13.0 PostgreSQL 18.6 fsync=on mutant=
+  ok Notes reaches Sync only through sync-batch.mjs; links.mjs is pure; sync-batch.mjs has no Markdown parsing or Notes import
+PASS interface-boundary
+[exit 0] node scenarios.mjs interface-boundary

@@ -1,0 +1,23 @@
+{
+  "A/Source.md": "# Local\n\nLocal paragraph. ^local\n\n[[Target]]\n\n[[A/Target]]\n\n[[/A/Target]]\n\n[[./Target]]\n\n[[../Target]]\n\n[[Sub/../Target]]\n\n[[Unique]]\n\n[[AliasOnly]]\n\n[[Collision]]\n\n[[MixedCase]]\n\n[[mixedcase]]\n\n[[A/mixedcase]]\n\n[[a/MixedCase]]\n\n[[Café]]\n\n[[Café]]\n\n[[Space Note]]\n\n[[Space%20Note]]\n\n[[Assets/image.svg]]\n\n[[image.svg]]\n\n[[file.xyz]]\n\n[[Future Topic]]\n\n[[Topics/Future Topic]]\n\n[md:Target.md](Target.md)\n\n[md:./Target.md](./Target.md)\n\n[md:../A/Target.md](../A/Target.md)\n\n[md:/A/Target.md](/A/Target.md)\n\n[md:A/Target.md](A/Target.md)\n\n[md:Space%20Note.md](Space%20Note.md)\n\n[md:AliasOnly](AliasOnly)\n\n[md:#Local](#Local)\n\n[md:Target.md#Hello,%20World!](Target.md#Hello,%20World!)\n\n[md:Target.md#hello-world](Target.md#hello-world)\n\n[md:Target.md#^block-id](Target.md#^block-id)\n\n[[#Local]]\n[[#^local]]\n[[Target#Missing]]\n",
+  "A/Sub/Source.md": "# Nested source\n",
+  "B/Source.md": "# Other source\n",
+  "RootSource.md": "# Root source\n",
+  "A/Target.md": "# Title\n\n## Hello, World!\n\nFirst. ^block-id\n\n## Repeat\n\nFirst repeat.\n\n## Parent\n\n### Child\n\nNested.\n\n## Other\n\n### Child\n\nOther nested.\n\n## Repeat\n\nSecond repeat.\n\nDuplicate block. ^block-id\n\n## Café\n\nUnicode heading.\n",
+  "A/Unique.md": "---\naliases: [AliasOnly, Collision]\n---\n\n# Unique\n",
+  "B/Collision.md": "# Actual filename beats alias?\n",
+  "A/MixedCase.md": "# Mixed case\n",
+  "A/Café.md": "# NFC\n",
+  "A/Space Note.md": "# Space\n",
+  "Assets/image.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"20\" height=\"20\"><rect width=\"20\" height=\"20\" fill=\"red\"/></svg>\n",
+  "Assets/file.xyz": "synthetic unsupported format\n",
+  "Moves/Target.md": "# Heading\n\nParagraph. ^block\n",
+  "Moves/Sub/Inside.md": "[[../Target]]\n[relative](../Target.md)\n[[A/Unique]]\n",
+  "Moves/Source.md": "---\ntopics: [\"[[Moves/Target]]\"]\n---\n\n[[Moves/Target]]\n[[Moves/Target#Heading|display]]\n![[Moves/Target#^block]]\n[markdown](Target.md#Heading)\n![image](../Assets/image.svg)\n![[Assets/image.svg|20]]\n[[Assets/file.xyz]]\n",
+  "External/Target.md": "# External target\n",
+  "External/Source.md": "---\ntopics: [\"[[External/Target]]\"]\n---\n\n[[External/Target]]\n[link](Target.md)\n",
+  "Closed/Target.md": "# Closed target\n",
+  "Closed/Source.md": "[[Closed/Target]]\n[link](Target.md)\n",
+  "Toggle/Target.md": "# Toggle target\n",
+  "Toggle/Source.md": "[[Toggle/Target]]\n"
+}

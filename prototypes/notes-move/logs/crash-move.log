@@ -1,0 +1,11 @@
+
+$ node scenarios.mjs crash-move
+# crash-move node=v26.13.0 PostgreSQL 18.6 fsync=on mutant=
+  ok SIGKILL sql-committed: caller sees unknown; commit survived; same-id retry -> one commit, original outcome; changed input under that id rejected
+  ok SIGKILL planned: caller sees unknown; nothing committed; same-id retry -> one commit, original outcome; changed input under that id rejected
+  ok SIGKILL bytes-staged: caller sees unknown; nothing committed; same-id retry -> one commit, original outcome; changed input under that id rejected
+  ok SIGKILL staged: caller sees unknown; commit survived; same-id retry -> one commit, original outcome; changed input under that id rejected
+  ok SIGKILL displaced: caller sees unknown; commit survived; same-id retry -> one commit, original outcome; changed input under that id rejected
+  ok SIGKILL response-lost: caller sees unknown; commit survived; same-id retry -> one commit, original outcome; changed input under that id rejected
+PASS crash-move
+[exit 0] node scenarios.mjs crash-move

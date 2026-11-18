@@ -1,0 +1,7 @@
+
+$ node scenarios.mjs external-identical-files
+# external-identical-files node=v26.13.0 PostgreSQL 18.6 fsync=on mutant=
+  ok two removed and two created files with the same bytes: pairing not unique, no suggestion
+  ok one removed, two identical created: not unique both ways, no suggestion
+PASS external-identical-files
+[exit 0] node scenarios.mjs external-identical-files

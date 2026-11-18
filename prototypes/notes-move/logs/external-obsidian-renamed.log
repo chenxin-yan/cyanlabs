@@ -1,0 +1,7 @@
+
+$ node scenarios.mjs external-obsidian-renamed
+# external-obsidian-renamed node=v26.13.0 PostgreSQL 18.6 fsync=on mutant=
+  ok recorded Obsidian rename snapshot (rename + its own rewrites in one change): nothing left to repair, no suggestion
+  ok Obsidian edits accepted as ordinary edits (its block-list YAML stays): no double repair, no undo
+PASS external-obsidian-renamed
+[exit 0] node scenarios.mjs external-obsidian-renamed

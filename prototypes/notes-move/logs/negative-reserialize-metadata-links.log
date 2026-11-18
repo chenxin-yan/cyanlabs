@@ -1,0 +1,33 @@
+
+$ env NOTES_MOVE_MUTANT=reserialize node scenarios.mjs metadata-links
+# metadata-links node=v26.13.0 PostgreSQL 18.6 fsync=on mutant=reserialize
+FAIL metadata-links: AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
+  {
++   'Notes/Meta.md': '---\n' +
++     'topics: ["[[Renamed]]", "[[Other]]"]   # inline list\n' +
++     'parents:\n' +
++     '  - "[[Renamed]]"\n' +
++     "  - '[[Renamed|Alias]]'\n" +
++     'unknown_prop: keep me\n' +
++     "source: '[[Renamed]]'\n" +
++     '---\n' +
++     'Body [[Renamed]]\n',
+-   'Notes/Meta.md': '---\r\n' +
+-     'topics: ["[[Renamed]]", "[[Other]]"]   # inline list\r\n' +
+-     'parents:\r\n' +
+-     '  - "[[Renamed]]"\r\n' +
+-     "  - '[[Renamed|Alias]]'\r\n" +
+-     'unknown_prop: keep me\r\n' +
+-     "source: '[[Renamed]]'\r\n" +
+-     '---\r\n' +
+-     'Body [[Renamed]]\r\n',
+    'Notes/Other.md': '# O\n',
+    'Notes/Renamed.md': '# T\n'
+  }
+
+    at expectAtlas (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/scenarios.mjs:28:51)
+    at Object.metadata-links (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/scenarios.mjs:140:3)
+    at file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/scenarios.mjs:677:23
+[exit 1] env NOTES_MOVE_MUTANT=reserialize node scenarios.mjs metadata-links

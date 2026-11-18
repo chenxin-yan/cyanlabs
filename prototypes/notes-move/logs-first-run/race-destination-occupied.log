@@ -1,0 +1,6 @@
+
+$ node scenarios.mjs race-destination-occupied
+# race-destination-occupied node=v26.13.0 PostgreSQL 18.6 fsync=on mutant=
+  ok destination created concurrently: not moved, nothing overwritten, original links untouched
+PASS race-destination-occupied
+[exit 0] node scenarios.mjs race-destination-occupied

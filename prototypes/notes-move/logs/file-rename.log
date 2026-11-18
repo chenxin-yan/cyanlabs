@@ -1,0 +1,7 @@
+
+$ node scenarios.mjs file-rename
+# file-rename node=v26.13.0 PostgreSQL 18.6 fsync=on mutant=
+  ok one Sync commit (generation 1 -> 2, one receipt) carries the move and all 6 rewrites; identity kept
+  ok index reflects the whole commit; every repaired link resolves to the moved file
+PASS file-rename
+[exit 0] node scenarios.mjs file-rename

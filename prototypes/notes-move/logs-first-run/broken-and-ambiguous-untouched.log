@@ -1,0 +1,7 @@
+
+$ node scenarios.mjs broken-and-ambiguous-untouched
+# broken-and-ambiguous-untouched node=v26.13.0 PostgreSQL 18.6 fsync=on mutant=
+  ok strict ./ (no fallback), missing, literal %20 wikilink, alias-only, dot-segment and ambiguous links are never rewritten
+  ok a prospective link that starts resolving after a move, and an ambiguity that a move resolves, keep their bytes
+PASS broken-and-ambiguous-untouched
+[exit 0] node scenarios.mjs broken-and-ambiguous-untouched

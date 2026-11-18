@@ -1,0 +1,6 @@
+
+$ node scenarios.mjs external-move-plus-edit
+# external-move-plus-edit node=v26.13.0 PostgreSQL 18.6 fsync=on mutant=
+  ok removed and created bytes differ: no suggestion; the link shows as broken
+PASS external-move-plus-edit
+[exit 0] node scenarios.mjs external-move-plus-edit

@@ -1,0 +1,7 @@
+
+$ node scenarios.mjs measure-inbound
+# measure-inbound node=v26.13.0 PostgreSQL 18.6 fsync=on mutant=
+  MEASURE notes=302 links=500 edits=301 commits=1 plan_ms=310 submit_and_index_ms=4851 total_ms=5161 receipt_request_bytes=35195
+  ok 300 inbound notes + one dense note (500 links) repaired in one batch, one commit, one receipt
+PASS measure-inbound
+[exit 0] node scenarios.mjs measure-inbound
