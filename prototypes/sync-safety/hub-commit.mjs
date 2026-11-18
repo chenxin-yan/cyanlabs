@@ -12,14 +12,17 @@ const script = fileURLToPath(import.meta.url);
 const container = 'os-sync-commit-prototype';
 const containerCli = process.env.SYNC_PROTOTYPE_CONTAINER_CLI ?? 'docker';
 assert(['docker', 'podman'].includes(containerCli));
-const sqlArgs = ['exec', '-i', container, 'psql', '-X', '-qAt', '-v', 'ON_ERROR_STOP=1',
+// Optional private unix-socket Postgres instead of the container (used by prototypes/notes-move).
+const socket = process.env.SYNC_PROTOTYPE_PGHOST;
+const sqlCommand = socket ? 'psql' : containerCli;
+const sqlArgs = [...(socket ? ['-h', socket] : ['exec', '-i', container, 'psql']), '-X', '-qAt', '-v', 'ON_ERROR_STOP=1',
   '--single-transaction', '-U', 'postgres', '-d', 'sync_prototype', '-f', '-'];
 const prefix = 'SET LOCAL search_path = probe; SET LOCAL synchronous_commit = on;\n';
 const hash = (bytes) => createHash('sha256').update(bytes).digest('hex');
 const read = (file) => fs.readFileSync(file, 'utf8');
 const literal = (value) => `'${JSON.stringify(value).replaceAll("'", "''")}'::jsonb`;
 function sql(statement) {
-  const result = spawnSync(containerCli, sqlArgs, { input: prefix + statement, encoding: 'utf8' });
+  const result = spawnSync(sqlCommand, sqlArgs, { input: prefix + statement, encoding: 'utf8' });
   assert.equal(result.status, 0, result.error?.message ?? result.stderr);
   return result.stdout.trim();
 }
@@ -115,7 +118,7 @@ function submit(root, input) {
 }
 function sqlConcurrent(meta) {
   return new Promise((resolve, reject) => {
-    const child = spawn(containerCli, sqlArgs);
+    const child = spawn(sqlCommand, sqlArgs);
     let stdout = '', stderr = '';
     child.stdout.on('data', (bytes) => { stdout += bytes; });
     child.stderr.on('data', (bytes) => { stderr += bytes; });
@@ -128,7 +131,7 @@ function sqlConcurrent(meta) {
   });
 }
 
-export { container, containerCli, sqlArgs, prefix, sql, json, literal, hash, request, submit, store, flush };
+export { container, containerCli, sqlCommand, sqlArgs, prefix, sql, json, literal, hash, request, submit, store, flush };
 
 const main = process.argv[1] && path.resolve(process.argv[1]) === script;
 if (main && process.argv[2] === '--child') {

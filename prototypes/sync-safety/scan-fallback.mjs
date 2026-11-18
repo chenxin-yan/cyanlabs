@@ -150,7 +150,7 @@ function recover(replica, hub, fault) {
   return outcome;
 }
 
-export { freeze, recover, inventory, rootCheck, save, load, admit, receipt };
+export { freeze, recover, inventory, rootCheck, save, load, admit, receipt, decideBatch };
 
 const main = process.argv[1] && path.resolve(process.argv[1]) === script;
 if (main && process.argv[2] === '--worker') {

@@ -5,7 +5,7 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { container, containerCli, sqlArgs, prefix, sql, json, literal, hash, request, submit } from './hub-commit.mjs';
+import { container, containerCli, sqlCommand, sqlArgs, prefix, sql, json, literal, hash, request, submit } from './hub-commit.mjs';
 
 const script = fileURLToPath(import.meta.url);
 const text = (value) => `(${literal(value)} #>> '{}')`;
@@ -76,7 +76,7 @@ const publish = (g) => sql(`SELECT notes.publish(${text(g)});`);
 
 // Hold an actual SQL transaction at a deterministic barrier, without sleeps or polling.
 async function paused(statement) {
-  const child = spawn(containerCli, sqlArgs);
+  const child = spawn(sqlCommand, sqlArgs);
   let output = '', errors = '';
   let readyResolve, readyReject;
   const ready = new Promise((resolve, reject) => { readyResolve = resolve; readyReject = reject; });
