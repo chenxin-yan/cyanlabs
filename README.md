@@ -15,7 +15,7 @@ This tree is the agreed skeleton, not a claim that these packages or commands ex
 apps/
   api/                  # @os/api: HTTP host and server composition
   cli/                  # @os/cli: remote commands and local Sync lifecycle
-  web/                  # @os/web: SvelteKit Surface
+  web/                  # @os/web: SvelteKit Surface, one slice per Module (ADR-0021)
 packages/
   core/                 # @os/core: domain-free shared mechanics
   tasks/                # @os/tasks
@@ -72,6 +72,8 @@ An implementation Layer receives its dependencies. Package import must not read 
 Keep the Module and workspace dependency graphs acyclic, including type-only edges. A stored Ref alone is not a reason to depend on another Module. Actual Module dependencies follow [ADR-0001](docs/adr/0001-module-boundaries.md), not a speculative fully connected graph.
 
 Cross-workspace imports use canonical package names and allowed exported subpaths. Ban cross-package relative paths, aliases reaching another workspace's source, computed imports and CommonJS escape hatches. Literal lazy imports must obey the same entry-point rules as static imports and re-exports. Ordinary within-package relative imports remain fine.
+
+Inside `apps/web`, each Module's screens are one slice ([ADR-0021](docs/adr/0021-one-web-app-with-module-slices.md)). A slice imports its own Module's contract, the shared shell and shared components, never another slice; cross-Module views such as Today sit outside the slices. The architecture check must reject a slice-to-slice import.
 
 Use Oxlint's import restrictions/cycle checks where supported, plus a small repository architecture check for workspace edges and prohibited access paths not covered by those rules. Rules must cover Svelte script imports as well as TypeScript. Package exports and tree-shaking alone are not a browser-safety proof. Acceptance fixtures must reject a web Store import, cross-Module implementation access, alias/relative-path bypasses and a type-only cycle; a production browser build must exclude server-only runtime dependencies. Do not label the gate complete if a selected tool silently skips a fixture.
 
