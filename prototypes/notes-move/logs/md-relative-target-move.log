@@ -1,0 +1,6 @@
+
+$ node scenarios.mjs md-relative-target-move
+# md-relative-target-move node=v26.13.0 PostgreSQL 18.6 fsync=on mutant=
+  ok [t](Sub/T.md) still resolved by suffix lookup, but no longer as a file path: rewritten to ../B/Sub/T.md; [[Sub/T]] wikilink unchanged
+PASS md-relative-target-move
+[exit 0] node scenarios.mjs md-relative-target-move

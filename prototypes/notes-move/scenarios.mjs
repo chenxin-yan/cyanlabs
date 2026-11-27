@@ -347,6 +347,28 @@ group('adr-fixture-table', () => {
     'prospective targets: no file created on write; a move that creates the target leaves the authored text alone');
 });
 
+// ---------- parser limits (Q62): today's behaviour per parser-acceptance.json row, and that it is not the required result ----------
+
+const acceptance = JSON.parse(fs.readFileSync(path.join(here, 'parser-acceptance.json'), 'utf8')).rows;
+function parserLimit(kind) {
+  const rows = acceptance.filter((r) => r.kind === kind);
+  assert(rows.length > 0);
+  for (const r of rows) {
+    seed(hub, r.files, r.dirs);
+    const o = mv('m1', r.move.from, r.move.to);
+    assert.equal(o.kind, 'moved', describe(o));
+    const observed = { text: atlas(hub)[r.note], repaired: o.repaired, review: o.review.map((x) => x.reason) };
+    assert.deepEqual(observed, r.prototype, `${r.id}: prototype behaviour changed; update parser-acceptance.json`);
+    assert.notDeepEqual(observed, r.required, `${r.id}: the prototype now meets the required result; this is no longer a limit`);
+    console.log(`  LIMIT ${r.id} (${r.limit}): prototype ${JSON.stringify(observed.text)} repaired=${observed.repaired} review=[${observed.review}]`);
+    console.log(`        required ${JSON.stringify(r.required.text)} repaired=${r.required.repaired} review=[]`);
+  }
+  ok(`${rows.length} ${kind} rows: the prototype's behaviour is as recorded and differs from what a production parser must produce`);
+}
+group('limit-parser-missed', () => parserLimit('missed'));
+group('limit-parser-not-a-link', () => parserLimit('not-a-link'));
+group('limit-yaml-unparseable', () => parserLimit('valid-yaml-unparseable'));
+
 // ---------- concurrency between plan and submit ----------
 
 const raceFiles = { 'Notes/Target.md': '# T\n[[./Source]]\n', 'Notes/Source.md': '[[Target]] one\n',
@@ -688,6 +710,9 @@ group('external-retarget-note-edited', () => {
   assert.deepEqual([o.kind, o.repaired, o.review.map((r) => [r.note, r.link, r.reason])], ['retargeted', 0, [
     ['Closed/Source.md', '[[Closed/Target]]', 'note-changed-since-move'], ['Closed/Source.md', '[link](Target.md)', 'note-changed-since-move']]]);
   ok('the recorded note changed after the move: its links are listed (note-changed-since-move), its bytes untouched');
+  assert.equal(generation(), 3, 'nothing to rewrite: no Sync commit');
+  assert.deepEqual(receipts(), ['device-edit', 'scan-1']);
+  ok('nothing to rewrite, so no Sync batch was submitted (no empty commit, no receipt)');
   assert.deepEqual(listed.map((s) => [s.recorded.map((r) => r.now), s.rewrite.length, s.review.length]), [[['missing', 'Toggle/Target.md'], 0, 2]]);
   ok('the suggestion showed 2 recorded links, 0 to rewrite and 2 for review before confirmation');
 });

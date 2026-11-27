@@ -1,0 +1,16 @@
+
+$ node scenarios.mjs limit-parser-not-a-link
+# limit-parser-not-a-link node=v26.13.0 PostgreSQL 18.6 fsync=on mutant=
+  LIMIT indented-code (Indented code blocks): prototype "real [[Goal]]\n\n    [[Goal]] in indented code\n\n\t[t](Goal.md) in tab-indented code\n" repaired=3 review=[]
+        required "real [[Goal]]\n\n    [[Target]] in indented code\n\n\t[t](Target.md) in tab-indented code\n" repaired=1 review=[]
+  LIMIT html-block-and-comment (HTML blocks and comments): prototype "real [[Goal]]\n\n<!-- [[Goal]] in a comment -->\n\n<pre>\n[[Goal]] in pre\n</pre>\n" repaired=3 review=[]
+        required "real [[Goal]]\n\n<!-- [[Target]] in a comment -->\n\n<pre>\n[[Target]] in pre\n</pre>\n" repaired=1 review=[]
+  LIMIT percent-comment (%% comments): prototype "real [[Goal]]\n\n%% [[Goal]] in an Obsidian comment %%\n" repaired=2 review=[]
+        required "real [[Goal]]\n\n%% [[Target]] in an Obsidian comment %%\n" repaired=1 review=[]
+  LIMIT math (Math): prototype "real [[Goal]]\n\n$[[Goal]]$ inline math\n\n$$\n[t](Goal.md)\n$$\n" repaired=3 review=[]
+        required "real [[Goal]]\n\n$[[Target]]$ inline math\n\n$$\n[t](Target.md)\n$$\n" repaired=1 review=[]
+  LIMIT yaml-comment (YAML comments): prototype "---\ntopics: [\"[[Goal]]\"]\n# was \"[[Goal]]\"\n---\nbody\n" repaired=2 review=[]
+        required "---\ntopics: [\"[[Goal]]\"]\n# was \"[[Target]]\"\n---\nbody\n" repaired=1 review=[]
+  ok 5 not-a-link rows: the prototype's behaviour is as recorded and differs from what a production parser must produce
+PASS limit-parser-not-a-link
+[exit 0] node scenarios.mjs limit-parser-not-a-link

@@ -2,7 +2,7 @@
 $ node scenarios.mjs external-plain-move
 # external-plain-move node=v26.13.0 PostgreSQL 18.6 fsync=on mutant=
   ok external move reached Sync as removal + creation (new identity); [[Closed/Target]] is broken and [link](Target.md) silently switched to Toggle/Target.md
-  ok one suggestion: unique byte-identical removed/created pair in one accepted change, with 2 links to retarget
+  ok one suggestion listing each recorded link (note, authored text, what it resolves to now), including the silently switched one
   ok confirmed retarget is one all-or-nothing batch; afterwards nothing is left to suggest
 PASS external-plain-move
 [exit 0] node scenarios.mjs external-plain-move

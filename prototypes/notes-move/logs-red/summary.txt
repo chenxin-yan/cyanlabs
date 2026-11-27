@@ -16,3 +16,4 @@ group external-retarget-note-edited exit=1
 group external-retarget-race exit=1
 group no-socket-refused exit=1
 group repair-self-check-listed exit=1
+group external-retarget-note-edited (empty-commit assertion, Q59 fix applied) exit=1

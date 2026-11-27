@@ -8,6 +8,11 @@ import { repair } from '../sync-safety/subtree-lifecycle.mjs';
 import { rows, serving } from '../sync-safety/tree-feed.mjs';
 import { initIndex } from './notes-move.mjs';
 
+// Review N8: without the private socket the Sync prototype falls back to `docker exec … psql`, and schema() drops schemas.
+if (!process.env.SYNC_PROTOTYPE_PGHOST) {
+  throw new Error('refusing to run: SYNC_PROTOTYPE_PGHOST is not set (use run-all.sh or try-it.sh, which start a private unix-socket Postgres)');
+}
+
 const here = path.dirname(fileURLToPath(import.meta.url));
 const read = (file) => fs.readFileSync(path.join(here, file), 'utf8');
 

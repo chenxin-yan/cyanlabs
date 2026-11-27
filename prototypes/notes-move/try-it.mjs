@@ -13,7 +13,7 @@ seed(hub, {
   'Projects/Garden.md': '---\ntopics: ["[[Gardening]]"]\n---\n# Garden plan\n\nStart the [[Seeds]] in March. See [tomato notes](../Notes/Tomatoes.md#Varieties).\n\nPhoto: ![bed](../Assets/bed.svg)\n',
   'Notes/Seeds.md': '# Seeds\n\n## Storage\nKeep them dry. Used by [[Garden]].\n',
   'Notes/Tomatoes.md': '# Tomatoes\n\n## Varieties\nRoma, cherry. Seed storage: [[Seeds#Storage|how to store seeds]].\nBack to the [plan](../Projects/Garden.md).\n',
-  'Topics/Gardening.md': '# Gardening\nNotes: [[Seeds]], [[Tomatoes]], [[Garden]]. Not a link: `[[Seeds]]`.\n',
+  'Topics/Gardening.md': '# Gardening\nNotes: [[Seeds]], [[Tomatoes]], [[Garden]], [seed notes](../Notes/Seeds.md). Not a link: `[[Seeds]]`.\n',
   'Assets/bed.svg': '<svg xmlns="http://www.w3.org/2000/svg"/>\n',
 }, ['Archive']);
 
@@ -24,8 +24,9 @@ const help = `Commands:
   mv <from> <to> [--no-repair]  move/rename through OS (Notes plans + one Sync batch)
   edit <note>                 change a note ($EDITOR, or type lines and end with a single ".")
   external-mv <from> <to>     simulate another device's file manager move (no OS involvement)
-  suggestions                 list retarget suggestions for external moves
-  retarget [n]                confirm suggestion n (default 1)
+  suggestions                 list retarget suggestions for external moves: each link that pointed at the
+                              file when it moved, what it resolves to now, and what retarget would do
+  retarget [n]                confirm suggestion n (default 1): rewrites only the listed links in unchanged notes
   index stop|start|status     control the link index worker
   quit
 Paths are Atlas paths like Notes/Seeds.md. Folder and file names for moves: letters, digits, . _ - only (Sync prototype rule).`;
@@ -89,7 +90,12 @@ for (;;) {
     } else if (cmd === 'suggestions') {
       const list = suggestions(hub);
       if (!list.length) console.log('No suggestions.');
-      list.forEach((s, i) => console.log(`  ${i + 1}. ${s.from} was replaced by identical ${s.to} in one change; ${s.links} link(s) would follow it. Confirm with: retarget ${i + 1}`));
+      list.forEach((s, i) => {
+        console.log(`  ${i + 1}. ${s.from} was replaced by identical ${s.to} in one change (Atlas position ${s.position}). Links that pointed at it then:`);
+        for (const r of s.recorded) console.log(`       ${r.note}: ${r.link}  ->  now ${r.now}`);
+        console.log(`     retarget ${i + 1} would rewrite: ${s.rewrite.map((r) => `${r.note}: ${r.link}`).join('; ') || 'nothing'}`);
+        for (const r of s.review) console.log(`     listed for review, not rewritten: ${r.note}: ${r.link} (${r.reason})`);
+      });
     } else if (cmd === 'retarget') {
       const s = suggestions(hub)[Number(args[0] ?? 1) - 1];
       if (!s) { console.log('No such suggestion.'); continue; }

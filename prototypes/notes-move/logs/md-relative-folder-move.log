@@ -1,0 +1,6 @@
+
+$ node scenarios.mjs md-relative-folder-move
+# md-relative-folder-move node=v26.13.0 PostgreSQL 18.6 fsync=on mutant=
+  ok folder move: [d](Moves/Sub/N.md) (still found by suffix lookup) rewritten to the new file path; links inside the folder untouched
+PASS md-relative-folder-move
+[exit 0] node scenarios.mjs md-relative-folder-move

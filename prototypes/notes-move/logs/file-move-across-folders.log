@@ -2,6 +2,6 @@
 $ node scenarios.mjs file-move-across-folders
 # file-move-across-folders node=v26.13.0 PostgreSQL 18.6 fsync=on mutant=
   ok relative wikilink stays relative; [[Unique]] (would switch to B/Unique) gets full path; inbound links repaired
-  ok LIMIT: [s](Sibling.md) is ADR-0013 lookup shorthand, still resolves in Notes, so it is not rewritten (not portable to plain Markdown)
+  ok Q60: [s](Sibling.md) was a correct file-relative path, so it stays one after the source moves
 PASS file-move-across-folders
 [exit 0] node scenarios.mjs file-move-across-folders

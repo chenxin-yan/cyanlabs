@@ -8,8 +8,9 @@ Commands:
   mv <from> <to> [--no-repair]  move/rename through OS (Notes plans + one Sync batch)
   edit <note>                 change a note ($EDITOR, or type lines and end with a single ".")
   external-mv <from> <to>     simulate another device's file manager move (no OS involvement)
-  suggestions                 list retarget suggestions for external moves
-  retarget [n]                confirm suggestion n (default 1)
+  suggestions                 list retarget suggestions for external moves: each link that pointed at the
+                              file when it moved, what it resolves to now, and what retarget would do
+  retarget [n]                confirm suggestion n (default 1): rewrites only the listed links in unchanged notes
   index stop|start|status     control the link index worker
   quit
 Paths are Atlas paths like Notes/Seeds.md. Folder and file names for moves: letters, digits, . _ - only (Sync prototype rule).
@@ -34,8 +35,8 @@ Paths are Atlas paths like Notes/Seeds.md. Folder and file names for moves: lett
   ![bed](../Assets/bed.svg)  ->  Assets/bed.svg
 
 [index ready at 1; Atlas at 1]
->   operation id op-mwlvhsle-1
-Moved Notes/Tomatoes.md → Archive/Tomatoes.md. All 1 affected links repaired.
+>   operation id op-mwyfds27-1
+Moved Notes/Tomatoes.md → Archive/Tomatoes.md. All 1 affected links repaired (all links this prototype's parser recognises).
 
 [index ready at 2; Atlas at 2]
 > ---
@@ -57,13 +58,31 @@ Photo: ![bed](../Assets/bed.svg)
   [plan](../Projects/Garden.md)  ->  missing
 
 [index ready at 3; Atlas at 3]
->   1. Projects/Garden.md was replaced by identical Archive/Garden.md in one change; 1 link(s) would follow it. Confirm with: retarget 1
-
-[index ready at 3; Atlas at 3]
->   operation id op-mwlvhszg-3
-Retargeted links for Projects/Garden.md → Archive/Garden.md. All 1 affected links repaired.
+> Another device moved Notes/Seeds.md -> Archive/Seeds.md. Sync recorded a removal plus a NEW file (it never claims a rename). Links were not repaired; see "suggestions".
 
 [index ready at 4; Atlas at 4]
+> Type the new full text; end with a line containing only "."
+Saved Topics/Gardening.md.
+
+[index ready at 5; Atlas at 5]
+>   1. Projects/Garden.md was replaced by identical Archive/Garden.md in one change (Atlas position 3). Links that pointed at it then:
+       Notes/Seeds.md: [[Garden]]  ->  now note removed
+       Archive/Tomatoes.md: [plan](../Projects/Garden.md)  ->  now missing
+       Topics/Gardening.md: [[Garden]]  ->  now Archive/Garden.md
+     retarget 1 would rewrite: Archive/Tomatoes.md: [plan](../Projects/Garden.md)
+  2. Notes/Seeds.md was replaced by identical Archive/Seeds.md in one change (Atlas position 4). Links that pointed at it then:
+       Archive/Tomatoes.md: [[Seeds#Storage|how to store seeds]]  ->  now Archive/Seeds.md
+       Topics/Gardening.md: [[Seeds]]  ->  now Archive/Seeds.md
+       Topics/Gardening.md: [seed notes](../Notes/Seeds.md)  ->  now missing
+       Archive/Garden.md: [[Seeds]]  ->  now Archive/Seeds.md
+     retarget 2 would rewrite: nothing
+     listed for review, not rewritten: Topics/Gardening.md: [seed notes](../Notes/Seeds.md) (note-changed-since-move)
+
+[index ready at 5; Atlas at 5]
+>   operation id op-mwyfdst0-5
+Retargeted links for Projects/Garden.md → Archive/Garden.md. All 1 affected links repaired (all links this prototype's parser recognises).
+
+[index ready at 6; Atlas at 6]
 > # Tomatoes
 
 ## Varieties
@@ -71,34 +90,54 @@ Roma, cherry. Seed storage: [[Seeds#Storage|how to store seeds]].
 Back to the [plan](Garden.md).
 
 
-[index ready at 4; Atlas at 4]
-> No suggestions.
+[index ready at 6; Atlas at 6]
+>   1. Notes/Seeds.md was replaced by identical Archive/Seeds.md in one change (Atlas position 4). Links that pointed at it then:
+       Archive/Tomatoes.md: [[Seeds#Storage|how to store seeds]]  ->  now Archive/Seeds.md
+       Topics/Gardening.md: [[Seeds]]  ->  now Archive/Seeds.md
+       Topics/Gardening.md: [seed notes](../Notes/Seeds.md)  ->  now missing
+       Archive/Garden.md: [[Seeds]]  ->  now Archive/Seeds.md
+     retarget 1 would rewrite: nothing
+     listed for review, not rewritten: Topics/Gardening.md: [seed notes](../Notes/Seeds.md) (note-changed-since-move)
 
-[index ready at 4; Atlas at 4]
-> {"state":"stopped","position":4,"observedHead":4}
+[index ready at 6; Atlas at 6]
+>   operation id op-mwyfdt5u-6
+Retargeted links for Notes/Seeds.md → Archive/Seeds.md. 0 links repaired; 1 need review:
+  - Topics/Gardening.md: [seed notes](../Notes/Seeds.md) (note-changed-since-move)
 
-[index stopped at 4; Atlas at 4]
+[index ready at 6; Atlas at 6]
+> # Gardening
+Notes: [[Seeds]] and [seed notes](../Notes/Seeds.md), edited after the move.
+
+
+[index ready at 6; Atlas at 6]
+> {"state":"stopped","position":6,"observedHead":6}
+
+[index stopped at 6; Atlas at 6]
 > Type the new full text; end with a line containing only "."
 Saved Topics/Gardening.md.
 
-[index stopped at 4; Atlas at 5]
->   operation id op-mwlvhtby-5
+[index stopped at 6; Atlas at 7]
+>   operation id op-mwyfdte6-8
 Not moved: the link index has not caught up with the Atlas (index: stopped). Nothing was changed.
 
-[index stopped at 4; Atlas at 5]
->   operation id op-mwlvhul7-6
+[index stopped at 6; Atlas at 7]
+>   operation id op-mwyfdulz-9
 Moved Archive/Tomatoes.md → Notes/Tomatoes.md. Links were NOT repaired (--no-repair was requested). (Search index: stopped; the move itself is saved.)
 
-[index stopped at 4; Atlas at 6]
-> {"state":"ready","position":6,"observedHead":6}
+[index stopped at 6; Atlas at 8]
+>   operation id op-mwyfdupt-10
+Rejected: invalid-input.
 
-[index ready at 6; Atlas at 6]
->   (index position 6; frontmatter ok)
+[index stopped at 6; Atlas at 8]
+> {"state":"ready","position":8,"observedHead":8}
+
+[index ready at 8; Atlas at 8]
+>   (index position 8; frontmatter ok)
   [[Gardening]]  ->  Topics/Gardening.md [metadata]
-  [[Seeds]]  ->  Notes/Seeds.md
+  [[Seeds]]  ->  Archive/Seeds.md
   [tomato notes](../Archive/Tomatoes.md#Varieties)  ->  missing
   ![bed](../Assets/bed.svg)  ->  Assets/bed.svg
 
-[index ready at 6; Atlas at 6]
+[index ready at 8; Atlas at 8]
 > Bye. Scratch data removed.
 [exit 0] ./try-it.sh

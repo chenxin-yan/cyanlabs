@@ -1,0 +1,7 @@
+
+$ node scenarios.mjs md-relative-source-move
+# md-relative-source-move node=v26.13.0 PostgreSQL 18.6 fsync=on mutant=
+  ok only the source note moved: its file-relative Markdown link and image now name ../Moves/..., so plain Markdown still finds them
+  ok [u](Unique.md) was vault-lookup shorthand (B/Unique.md is not next to the note): unchanged; [[Sibling]] wikilink unchanged
+PASS md-relative-source-move
+[exit 0] node scenarios.mjs md-relative-source-move

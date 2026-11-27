@@ -1,0 +1,446 @@
+{
+ "about": "Parser acceptance rows for safe Notes move (issue #34). Each row: seed `files` (and empty `dirs`), move `move.from` to `move.to`, then `note` must read exactly `required.text`, with `required.repaired` links repaired and nothing listed for review. `prototype` is what the throwaway parser produced (asserted by the limit-* scenario groups); a production parser must produce `required`.",
+ "rows": [
+  {
+   "id": "table-escaped-wikilink-pipe",
+   "kind": "missed",
+   "limit": "Wikilinks with an escaped pipe inside a table",
+   "files": {
+    "Notes/Target.md": "# T\n\n## H\n",
+    "Notes/Table.md": "| a | b |\n| - | - |\n| [[Target\\|label]] | ![[Target\\|x]] |\n"
+   },
+   "dirs": [],
+   "note": "Notes/Table.md",
+   "move": {
+    "from": "Notes/Target.md",
+    "to": "Notes/Goal.md"
+   },
+   "required": {
+    "text": "| a | b |\n| - | - |\n| [[Goal\\|label]] | ![[Goal\\|x]] |\n",
+    "repaired": 2,
+    "review": []
+   },
+   "prototype": {
+    "text": "| a | b |\n| - | - |\n| [[Target\\|label]] | ![[Target\\|x]] |\n",
+    "repaired": 0,
+    "review": []
+   }
+  },
+  {
+   "id": "reference-link-definition",
+   "kind": "missed",
+   "limit": "Reference-style links and their definitions",
+   "files": {
+    "Notes/Target.md": "# T\n\n## H\n",
+    "Notes/Ref.md": "See [label][t] and [t].\n\n[t]: Target.md\n"
+   },
+   "dirs": [],
+   "note": "Notes/Ref.md",
+   "move": {
+    "from": "Notes/Target.md",
+    "to": "Notes/Goal.md"
+   },
+   "required": {
+    "text": "See [label][t] and [t].\n\n[t]: Goal.md\n",
+    "repaired": 1,
+    "review": []
+   },
+   "prototype": {
+    "text": "See [label][t] and [t].\n\n[t]: Target.md\n",
+    "repaired": 0,
+    "review": []
+   }
+  },
+  {
+   "id": "reference-image-definition",
+   "kind": "missed",
+   "limit": "Reference-style links and their definitions",
+   "files": {
+    "Assets/image.svg": "<svg/>\n",
+    "Notes/Ref.md": "![img][i]\n\n[i]: <../Assets/image.svg>\n"
+   },
+   "dirs": [
+    "Media"
+   ],
+   "note": "Notes/Ref.md",
+   "move": {
+    "from": "Assets/image.svg",
+    "to": "Media/image.svg"
+   },
+   "required": {
+    "text": "![img][i]\n\n[i]: <../Media/image.svg>\n",
+    "repaired": 1,
+    "review": []
+   },
+   "prototype": {
+    "text": "![img][i]\n\n[i]: <../Assets/image.svg>\n",
+    "repaired": 0,
+    "review": []
+   }
+  },
+  {
+   "id": "image-nested-in-link",
+   "kind": "missed",
+   "limit": "An image nested inside a link",
+   "files": {
+    "Notes/Target.md": "# T\n\n## H\n",
+    "Assets/pic.svg": "<svg/>\n",
+    "Notes/Nested.md": "[![pic](../Assets/pic.svg)](Target.md)\n"
+   },
+   "dirs": [
+    "Media"
+   ],
+   "note": "Notes/Nested.md",
+   "move": {
+    "from": "Assets/pic.svg",
+    "to": "Media/pic.svg"
+   },
+   "required": {
+    "text": "[![pic](../Media/pic.svg)](Target.md)\n",
+    "repaired": 1,
+    "review": []
+   },
+   "prototype": {
+    "text": "[![pic](../Assets/pic.svg)](Target.md)\n",
+    "repaired": 0,
+    "review": []
+   }
+  },
+  {
+   "id": "wikilink-inside-markdown-label",
+   "kind": "missed",
+   "limit": "A wikilink inside a Markdown label",
+   "files": {
+    "Notes/Target.md": "# T\n\n## H\n",
+    "Notes/Other.md": "o\n",
+    "Notes/Label.md": "[see [[Target]]](Other.md)\n"
+   },
+   "dirs": [],
+   "note": "Notes/Label.md",
+   "move": {
+    "from": "Notes/Target.md",
+    "to": "Notes/Goal.md"
+   },
+   "required": {
+    "text": "[see [[Goal]]](Other.md)\n",
+    "repaired": 1,
+    "review": []
+   },
+   "notes": "Not observed in Obsidian; required result assumes the inner wikilink is a link.",
+   "prototype": {
+    "text": "[see [[Target]]](Other.md)\n",
+    "repaired": 0,
+    "review": []
+   }
+  },
+  {
+   "id": "backslash-escaped-destination",
+   "kind": "missed",
+   "limit": "Backslash-escaped destinations",
+   "files": {
+    "Notes/Target(1).md": "t\n",
+    "Notes/Escaped.md": "[t](Target\\(1\\).md)\n"
+   },
+   "dirs": [],
+   "note": "Notes/Escaped.md",
+   "move": {
+    "from": "Notes/Target(1).md",
+    "to": "Notes/Goal.md"
+   },
+   "required": {
+    "text": "[t](Goal.md)\n",
+    "repaired": 1,
+    "review": []
+   },
+   "prototype": {
+    "text": "[t](Target\\(1\\).md)\n",
+    "repaired": 0,
+    "review": []
+   }
+  },
+  {
+   "id": "multi-line-label",
+   "kind": "missed",
+   "limit": "Labels that span lines",
+   "files": {
+    "Notes/Target.md": "# T\n\n## H\n",
+    "Notes/Multi.md": "[a label\nacross lines](Target.md)\n"
+   },
+   "dirs": [],
+   "note": "Notes/Multi.md",
+   "move": {
+    "from": "Notes/Target.md",
+    "to": "Notes/Goal.md"
+   },
+   "required": {
+    "text": "[a label\nacross lines](Goal.md)\n",
+    "repaired": 1,
+    "review": []
+   },
+   "prototype": {
+    "text": "[a label\nacross lines](Target.md)\n",
+    "repaired": 0,
+    "review": []
+   }
+  },
+  {
+   "id": "wikilink-pipe-whitespace",
+   "kind": "missed",
+   "limit": "Whitespace around the wikilink pipe or target",
+   "files": {
+    "Notes/Target.md": "# T\n\n## H\n",
+    "Notes/Space.md": "[[Target | label]] and [[ Target]]\n"
+   },
+   "dirs": [],
+   "note": "Notes/Space.md",
+   "move": {
+    "from": "Notes/Target.md",
+    "to": "Notes/Goal.md"
+   },
+   "required": {
+    "text": "[[Goal | label]] and [[ Goal]]\n",
+    "repaired": 2,
+    "review": []
+   },
+   "notes": "Not observed in Obsidian and not specified by ADR-0013; required result assumes trimmed resolution and spliced destination bytes.",
+   "prototype": {
+    "text": "[[Target | label]] and [[ Target]]\n",
+    "repaired": 0,
+    "review": []
+   }
+  },
+  {
+   "id": "yaml-escape-in-quotes",
+   "kind": "missed",
+   "limit": "YAML escapes inside quoted metadata links",
+   "files": {
+    "Notes/Target.md": "# T\n\n## H\n",
+    "Notes/Escape.md": "---\ntopics: [\"[[Tar\\u0067et]]\"]\n---\nbody\n"
+   },
+   "dirs": [],
+   "note": "Notes/Escape.md",
+   "move": {
+    "from": "Notes/Target.md",
+    "to": "Notes/Goal.md"
+   },
+   "required": {
+    "text": "---\ntopics: [\"[[Goal]]\"]\n---\nbody\n",
+    "repaired": 1,
+    "review": []
+   },
+   "notes": "YAML decodes \\u0067 to g, so the value is [[Target]]; the rewritten scalar needs no escape.",
+   "prototype": {
+    "text": "---\ntopics: [\"[[Tar\\u0067et]]\"]\n---\nbody\n",
+    "repaired": 0,
+    "review": []
+   }
+  },
+  {
+   "id": "indented-code",
+   "kind": "not-a-link",
+   "limit": "Indented code blocks",
+   "files": {
+    "Notes/Target.md": "# T\n\n## H\n",
+    "Notes/Code.md": "real [[Target]]\n\n    [[Target]] in indented code\n\n\t[t](Target.md) in tab-indented code\n"
+   },
+   "dirs": [],
+   "note": "Notes/Code.md",
+   "move": {
+    "from": "Notes/Target.md",
+    "to": "Notes/Goal.md"
+   },
+   "required": {
+    "text": "real [[Goal]]\n\n    [[Target]] in indented code\n\n\t[t](Target.md) in tab-indented code\n",
+    "repaired": 1,
+    "review": []
+   },
+   "prototype": {
+    "text": "real [[Goal]]\n\n    [[Goal]] in indented code\n\n\t[t](Goal.md) in tab-indented code\n",
+    "repaired": 3,
+    "review": []
+   }
+  },
+  {
+   "id": "html-block-and-comment",
+   "kind": "not-a-link",
+   "limit": "HTML blocks and comments",
+   "files": {
+    "Notes/Target.md": "# T\n\n## H\n",
+    "Notes/Html.md": "real [[Target]]\n\n<!-- [[Target]] in a comment -->\n\n<pre>\n[[Target]] in pre\n</pre>\n"
+   },
+   "dirs": [],
+   "note": "Notes/Html.md",
+   "move": {
+    "from": "Notes/Target.md",
+    "to": "Notes/Goal.md"
+   },
+   "required": {
+    "text": "real [[Goal]]\n\n<!-- [[Target]] in a comment -->\n\n<pre>\n[[Target]] in pre\n</pre>\n",
+    "repaired": 1,
+    "review": []
+   },
+   "prototype": {
+    "text": "real [[Goal]]\n\n<!-- [[Goal]] in a comment -->\n\n<pre>\n[[Goal]] in pre\n</pre>\n",
+    "repaired": 3,
+    "review": []
+   }
+  },
+  {
+   "id": "percent-comment",
+   "kind": "not-a-link",
+   "limit": "%% comments",
+   "files": {
+    "Notes/Target.md": "# T\n\n## H\n",
+    "Notes/Percent.md": "real [[Target]]\n\n%% [[Target]] in an Obsidian comment %%\n"
+   },
+   "dirs": [],
+   "note": "Notes/Percent.md",
+   "move": {
+    "from": "Notes/Target.md",
+    "to": "Notes/Goal.md"
+   },
+   "required": {
+    "text": "real [[Goal]]\n\n%% [[Target]] in an Obsidian comment %%\n",
+    "repaired": 1,
+    "review": []
+   },
+   "prototype": {
+    "text": "real [[Goal]]\n\n%% [[Goal]] in an Obsidian comment %%\n",
+    "repaired": 2,
+    "review": []
+   }
+  },
+  {
+   "id": "math",
+   "kind": "not-a-link",
+   "limit": "Math",
+   "files": {
+    "Notes/Target.md": "# T\n\n## H\n",
+    "Notes/Math.md": "real [[Target]]\n\n$[[Target]]$ inline math\n\n$$\n[t](Target.md)\n$$\n"
+   },
+   "dirs": [],
+   "note": "Notes/Math.md",
+   "move": {
+    "from": "Notes/Target.md",
+    "to": "Notes/Goal.md"
+   },
+   "required": {
+    "text": "real [[Goal]]\n\n$[[Target]]$ inline math\n\n$$\n[t](Target.md)\n$$\n",
+    "repaired": 1,
+    "review": []
+   },
+   "prototype": {
+    "text": "real [[Goal]]\n\n$[[Goal]]$ inline math\n\n$$\n[t](Goal.md)\n$$\n",
+    "repaired": 3,
+    "review": []
+   }
+  },
+  {
+   "id": "yaml-comment",
+   "kind": "not-a-link",
+   "limit": "YAML comments",
+   "files": {
+    "Notes/Target.md": "# T\n\n## H\n",
+    "Notes/YamlComment.md": "---\ntopics: [\"[[Target]]\"]\n# was \"[[Target]]\"\n---\nbody\n"
+   },
+   "dirs": [],
+   "note": "Notes/YamlComment.md",
+   "move": {
+    "from": "Notes/Target.md",
+    "to": "Notes/Goal.md"
+   },
+   "required": {
+    "text": "---\ntopics: [\"[[Goal]]\"]\n# was \"[[Target]]\"\n---\nbody\n",
+    "repaired": 1,
+    "review": []
+   },
+   "prototype": {
+    "text": "---\ntopics: [\"[[Goal]]\"]\n# was \"[[Goal]]\"\n---\nbody\n",
+    "repaired": 2,
+    "review": []
+   }
+  },
+  {
+   "id": "yaml-block-scalars",
+   "kind": "valid-yaml-unparseable",
+   "limit": "Block scalars",
+   "files": {
+    "Notes/Target.md": "# T\n\n## H\n",
+    "Notes/Block.md": "---\nsummary: |\n  multi-line text\nnote: >-\n  folded text\ntopics: [\"[[Target]]\"]\n---\nbody\n"
+   },
+   "dirs": [],
+   "note": "Notes/Block.md",
+   "move": {
+    "from": "Notes/Target.md",
+    "to": "Notes/Goal.md"
+   },
+   "required": {
+    "text": "---\nsummary: |\n  multi-line text\nnote: >-\n  folded text\ntopics: [\"[[Goal]]\"]\n---\nbody\n",
+    "repaired": 1,
+    "review": []
+   },
+   "prototype": {
+    "text": "---\nsummary: |\n  multi-line text\nnote: >-\n  folded text\ntopics: [\"[[Target]]\"]\n---\nbody\n",
+    "repaired": 0,
+    "review": [
+     "unparseable-frontmatter"
+    ]
+   }
+  },
+  {
+   "id": "yaml-zero-indent-sequence",
+   "kind": "valid-yaml-unparseable",
+   "limit": "Zero-indent sequences",
+   "files": {
+    "Notes/Target.md": "# T\n\n## H\n",
+    "Notes/ZeroIndent.md": "---\nparents:\n- \"[[Target]]\"\n---\nbody\n"
+   },
+   "dirs": [],
+   "note": "Notes/ZeroIndent.md",
+   "move": {
+    "from": "Notes/Target.md",
+    "to": "Notes/Goal.md"
+   },
+   "required": {
+    "text": "---\nparents:\n- \"[[Goal]]\"\n---\nbody\n",
+    "repaired": 1,
+    "review": []
+   },
+   "prototype": {
+    "text": "---\nparents:\n- \"[[Target]]\"\n---\nbody\n",
+    "repaired": 0,
+    "review": [
+     "unparseable-frontmatter"
+    ]
+   }
+  },
+  {
+   "id": "yaml-multi-line-flow-list",
+   "kind": "valid-yaml-unparseable",
+   "limit": "Multi-line flow collections",
+   "files": {
+    "Notes/Target.md": "# T\n\n## H\n",
+    "Notes/Other.md": "o\n",
+    "Notes/Flow.md": "---\ntopics: [\n  \"[[Target]]\",\n  \"[[Other]]\"\n]\n---\nbody\n"
+   },
+   "dirs": [],
+   "note": "Notes/Flow.md",
+   "move": {
+    "from": "Notes/Target.md",
+    "to": "Notes/Goal.md"
+   },
+   "required": {
+    "text": "---\ntopics: [\n  \"[[Goal]]\",\n  \"[[Other]]\"\n]\n---\nbody\n",
+    "repaired": 1,
+    "review": []
+   },
+   "prototype": {
+    "text": "---\ntopics: [\n  \"[[Target]]\",\n  \"[[Other]]\"\n]\n---\nbody\n",
+    "repaired": 0,
+    "review": [
+     "unparseable-frontmatter"
+    ]
+   }
+  }
+ ]
+}

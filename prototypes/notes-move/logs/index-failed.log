@@ -1,8 +1,8 @@
 
 $ node scenarios.mjs index-failed
 # index-failed node=v26.13.0 PostgreSQL 18.6 fsync=on mutant=
-  ok index failed: waited 965 ms (bound 800 ms) then refused "index not ready"; nothing changed
-  ok empty folder moved without the index in 152 ms
+  ok index failed: waited 977 ms (bound 800 ms) then refused "index not ready"; nothing changed
+  ok empty folder moved without the index in 160 ms
   ok --no-repair moves anyway and says links were not repaired; the link is left as written
 PASS index-failed
 [exit 0] node scenarios.mjs index-failed

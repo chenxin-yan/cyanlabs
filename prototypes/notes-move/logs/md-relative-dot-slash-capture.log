@@ -1,0 +1,6 @@
+
+$ node scenarios.mjs md-relative-dot-slash-capture
+# md-relative-dot-slash-capture node=v26.13.0 PostgreSQL 18.6 fsync=on mutant=
+  ok review c23: the author's ./ is kept, so a root Goal.md created later does not capture the link
+PASS md-relative-dot-slash-capture
+[exit 0] node scenarios.mjs md-relative-dot-slash-capture

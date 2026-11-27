@@ -259,7 +259,7 @@ export function generate(link, source, targetId, files) {
     if (link.spelling.startsWith('/')) options = [`/${target}`];
     else {
       const rel = relative(dirOf(source), target);
-      options = rel.startsWith('../') ? [rel] : [rel, `./${rel}`];
+      options = rel.startsWith('../') ? [rel] : link.spelling.startsWith('./') ? [`./${rel}`] : [rel, `./${rel}`];
     }
     options = options.map(encode);
   } else if (link.spelling.startsWith('./') || link.spelling.startsWith('../')) {
@@ -280,42 +280,76 @@ export function generate(link, source, targetId, files) {
 
 // ---------- repair as a resolution diff ----------
 
-// before/after: [{ id, path }] regular files. notes: [{ id, before, after, body }] (paths of the note itself).
+// Q60: the file a Markdown destination names when read strictly relative to the note's own folder, as plain
+// Markdown tools read it (no vault lookup, no appended .md). null for wikilinks and root-absolute spellings.
+function fileRelative(link, source, files) {
+  if (link.syntax !== 'md' || link.spelling.startsWith('/')) return null;
+  const target = normalizeRelative(dirOf(source), link.spelling);
+  const hit = target ? files.filter((f) => key(f.path) === key(target)) : [];
+  return hit.length === 1 ? hit[0].id : null;
+}
+
+// before/after: [{ id, path }] regular files. notes: [{ id, revision, before, after, body }] (paths of the note itself).
 // blocked: Map(noteId -> reason) for notes whose affected links must be listed, not rewritten.
-// A link is rewritten only if it resolved to a file before and would resolve elsewhere (or nowhere) after.
-export function planRepair({ before, after, notes, blocked = new Map() }) {
-  const edits = [], review = [];
+// A link is rewritten only if it resolved to a file before and would resolve elsewhere (or nowhere) after, or if it
+// was a correct file-relative Markdown path (Q60) and would no longer be one.
+// recorded (retarget only, Q59): { target, notes: [{ note, revision, links: [{ start, spelling }] }] }. Only those links
+// are rewritten, and only in notes still at the recorded revision; anything else the diff finds is listed for review.
+export function planRepair({ before, after, notes, blocked = new Map(), recorded = null }) {
+  const edits = [], review = [], rewrite = [];
   let repaired = 0, affected = 0;
   for (const note of notes) {
     const splices = [];
     const links = parse(note.body).links;
+    const keeps = (link, id) => {
+      const now = resolve(link.spelling, note.after, after);
+      return now.kind === 'file' && now.id === id
+        && (fileRelative(link, note.before, before) !== id || fileRelative(link, note.after, after) === id);
+    };
+    const record = recorded?.notes.find((r) => r.note === note.id);
+    const proven = record?.revision === note.revision ? record.links : [];
     links.forEach((link, index) => {
       if (link.spelling === '') return; // same-note fragment
       const was = resolve(link.spelling, note.before, before);
-      if (was.kind !== 'file') return; // already missing/ambiguous/invalid: leave alone
-      const now = resolve(link.spelling, note.after, after);
-      if (now.kind === 'file' && now.id === was.id) return;
-      affected++;
+      const changed = was.kind === 'file' && !keeps(link, was.id); // missing/ambiguous/invalid before: leave alone
       const item = { note: note.after, link: link.text };
+      let target = was.id;
+      if (recorded) {
+        if (!proven.some((r) => r.start === link.start && r.spelling === link.spelling)) {
+          if (changed) {
+            affected++;
+            review.push({ ...item, reason: record && record.revision !== note.revision ? 'note-changed-since-move' : 'not-recorded-at-move' });
+          }
+          return;
+        }
+        target = recorded.target;
+        if (keeps(link, target)) return;
+      } else if (!changed) return;
+      affected++;
       if (link.block) return review.push({ ...item, reason: 'block-reference-unsupported' });
       if (link.origin === 'metadata-unparseable') return review.push({ ...item, reason: 'unparseable-frontmatter' });
       if (blocked.has(note.id)) return review.push({ ...item, reason: blocked.get(note.id) });
-      const spelling = generate(link, note.after, was.id, after);
+      const spelling = generate(link, note.after, target, after);
       if (spelling === null) return review.push({ ...item, reason: 'no-verified-spelling' });
-      splices.push({ index, start: link.start, end: link.end, spelling, target: was.id });
+      splices.push({ ...item, index, start: link.start, end: link.end, spelling, target });
     });
     if (!splices.length) continue;
     let body = note.body;
     for (const s of [...splices].sort((a, b) => b.start - a.start)) body = body.slice(0, s.start) + s.spelling + body.slice(s.end);
     // Self-check: same links in the same order, and every rewritten one now resolves to its original target.
+    // A note that fails it is listed, not rewritten (review N2).
     const rewritten = parse(body).links;
-    if (rewritten.length !== links.length) throw new Error(`repair changed link structure in ${note.after}`);
-    for (const s of splices) {
+    const verified = rewritten.length === links.length && splices.every((s) => {
       const r = resolve(rewritten[s.index].spelling, note.after, after);
-      if (r.kind !== 'file' || r.id !== s.target) throw new Error(`repair does not resolve back in ${note.after}`);
+      return r.kind === 'file' && r.id === s.target;
+    });
+    if (!verified) {
+      for (const s of splices) review.push({ note: s.note, link: s.link, reason: 'no-verified-spelling' });
+      continue;
     }
     edits.push({ id: note.id, body, count: splices.length });
+    rewrite.push(...splices.map((s) => ({ note: s.note, link: s.link })));
     repaired += splices.length;
   }
-  return { edits, review, repaired, affected };
+  return { edits, review, rewrite, repaired, affected };
 }

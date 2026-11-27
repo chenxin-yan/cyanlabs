@@ -1,0 +1,6 @@
+
+$ node scenarios.mjs repair-self-check-listed
+# repair-self-check-listed node=v26.13.0 PostgreSQL 18.6 fsync=on mutant=
+  ok the new path's backtick would pair with a lone backtick and swallow the link: that note is listed (no-verified-spelling), the move proceeds
+PASS repair-self-check-listed
+[exit 0] node scenarios.mjs repair-self-check-listed

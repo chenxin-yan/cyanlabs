@@ -29,10 +29,12 @@ function read(hub, filePath) {
   return row ? { ...row, body: fs.readFileSync(path.join(hub, 'objects', row.hash), 'utf8') } : null;
 }
 
-// Entries named by a conflict receipt of a single-entry replica edit. The prototype has no manual
+// Entries named by an edit in a conflict receipt, whether a single-entry edit or a replica batch (`operations[]`).
+// Notes' own refused batches (they carry `atPosition`) are not replica conflicts. The prototype has no manual
 // resolution step, so every such conflict counts as unresolved.
-const conflicts = () => new Set(json(`SELECT coalesce(json_agg(DISTINCT request->>'entry'), '[]') FROM receipts
-  WHERE outcome->>'kind' = 'conflict' AND request->>'op' = 'edit';`));
+const conflicts = () => new Set(json(`SELECT coalesce(json_agg(DISTINCT o->>'entry'), '[]') FROM receipts,
+  jsonb_array_elements(coalesce(request->'operations', jsonb_build_array(request))) o
+  WHERE outcome->>'kind' = 'conflict' AND NOT request ? 'atPosition' AND o->>'op' = 'edit';`));
 
 // request: { id, atPosition, move: { entry, parent (dir id | null for Atlas root), name } | null,
 //            edits: [{ entry, expected (content version), hash }], intent (opaque JSON) }

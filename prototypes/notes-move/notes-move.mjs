@@ -3,7 +3,7 @@
 import { createHash } from 'node:crypto';
 import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { sql, json } from '../sync-safety/hub-commit.mjs'; // Postgres transport only
+import { sql, json, literal } from '../sync-safety/hub-commit.mjs'; // Postgres transport only
 import { serving, view, applySQL } from '../sync-safety/tree-feed.mjs'; // Notes projection (notes schema)
 import { publish, position, text } from '../sync-safety/notes-feed.mjs';
 import * as sync from './sync-batch.mjs';
@@ -42,7 +42,7 @@ export function indexStep(hub) {
         const result = sync.changes(hub, event);
         if (result.kind !== 'ok') throw new Error(`content ${result.reason}`);
         const inserts = suggestionsFor(view(g).entries, result.event).map((p) => `INSERT INTO notes.suggestions VALUES (
-          ${text(g)}, ${result.event.to}, ${text(p.removed.id)}, ${text(p.removed.path)}, ${text(p.created.id)}, ${text(p.created.hash)});`);
+          ${text(g)}, ${result.event.to}, ${text(p.removed.id)}, ${text(p.removed.path)}, ${text(p.created.id)}, ${text(p.created.hash)}, ${literal(p.links)});`);
         sql([applySQL(g, result.event, w.state === 'failing'), ...inserts].join('\n'));
       }
       if (batch.next >= batch.observedHead) break;
@@ -84,7 +84,7 @@ function waitIndex(hub, ms) {
 // ---------- shared repair planning ----------
 
 const filesOf = (rows) => rows.filter((r) => r.kind === 'file');
-function repairPlan(rows, at, move, beforePath, afterPath) {
+function repairPlan(rows, at, move, beforePath, afterPath, recorded = null) {
   const conflicted = sync.conflicts();
   const blocked = new Map();
   for (const r of filesOf(rows)) {
@@ -94,12 +94,13 @@ function repairPlan(rows, at, move, beforePath, afterPath) {
   const files = filesOf(rows);
   const before = files.map((r) => ({ id: r.id, path: beforePath(r) }));
   const after = files.map((r) => ({ id: r.id, path: afterPath(r) }));
-  const notes = files.filter((r) => isNote(r.path)).map((r) => ({ id: r.id, before: beforePath(r), after: afterPath(r), body: r.body }));
-  const plan = MUTANT.has('text-replace') ? textReplace(before, after, notes) : planRepair({ before, after, notes, blocked });
+  const notes = files.filter((r) => isNote(r.path)).map((r) => ({ id: r.id, revision: r.content, before: beforePath(r), after: afterPath(r), body: r.body }));
+  const plan = MUTANT.has('text-replace') ? textReplace(before, after, notes) : planRepair({ before, after, notes, blocked, recorded });
   const version = new Map(rows.map((r) => [r.id, r.content]));
   const edits = plan.edits.map((e) => ({ entry: e.id, expected: version.get(e.id),
     body: MUTANT.has('reserialize') ? reserialize(e.body) : e.body }));
-  return { position: at, move, edits, affected: plan.affected, report: { repaired: plan.repaired, review: plan.review, skipped: false } };
+  return { position: at, move, edits, affected: plan.affected, rewrite: plan.rewrite ?? [],
+    report: { repaired: plan.repaired, review: plan.review, skipped: false } };
 }
 // Negative control: naive search-and-replace of the moved file's old name.
 function textReplace(before, after, notes) {
@@ -147,6 +148,8 @@ function run(hub, input, planner, { fault = '', beforeSubmit } = {}) {
     if (plan.refuse) return { kind: refused, op: input.op, from: input.from, to: input.to, reason: plan.refuse, ...(plan.index ? { index: plan.index } : {}) };
     boundary('planned', fault);
     beforeSubmit?.(attempt);
+    // A retarget with nothing to rewrite (everything listed for review) submits no empty Sync batch.
+    if (!plan.move && !plan.edits.length) return finish(input, { kind: 'accepted', generation: plan.position }, plan.report);
     const intent = { input, report: plan.report };
     const edits = plan.edits.map((e) => ({ entry: e.entry, expected: e.expected, hash: sha(e.body) }));
     let result;
@@ -158,8 +161,15 @@ function run(hub, input, planner, { fault = '', beforeSubmit } = {}) {
           move: null, edits: [edits[i]], intent: { input, part: i } }, [e.body]));
       }
     } else {
-      result = sync.submitAt(hub, { id: input.op, atPosition: plan.position, move: plan.move, edits, intent },
-        plan.edits.map((e) => e.body), fault);
+      try {
+        result = sync.submitAt(hub, { id: input.op, atPosition: plan.position, move: plan.move, edits, intent },
+          plan.edits.map((e) => e.body), fault);
+      } catch (error) {
+        // A same-identity retry committed first at a later position (review N2): its receipt is this outcome.
+        const prior = /operation identity reused/.test(error.message) && receiptOutcome(hub, input);
+        if (!prior) throw error;
+        return prior;
+      }
     }
     if (result.kind === 'position-changed') continue;
     try { indexStep(hub); } catch { /* a durable commit stays committed; status reports the index */ }
@@ -168,10 +178,15 @@ function run(hub, input, planner, { fault = '', beforeSubmit } = {}) {
   return { kind: refused, op: input.op, from: input.from, to: input.to, reason: 'atlas-kept-changing', attempts: ATTEMPTS };
 }
 
+// Atlas paths only: no leading or trailing '/', no empty, '.' or '..' segments (review N5).
+const atlasPath = (p) => typeof p === 'string' && p.split('/').every((s) => s && s !== '.' && s !== '..');
+
 // input: { op, from, to, noRepair }
 export function move(hub, raw, options = {}) {
   const input = { kind: 'move', op: raw.op, from: raw.from, to: raw.to, noRepair: Boolean(raw.noRepair) };
-  if (![input.op, input.from, input.to].every((v) => typeof v === 'string' && v)) return { kind: 'rejected', reason: 'invalid-input' };
+  if (typeof input.op !== 'string' || !input.op || !atlasPath(input.from) || !atlasPath(input.to) || input.from === input.to) {
+    return { kind: 'rejected', reason: 'invalid-input' };
+  }
   const waitMs = options.waitMs ?? 1500;
   return run(hub, input, () => {
     const listing = sync.accepted(); // index-independent browsing
@@ -200,14 +215,27 @@ export function move(hub, raw, options = {}) {
 
 // ---------- external moves: suggestions and retarget ----------
 
-// Undo the effect of an external move on link meaning: links that would resolve to the created file if it
-// were back at the removed path, and resolve elsewhere now.
+// Q59: retarget rewrites only the links recorded as pointing at the removed file when its commit was indexed, in
+// notes still at the recorded revision. Links the virtual-tree diff (created file put back at the removed path)
+// would also change are listed for review with a reason, never rewritten.
 function retargetPlan(rows, s) {
   const created = rows.find((r) => r.id === s.created && r.kind === 'file');
   if (!created || created.hash !== s.hash) return null;
   if (rows.some((r) => key(r.path) === key(s.removedPath))) return null;
-  const plan = repairPlan(rows, null, null, (r) => (r.id === s.created ? s.removedPath : r.path), (r) => r.path);
+  const plan = repairPlan(rows, null, null, (r) => (r.id === s.created ? s.removedPath : r.path), (r) => r.path,
+    { target: s.created, notes: s.links });
   return { created, plan };
+}
+// Notes that pointed at `fileId` in the index's before-state: identity, content revision, each link's span and spelling.
+function linksTo(entries, fileId) {
+  const files = filesOf(entries).map((r) => ({ id: r.id, path: r.path }));
+  return filesOf(entries).filter((r) => isNote(r.path) && r.id !== fileId).flatMap((r) => {
+    const links = parse(r.body).links.filter((l) => {
+      const was = l.spelling === '' ? null : resolve(l.spelling, r.path, files);
+      return was?.kind === 'file' && was.id === fileId;
+    }).map(({ start, spelling, text: authored }) => ({ start, spelling, text: authored }));
+    return links.length ? [{ note: r.id, path: r.path, revision: r.content, links }] : [];
+  });
 }
 // Unique byte-identical removed/created pair inside ONE accepted commit, with something to repair.
 function suggestionsFor(before, event) {
@@ -219,22 +247,33 @@ function suggestionsFor(before, event) {
   return removed.flatMap((r) => {
     const match = created.filter((c) => c.hash === r.hash);
     if (match.length !== 1 || removed.filter((x) => x.hash === r.hash).length !== 1) return [];
-    const check = retargetPlan(after, { created: match[0].id, removedPath: r.path, hash: r.hash });
-    return check && check.plan.affected > 0 ? [{ removed: r, created: match[0] }] : [];
+    const links = linksTo(before, r.id);
+    const check = retargetPlan(after, { created: match[0].id, removedPath: r.path, hash: r.hash, links });
+    return check && check.plan.affected > 0 ? [{ removed: r, created: match[0], links }] : [];
   });
 }
-function suggestionsIn(indexed) {
+const label = (r) => (r.kind === 'file' ? r.path : r.kind === 'ambiguous' ? `ambiguous: ${r.candidates.join(', ')}` : r.kind);
+// Valid suggestions with their plan: every recorded link (note, authored text, what it resolves to now), the links a
+// confirmation would rewrite, and the links listed for review.
+function pending(indexed) {
   const stored = json(`SELECT coalesce(json_agg(s ORDER BY position, created), '[]') FROM notes.suggestions s
     WHERE generation = ${text(indexed.generation)} AND position <= ${indexed.position};`);
+  const files = filesOf(indexed.entries).map((e) => ({ id: e.id, path: e.path }));
+  const byId = new Map(indexed.entries.map((e) => [e.id, e]));
   return stored.flatMap((s) => {
-    const check = retargetPlan(indexed.entries, { created: s.created, removedPath: s.removed_path, hash: s.hash });
-    return check && check.plan.affected > 0
-      ? [{ position: s.position, from: s.removed_path, to: check.created.path, links: check.plan.affected, created: s.created }] : [];
+    const check = retargetPlan(indexed.entries, { created: s.created, removedPath: s.removed_path, hash: s.hash, links: s.links });
+    if (!check || check.plan.affected === 0) return [];
+    const recorded = s.links.flatMap((n) => n.links.map((l) => {
+      const note = byId.get(n.note);
+      return { note: note?.path ?? n.path, link: l.text, now: note ? label(resolve(l.spelling, note.path, files)) : 'note removed' };
+    }));
+    return [{ position: s.position, from: s.removed_path, to: check.created.path, recorded,
+      rewrite: check.plan.rewrite, review: check.plan.report.review, plan: check.plan }];
   });
 }
 export function suggestions(hub) {
   const s = serving();
-  return s.kind === 'ok' ? suggestionsIn(s) : [];
+  return s.kind === 'ok' ? pending(s).map(({ plan, ...shown }) => shown) : [];
 }
 // input: { op, from (removed path), to (created file's current path) }
 export function retarget(hub, raw, options = {}) {
@@ -243,9 +282,9 @@ export function retarget(hub, raw, options = {}) {
   return run(hub, input, () => {
     const indexed = waitIndex(hub, options.waitMs ?? 1500);
     if (indexed.kind !== 'ok') return { refuse: 'index-not-ready', index: indexed.index };
-    const s = suggestionsIn(indexed).find((x) => x.from === input.from && x.to === input.to);
+    const s = pending(indexed).find((x) => x.from === input.from && x.to === input.to);
     if (!s) return { refuse: 'no-valid-suggestion' };
-    return repairPlan(indexed.entries, indexed.position, null, (r) => (r.id === s.created ? s.from : r.path), (r) => r.path);
+    return { ...s.plan, position: indexed.position };
   }, options);
 }
 
@@ -269,14 +308,13 @@ export function linksOf(notePath) {
   const parsed = parse(note.body);
   return { kind: 'ok', position: s.position, frontmatter: parsed.frontmatter, links: parsed.links.map((l) => {
     const r = l.spelling === '' ? { kind: 'same-note' } : resolve(l.spelling, note.path, files);
-    return { text: l.text, origin: l.origin, ...(l.block ? { unsupported: 'block-reference' } : {}),
-      result: r.kind === 'file' ? r.path : r.kind === 'ambiguous' ? `ambiguous: ${r.candidates.join(', ')}` : r.kind };
+    return { text: l.text, origin: l.origin, ...(l.block ? { unsupported: 'block-reference' } : {}), result: label(r) };
   }) };
 }
 
 const words = {
   'index-not-ready': 'the link index has not caught up with the Atlas',
-  'atlas-kept-changing': `the Atlas kept changing while links were being planned (${ATTEMPTS} attempts)`,
+  'atlas-kept-changing': 'the Atlas kept changing, try again',
   'source-missing': 'there is nothing at the source path',
   'destination-folder-missing': 'the destination folder does not exist',
   'destination-inside-source': 'a folder cannot move inside itself',
@@ -290,7 +328,7 @@ export function describe(o) {
     const head = `${verb} ${o.from} → ${o.to}.`;
     const index = o.index && o.index.state !== 'ready' ? ` (Search index: ${o.index.state}; the move itself is saved.)` : '';
     if (o.skipped) return `${head} Links were NOT repaired (--no-repair was requested).${index}`;
-    if (!o.review.length) return `${head} ${o.repaired ? `All ${o.repaired} affected links repaired.` : 'No links needed repair.'}${index}`;
+    if (!o.review.length) return `${head} ${o.repaired ? `All ${o.repaired} affected links repaired (all links this prototype's parser recognises).` : 'No links needed repair.'}${index}`;
     return `${head} ${o.repaired} links repaired; ${o.review.length} need review:${index}\n${o.review
       .map((r) => `  - ${r.note}: ${r.link} (${r.reason})`).join('\n')}`;
   }

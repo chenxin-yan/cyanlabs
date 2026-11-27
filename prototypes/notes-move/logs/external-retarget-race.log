@@ -1,7 +1,7 @@
 
 $ node scenarios.mjs external-retarget-race
 # external-retarget-race node=v26.13.0 PostgreSQL 18.6 fsync=on mutant=
-  ok retarget refused once by a concurrent edit, replanned: concurrent line kept and included
+  ok retarget refused once by a concurrent edit of the recorded note, replanned: that note changed since the move, so its 3 links are listed and its bytes kept
   ok created file edited before submit: identity evidence (identical bytes) gone, retarget refused, nothing changed
 PASS external-retarget-race
 [exit 0] node scenarios.mjs external-retarget-race

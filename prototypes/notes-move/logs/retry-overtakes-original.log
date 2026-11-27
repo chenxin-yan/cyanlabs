@@ -1,0 +1,6 @@
+
+$ node scenarios.mjs retry-overtakes-original
+# retry-overtakes-original node=v26.13.0 PostgreSQL 18.6 fsync=on mutant=
+  ok the overtaken original returns the retry's committed outcome (one of the four), not an error; one commit, one receipt
+PASS retry-overtakes-original
+[exit 0] node scenarios.mjs retry-overtakes-original

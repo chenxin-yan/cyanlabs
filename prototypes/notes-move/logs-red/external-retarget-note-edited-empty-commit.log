@@ -1,0 +1,11 @@
+
+$ node scenarios.mjs external-retarget-note-edited
+# external-retarget-note-edited node=v26.13.0 PostgreSQL 18.6 fsync=on mutant=
+  ok the recorded note changed after the move: its links are listed (note-changed-since-move), its bytes untouched
+FAIL external-retarget-note-edited: AssertionError [ERR_ASSERTION]: nothing to rewrite: no Sync commit
+
+4 !== 3
+
+    at Object.external-retarget-note-edited (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/scenarios.mjs:713:10)
+    at file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/scenarios.mjs:848:23
+[exit 1] node scenarios.mjs external-retarget-note-edited
