@@ -83,7 +83,7 @@ function save(hub, id, entry, expected, body) {
 
 // Stand-in for another device's healthy scan arriving as ONE replica batch (scan-fallback admission):
 // an external move is a removal plus a creation with a NEW identity; Sync never claims a rename.
-// changes: [{ kind: 'move'|'edit'|'create'|'mkdir'|'delete', path, to?, body? }]
+// changes: [{ kind: 'move'|'edit'|'create'|'mkdir'|'delete', path, to?, body?, expected? (stale edit) }]
 let counter = 0;
 function external(hub, id, list) {
   const tree = capture().tree;
@@ -93,7 +93,7 @@ function external(hub, id, list) {
   const operations = [];
   for (const c of list) {
     const entry = byPath.get(c.path);
-    if (c.kind === 'edit') operations.push({ op: 'edit', entry, expected: tree[entry].content, hash: store(hub, Buffer.from(c.body)) });
+    if (c.kind === 'edit') operations.push({ op: 'edit', entry, expected: c.expected ?? tree[entry].content, hash: store(hub, Buffer.from(c.body)) });
     if (c.kind === 'delete' || c.kind === 'move') operations.push({ op: 'delete', entry, expected: subtree(tree, entry) });
     if (c.kind === 'create' || c.kind === 'move' || c.kind === 'mkdir') {
       const target = c.kind === 'move' ? c.to : c.path;

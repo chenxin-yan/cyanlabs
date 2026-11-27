@@ -1,0 +1,12 @@
+
+$ node scenarios.mjs md-relative-dot-slash-capture
+# md-relative-dot-slash-capture node=v26.13.0 PostgreSQL 18.6 fsync=on mutant=
+FAIL md-relative-dot-slash-capture: AssertionError [ERR_ASSERTION]: a later root Goal.md must not capture the repaired link
++ actual - expected
+
++ 'Goal.md'
+- 'Notes/Goal.md'
+
+    at Object.md-relative-dot-slash-capture (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/scenarios.mjs:121:10)
+    at file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/scenarios.mjs:823:23
+[exit 1] node scenarios.mjs md-relative-dot-slash-capture

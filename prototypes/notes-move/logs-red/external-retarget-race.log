@@ -1,0 +1,12 @@
+
+$ node scenarios.mjs external-retarget-race
+# external-retarget-race node=v26.13.0 PostgreSQL 18.6 fsync=on mutant=
+FAIL external-retarget-race: AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ '[[Renamed]]\n[link](Renamed.md)\n[[Renamed#Again]]\n'
+- '[[Closed/Target]]\n[link](Target.md)\n[[Closed/Target#Again]]\n'
+
+    at Object.external-retarget-race (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/scenarios.mjs:734:10)
+    at file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/scenarios.mjs:823:23
+[exit 1] node scenarios.mjs external-retarget-race

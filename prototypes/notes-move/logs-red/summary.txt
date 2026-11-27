@@ -1,0 +1,18 @@
+# red run at a62b4bc + uncommitted red scenarios (implementation unchanged from a62b4bc) 2026-11-27T03:23:33Z v26.13.0
+group file-rename exit=1
+group file-move-across-folders exit=1
+group md-relative-source-move exit=1
+group md-relative-target-move exit=1
+group md-relative-folder-move exit=1
+group md-relative-dot-slash-capture exit=1
+group unrepairable-listed exit=1
+group race-churn-limit exit=1
+group destination-validation exit=1
+group durable-move-index-failure exit=1
+group retry-overtakes-original exit=1
+group external-plain-move exit=1
+group external-retarget-written-after-move exit=1
+group external-retarget-note-edited exit=1
+group external-retarget-race exit=1
+group no-socket-refused exit=1
+group repair-self-check-listed exit=1

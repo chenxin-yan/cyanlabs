@@ -1,0 +1,43 @@
+
+$ node scenarios.mjs external-plain-move
+# external-plain-move node=v26.13.0 PostgreSQL 18.6 fsync=on mutant=
+  ok external move reached Sync as removal + creation (new identity); [[Closed/Target]] is broken and [link](Target.md) silently switched to Toggle/Target.md
+FAIL external-plain-move: AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
+  [
+    {
++     created: 'x1-2077707',
+      from: 'Closed/Target.md',
++     links: 2,
+      position: 2,
+-     recorded: [
+-       {
+-         link: '[[Closed/Target]]',
+-         note: 'Closed/Source.md',
+-         now: 'missing'
+-       },
+-       {
+-         link: '[link](Target.md)',
+-         note: 'Closed/Source.md',
+-         now: 'Toggle/Target.md'
+-       }
+-     ],
+-     review: [],
+-     rewrite: [
+-       {
+-         link: '[[Closed/Target]]',
+-         note: 'Closed/Source.md'
+-       },
+-       {
+-         link: '[link](Target.md)',
+-         note: 'Closed/Source.md'
+-       }
+-     ],
+      to: 'Closed/Renamed.md'
+    }
+  ]
+
+    at Object.external-plain-move (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/scenarios.mjs:648:10)
+    at file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/scenarios.mjs:823:23
+[exit 1] node scenarios.mjs external-plain-move

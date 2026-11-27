@@ -53,7 +53,7 @@ group('file-rename', () => {
   const id = idAt('Notes/Target.md');
   const o = mv('m1', 'Notes/Target.md', 'Notes/Renamed.md');
   moved(o, 6);
-  assert.equal(describe(o), 'Moved Notes/Target.md → Notes/Renamed.md. All 6 affected links repaired.');
+  assert.equal(describe(o), "Moved Notes/Target.md → Notes/Renamed.md. All 6 affected links repaired (all links this prototype's parser recognises).");
   expectAtlas(relocated(files, 'Notes/Target.md', 'Notes/Renamed.md'), {
     'Notes/Source.md': '---\ntopics: ["[[Renamed]]"]\n---\n[[Renamed]] and [[Renamed#Heading|shown]]\n[md](Renamed.md)\n',
     'Other/Far.md': '[[Renamed]]\n[far](../Notes/Renamed.md#Heading)\n' });
@@ -73,13 +73,55 @@ group('file-move-across-folders', () => {
     'B/Ref.md': '[[Moves/Source]] [r](../Moves/Source.md)\n', 'A/Keep.md': 'k\n', 'Assets/image.svg': '<svg/>\n' };
   seed(hub, files);
   const o = mv('m1', 'Moves/Source.md', 'A/MovedSource.md');
-  moved(o, 4);
   expectAtlas(relocated(files, 'Moves/Source.md', 'A/MovedSource.md'), {
-    'A/MovedSource.md': '[[../Moves/Sibling]] [s](Sibling.md#Heading) [[Moves/Unique]] ![i](../Assets/image.svg)\n',
+    'A/MovedSource.md': '[[../Moves/Sibling]] [s](../Moves/Sibling.md#Heading) [[Moves/Unique]] ![i](../Assets/image.svg)\n',
     'B/Ref.md': '[[MovedSource]] [r](../A/MovedSource.md)\n' });
+  moved(o, 5);
   ok('relative wikilink stays relative; [[Unique]] (would switch to B/Unique) gets full path; inbound links repaired');
-  ok('LIMIT: [s](Sibling.md) is ADR-0013 lookup shorthand, still resolves in Notes, so it is not rewritten (not portable to plain Markdown)');
+  ok('Q60: [s](Sibling.md) was a correct file-relative path, so it stays one after the source moves');
   assert.equal(generation(), 2);
+});
+
+// Q60: a Markdown destination that was a correct file-relative path (read strictly against the note's own folder,
+// as ordinary Markdown tools do) must still be one afterwards. Vault-lookup shorthand keeps the ADR-0013 rule.
+group('md-relative-source-move', () => {
+  const files = { 'Moves/Source.md': '[s](Sibling.md#Heading) [d](./Sibling.md) ![i](img.svg) [u](Unique.md) [[Sibling]]\n',
+    'Moves/Sibling.md': '# Heading\n', 'Moves/img.svg': '<svg/>\n', 'B/Unique.md': 'b\n' };
+  seed(hub, files, ['A']);
+  const o = mv('m1', 'Moves/Source.md', 'A/Source.md');
+  expectAtlas(relocated(files, 'Moves/Source.md', 'A/Source.md'), {
+    'A/Source.md': '[s](../Moves/Sibling.md#Heading) [d](../Moves/Sibling.md) ![i](../Moves/img.svg) [u](Unique.md) [[Sibling]]\n' });
+  moved(o, 3);
+  ok('only the source note moved: its file-relative Markdown link and image now name ../Moves/..., so plain Markdown still finds them');
+  ok('[u](Unique.md) was vault-lookup shorthand (B/Unique.md is not next to the note): unchanged; [[Sibling]] wikilink unchanged');
+});
+group('md-relative-target-move', () => {
+  const files = { 'A/Source.md': '[t](Sub/T.md) [w](./Sub/T.md) [[Sub/T]]\n', 'A/Sub/T.md': 't\n' };
+  seed(hub, files, ['B/Sub']);
+  const o = mv('m1', 'A/Sub/T.md', 'B/Sub/T.md');
+  expectAtlas(relocated(files, 'A/Sub/T.md', 'B/Sub/T.md'), { 'A/Source.md': '[t](../B/Sub/T.md) [w](../B/Sub/T.md) [[Sub/T]]\n' });
+  moved(o, 2);
+  ok('[t](Sub/T.md) still resolved by suffix lookup, but no longer as a file path: rewritten to ../B/Sub/T.md; [[Sub/T]] wikilink unchanged');
+});
+group('md-relative-folder-move', () => {
+  const files = { 'Root.md': '[d](Moves/Sub/N.md) [[Moves/Sub/N]]\n', 'Moves/Sub/N.md': '[s](Sib.md) [o](../../Root.md)\n', 'Moves/Sub/Sib.md': 's\n' };
+  seed(hub, files, ['Archive']);
+  const o = mv('m1', 'Moves', 'Archive/Moves');
+  expectAtlas(relocated(files, 'Moves', 'Archive/Moves'), {
+    'Root.md': '[d](Archive/Moves/Sub/N.md) [[Moves/Sub/N]]\n', 'Archive/Moves/Sub/N.md': '[s](Sib.md) [o](../../../Root.md)\n' });
+  moved(o, 2);
+  ok('folder move: [d](Moves/Sub/N.md) (still found by suffix lookup) rewritten to the new file path; links inside the folder untouched');
+});
+group('md-relative-dot-slash-capture', () => {
+  const files = { 'Notes/Target.md': 't\n', 'Notes/S.md': '[y](./Target.md) [k](./Keep.md)\n', 'Notes/Keep.md': 'k\n' };
+  seed(hub, files);
+  const o = mv('m1', 'Notes/Target.md', 'Notes/Goal.md');
+  assert.equal(sync.external(hub, 'device-create', [{ kind: 'create', path: 'Goal.md', body: 'root\n' }]).kind, 'accepted');
+  indexStep(hub);
+  assert.equal(linksOf('Notes/S.md').links[0].result, 'Notes/Goal.md', 'a later root Goal.md must not capture the repaired link');
+  assert.equal(atlas(hub)['Notes/S.md'], '[y](./Goal.md) [k](./Keep.md)\n');
+  moved(o, 1);
+  ok('review c23: the author\'s ./ is kept, so a root Goal.md created later does not capture the link');
 });
 
 group('folder-move', () => {
@@ -211,26 +253,29 @@ group('unrepairable-listed', () => {
   const files = { 'Notes/Target.md': '# T\n\npara ^block-id\n',
     'Notes/Blocks.md': '[[Target#^block-id]] ![[Target#^block-id]] [b](Target.md#^block-id) [[Target]]\n',
     'Notes/BadYaml.md': '---\ntopics: ["[[Target]]"\nbad line without colon\n---\nbody [[Target]]\n',
-    'Notes/Conflicted.md': '[[Target]] conflicted\n' };
+    'Notes/Conflicted.md': '[[Target]] conflicted\n', 'Notes/BatchConflicted.md': '[[Target]] batch conflicted\n' };
   seed(hub, files);
   assert.equal(sync.save(hub, 'replica-stale-edit', idAt('Notes/Conflicted.md'), 0, 'stale replica bytes\n').kind, 'conflict');
+  assert.equal(sync.external(hub, 'replica-stale-batch', [{ kind: 'edit', path: 'Notes/BatchConflicted.md', body: 'stale batch bytes\n', expected: 0 }]).kind, 'conflict');
   const o = mv('m1', 'Notes/Target.md', 'Notes/Goal.md');
-  moved(o, 2, 5);
+  assert.equal(atlas(hub)['Notes/BatchConflicted.md'], files['Notes/BatchConflicted.md'], 'a note with a batch conflict must not be rewritten');
+  moved(o, 2, 6);
   const listed = (list) => list.map((r) => r.join(' | ')).sort();
   assert.deepEqual(listed(o.review.map((r) => [r.note, r.link, r.reason])), listed([
     ['Notes/Blocks.md', '[[Target#^block-id]]', 'block-reference-unsupported'],
     ['Notes/Blocks.md', '![[Target#^block-id]]', 'block-reference-unsupported'],
     ['Notes/Blocks.md', '[b](Target.md#^block-id)', 'block-reference-unsupported'],
     ['Notes/BadYaml.md', '[[Target]]', 'unparseable-frontmatter'],
-    ['Notes/Conflicted.md', '[[Target]]', 'unresolved-sync-conflict']]));
+    ['Notes/Conflicted.md', '[[Target]]', 'unresolved-sync-conflict'],
+    ['Notes/BatchConflicted.md', '[[Target]]', 'unresolved-sync-conflict']]));
   expectAtlas(relocated(files, 'Notes/Target.md', 'Notes/Goal.md'), {
     'Notes/Blocks.md': '[[Target#^block-id]] ![[Target#^block-id]] [b](Target.md#^block-id) [[Goal]]\n',
     'Notes/BadYaml.md': '---\ntopics: ["[[Target]]"\nbad line without colon\n---\nbody [[Goal]]\n' });
   const text = describe(o);
-  assert.match(text, /^Moved Notes\/Target\.md → Notes\/Goal\.md\. 2 links repaired; 5 need review:/);
+  assert.match(text, /^Moved Notes\/Target\.md → Notes\/Goal\.md\. 2 links repaired; 6 need review:/);
   assert.doesNotMatch(text, /All/);
   console.log(text.split('\n').map((l) => `    ${l}`).join('\n'));
-  ok('block links/embeds, unparseable-frontmatter metadata link and conflicted note are listed, not rewritten; the move still happens');
+  ok('block links/embeds, unparseable-frontmatter metadata link and conflicted notes (single edit and replica batch) are listed, not rewritten; the move still happens');
   ok('body link of the malformed-YAML note and plain link beside block links are repaired; "All" is never claimed');
 });
 
@@ -372,7 +417,7 @@ group('race-churn-limit', () => {
   assert.equal(attempts, ATTEMPTS);
   assert.equal(o.kind, 'not-moved');
   assert.equal(o.reason, 'atlas-kept-changing');
-  assert.equal(describe(o), `Not moved: the Atlas kept changing while links were being planned (${ATTEMPTS} attempts). Nothing was changed.`);
+  assert.equal(describe(o), 'Not moved: the Atlas kept changing, try again. Nothing was changed.');
   expectAtlas({ ...raceFiles, 'Other/Unrelated.md': `u${ATTEMPTS}\n` });
   assert.deepEqual(receipts(), ['churn-1', 'churn-2', 'churn-3']);
   ok(`constant churn: ${ATTEMPTS} refusals, then not-moved with no receipt and no partial change`);
@@ -390,6 +435,26 @@ group('sync-refusal-recorded', () => {
   assert.equal(mv('m1', 'Notes/Target.md', 'Notes/Goal.md').kind, 'rejected');
   ok('Sync refusal at the planned position is a recorded not-moved outcome: same id returns it again, different input under it is rejected');
   ok('LIMIT: the Sync prototype only admits ASCII [A-Za-z0-9_.-] names for moves/creates');
+});
+
+// Review N5 (c18): destination spellings are validated before planning; the occupied check covers every accepted spelling.
+group('destination-validation', () => {
+  const files = { 'Notes/Target.md': 't\n', 'Notes/Source.md': '[t](Target.md)\n', 'Goal.md': 'root\n', 'Notes/Taken.md': 'x\n', 'Notes/Café.md': 'c\n' };
+  seed(hub, files);
+  for (const [op, to] of [['v1', '/Free.md'], ['v2', '/Goal.md'], ['v3', 'Notes//Free.md'], ['v4', 'Notes/./Free.md'], ['v5', 'Notes/Free.md/'], ['v6', 'Notes/Target.md']]) {
+    const o = mv(op, 'Notes/Target.md', to);
+    expectAtlas(files);
+    assert.equal(generation(), 1, `${to}: nothing may be committed`);
+    assert.deepEqual([o.kind, o.reason], ['rejected', 'invalid-input'], `${to}: ${describe(o)}`);
+  }
+  ok('leading /, empty, . and trailing segments and a move onto itself are rejected as invalid input; nothing committed');
+  for (const [op, to] of [['v7', 'Notes/taken.md'], ['v8', 'Goal.md'], ['v9', 'Notes/Cafe\u0301.md']]) {
+    const o = mv(op, 'Notes/Target.md', to);
+    assert.deepEqual([o.kind, o.reason], ['not-moved', 'destination-occupied'], `${to}: ${describe(o)}`);
+  }
+  assert.deepEqual(receipts(), []);
+  expectAtlas(files);
+  ok('case-variant, root and NFD spellings of an occupied destination are refused by Notes before Sync; no receipt');
 });
 
 // ---------- recovery ----------
@@ -427,6 +492,33 @@ function crashes(action, setup, input, expectRepaired, expectedFiles) {
     ok(`SIGKILL ${fault}: caller sees unknown; ${committed ? 'commit survived' : 'nothing committed'}; same-id retry -> one commit, original outcome; changed input under that id rejected`);
   }
 }
+// Review N2 (c20): a same-identity, same-input retry overtakes the in-flight original after an unrelated change.
+group('retry-overtakes-original', () => {
+  seed(hub, raceFiles);
+  let inner;
+  const outer = mv('m1', 'Notes/Target.md', 'Notes/Goal.md', {}, { beforeSubmit: (a) => {
+    if (a !== 1) return;
+    sync.external(hub, 'device-edit', [{ kind: 'edit', path: 'Other/Unrelated.md', body: 'u2\n' }]);
+    inner = mv('m1', 'Notes/Target.md', 'Notes/Goal.md');
+  } });
+  assert.equal(inner.kind, 'moved', describe(inner));
+  const outcome = ({ index, ...rest }) => rest;
+  assert.deepEqual(outcome(outer), outcome(inner));
+  assert.equal(generation(), 3);
+  assert.deepEqual(receipts(), ['device-edit', 'm1']);
+  ok('the overtaken original returns the retry\'s committed outcome (one of the four), not an error; one commit, one receipt');
+});
+// Review N2 (c15): a rewrite that fails its own re-parse check is listed, not thrown.
+group('repair-self-check-listed', () => {
+  const files = { 'Notes/Target.md': 't\n', 'Notes/S.md': '` lone backtick, then [t](./Target.md)\n', 'Notes/R.md': '[r](./Target.md)\n' };
+  seed(hub, files, ['Odd`Dir']);
+  const o = mv('m1', 'Notes/Target.md', 'Odd`Dir/Target.md');
+  moved(o, 1, 1);
+  assert.deepEqual(o.review.map((r) => [r.note, r.link, r.reason]), [['Notes/S.md', '[t](./Target.md)', 'no-verified-spelling']]);
+  expectAtlas(relocated(files, 'Notes/Target.md', 'Odd`Dir/Target.md'), { 'Notes/R.md': '[r](../Odd`Dir/Target.md)\n' });
+  ok('the new path\'s backtick would pair with a lone backtick and swallow the link: that note is listed (no-verified-spelling), the move proceeds');
+});
+
 group('crash-move', () => {
   const files = { 'Notes/Target.md': '# T\n', 'Notes/Source.md': '[[Target]] one\n', 'Other/Ref.md': '[r](../Notes/Target.md)\n' };
   crashes('move', () => seed(hub, files), { op: 'op-move', from: 'Notes/Target.md', to: 'Notes/Goal.md' }, 2,
@@ -472,7 +564,7 @@ group('durable-move-index-failure', () => {
   moved(o, 1);
   assert.equal(o.index.state, 'failed');
   assert.match(o.index.error, /injected projection failure/);
-  assert.equal(describe(o), 'Moved Notes/Target.md → Notes/Goal.md. All 1 affected links repaired. (Search index: failed; the move itself is saved.)');
+  assert.equal(describe(o), "Moved Notes/Target.md → Notes/Goal.md. All 1 affected links repaired (all links this prototype's parser recognises). (Search index: failed; the move itself is saved.)");
   assert.equal(coherent(hub).position, 1);
   const again = mv('m1', 'Notes/Target.md', 'Notes/Goal.md');
   assert.equal(again.kind, 'moved');
@@ -553,16 +645,51 @@ group('external-plain-move', () => {
   const links = linksOf('Closed/Source.md').links.map((l) => l.result);
   assert.deepEqual(links, ['missing', 'Toggle/Target.md']);
   ok('external move reached Sync as removal + creation (new identity); [[Closed/Target]] is broken and [link](Target.md) silently switched to Toggle/Target.md');
-  assert.deepEqual(suggestions(hub).map((s) => [s.from, s.to, s.links]), [['Closed/Target.md', 'Closed/Renamed.md', 2]]);
-  ok('one suggestion: unique byte-identical removed/created pair in one accepted change, with 2 links to retarget');
+  assert.deepEqual(suggestions(hub), [{ position: 2, from: 'Closed/Target.md', to: 'Closed/Renamed.md',
+    recorded: [{ note: 'Closed/Source.md', link: '[[Closed/Target]]', now: 'missing' }, { note: 'Closed/Source.md', link: '[link](Target.md)', now: 'Toggle/Target.md' }],
+    rewrite: [{ note: 'Closed/Source.md', link: '[[Closed/Target]]' }, { note: 'Closed/Source.md', link: '[link](Target.md)' }], review: [] }]);
+  ok('one suggestion listing each recorded link (note, authored text, what it resolves to now), including the silently switched one');
   const o = retarget(hub, { op: 'rt1', from: 'Closed/Target.md', to: 'Closed/Renamed.md' });
   assert.equal(o.kind, 'retargeted');
   assert.equal(o.repaired, 2);
-  assert.equal(describe(o), 'Retargeted links for Closed/Target.md → Closed/Renamed.md. All 2 affected links repaired.');
+  assert.equal(describe(o), "Retargeted links for Closed/Target.md → Closed/Renamed.md. All 2 affected links repaired (all links this prototype's parser recognises).");
   expectAtlas(relocated(closed, 'Closed/Target.md', 'Closed/Renamed.md'), { 'Closed/Source.md': '[[Renamed]]\n[link](Renamed.md)\n' });
   assert.deepEqual(suggestions(hub), []);
   assert.equal(generation(), 3);
   ok('confirmed retarget is one all-or-nothing batch; afterwards nothing is left to suggest');
+});
+// Q59 (review c14): a link written after the external move is never rewritten by retarget.
+group('external-retarget-written-after-move', () => {
+  externalMove();
+  assert.equal(sync.external(hub, 'device-create', [{ kind: 'create', path: 'Closed/New.md', body: '[[Target]] written after the move; means Toggle\n' }]).kind, 'accepted');
+  indexStep(hub);
+  assert.equal(linksOf('Closed/New.md').links[0].result, 'Toggle/Target.md');
+  const listed = suggestions(hub);
+  const o = retarget(hub, { op: 'rt1', from: 'Closed/Target.md', to: 'Closed/Renamed.md' });
+  assert.equal(atlas(hub)['Closed/New.md'], '[[Target]] written after the move; means Toggle\n', 'a link written after the move must not be rewritten');
+  assert.equal(linksOf('Closed/New.md').links[0].result, 'Toggle/Target.md');
+  assert.equal(atlas(hub)['Closed/Source.md'], '[[Renamed]]\n[link](Renamed.md)\n');
+  assert.deepEqual([o.kind, o.repaired, o.review.map((r) => [r.note, r.link, r.reason])],
+    ['retargeted', 2, [['Closed/New.md', '[[Target]]', 'not-recorded-at-move']]]);
+  assert.match(describe(o), /^Retargeted links for Closed\/Target\.md → Closed\/Renamed\.md\. 2 links repaired; 1 need review:/);
+  ok('only the 2 recorded links were rewritten; [[Target]] written after the move still means Toggle/Target.md and is listed for review');
+  assert.deepEqual(listed.map((s) => [s.recorded.length, s.rewrite.length, s.review]), [[2, 2, [{ note: 'Closed/New.md', link: '[[Target]]', reason: 'not-recorded-at-move' }]]]);
+  ok('the suggestion showed it beforehand: 2 recorded links to rewrite, the later link listed with its reason');
+});
+// Q59: a recorded note edited after the external move is listed, never rewritten.
+group('external-retarget-note-edited', () => {
+  externalMove();
+  const edited = '[[Closed/Target]]\n[link](Target.md)\nedited after the move\n';
+  assert.equal(sync.external(hub, 'device-edit', [{ kind: 'edit', path: 'Closed/Source.md', body: edited }]).kind, 'accepted');
+  indexStep(hub);
+  const listed = suggestions(hub);
+  const o = retarget(hub, { op: 'rt1', from: 'Closed/Target.md', to: 'Closed/Renamed.md' });
+  assert.equal(atlas(hub)['Closed/Source.md'], edited, 'a note changed since the move must not be rewritten');
+  assert.deepEqual([o.kind, o.repaired, o.review.map((r) => [r.note, r.link, r.reason])], ['retargeted', 0, [
+    ['Closed/Source.md', '[[Closed/Target]]', 'note-changed-since-move'], ['Closed/Source.md', '[link](Target.md)', 'note-changed-since-move']]]);
+  ok('the recorded note changed after the move: its links are listed (note-changed-since-move), its bytes untouched');
+  assert.deepEqual(listed.map((s) => [s.recorded.map((r) => r.now), s.rewrite.length, s.review.length]), [[['missing', 'Toggle/Target.md'], 0, 2]]);
+  ok('the suggestion showed 2 recorded links, 0 to rewrite and 2 for review before confirmation');
 });
 group('external-move-plus-edit', () => {
   seed(hub, closed);
@@ -604,10 +731,10 @@ group('external-retarget-race', () => {
     attempts = a;
     if (a === 1) sync.external(hub, 'device-edit', [{ kind: 'edit', path: 'Closed/Source.md', body: '[[Closed/Target]]\n[link](Target.md)\n[[Closed/Target#Again]]\n' }]);
   } });
+  assert.equal(atlas(hub)['Closed/Source.md'], '[[Closed/Target]]\n[link](Target.md)\n[[Closed/Target#Again]]\n');
   assert.equal(attempts, 2);
-  assert.equal(o.repaired, 3);
-  assert.equal(atlas(hub)['Closed/Source.md'], '[[Renamed]]\n[link](Renamed.md)\n[[Renamed#Again]]\n');
-  ok('retarget refused once by a concurrent edit, replanned: concurrent line kept and included');
+  assert.deepEqual([o.repaired, o.review.map((r) => r.reason)], [0, ['note-changed-since-move', 'note-changed-since-move', 'note-changed-since-move']]);
+  ok('retarget refused once by a concurrent edit of the recorded note, replanned: that note changed since the move, so its 3 links are listed and its bytes kept');
   externalMove();
   const stale = retarget(hub, { op: 'rt2', from: 'Closed/Target.md', to: 'Closed/Renamed.md' }, { beforeSubmit: (a) => {
     if (a === 1) sync.external(hub, 'device-edit', [{ kind: 'edit', path: 'Closed/Renamed.md', body: '# changed after the move\n' }]);
@@ -655,6 +782,25 @@ group('measure-inbound', () => {
 });
 
 // ---------- interface boundary ----------
+
+// Review N8: without the private socket the Sync prototype would run psql through `docker exec`; stubs record any call.
+group('no-socket-refused', () => {
+  const stub = fs.mkdtempSync(path.join(os.tmpdir(), 'container-stub-'));
+  const marker = path.join(stub, 'called');
+  for (const cli of ['docker', 'podman']) fs.writeFileSync(path.join(stub, cli), `#!/bin/sh\necho "${cli} $*" >> '${marker}'\nexit 1\n`, { mode: 0o755 });
+  const env = { ...process.env, PATH: `${stub}:${path.dirname(process.execPath)}` };
+  delete env.SYNC_PROTOTYPE_PGHOST;
+  try {
+    for (const args of [['scenarios.mjs', 'file-rename'], ['try-it.mjs']]) {
+      const r = spawnSync(process.execPath, args, { cwd: here, env, input: 'quit\n', encoding: 'utf8', timeout: 60000 });
+      const called = fs.existsSync(marker) ? fs.readFileSync(marker, 'utf8') : '';
+      assert.equal(called, '', `${args[0]} reached a container CLI: ${called}`);
+      assert.notEqual(r.status, 0);
+      assert.match(r.stdout + r.stderr, /SYNC_PROTOTYPE_PGHOST/);
+      ok(`${args.join(' ')} without SYNC_PROTOTYPE_PGHOST refuses before any SQL (no docker/podman call)`);
+    }
+  } finally { fs.rmSync(stub, { recursive: true, force: true }); }
+});
 
 group('interface-boundary', () => {
   const src = (f) => fs.readFileSync(path.join(here, f), 'utf8');

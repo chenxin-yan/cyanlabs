@@ -1,0 +1,13 @@
+
+$ node scenarios.mjs repair-self-check-listed
+# repair-self-check-listed node=v26.13.0 PostgreSQL 18.6 fsync=on mutant=
+FAIL repair-self-check-listed: Error: repair changed link structure in Notes/S.md
+    at planRepair (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/links.mjs:312:50)
+    at repairPlan (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/notes-move.mjs:98:81)
+    at file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/notes-move.mjs:197:12
+    at run (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/notes-move.mjs:146:18)
+    at move (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/notes-move.mjs:176:10)
+    at mv (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/scenarios.mjs:24:56)
+    at Object.repair-self-check-listed (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/scenarios.mjs:515:13)
+    at file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/scenarios.mjs:823:23
+[exit 1] node scenarios.mjs repair-self-check-listed

@@ -1,0 +1,19 @@
+
+$ node scenarios.mjs destination-validation
+# destination-validation node=v26.13.0 PostgreSQL 18.6 fsync=on mutant=
+FAIL destination-validation: AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
+  {
++   'Free.md': 't\n',
+    'Goal.md': 'root\n',
+    'Notes/Café.md': 'c\n',
+    'Notes/Source.md': '[t](Target.md)\n',
+    'Notes/Taken.md': 'x\n',
+-   'Notes/Target.md': 't\n'
+  }
+
+    at expectAtlas (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/scenarios.mjs:28:51)
+    at Object.destination-validation (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/scenarios.mjs:446:5)
+    at file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/scenarios.mjs:823:23
+[exit 1] node scenarios.mjs destination-validation

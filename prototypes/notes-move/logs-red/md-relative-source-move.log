@@ -1,0 +1,18 @@
+
+$ node scenarios.mjs md-relative-source-move
+# md-relative-source-move node=v26.13.0 PostgreSQL 18.6 fsync=on mutant=
+FAIL md-relative-source-move: AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
+  {
++   'A/Source.md': '[s](Sibling.md#Heading) [d](../Moves/Sibling.md) ![i](img.svg) [u](Unique.md) [[Sibling]]\n',
+-   'A/Source.md': '[s](../Moves/Sibling.md#Heading) [d](../Moves/Sibling.md) ![i](../Moves/img.svg) [u](Unique.md) [[Sibling]]\n',
+    'B/Unique.md': 'b\n',
+    'Moves/Sibling.md': '# Heading\n',
+    'Moves/img.svg': '<svg/>\n'
+  }
+
+    at expectAtlas (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/scenarios.mjs:28:51)
+    at Object.md-relative-source-move (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/scenarios.mjs:92:3)
+    at file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/scenarios.mjs:823:23
+[exit 1] node scenarios.mjs md-relative-source-move

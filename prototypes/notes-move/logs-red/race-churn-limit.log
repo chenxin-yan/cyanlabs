@@ -1,0 +1,12 @@
+
+$ node scenarios.mjs race-churn-limit
+# race-churn-limit node=v26.13.0 PostgreSQL 18.6 fsync=on mutant=
+FAIL race-churn-limit: AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ 'Not moved: the Atlas kept changing while links were being planned (3 attempts). Nothing was changed.'
+- 'Not moved: the Atlas kept changing, try again. Nothing was changed.'
+
+    at Object.race-churn-limit (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/scenarios.mjs:420:10)
+    at file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/scenarios.mjs:823:23
+[exit 1] node scenarios.mjs race-churn-limit

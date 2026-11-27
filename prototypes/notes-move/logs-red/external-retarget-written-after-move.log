@@ -1,0 +1,12 @@
+
+$ node scenarios.mjs external-retarget-written-after-move
+# external-retarget-written-after-move node=v26.13.0 PostgreSQL 18.6 fsync=on mutant=
+FAIL external-retarget-written-after-move: AssertionError [ERR_ASSERTION]: a link written after the move must not be rewritten
++ actual - expected
+
++ '[[Renamed]] written after the move; means Toggle\n'
+- '[[Target]] written after the move; means Toggle\n'
+
+    at Object.external-retarget-written-after-move (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/scenarios.mjs:669:10)
+    at file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/scenarios.mjs:823:23
+[exit 1] node scenarios.mjs external-retarget-written-after-move

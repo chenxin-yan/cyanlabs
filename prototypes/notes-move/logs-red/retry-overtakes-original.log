@@ -1,0 +1,19 @@
+
+$ node scenarios.mjs retry-overtakes-original
+# retry-overtakes-original node=v26.13.0 PostgreSQL 18.6 fsync=on mutant=
+FAIL retry-overtakes-original: AssertionError [ERR_ASSERTION]: psql:<stdin>:2: ERROR:  operation identity reused
+CONTEXT:  PL/pgSQL function publish_directory(jsonb,integer,jsonb) line 10 at RAISE
+
+
+3 !== 0
+
+    at sql (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/sync-safety/hub-commit.mjs:26:10)
+    at json (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/sync-safety/hub-commit.mjs:29:40)
+    at publish (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/sync-safety/directory-safety.mjs:90:10)
+    at Module.submitAt (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/sync-batch.mjs:61:19)
+    at run (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/notes-move.mjs:161:21)
+    at move (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/notes-move.mjs:176:10)
+    at mv (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/scenarios.mjs:24:56)
+    at Object.retry-overtakes-original (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/scenarios.mjs:499:17)
+    at file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/scenarios.mjs:823:23
+[exit 1] node scenarios.mjs retry-overtakes-original
