@@ -1,0 +1,10 @@
+# red run: 7fdf8b7 implementation (notes-move.mjs, pg.sh, links.mjs) + new scenarios.mjs and property.mjs (uncommitted) 2026-11-29T11:28:21Z v26.13.0 postgres (PostgreSQL) 18.6
+group external-rule2-note-edited exit=1
+group external-rule2-retarget-all exit=1
+group external-rule2-managed-rewrite exit=1
+group external-retarget-position-nothing-shown exit=1
+group external-retarget-position-newer-left exit=1
+property P6 replay of review a3.4 exit=1
+property P6 random outside sequences (seed 34065, 400) exit=1
+property with a foreign /tmp/os-notes-move-* directory present (review L8) exit=1
+pg.sh start with a failing initdb leaves no directory (review L8) exit=1

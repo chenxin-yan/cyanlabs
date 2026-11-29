@@ -803,6 +803,88 @@ group('external-two-pending-same-link', () => {
   assert.deepEqual(suggestions(hub), []);
   ok('the first retarget then sends both its links to the file they were written for');
 });
+// Q65 rule 2 by pin (review B1, a3.4): a link an earlier pending suggestion claims stays claimed after its note changes.
+const twoMovesEdited = '[[Closed/Target]]\n[link](Target.md)\nunrelated\n';
+group('external-rule2-note-edited', () => {
+  externalMove();
+  ext('device-edit', [{ kind: 'edit', path: 'Closed/Source.md', body: twoMovesEdited }]);
+  ext('scan-2', [{ kind: 'move', path: 'Toggle/Target.md', to: 'Toggle/Moved.md' }]);
+  const o2 = retarget(hub, { op: 'rt2', from: 'Toggle/Target.md', to: 'Toggle/Moved.md' });
+  assert.equal(atlas(hub)['Closed/Source.md'], twoMovesEdited, 'a later suggestion must not rewrite a link the earlier one still claims after its note changed');
+  assert.equal(describe(o2), "Retargeted links for Toggle/Target.md → Toggle/Moved.md. All 1 affected links repaired (all links this prototype's parser recognises).");
+  assert.equal(atlas(hub)['Toggle/Source.md'], '[[Moved]]\n');
+  ok('a3.4: Closed/Source.md was edited between the two outside moves; the second retarget rewrote only Toggle/Source.md and left [link](Target.md) to the first suggestion');
+  assert.deepEqual(suggestions(hub).pending.map((s) => [s.from, s.review.map((r) => [r.note, r.link, r.reason])]), [['Closed/Target.md', [
+    ['Closed/Source.md', '[[Closed/Target]]', 'note-changed-since-move'], ['Closed/Source.md', '[link](Target.md)', 'note-changed-since-move']]]]);
+  ok('the first suggestion still lists both its links (note-changed-since-move)');
+});
+// Review B1, a3.5: the same with `retarget` and no argument.
+group('external-rule2-retarget-all', () => {
+  externalMove();
+  ext('device-edit', [{ kind: 'edit', path: 'Closed/Source.md', body: twoMovesEdited }]);
+  ext('scan-2', [{ kind: 'move', path: 'Toggle/Target.md', to: 'Toggle/Moved.md' }]);
+  const o = retarget(hub, { op: 'rt-all', position: suggestions(hub).position });
+  assert.equal(atlas(hub)['Closed/Source.md'], twoMovesEdited, 'the batch must not rewrite a link it lists for the earlier suggestion');
+  assert.deepEqual([o.kind, o.repaired, o.review.map((r) => [r.note, r.link, r.reason])], ['retargeted', 1, [
+    ['Closed/Source.md', '[[Closed/Target]]', 'note-changed-since-move'], ['Closed/Source.md', '[link](Target.md)', 'note-changed-since-move']]], describe(o));
+  assert.equal(atlas(hub)['Toggle/Source.md'], '[[Moved]]\n');
+  ok('a3.5: retarget with no argument repairs Toggle/Source.md and lists both links of the edited note; none of them is rewritten');
+});
+// Review B1, a3.6: the change in between is a managed move's rewrite of another link in the recorded note.
+group('external-rule2-managed-rewrite', () => {
+  const files = { ...closed, 'Closed/Source.md': '[[Closed/Target]]\n[link](Target.md)\n[[Other]]\n', 'Closed/Other.md': '# other\n' };
+  externalMove(files);
+  const m = mv('m1', 'Closed/Other.md', 'Closed/Else.md');
+  assert.equal(describe(m), "Moved Closed/Other.md → Closed/Else.md. All 1 affected links repaired (all links this prototype's parser recognises).");
+  const changed = '[[Closed/Target]]\n[link](Target.md)\n[[Else]]\n';
+  assert.equal(atlas(hub)['Closed/Source.md'], changed);
+  ext('scan-2', [{ kind: 'move', path: 'Toggle/Target.md', to: 'Toggle/Moved.md' }]);
+  const o = retarget(hub, { op: 'rt-all', position: suggestions(hub).position });
+  assert.equal(atlas(hub)['Closed/Source.md'], changed, 'a link the earlier suggestion claims must stay its own after a managed move rewrote another link in the note');
+  assert.deepEqual([o.kind, o.repaired, o.review.map((r) => [r.note, r.link, r.reason])], ['retargeted', 1, [
+    ['Closed/Source.md', '[[Closed/Target]]', 'note-changed-since-move'], ['Closed/Source.md', '[link](Target.md)', 'note-changed-since-move']]], describe(o));
+  assert.equal(atlas(hub)['Toggle/Source.md'], '[[Moved]]\n');
+  ok('a3.6: the managed move rewrote [[Other]] in Closed/Source.md; the later outside move did not take [link](Target.md), and retarget with no argument lists it');
+});
+// Review L1 (a6.2): `retarget` with no argument applies only suggestions recorded at or before the position it was shown.
+group('external-retarget-position-nothing-shown', () => {
+  seed(hub, closed);
+  const request = { op: 'same', position: suggestions(hub).position };
+  const o = retarget(hub, request);
+  assert.equal(describe(o), 'Not retargeted: that suggestion is no longer valid. Nothing was changed.');
+  ext('scan-1', [{ kind: 'move', path: 'Closed/Target.md', to: 'Closed/Renamed.md' }]);
+  const again = retarget(hub, request);
+  assert.equal(atlas(hub)['Closed/Source.md'], closed['Closed/Source.md'], 'a suggestion recorded after the position the caller was shown must not be applied');
+  assert.equal(generation(), 2);
+  assert.deepEqual(receipts(), ['scan-1']);
+  assert.deepEqual([again.kind, again.reason, again.newer], ['not-retargeted', 'no-valid-suggestion', 1]);
+  assert.equal(describe(again), 'Not retargeted: that suggestion is no longer valid. Nothing was changed. 1 newer suggestion was not applied (it was recorded after the suggestions you confirmed).');
+  ok('a6.2: nothing was pending when shown; the same request repeated after an outside move commits nothing and says 1 newer suggestion was not applied');
+  const shown = suggestions(hub);
+  assert.equal(shown.position, 2);
+  const r = retarget(hub, { op: 'rt-shown', position: shown.position });
+  assert.deepEqual([r.kind, r.repaired, r.review, r.newer], ['retargeted', 2, [], 0], describe(r));
+  ok('after suggestions shows it (position 2), retarget with that position repairs both links');
+});
+// Review L1 (a6.4): a repeated no-op retarget never commits a suggestion that arrived after the caller's position.
+group('external-retarget-position-newer-left', () => {
+  externalMove();
+  ext('device-edit', [{ kind: 'edit', path: 'Closed/Source.md', body: '[[Closed/Target]]\n[link](Target.md)\nedited after the move\n' }]);
+  const request = { op: 'same', position: suggestions(hub).position };
+  const o = retarget(hub, request);
+  assert.deepEqual([o.kind, o.repaired, o.review.length], ['retargeted', 0, 2], describe(o));
+  assert.equal(generation(), 3);
+  ext('scan-2', [{ kind: 'move', path: 'Toggle/Target.md', to: 'Toggle/Moved.md' }]);
+  const again = retarget(hub, request);
+  assert.equal(atlas(hub)['Toggle/Source.md'], closed['Toggle/Source.md'], 'the same operation id must not apply a suggestion the caller was not shown');
+  assert.equal(generation(), 4);
+  assert.deepEqual(receipts(), ['device-edit', 'scan-1', 'scan-2']);
+  assert.deepEqual([again.kind, again.repaired, again.review, again.newer], ['retargeted', 0, o.review, 1], describe(again));
+  assert.equal(describe(again).split('\n')[0], 'Retargeted links for every pending suggestion. 1 newer suggestion was not applied (it was recorded after the suggestions you confirmed). 0 links repaired; 2 need review:');
+  ok('a6.4: the repeated no-op lists the same 2 links, commits nothing and says 1 newer suggestion was not applied');
+  assert.deepEqual(suggestions(hub).pending.map((s) => s.from), ['Closed/Target.md', 'Toggle/Target.md']);
+  ok('the newer suggestion stays pending');
+});
 // Q65 rule 3 (review N1, q59e): a managed move onto a pending suggestion's old path lists the recorded links it would affect.
 group('external-move-onto-old-path', () => {
   externalMove({ ...closed, 'Closed/Other.md': '# other\n' });

@@ -1,0 +1,13 @@
+
+$ node scenarios.mjs external-retarget-position-newer-left
+# external-retarget-position-newer-left node=v26.13.0 PostgreSQL 18.6 fsync=on mutant=
+FAIL external-retarget-position-newer-left: AssertionError [ERR_ASSERTION]: the same operation id must not apply a suggestion the caller was not shown
++ actual - expected
+
++ '[[Moved]]\n'
+- '[[Toggle/Target]]\n'
+     ^
+
+    at Object.external-retarget-position-newer-left (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/scenarios.mjs:879:10)
+    at file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/scenarios.mjs:1110:23
+[exit 1] node scenarios.mjs external-retarget-position-newer-left

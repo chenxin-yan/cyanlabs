@@ -1,0 +1,13 @@
+
+$ node scenarios.mjs external-retarget-position-nothing-shown
+# external-retarget-position-nothing-shown node=v26.13.0 PostgreSQL 18.6 fsync=on mutant=
+FAIL external-retarget-position-nothing-shown: AssertionError [ERR_ASSERTION]: a suggestion recorded after the position the caller was shown must not be applied
++ actual - expected
+
++ '[[Renamed]]\n[link](Renamed.md)\n'
+- '[[Closed/Target]]\n[link](Target.md)\n'
+     ^
+
+    at Object.external-retarget-position-nothing-shown (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/scenarios.mjs:857:10)
+    at file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/scenarios.mjs:1110:23
+[exit 1] node scenarios.mjs external-retarget-position-nothing-shown

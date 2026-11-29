@@ -6,7 +6,9 @@
 //   P2 a managed move changes no byte outside link destination spans;
 //   P3 a retarget changes only recorded spans in notes at their recorded revision;
 //   P4 after a retarget every recorded link is rewritten, already correct or listed; "All" only when nothing is listed;
-//   P5 (Q60) a Markdown link that was file-relative-correct before a managed move still is, to the same file, or is listed.
+//   P5 (Q60) a Markdown link that was file-relative-correct before a managed move still is, to the same file, or is listed;
+//   P6 (Q65 rule 2) after a retarget, no link a still-pending suggestion claims was rewritten to a file other than its target;
+//   P7 (Q65 rule 3) a managed move never rewrites a link a pending suggestion claims.
 // Usage, inside the pinned nix shell, from this directory:
 //   node property.mjs [--managed N] [--outside N] [--seed S] [--workers W]
 //       parent: W worker processes per kind, each with its own private Postgres from pg.sh (unix socket, /tmp/os-notes-move-*)
@@ -22,6 +24,7 @@ import { parse, target, fileRelative, reaches, isNote, dirOf, baseOf, key } from
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const SEED = 34065;
+const CHAIN_SHARE = 0.3; // share of outside sequences that start with review B1's chain (see stepper)
 const argv = process.argv.slice(2);
 
 // ---------- deterministic generation ----------
@@ -78,7 +81,11 @@ function vault(r) {
   for (const count = Math.min(4 + int(r, 5), places.length * NAMES.length); paths.size < count;) paths.add(join(pick(r, places), `${pick(r, NAMES)}.md`));
   if (r() < 0.6) paths.add(join(pick(r, places), 'pic.svg'));
   const list = [...paths];
-  return { files: Object.fromEntries(list.map((p) => [p, isNote(p) ? noteBody(r, p, list) : '<svg/>\n'])), dirs };
+  const files = Object.fromEntries(list.map((p) => [p, isNote(p) ? noteBody(r, p, list) : '<svg/>\n']));
+  // Two notes with equal non-empty bytes: an outside move of either is not paired (Q57), and pairing must stay unique.
+  const notes = list.filter(isNote);
+  if (r() < 0.25 && notes.length > 1) files[pick(r, notes.filter((p) => p !== notes[0]))] = files[notes[0]];
+  return { files, dirs };
 }
 
 // ---------- one sequence ----------
@@ -134,17 +141,104 @@ assert(spansOnly('a [x](T.md) b\n[y](T.md)', 'a [x](../G.md) b\n[y](G.md)', [{ s
 assert(!spansOnly('a [x](T.md) b\nc', 'a [x](G.md) B\nc', [{ start: 6, end: 10 }]));
 assert(!spansOnly('a [x](T.md)\nc', 'a [x](G\n.md)\nc', [{ start: 6, end: 10 }]));
 const listed = (o, note, text) => o.review.some((x) => x.note === note && x.link === text);
+// Links a pending suggestion claims, as the runtime's pins() defines them (Q65 rules 2 and 3): for each recorded link
+// that does not name its target yet, the exact span while its note is at the recorded revision, otherwise every link in
+// the note with the recorded spelling (supervisor default G4). Read from the raw records (oracle copy).
+function claims(files, rows) {
+  const pairs = new Map(rows.map((x) => [x.removed, x]));
+  const byId = new Map(files.map((f) => [f.id, f]));
+  const list = files.map((f) => ({ id: f.id, path: f.path }));
+  const out = [];
+  for (const s of rows.filter((x) => x.state === null)) {
+    for (const l of s.links) {
+      const n = follow(pairs, l.note, l.revision, () => true);
+      const note = n.id === undefined ? null : byId.get(n.id);
+      if (!note) continue;
+      const t = follow(pairs, l.target, null, () => true);
+      const goal = t.id !== undefined && byId.has(t.id) ? t.id : null;
+      const current = n.current && note.content === n.revision;
+      const links = parse(note.body).links;
+      for (const m of links.filter((x) => x.spelling === l.spelling && (!current || x.start === l.start))) {
+        if (goal === null || !reaches(m, note.path, list, goal, l.relative)) {
+          out.push({ suggestion: s.created, from: s.removed_path, note: note.id, index: links.indexOf(m), spelling: m.spelling, text: m.text, goal, current });
+        }
+      }
+    }
+  }
+  return out;
+}
 
-function stepper(env, kind, r, counts, log) {
+function stepper(env, kind, r, counts, log, directed = false) {
   const { rt, sync, harness, hub } = env;
   let k = 0;
   const state = () => ({ files: harness.entries(hub), folders: harness.folders() });
   const ids = (files) => files.map((f) => ({ id: f.id, path: f.path }));
+  const count = (name) => { counts[name] = (counts[name] ?? 0) + 1; };
+  // Directed outside sequences start with review B1's chain: an outside move that silently switches a link to another
+  // same-named file; a change of that note (an edit, or a managed move that rewrites another link in it); an outside
+  // move of the file the link switched to; a retarget.
+  let chain = directed ? { stage: 0 } : null;
+  if (directed) count('chain-directed');
+  const renamed = (p, prefix, tag) => join(dirOf(p), `${prefix}${tag}${isNote(p) ? '.md' : '.svg'}`);
+  function chainStep(files, tag) {
+    const byId = new Map(files.map((f) => [f.id, f]));
+    const list = ids(files);
+    if (chain.stage === 0) {
+      const options = [];
+      for (const n of files.filter((f) => isNote(f.path))) {
+        for (const l of parse(n.body).links) {
+          const was = l.spelling === '' ? null : target(l, n.path, list);
+          if (was?.kind !== 'file' || was.id === n.id) continue;
+          const to = renamed(was.path, 'R', tag);
+          const now = target(l, n.path, list.map((f) => (f.id === was.id ? { id: 'moved', path: to } : f)));
+          if (now.kind === 'file' && now.id !== 'moved' && now.id !== n.id) options.push({ note: n.id, from: was.path, to, switched: now.id });
+        }
+      }
+      if (!options.length) return null;
+      const c = pick(r, options);
+      Object.assign(chain, { stage: 1, note: c.note, switched: c.switched });
+      count('chain-switch');
+      return { op: 'outside', mkdir: [], moves: [[c.from, c.to]] };
+    }
+    const note = byId.get(chain.note), switched = byId.get(chain.switched);
+    if (!note || !switched) return null;
+    if (chain.stage === 1) {
+      chain.stage = 2;
+      const others = parse(note.body).links.map((l) => (l.spelling === '' ? null : target(l, note.path, list)))
+        .filter((t) => t?.kind === 'file' && t.id !== note.id && t.id !== switched.id);
+      if (others.length && r() < 0.5) {
+        count('chain-change-managed');
+        const other = pick(r, others);
+        return { op: 'move', from: other.path, to: renamed(other.path, 'M', tag) };
+      }
+      count('chain-change-edit');
+      return { op: 'edit', path: note.path, body: `${note.body}chain edit ${tag}\n` };
+    }
+    if (chain.stage === 2) {
+      chain.stage = 3;
+      chain.from = switched.path;
+      count('chain-switched-moved');
+      return { op: 'outside', mkdir: [], moves: [[switched.path, renamed(switched.path, 'S', tag)]] };
+    }
+    return null;
+  }
 
   function generate() {
     const { files, folders } = state();
     const places = ['', ...folders];
     const tag = ++k;
+    if (chain?.stage === 3) {
+      const from = chain.from;
+      chain = null;
+      count('chain-retarget');
+      const s = rt.suggestions(hub).find((x) => x.from === from);
+      return s && r() < 0.5 ? { op: 'retarget', from: s.from, to: s.to } : { op: 'retarget' };
+    }
+    if (chain) {
+      const step = chainStep(files, tag);
+      if (step) return step;
+      chain = null;
+    }
     const roll = r();
     const weights = kind === 'managed'
       ? [['move', 0.6], ['edit', 0.15], ['create', 0.1], ['delete', 0.07], ['outside', 0.08]]
@@ -164,6 +258,14 @@ function stepper(env, kind, r, counts, log) {
     }
     if (op === 'outside' && files.length) {
       const roll2 = r();
+      if (roll2 > 0.8 && files.length > 1) {
+        // Onto a path another file vacates in the same change: b moves away (or onto a's path, a swap) and a takes b's path.
+        const a = pick(r, files), b = pick(r, files.filter((f) => f.id !== a.id));
+        const away = r() < 0.5 ? a.path : renamed(b.path, 'V', tag);
+        if (away !== a.path && !free(files, folders, away)) return { op: 'skip' };
+        count(away === a.path ? 'outside-swap' : 'outside-onto-vacated');
+        return { op: 'outside', mkdir: [], moves: [[a.path, b.path], [b.path, away]], vacate: true };
+      }
       if (roll2 < 0.2 && folders.length) {
         const from = pick(r, folders);
         const to = join(pick(r, places.filter((p) => p !== from && !p.startsWith(`${from}/`))), `G${tag}`);
@@ -182,7 +284,19 @@ function stepper(env, kind, r, counts, log) {
     }
     if (op === 'edit' && notes.length) {
       const n = pick(r, notes);
+      const body = parse(n.body).links.filter((l) => l.origin === 'body');
+      if (body.length && r() < 0.5) {
+        // Delete a link, or respell it as a fresh link to a random file (the recorded spelling is then gone).
+        const l = pick(r, body);
+        const at = n.body.lastIndexOf(l.text, l.start);
+        if (at >= 0 && at + l.text.length >= l.end) {
+          const respell = r() < 0.5;
+          count(respell ? 'edit-respell-link' : 'edit-delete-link');
+          return { op: 'edit', path: n.path, body: n.body.slice(0, at) + (respell ? link(r, n.path, pick(r, files).path) : '') + n.body.slice(at + l.text.length) };
+        }
+      }
       const line = `edit ${tag} ${link(r, n.path, pick(r, files).path)}`;
+      count('edit-add-line');
       return { op: 'edit', path: n.path, body: r() < 0.5 ? `${n.body}${line}\n` : `${line}\n${n.body}` };
     }
     if (op === 'create') {
@@ -209,10 +323,15 @@ function stepper(env, kind, r, counts, log) {
     counts[step.op] = (counts[step.op] ?? 0) + 1;
     if (step.op === 'skip') return;
     if (step.op === 'edit' || step.op === 'delete' || step.op === 'create' || step.op === 'outside') {
-      const list = step.op === 'outside' ? [...step.mkdir.map((p) => ({ kind: 'mkdir', path: p })), ...step.moves.map(([p, to]) => ({ kind: 'move', path: p, to }))]
-        : [{ kind: step.op, path: step.path, body: step.body }];
+      const fileAt = (p) => before.files.find((f) => f.path === p);
+      // vacate: every source is removed before any destination is created, so a destination may be a source's path.
+      const list = step.op !== 'outside' ? [{ kind: step.op, path: step.path, body: step.body }]
+        : step.vacate ? [...step.moves.map(([p]) => ({ kind: 'delete', path: p })), ...step.moves.map(([p, to]) => ({ kind: 'create', path: to, body: fileAt(p)?.body }))]
+          : [...step.mkdir.map((p) => ({ kind: 'mkdir', path: p })), ...step.moves.map(([p, to]) => ({ kind: 'move', path: p, to }))];
+      const vacated = (to) => step.vacate && step.moves.some(([p]) => key(p) === key(to));
       const valid = step.op === 'create' ? free(before.files, before.folders, step.path)
-        : step.op === 'outside' ? step.moves.every(([p, to]) => exists(p) && free(before.files, before.folders, to)) && step.mkdir.every((p) => free(before.files, before.folders, p))
+        : step.op === 'outside' ? step.moves.every(([p, to]) => (step.vacate ? fileAt(p) : exists(p)) && (free(before.files, before.folders, to) || vacated(to)))
+          && step.mkdir.every((p) => free(before.files, before.folders, p))
           : before.files.some((f) => f.path === step.path);
       if (!valid) { counts.invalid = (counts.invalid ?? 0) + 1; return; }
       const result = sync.external(hub, id, list);
@@ -231,6 +350,7 @@ function stepper(env, kind, r, counts, log) {
   }
 
   function managed(step, id, before) {
+    const claimed = claims(before.files, harness.records());
     const o = rt.move(hub, { op: id, from: step.from, to: step.to });
     log(`  move ${step.from} -> ${step.to}: ${rt.describe(o).split('\n')[0]}`);
     const after = state();
@@ -270,6 +390,13 @@ function stepper(env, kind, r, counts, log) {
         }
       });
     }
+    for (const c of claimed) {
+      count('P7');
+      if (!c.current) count('P7-changed-note');
+      const g = a.get(c.note);
+      const m = parse(g.body).links[c.index];
+      check('P7', m?.spelling === c.spelling, () => `${g.path}: the managed move rewrote ${c.text}, claimed by the pending suggestion for ${c.from}, to ${m?.text}`);
+    }
   }
 
   function retargeted(step, id, before) {
@@ -278,6 +405,7 @@ function stepper(env, kind, r, counts, log) {
     const byId = new Map(before.files.map((f) => [f.id, f]));
     const toOf = (s) => byId.get(follow(pairs, s.created, null, () => true).id)?.path ?? s.created_path;
     const pending = rows.filter((s) => s.state === null);
+    const claimed = claims(before.files, rows);
     const batch = step.from === undefined ? pending : pending.filter((s) => s.removed_path === step.from && toOf(s) === step.to);
     const o = rt.retarget(hub, step.from === undefined ? { op: id } : { op: id, from: step.from, to: step.to });
     log(`  retarget ${step.from ?? 'all'}: ${rt.describe(o).split('\n')[0]}`);
@@ -332,6 +460,17 @@ function stepper(env, kind, r, counts, log) {
       check('P3', spans.has(f.id) && spansOnly(f.body, g.body, spans.get(f.id)),
         () => `${f.path} changed outside recorded spans of a note at its recorded revision:\n${JSON.stringify(f.body)}\n${JSON.stringify(g.body)}`);
     }
+    const still = new Set(harness.records().filter((s) => s.state === null).map((s) => s.created));
+    for (const c of claimed.filter((x) => still.has(x.suggestion))) {
+      count('P6');
+      if (!c.current) count('P6-changed-note');
+      const g = a.get(c.note);
+      const m = parse(g.body).links[c.index];
+      if (m.spelling === c.spelling) continue;
+      const t = target(m, g.path, files);
+      check('P6', t.kind === 'file' && t.id === c.goal,
+        () => `${g.path}: ${c.text}, claimed by the still-pending suggestion for ${c.from}, was rewritten to ${m.text}, which names ${t.path ?? t.kind}, not that suggestion's target`);
+    }
   }
   return { generate, apply };
 }
@@ -340,9 +479,12 @@ function stepper(env, kind, r, counts, log) {
 async function sequence(env, kind, seed, i, fixed = null, log = () => {}) {
   const r = rng(seedOf(seed, kind, i));
   const start = fixed?.vault ?? vault(r);
+  const directed = !fixed && kind === 'outside' && r() < CHAIN_SHARE;
   env.harness.seed(env.hub, start.files, start.dirs);
   const counts = {};
-  const { generate, apply } = stepper(env, kind, r, counts, log);
+  const bodies = Object.values(start.files).filter((b) => b !== '');
+  if (new Set(bodies).size < bodies.length) counts['vault-equal-bytes'] = 1;
+  const { generate, apply } = stepper(env, kind, r, counts, log, directed);
   const steps = [];
   const length = fixed ? fixed.steps.length : 4 + int(r, 4);
   for (let n = 0; n < length; n++) {

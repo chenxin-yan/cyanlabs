@@ -1,0 +1,12 @@
+
+$ node scenarios.mjs external-rule2-note-edited
+# external-rule2-note-edited node=v26.13.0 PostgreSQL 18.6 fsync=on mutant=
+FAIL external-rule2-note-edited: AssertionError [ERR_ASSERTION]: a later suggestion must not rewrite a link the earlier one still claims after its note changed
++ actual - expected
+
++ '[[Closed/Target]]\n[link](../Toggle/Moved.md)\nunrelated\n'
+- '[[Closed/Target]]\n[link](Target.md)\nunrelated\n'
+
+    at Object.external-rule2-note-edited (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/scenarios.mjs:813:10)
+    at file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/scenarios.mjs:1110:23
+[exit 1] node scenarios.mjs external-rule2-note-edited
