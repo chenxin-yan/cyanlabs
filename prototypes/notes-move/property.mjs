@@ -427,6 +427,12 @@ function stepper(env, kind, r, counts, log, directed = false) {
     const files = ids(after.files);
     const a = new Map(after.files.map((f) => [f.id, f]));
     const spans = new Map(); // note id -> recorded spans at its recorded revision
+    // Link indexes whose destination this retarget wrote. The spelling rule is only a proxy for "the recorded link is still
+    // there"; a span the batch just wrote is not an older recorded link, so the spelling rule does not match it (F2).
+    const wrote = (later) => {
+      const was = parse(byId.get(later.id).body).links, now = parse(later.body).links;
+      return new Set(now.length === was.length ? now.flatMap((m, i) => (m.spelling !== was[i].spelling ? [i] : [])) : []);
+    };
     for (const s of batch) {
       for (const l of s.links) {
         counts.P4 = (counts.P4 ?? 0) + 1;
@@ -449,7 +455,8 @@ function stepper(env, kind, r, counts, log, directed = false) {
           const m = parse(later.body).links[k0];
           check('P4', ok(m) || listed(o, note.path, l.text), () => `${note.path} ${l.text} -> ${later.path} ${m?.text}: neither rewritten, already correct nor listed`);
         } else {
-          for (const m of parse(later.body).links.filter((x) => x.spelling === l.spelling)) {
+          const written = wrote(later);
+          for (const m of parse(later.body).links.filter((x, i) => x.spelling === l.spelling && !written.has(i))) {
             check('P4', ok(m) || listed(o, note.path, m.text), () => `${note.path} changed since the move; ${m.text} does not name its target and is not listed`);
           }
         }

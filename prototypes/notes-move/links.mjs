@@ -394,7 +394,8 @@ export function planRecorded({ files, items, blocked = new Map() }) {
     if (!listed.has(k)) { listed.add(k); review.push({ note, link: link.text, reason }); }
   };
   items.forEach((item, i) => {
-    if (!item.note) return list(i, item.path, item, item.stop);
+    // No dedupe: each item without a note is its own recorded link (two removed notes may share a path and offset).
+    if (!item.note) { outcomes[i] = 'listed'; return review.push({ note: item.path, link: item.text, reason: item.stop }); }
     const { note } = item;
     if (!parsed.has(note.id)) parsed.set(note.id, parse(note.body).links);
     const links = parsed.get(note.id);

@@ -885,6 +885,32 @@ group('external-retarget-position-newer-left', () => {
   assert.deepEqual(suggestions(hub).pending.map((s) => s.from), ['Closed/Target.md', 'Toggle/Target.md']);
   ok('the newer suggestion stays pending');
 });
+// LIMIT of supervisor default G4 (property F2): the spelling rule also matches a link a later repair wrote into a changed
+// note, so the earlier suggestion shows one spurious review item until dismissed.
+group('limit-spelling-rule-batch-rewrite', () => {
+  const files = { 'Sib.md': '---\ntopics: ["[[A/Sub/Sib]]"]\n---\n[[Sib]]\n', 'A/Sub/Sib.md': 'sub\n', 'B/Ref.md': '[r](../Sib.md)\n' };
+  seed(hub, files, ['C']);
+  ext('scan-1', [{ kind: 'move', path: 'Sib.md', to: 'R1.md' }]);
+  ext('device-edit', [{ kind: 'edit', path: 'B/Ref.md', body: '[r](../Sib.md)\nedited\n' }]);
+  const first = retarget(hub, { op: 'rt1', position: suggestions(hub).position });
+  assert.deepEqual([first.repaired, first.review.map((r) => [r.note, r.link, r.reason])], [1, [['B/Ref.md', '[r](../Sib.md)', 'note-changed-since-move']]], describe(first));
+  assert.equal(atlas(hub)['R1.md'], '---\ntopics: ["[[A/Sub/Sib]]"]\n---\n[[R1]]\n');
+  ok('the first suggestion rewrote R1.md\'s own [[Sib]] to [[R1]] and stays pending for the edited B/Ref.md');
+  ext('scan-2', [{ kind: 'move', path: 'A/Sub/Sib.md', to: 'C/Sib.md' }]);
+  const o = retarget(hub, { op: 'rt2', position: suggestions(hub).position });
+  assert.equal(describe(o), 'Retargeted links for every pending suggestion. 1 links repaired; 2 need review:\n'
+    + '  - R1.md: [[A/Sub/Sib]] (note-changed-since-move)\n  - B/Ref.md: [r](../Sib.md) (note-changed-since-move)');
+  assert.equal(atlas(hub)['R1.md'], '---\ntopics: ["[[Sib]]"]\n---\n[[R1]]\n');
+  assert.equal(linksOf('R1.md').links[0].result, 'C/Sib.md');
+  ok('the batch rewrote the metadata link to [[Sib]] (C/Sib.md, the file it was written for), listed it under the earlier suggestion in the same answer, and did not print "All"');
+  assert.deepEqual(suggestions(hub).pending.map((s) => [s.from, s.review.map((r) => [r.note, r.link, r.reason])]), [['Sib.md', [
+    ['R1.md', '[[Sib]]', 'note-changed-since-move'], ['B/Ref.md', '[r](../Sib.md)', 'note-changed-since-move']]]]);
+  ok('LIMIT (G4): the earlier suggestion now lists the [[Sib]] the batch wrote, because it has the spelling of its own recorded [[Sib]]');
+  assert.equal(notes.dismiss(hub, { from: 'Sib.md', to: 'R1.md' }).kind, 'dismissed');
+  assert.deepEqual(suggestions(hub).pending, []);
+  assert.equal(atlas(hub)['R1.md'], '---\ntopics: ["[[Sib]]"]\n---\n[[R1]]\n');
+  ok('dismiss clears it; no note changed');
+});
 // Q65 rule 3 (review N1, q59e): a managed move onto a pending suggestion's old path lists the recorded links it would affect.
 group('external-move-onto-old-path', () => {
   externalMove({ ...closed, 'Closed/Other.md': '# other\n' });
