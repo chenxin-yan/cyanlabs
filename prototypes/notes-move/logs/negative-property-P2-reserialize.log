@@ -3,7 +3,7 @@ $ env NOTES_MOVE_MUTANT=reserialize node property.mjs --managed 200 --outside 0 
 # property seed=34065 workers=8 managed=200 outside=0 mutant=reserialize node=v26.13.0
 FAIL seed=34065 kind=managed sequence=5 P2: B/Deep/Topic.md changed outside link destination spans:
 MINIMAL P2: B/Deep/Topic.md changed outside link destination spans:
-REPRO {"seed":34065,"kind":"managed","sequence":5,"vault":{"files":{"B/Deep/Topic.md":"---\ntopics: [\"[[Topic]]\", \"[[B/Deep/Topic]]\"]\n---\n# Topic.md\n\n## H\nline 0 [l](../../A/Sub/Index.md) text\nline 1 [l](../../A/Sub/Index.md) text\nline 2 [l](/Target.md) text\nline 3 [[Missing]] text\n"},"dirs":["B","A/Sub","C","B/Deep"]},"steps":[{"op":"move","from":"B/Deep/Topic.md","to":"B/M1.md"}]}
-PROPERTY managed {"sequences":0,"steps":0} seconds=19 (stopped at the first counterexample)
-worker Postgres and hub directories left (/tmp/os-notes-move-*, /dev/shm/os-notes-move-property-*): 0
+REPRO {"seed":34065,"kind":"managed","sequence":5,"vault":{"files":{"B/Deep/Topic.md":"---\ntopics: [\"[[Topic]]\", \"[[B/Deep/Topic]]\"]\n---\n# Topic.md\n\n## H\nline 0 [l](../../A/Sub/Index.md) text\nline 1 [l](../../A/Sub/Index.md) text\nline 2 [l](/Target.md) text\nline 3 [[Missing]] text\n"},"dirs":["B","A/Sub","C","B/Deep"]},"steps":[{"op":"move","from":"B/Deep","to":"B/F1"}]}
+PROPERTY managed {"sequences":0,"steps":0} seconds=14 (stopped at the first counterexample)
+worker Postgres and hub directories this run created (16) left: 0
 [exit 1] env NOTES_MOVE_MUTANT=reserialize node property.mjs --managed 200 --outside 0 --workers 8

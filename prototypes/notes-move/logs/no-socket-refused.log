@@ -3,7 +3,7 @@ $ node scenarios.mjs no-socket-refused
 # no-socket-refused node=v26.13.0 PostgreSQL 18.6 fsync=on mutant=
   ok scenarios.mjs file-rename without SYNC_PROTOTYPE_PGHOST refuses before any SQL (no docker/podman call)
   ok try-it.mjs without SYNC_PROTOTYPE_PGHOST refuses before any SQL (no docker/podman call)
-  ok notes-move.mjs --worker move /tmp/os-notes-move-R4xUqt/tmp/container-stub-sDmwGP {"op":"m1","from":"A.md","to":"B.md"} without SYNC_PROTOTYPE_PGHOST refuses before any SQL (no docker/podman call)
+  ok notes-move.mjs --worker move /tmp/os-notes-move-ymeqKP/tmp/container-stub-ZTIVfl {"op":"m1","from":"A.md","to":"B.md"} without SYNC_PROTOTYPE_PGHOST refuses before any SQL (no docker/podman call)
   ok property.mjs --worker managed 0 1 without SYNC_PROTOTYPE_PGHOST refuses before any SQL (no docker/podman call)
 PASS no-socket-refused
 [exit 0] node scenarios.mjs no-socket-refused

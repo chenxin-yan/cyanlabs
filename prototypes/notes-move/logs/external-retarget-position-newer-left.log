@@ -1,0 +1,7 @@
+
+$ node scenarios.mjs external-retarget-position-newer-left
+# external-retarget-position-newer-left node=v26.13.0 PostgreSQL 18.6 fsync=on mutant=
+  ok a6.4: the repeated no-op lists the same 2 links, commits nothing and says 1 newer suggestion was not applied
+  ok the newer suggestion stays pending
+PASS external-retarget-position-newer-left
+[exit 0] node scenarios.mjs external-retarget-position-newer-left

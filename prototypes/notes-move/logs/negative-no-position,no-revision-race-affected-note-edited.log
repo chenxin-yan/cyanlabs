@@ -14,5 +14,5 @@ FAIL race-affected-note-edited: AssertionError [ERR_ASSERTION]: Expected values 
 
     at expectAtlas (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/scenarios.mjs:29:51)
     at Object.race-affected-note-edited (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/scenarios.mjs:401:3)
-    at file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/scenarios.mjs:1028:23
+    at file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/scenarios.mjs:1136:23
 [exit 1] env NOTES_MOVE_MUTANT=no-position,no-revision node scenarios.mjs race-affected-note-edited

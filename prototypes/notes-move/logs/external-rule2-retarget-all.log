@@ -1,0 +1,6 @@
+
+$ node scenarios.mjs external-rule2-retarget-all
+# external-rule2-retarget-all node=v26.13.0 PostgreSQL 18.6 fsync=on mutant=
+  ok a3.5: retarget with no argument repairs Toggle/Source.md and lists both links of the edited note; none of them is rewritten
+PASS external-rule2-retarget-all
+[exit 0] node scenarios.mjs external-rule2-retarget-all

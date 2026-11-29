@@ -2,8 +2,8 @@
 $ env NOTES_MOVE_MUTANT=drop-edit node property.mjs --managed 200 --outside 0 --workers 8
 # property seed=34065 workers=8 managed=200 outside=0 mutant=drop-edit node=v26.13.0
 FAIL seed=34065 kind=managed sequence=5 P1: A/Sub/Index.md [l](../../B/Deep/Topic.md) named B/Deep/Topic.md; after the move A/Sub/Index.md [l](../../B/Deep/Topic.md) names missing, not listed
-MINIMAL P1: B/Deep/Topic.md [[Topic]] named B/Deep/Topic.md; after the move B/M1.md [[Topic]] names missing, not listed
-REPRO {"seed":34065,"kind":"managed","sequence":5,"vault":{"files":{"B/Deep/Topic.md":"---\ntopics: [\"[[Topic]]\", \"[[B/Deep/Topic]]\"]\n---\n# Topic.md\n\n## H\nline 0 [l](../../A/Sub/Index.md) text\nline 1 [l](../../A/Sub/Index.md) text\nline 2 [l](/Target.md) text\nline 3 [[Missing]] text\n"},"dirs":["B","A/Sub","C","B/Deep"]},"steps":[{"op":"move","from":"B/Deep/Topic.md","to":"B/M1.md"}]}
-PROPERTY managed {"sequences":0,"steps":0} seconds=34 (stopped at the first counterexample)
-worker Postgres and hub directories left (/tmp/os-notes-move-*, /dev/shm/os-notes-move-property-*): 0
+MINIMAL P1: B/Deep/Topic.md [[B/Deep/Topic]] named B/Deep/Topic.md; after the move B/F1/Topic.md [[B/Deep/Topic]] names missing, not listed
+REPRO {"seed":34065,"kind":"managed","sequence":5,"vault":{"files":{"B/Deep/Topic.md":"---\ntopics: [\"[[Topic]]\", \"[[B/Deep/Topic]]\"]\n---\n# Topic.md\n\n## H\nline 0 [l](../../A/Sub/Index.md) text\nline 1 [l](../../A/Sub/Index.md) text\nline 2 [l](/Target.md) text\nline 3 [[Missing]] text\n"},"dirs":["B","A/Sub","C","B/Deep"]},"steps":[{"op":"move","from":"B/Deep","to":"B/F1"}]}
+PROPERTY managed {"sequences":0,"steps":0} seconds=14 (stopped at the first counterexample)
+worker Postgres and hub directories this run created (16) left: 0
 [exit 1] env NOTES_MOVE_MUTANT=drop-edit node property.mjs --managed 200 --outside 0 --workers 8

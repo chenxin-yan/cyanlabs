@@ -1,0 +1,57 @@
+
+$ env NOTES_MOVE_MUTANT=rule2-revision node property.mjs --replay outside 0 34065 logs-red-4/property-P6-a3.4.json
+  outside [["Closed/Target.md","Closed/Renamed.md"]] -> accepted
+  edit "Closed/Source.md" -> accepted
+  outside [["Toggle/Target.md","Toggle/Moved.md"]] -> accepted
+  retarget Toggle/Target.md: Retargeted links for Toggle/Target.md → Toggle/Moved.md. All 2 affected links repaired (all links this prototype's parser recognises).
+{
+ "vault": {
+  "files": {
+   "Closed/Target.md": "# Closed target\n",
+   "Closed/Source.md": "[[Closed/Target]]\n[link](Target.md)\n",
+   "Toggle/Target.md": "# Toggle target\n",
+   "Toggle/Source.md": "[[Toggle/Target]]\n"
+  },
+  "dirs": []
+ },
+ "steps": [
+  {
+   "op": "outside",
+   "mkdir": [],
+   "moves": [
+    [
+     "Closed/Target.md",
+     "Closed/Renamed.md"
+    ]
+   ]
+  },
+  {
+   "op": "edit",
+   "path": "Closed/Source.md",
+   "body": "[[Closed/Target]]\n[link](Target.md)\nunrelated\n"
+  },
+  {
+   "op": "outside",
+   "mkdir": [],
+   "moves": [
+    [
+     "Toggle/Target.md",
+     "Toggle/Moved.md"
+    ]
+   ]
+  },
+  {
+   "op": "retarget",
+   "from": "Toggle/Target.md",
+   "to": "Toggle/Moved.md"
+  }
+ ]
+}
+FAIL Error: P6: Closed/Source.md: [link](Target.md), claimed by the still-pending suggestion for Closed/Target.md, was rewritten to [link](../Toggle/Moved.md), which names Toggle/Moved.md, not that suggestion's target
+    at check (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/property.mjs:102:73)
+    at retargeted (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/property.mjs:481:7)
+    at apply (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/property.mjs:350:12)
+    at sequence (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/property.mjs:503:11)
+    at replay (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/property.mjs:563:23)
+    at async file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/property.mjs:642:34
+[exit 1] env NOTES_MOVE_MUTANT=rule2-revision node property.mjs --replay outside 0 34065 logs-red-4/property-P6-a3.4.json

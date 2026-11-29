@@ -1,9 +1,9 @@
 
 $ env NOTES_MOVE_MUTANT=retarget-unlisted node property.mjs --managed 0 --outside 400 --workers 8
 # property seed=34065 workers=8 managed=0 outside=400 mutant=retarget-unlisted node=v26.13.0
-FAIL seed=34065 kind=outside sequence=102 P4: A/Target.md changed since the move; [l](../../A/Note.md) does not name its target and is not listed
-MINIMAL P4: A/Target.md changed since the move; [l](../../A/Note.md) does not name its target and is not listed
-REPRO {"seed":34065,"kind":"outside","sequence":102,"vault":{"files":{"A/Note.md":"# Note.md\n\n## H\nline 0 [l](/B/Deep/Sib.md) text\nline 1 [l](Target.md) text\nline 2 [l](/pic.svg) text\nline 3 [l](Note.md) text\n","B/Deep/Target.md":"# Target.md\n\n## H\nline 0 [[Target|label]] text\n"},"dirs":["A","B","B/Deep"]},"steps":[{"op":"edit","path":"B/Deep/Target.md","body":"edit 1 [l](../../A/Note.md)\n# Target.md\n\n## H\nline 0 [[Target|label]] text\n"},{"op":"outside","mkdir":[],"moves":[["B/Deep/Target.md","A/Target.md"]]},{"op":"edit","path":"A/Target.md","body":"edit 3 [[Missing]]\nedit 1 [l](../../A/Note.md)\n# Target.md\n\n## H\nline 0 [[Target|label]] text\n"},{"op":"retarget"}]}
-PROPERTY outside {"sequences":12,"steps":61,"edit":14,"move":10,"skip":6,"delete":3,"outside":12,"create":7,"moved":8,"P1":136,"P5":40,"retarget":8,"retargeted":3,"retarget-repaired":10,"P4":18,"P3":7,"P2":15,"dismiss":1} seconds=47 (stopped at the first counterexample)
-worker Postgres and hub directories left (/tmp/os-notes-move-*, /dev/shm/os-notes-move-property-*): 0
+FAIL seed=34065 kind=outside sequence=7 P4: R1.md changed since the move; [[Target]] does not name its target and is not listed
+MINIMAL P4: R1.md changed since the move; [[Target]] does not name its target and is not listed
+REPRO {"seed":34065,"kind":"outside","sequence":7,"vault":{"files":{"Target.md":"---\ntopics: [\"[[Target]]\", \"[[B/Topic]]\"]\n---\n# Target.md\n\n## H\nline 0 ![i](A/Target.md) text\nline 1 [l](Topic.md) text\nline 2 [[Missing]] text\nline 3 [l](B/Deep/Note.md#H) text\n","A/Target.md":"# Target.md\n\n## H\nline 0 [[../B/Target]] text\n"},"dirs":["A","B","B/Deep"]},"steps":[{"op":"outside","mkdir":[],"moves":[["Target.md","R1.md"]]},{"op":"move","from":"A/Target.md","to":"A/M2.md"},{"op":"retarget","position":4}]}
+PROPERTY outside {"sequences":0,"steps":0} seconds=22 (stopped at the first counterexample)
+worker Postgres and hub directories this run created (16) left: 0
 [exit 1] env NOTES_MOVE_MUTANT=retarget-unlisted node property.mjs --managed 0 --outside 400 --workers 8

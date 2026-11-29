@@ -1,0 +1,6 @@
+
+$ node scenarios.mjs external-rule2-managed-rewrite
+# external-rule2-managed-rewrite node=v26.13.0 PostgreSQL 18.6 fsync=on mutant=
+  ok a3.6: the managed move rewrote [[Other]] in Closed/Source.md; the later outside move did not take [link](Target.md), and retarget with no argument lists it
+PASS external-rule2-managed-rewrite
+[exit 0] node scenarios.mjs external-rule2-managed-rewrite

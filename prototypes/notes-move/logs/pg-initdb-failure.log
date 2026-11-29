@@ -1,0 +1,6 @@
+
+$ bash -c stub=$(mktemp -d /tmp/notes-move-initdb-stub-XXXXXX); printf "#!/bin/sh\necho stub initdb fails >&2\nexit 1\n" > "$stub/initdb"; chmod +x "$stub/initdb"; before=$(ls -d /tmp/os-notes-move-* 2>/dev/null); PATH="$stub:$PATH" ./pg.sh start; echo "pg.sh start exit $?"; added=$(comm -13 <(echo "$before") <(ls -d /tmp/os-notes-move-* 2>/dev/null)); echo "directories left by pg.sh: ${added:-none}"; [ -n "$added" ] && rm -rf $added; rm -rf "$stub"; [ -z "$added" ]
+stub initdb fails
+pg.sh start exit 1
+directories left by pg.sh: none
+[exit 0] bash -c stub=$(mktemp -d /tmp/notes-move-initdb-stub-XXXXXX); printf "#!/bin/sh\necho stub initdb fails >&2\nexit 1\n" > "$stub/initdb"; chmod +x "$stub/initdb"; before=$(ls -d /tmp/os-notes-move-* 2>/dev/null); PATH="$stub:$PATH" ./pg.sh start; echo "pg.sh start exit $?"; added=$(comm -13 <(echo "$before") <(ls -d /tmp/os-notes-move-* 2>/dev/null)); echo "directories left by pg.sh: ${added:-none}"; [ -n "$added" ] && rm -rf $added; rm -rf "$stub"; [ -z "$added" ]

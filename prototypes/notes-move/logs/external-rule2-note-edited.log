@@ -1,0 +1,7 @@
+
+$ node scenarios.mjs external-rule2-note-edited
+# external-rule2-note-edited node=v26.13.0 PostgreSQL 18.6 fsync=on mutant=
+  ok a3.4: Closed/Source.md was edited between the two outside moves; the second retarget rewrote only Toggle/Source.md and left [link](Target.md) to the first suggestion
+  ok the first suggestion still lists both its links (note-changed-since-move)
+PASS external-rule2-note-edited
+[exit 0] node scenarios.mjs external-rule2-note-edited

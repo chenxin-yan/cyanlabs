@@ -1,0 +1,9 @@
+
+$ node scenarios.mjs limit-spelling-rule-batch-rewrite
+# limit-spelling-rule-batch-rewrite node=v26.13.0 PostgreSQL 18.6 fsync=on mutant=
+  ok the first suggestion rewrote R1.md's own [[Sib]] to [[R1]] and stays pending for the edited B/Ref.md
+  ok the batch rewrote the metadata link to [[Sib]] (C/Sib.md, the file it was written for), listed it under the earlier suggestion in the same answer, and did not print "All"
+  ok LIMIT (G4): the earlier suggestion now lists the [[Sib]] the batch wrote, because it has the spelling of its own recorded [[Sib]]
+  ok dismiss clears it; no note changed
+PASS limit-spelling-rule-batch-rewrite
+[exit 0] node scenarios.mjs limit-spelling-rule-batch-rewrite

@@ -1,0 +1,8 @@
+
+$ node property.mjs --seed 20261129 --managed 1000 --outside 1000 --workers 8
+# property seed=20261129 workers=8 managed=1000 outside=1000 mutant= node=v26.13.0
+PROPERTY managed {"sequences":1000,"steps":5457,"edit-add-line":396,"edit":786,"move":3353,"moved":2511,"P1":42021,"P5":13190,"P2":4901,"outside-swap":43,"outside":403,"move-listed pending-outside-move":159,"P7":1856,"P7-changed-note":260,"outside-onto-vacated":38,"edit-respell-link":200,"vault-equal-bytes":244,"delete":373,"create":444,"edit-delete-link":190,"skip":98} seconds=176
+PROPERTY outside {"sequences":1000,"steps":5513,"retarget":1091,"outside-onto-vacated":150,"outside":1763,"edit-add-line":336,"edit":806,"skip":346,"retargeted":582,"retarget-repaired":1844,"P4":3864,"P3":1316,"P6":2002,"move":780,"chain-directed":312,"chain-switch":255,"chain-change-managed":106,"moved":638,"P1":10571,"P2":1262,"P5":3197,"P7":1416,"chain-switched-moved":255,"chain-retarget":255,"retarget-listed note-changed-since-move":438,"P6-changed-note":843,"P7-changed-note":181,"delete":257,"create":351,"move-listed pending-outside-move":95,"vault-equal-bytes":231,"chain-change-edit":149,"dismiss":119,"outside-swap":136,"edit-respell-link":163,"edit-delete-link":158,"retarget-listed note-removed":30,"retarget-listed target-removed":19,"retarget-listed note-pending-outside-move":10,"retarget-listed target-pending-outside-move":23} seconds=155
+worker Postgres and hub directories this run created (32) left: 0
+PASS property
+[exit 0] node property.mjs --seed 20261129 --managed 1000 --outside 1000 --workers 8

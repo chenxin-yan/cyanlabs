@@ -1,0 +1,8 @@
+
+$ bash -c foreign=$(mktemp -d /tmp/os-notes-move-foreign-XXXXXX); node property.mjs --managed 16 --outside 0 --workers 2; status=$?; rmdir "$foreign"; echo "foreign directory $foreign removed"; exit $status
+# property seed=34065 workers=2 managed=16 outside=0 mutant= node=v26.13.0
+PROPERTY managed {"sequences":16,"steps":83,"create":5,"move":49,"moved":36,"P1":617,"P5":224,"P2":67,"edit-delete-link":2,"edit":15,"vault-equal-bytes":5,"edit-add-line":10,"skip":2,"outside":7,"P7":17,"edit-respell-link":3,"move-listed pending-outside-move":1,"delete":5,"P7-changed-note":1} seconds=11
+worker Postgres and hub directories this run created (4) left: 0
+PASS property
+foreign directory /tmp/os-notes-move-foreign-UjpOi4 removed
+[exit 0] bash -c foreign=$(mktemp -d /tmp/os-notes-move-foreign-XXXXXX); node property.mjs --managed 16 --outside 0 --workers 2; status=$?; rmdir "$foreign"; echo "foreign directory $foreign removed"; exit $status

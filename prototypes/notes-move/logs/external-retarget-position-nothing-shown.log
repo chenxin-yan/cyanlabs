@@ -1,0 +1,7 @@
+
+$ node scenarios.mjs external-retarget-position-nothing-shown
+# external-retarget-position-nothing-shown node=v26.13.0 PostgreSQL 18.6 fsync=on mutant=
+  ok a6.2: nothing was pending when shown; the same request repeated after an outside move commits nothing and says 1 newer suggestion was not applied
+  ok after suggestions shows it (position 2), retarget with that position repairs both links
+PASS external-retarget-position-nothing-shown
+[exit 0] node scenarios.mjs external-retarget-position-nothing-shown
