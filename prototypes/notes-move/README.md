@@ -6,15 +6,26 @@
 prototypes/notes-move/try-it.sh
 ```
 
-It enters the pinned Nix toolchain and starts a private PostgreSQL on a unix socket under a fresh `/tmp/os-notes-move-*` directory. It seeds a small readable vault and opens a loop: `ls`, `cat`, `links <note>`, `mv <from> <to> [--no-repair]`, `edit <note>`, `external-mv <from> <to>`, `suggestions`, `retarget [n]`, `index stop|start|status`, `quit`. Results are printed in the same plain language a caller would get. On exit it removes the database and scratch files. The harness and `try-it.mjs` refuse to start unless `SYNC_PROTOTYPE_PGHOST` is set, so they can never reach a container.
+It enters the pinned Nix toolchain and starts a private PostgreSQL on a unix socket under a fresh `/tmp/os-notes-move-*` directory. It seeds a small readable vault and opens a loop with these commands:
+
+- `ls`, `cat`, `links <note>`;
+- `mv <from> <to> [--no-repair]`, `edit <note>`;
+- `external-mv <from> <to>`;
+- `suggestions`, `retarget [n]` (one suggestion, or with no `n` every pending suggestion in one batch), `dismiss <n>`;
+- `index stop|start|status`, `index rebuild [--confirm]`;
+- `quit`.
+
+Results are printed in the same plain language a caller would get. On exit it removes the database and scratch files. Every entry point loads `sync-batch.mjs`, which refuses to start unless `SYNC_PROTOTYPE_PGHOST` is set, so nothing here can reach a container ([no-socket-refused](logs/no-socket-refused.log) checks four entry points).
 
 [A logged sample session](logs/try-it-smoke.log) shows:
 
 - a move with repair;
-- two external moves;
-- `suggestions` listing every recorded link, what it resolves to now and what retarget would do;
-- a retarget that rewrites one link;
-- a retarget with nothing to rewrite, which lists a note edited after the move and changes nothing;
+- two moves outside OS;
+- `suggestions` listing every recorded link with what it names now (including a note that followed a later outside move, and a link that is no longer there);
+- `retarget 1`, which rewrites one link;
+- `retarget` with no argument, which lists a link in a note edited after the move and commits nothing; repeated, it gives the same answer;
+- `dismiss 1`;
+- `index rebuild`, which warns and names the pending suggestion, then `index rebuild --confirm`;
 - the index-stopped, `--no-repair` and leading-`/` paths.
 
 This settles a protocol for [Prototype: safe Notes move and link repair](https://github.com/chenxin-yan/os/issues/34). It is not production Notes, not a production Sync schema, and not a production Markdown parser.
@@ -32,7 +43,7 @@ Constraints:
 
 The ADRs on this branch are older snapshots; the canonical ones are in the main worktree.
 
-## Contract as built (owner Q53–Q62)
+## Contract as built (owner Q53–Q66)
 
 1. **All or nothing (Q53).**
    - Notes waits for its index to cover the Atlas head and plans at the index's position *P*.
@@ -44,8 +55,13 @@ The ADRs on this branch are older snapshots; the canonical ones are in the main 
 3. **Repair is a resolution diff (Q54), plus file-relative Markdown (Q60).**
    - Every note in the index at *P* is checked, and every link this prototype's parser recognises in it (body, and quoted frontmatter values).
    - Each link is resolved before the move (old paths) and after (new paths, including the note's own new folder).
-   - A link is rewritten if it resolved to a file before and, after the move, would resolve to a different file, to nothing, or ambiguously.
-   - **Q60:** a Markdown link or image is also rewritten if its authored destination was a correct file-relative path before the move but would not be one afterwards. "Correct file-relative" means the destination, read strictly relative to the note's own folder as an ordinary Markdown tool reads it, names the link's target. This applies even when Notes' lookup would still find the target, for example when only the **source** note moves or a suffix lookup still matches. A leading `./` the author wrote is kept. Wikilinks are unaffected. Destinations that were never file-relative-correct (vault-lookup shorthand) keep the rule above.
+   - A link is rewritten if it named a file before and, after the move, would name a different file, nothing, or several files.
+   - **Q60:** a Markdown link or image is also rewritten if its authored destination was a correct file-relative path before the move but would not be one afterwards.
+     - "Correct file-relative" means the destination, read strictly relative to the note's own folder as an ordinary Markdown tool reads it, names the link's target.
+     - This applies even when Notes' lookup would still find the target, for example when only the **source** note moves or a suffix lookup still matches.
+     - A leading `./` the author wrote is kept. Wikilinks are unaffected.
+     - Destinations that were never file-relative-correct (vault-lookup shorthand) keep the rule above.
+   - **Interior dot segments (review B3).** Notes' lookup calls a destination such as `Sub/../B.md` invalid, because ADR-0013 does not treat interior dot segments as shorthand. A Markdown destination that is invalid for the lookup but names a file when read file-relative is treated as naming that file, so it gets the Q60 treatment ([md-relative-interior-dot](logs/md-relative-interior-dot.log): `[c](Sub/../B.md)` becomes `[c](Goal.md)` or `[c](../Proj/B.md)`).
    - The new spelling keeps the link's style and is verified to resolve back to the same file:
      - wikilinks use the basename if unique, else the full Atlas path (extension kept only if needed);
      - relative wikilinks stay relative;
@@ -58,59 +74,102 @@ The ADRs on this branch are older snapshots; the canonical ones are in the main 
    - metadata links in frontmatter this prototype cannot parse;
    - notes with an unresolved Sync conflict (single-entry edits and replica batches alike);
    - notes whose bytes are not valid UTF-8;
-   - rewrites that fail the self-check.
+   - rewrites that fail the self-check;
+   - links recorded by a pending outside-move suggestion (Q65 rule 3, below).
 5. **Outcomes.** These are the four outcomes:
-   - `moved`, with all N repaired (all links this prototype's parser recognises);
-   - `moved`, with N repaired and M listed for review;
-   - `not-moved` with a reason (or `rejected` for invalid input or a reused id; nothing is changed either way);
+   - `moved` / `retargeted`, with all N repaired (all links this prototype's parser recognises);
+   - `moved` / `retargeted`, with N repaired and M listed for review;
+   - `not-moved` / `not-retargeted` with a reason (or `rejected` for invalid input or a reused id; nothing is changed either way);
    - `unknown` after a lost response, recovered by repeating the same request with the same operation id.
 
-   The two paths the review found throwing now return one of these (see *Recovery*). Infrastructure failures, such as an unreachable database, still raise.
+   Infrastructure failures, such as an unreachable database, still raise.
 6. **Index behind (Q56).**
    - Notes waits a bounded time (default 1.5 s) for the index to cover the head, then answers `not-moved: index-not-ready` with the index status.
    - `--no-repair` moves anyway using Sync's accepted listing and says links were not repaired.
    - Moving an empty folder uses Sync's listing and never waits for the index.
-7. **External moves (Q57, Q59).**
-   - An external move reaches the hub as a removal plus a creation with a new identity; Sync never claims a rename. Notes never repairs it automatically: links show as broken, or as silently switched to another same-named file.
-   - Notes derives a **suggestion** only when all of these hold: one accepted change contains a removed file and a created file with identical bytes; the pairing is unique both ways; and something would be rewritten or listed.
-   - Confirming runs `retarget` as one all-or-nothing batch of edits only, under the **Q59 rule** below.
-   - Obsidian's own rewrites arrive as ordinary edits and are never undone or repeated.
+7. **Moves made outside OS (Q57, Q65, Q66).** A move outside OS reaches the hub as a removal plus a creation with a new identity; Sync never claims a rename. Notes never repairs it automatically: links show as broken, or as silently switched to another same-named file. The owner can confirm a **suggestion** (`retarget`) or reject it (`dismiss`). See *Moves made outside OS* below.
 8. **Parser gaps (Q62)** are labelled limits in this throwaway. They become required test cases for the production parser in [parser-acceptance.json](parser-acceptance.json); see *Parser acceptance rows*.
 9. **Method (Q58).**
    - Synthetic vaults only.
    - The [recorded Obsidian snapshots](fixtures/obsidian-probe/PROVENANCE.md) are copied with provenance; there was no new Obsidian run.
    - The move-related ADR-0013 fixture rows are a scenario group.
 
-### Retarget rule and the suggestion record (Q59)
+## Moves made outside OS (as built)
 
-**What is recorded.** When the index applies a commit in which a file disappears and a unique byte-identical file appears, it records which notes pointed at the removed file just before. It takes this from the before-state it already holds. Each record is:
+Retarget is driven by the record alone (Q65). The earlier "virtual tree" method, which put the created file back at the old path and compared, is gone from `retarget` and from `suggestions`.
 
-- the note's identity;
-- its content revision;
-- for each link, its span start and authored spelling.
+### The record
 
-The record is stored as `notes.suggestions.links`, a derived row of the index generation that applied the commit, written in the same transaction as that commit's rows and checkpoint.
+The index writes the record in the same transaction that applies the commit, together with that commit's rows and checkpoint. It writes one when a single commit removes a file and creates a byte-identical file, with the pairing unique both ways (Q57). Empty files are never paired. The record is a row of `notes.suggestions` in the index generation that applied the commit ([notes-move.sql](notes-move.sql)). It holds:
 
-**What a confirmed retarget rewrites.** Only those recorded links, and only in notes whose content revision is still the recorded one. An unchanged note provably still holds exactly those links at those spans. A recorded link that already resolves to the created file is left alone. This repairs links the outside move **silently switched** to another same-named file: `[link](Target.md)` in `Closed/Source.md` had started resolving to `Toggle/Target.md` ([logged](logs/external-plain-move.log)).
+- **inbound**: every link that named the removed file in the before-state, as note identity, content revision, span and authored spelling;
+- **own**: every link inside the removed note, with its span, spelling and the identity of the file or asset it named in the before-state. The created file has identical bytes, so the spans apply to it while it stays at its creation revision.
 
-**What is listed instead.** Every other link that the old "virtual tree" method would have touched is listed for review and never rewritten. That method puts the created file back at its old path and compares. The reasons:
+Each recorded link also stores whether it was a correct file-relative path at the move (supervisor default G9), so that Q60 holds for retarget too.
 
-- `note-changed-since-move`: the recorded note's revision changed ([logged](logs/external-retarget-note-edited.log), also between plan and submit in [external-retarget-race](logs/external-retarget-race.log)).
-- `not-recorded-at-move`: the link was not among the recorded ones. Examples: a link written after the move (review case c14, [logged](logs/external-retarget-written-after-move.log)), or the moved file's own outbound links. The latter follows from the code and is not exercised by a scenario.
-- The Q55 reasons above.
+A note removed in the same commit is not recorded as an inbound source. If that note was paired too, the link is recorded once, as that note's own link. Otherwise the note is gone.
 
-**What `suggestions` shows.** Each suggestion is `{ position, from, to, recorded: [{ note, link, now }], rewrite: [{ note, link }], review: [{ note, link, reason }] }`. That is every recorded link with its note, authored text and what it resolves to now (`note removed` if the note's identity is gone), then what a confirmation would rewrite and what it would list. It is not a count.
+### The four rules
 
-**When nothing can be rewritten.** If a retarget has nothing to rewrite, it answers `retarget… 0 links repaired; M need review` and submits **no** Sync batch: no empty commit and no receipt. The suggestion stays listed while its review items remain.
+1. **Recorded links only.**
+   - Retarget rewrites a recorded link only when its note is still at the recorded content revision, and only if the link does not already name the right file. A note moved through OS but not edited still qualifies ([external-retarget-note-moved](logs/external-retarget-note-moved.log)).
+   - The new spelling follows the managed-move generation rules, including Q60.
+   - A recorded link whose note changed is listed `note-changed-since-move`, unless it already names the right file.
+   - Nothing that is not recorded is ever rewritten or listed. For example, a `[[Target]]` written after the move is left alone ([external-retarget-written-after-move](logs/external-retarget-written-after-move.log), review c14).
+   - **Invariant:** every recorded link ends rewritten, already correct, no longer there, or listed. "All N" is never printed while any recorded link is listed. Scenario groups assert it, and property P4 checks it on random sequences.
+2. **The earlier suggestion owns a link.** Suppose a later outside move would record a link that an earlier, still-pending suggestion already recorded (same note, revision and span). Then the later suggestion does not record it ([external-two-pending-same-link](logs/external-two-pending-same-link.log), review q59k).
+3. **Managed moves leave pending links alone.** While a suggestion is pending, a move made through OS never rewrites a link recorded in it.
+   - It lists the link as `pending-outside-move` if the move would rewrite it or change what it names, and it does not then say "All".
+   - This covers a managed move onto the old path, which would capture a broken recorded link without rewriting it ([external-move-onto-old-path](logs/external-move-onto-old-path.log), review N1/q59e).
+4. **One batch for everything.** `retarget` with no argument applies every pending suggestion in **one** all-or-nothing Sync batch under one operation id.
+   - A folder moved outside OS is repaired completely, including a note that links to two moved files and the moved notes' own relative links ([external-folder-move](logs/external-folder-move.log), review N2/N3, q59h/q59i).
+   - `retarget` of a single suggestion stays available.
 
-**A suggestion disappears** when any of these happens: the created file's bytes change, the old path is reoccupied, or nothing is left to rewrite or list.
+### Finding a recorded link now (supervisor default G4)
 
-**What an index rebuild loses.** A replacement generation built from a later snapshot never sees the removal and the creation in one commit. It therefore has no suggestion rows and no recorded links ([logged](logs/external-rebuild-loses-suggestion.log)). After a rebuild:
+Rewrites only ever use exact recorded spans in notes at their recorded revision. A note that changed is handled by the spelling rule (the second reviewer's verified B1 fix):
+
+- every current link in that note whose authored spelling equals a recorded spelling for that note is checked;
+- if such a link does not name the right file, or is no longer file-relative-correct when it was at the move, it is listed `note-changed-since-move`;
+- if the note has no link with a recorded spelling, its recorded links count as no longer there, so nothing is left to repair.
+
+This also covers Obsidian's own rewrites arriving in the same change: the old spelling is gone, so nothing is listed and no suggestion stays ([external-obsidian-renamed](logs/external-obsidian-renamed.log)). It has one consequence: a link with a recorded spelling that was typed into a changed note later is listed too, though never rewritten. The same rule gives the "what it names now" column of `suggestions` (N10) and finds the links rule 3 protects.
+
+### Suggestions, dismiss and when a suggestion disappears
+
+- `suggestions` shows each pending suggestion as `{ position, from, to, recorded: [{ note, link, now }], rewrite: [{ note, link }], review: [{ note, link, reason }] }`.
+  - `now` is what the link names in the note's current text, or `no longer there`, or `note removed`.
+  - `rewrite` and `review` are what `retarget` of that suggestion alone would do.
+- `dismiss` drops a suggestion. It changes no note and commits nothing.
+- A suggestion disappears when all its recorded links are rewritten, already correct or no longer there, or when it is dismissed. Disappearance is permanent: the index marks the suggestion resolved in the transaction of the commit after which nothing is left (supervisor default G5). A suggestion with listed links stays until dismissed ([external-retarget-note-edited](logs/external-retarget-note-edited.log)).
+- A retarget with nothing to rewrite commits nothing and reserves nothing; see *Recovery*, item 5.
+
+### Supervisor defaults (not owner decisions; the owner can overrule each)
+
+These fill gaps Q65 does not cover:
+
+- **G1:** if the moved file (or an own link's target) is deleted later, its recorded links are listed `target-removed` ([external-removed-after-move](logs/external-removed-after-move.log)).
+- **G2:** if the created file is edited after the move, inbound recorded links still retarget to it, because the pairing was proven at the commit. Its own links are then listed `note-changed-since-move` ([external-retarget-race](logs/external-retarget-race.log), part 2).
+- **G3:** a recorded identity that was itself removed and paired follows its pairing to the created file. This applies when that pairing is in the same retarget batch or already resolved; a resolved pairing is followed without its own confirmation.
+  - If the pairing is pending but outside the batch, the link is listed `target-pending-outside-move` / `note-pending-outside-move`.
+  - If it was dismissed, the link is listed `target-removed` / `note-removed`.
+  - A recorded note that is otherwise gone is listed `note-removed`.
+  - This is why two outside renames before confirmation now repair to the final name ([external-two-renames](logs/external-two-renames.log), review q59c), and why `to` shows where the moved file is now.
+- **G4:** the spelling rule above.
+- **G5:** permanent disappearance, as above. Every unique pair gets a row even with nothing recorded, so later suggestions can follow it.
+- **G6:** if an outside creation reoccupies the old path, the suggestion stays. Retarget rewrites the recorded links, which now name the newcomer, to the created file. This also repairs two notes swapped outside OS in one change (review N12, q59q): at `7417899` there was no suggestion and both links stayed silently swapped ([external-swap](logs/external-swap.log)).
+- **G7:** rule 3 lists a recorded link if the managed move would rewrite it, or would change what it names or its Q60 reading.
+- **G8 (rejected):** there is no Notes-side operation table (ADR-0011: no second Notes mutation log). See *Recovery*, item 5.
+- **G9:** the file-relative flag in the record, as above.
+
+### Index rebuild (Q66)
+
+A replacement generation built from a later snapshot never sees the removal and the creation in one commit, so a rebuild **forgets every pending suggestion and its record**. That is accepted. An explicitly requested rebuild warns first and names the pending suggestions. It proceeds only when confirmed: `rebuild(hub, name, { confirm: true })`, or `index rebuild --confirm` in try-it.
+
+After a confirmed rebuild:
 
 - broken links stay visibly broken;
-- **links the outside move silently switched to another same-named file stay switched, with no remaining warning or suggestion.**
-
-Rebuilding the records would need replay from a cursor before the commit; Sync history still has both trees. That is not implemented and needs an owner decision. No redirect registry, note IDs or name/content guessing were added.
+- **a link the outside move silently switched to another same-named file stays switched, with no reminder.** The [rebuild log](logs/external-rebuild-loses-suggestion.log) asserts that `[link](Target.md)` still names `Toggle/Target.md` with no suggestion left (review N8).
 
 ## Sync interface additions (exact)
 
@@ -136,27 +195,31 @@ No Sync SQL was changed. [sync-batch.mjs](sync-batch.mjs) is the whole Sync-side
 | `feed(after)`, `changes(event)`, `build(generation)` | — | from tree-feed: whole-commit pages; per-commit row changes with digest-bound bytes; a complete snapshot generation |
 | `conflicts()` | — | Entries named by an edit in any unresolved conflict receipt: a single-entry edit or a replica batch (`operations[]`). Notes' own refused batches, which carry `atPosition`, are excluded. The prototype has no resolution step. |
 | `save(...)` | — | an ordinary conditional edit |
-| `external(...)` | — | **Test stand-in** for another device's healthy scan arriving as one replica batch (`admit()` from scan-fallback). An edit may carry a stale `expected` to produce a batch conflict. |
+| `external(...)` | — | **Test stand-in** for another device's healthy scan arriving as one replica batch (`admit()` from scan-fallback). An edit may carry a stale `expected` to produce a batch conflict. A folder created earlier in the batch can parent later creations, which property.mjs uses for folder moves outside OS. |
 
 The per-note edit precondition is the existing `edit` operation's content version. A known-identity `move` keeps the entry id, and folder moves carry their descendants.
 
 ### Lines touched in `prototypes/sync-safety`
 
-These are unchanged since `afd60e1`: a transport parameter and one export. With `SYNC_PROTOTYPE_PGHOST` unset, the command and arguments are byte-identical to before.
+These are unchanged since `afd60e1` (`git diff 7417899 -- prototypes/sync-safety` is empty): a transport parameter and one export. With `SYNC_PROTOTYPE_PGHOST` unset, the command and arguments are byte-identical to before.
 
 - `hub-commit.mjs` lines 15–18: `SYNC_PROTOTYPE_PGHOST` selects `psql -h <socket dir>` instead of `<containerCli> exec -i <container> psql`, through a new `sqlCommand`. Line 25 `sql()` and line 121 `sqlConcurrent()` spawn `sqlCommand`; line 134 exports it.
 - `notes-feed.mjs` line 8 imports `sqlCommand`; line 79 `paused()` spawns it.
 - `scan-fallback.mjs` line 153 also exports the existing `decideBatch`.
 
-The sync-safety suites were **not rerun**: their entry points require the labelled Docker/Podman container, which this task forbids. Their reused functions are exercised here through the new transport. The unset-variable fallback is never reached from this directory: `harness.mjs` refuses to load without the variable ([no-socket-refused](logs/no-socket-refused.log)).
+The sync-safety suites were **not rerun**: their entry points require the labelled Docker/Podman container, which this task forbids. Their reused functions are exercised here through the new transport.
+
+The unset-variable fallback is not reached from this directory. `sync-batch.mjs` refuses to load without the variable before any SQL (review N5), and every entry point loads it. [no-socket-refused](logs/no-socket-refused.log) runs `scenarios.mjs`, `try-it.mjs`, `notes-move.mjs --worker` and `property.mjs --worker` without the variable, with stub `docker`/`podman` first on `PATH`; all refuse and no stub is called.
 
 ## Notes operations
 
 | Operation | Input | Outcomes (`kind`) |
 | --- | --- | --- |
 | `move` | `{ op, from, to, noRepair? }` (Atlas paths) | `moved {repaired, review[], skipped, position, index}` · `not-moved {reason}` · `rejected {reason}` · *(caller-side)* `unknown` |
-| `retarget` | `{ op, from: removed path, to: created file's current path }` | `retargeted {…}` · `not-retargeted {reason}` · `rejected` · `unknown` |
-| `suggestions` | — | `[{ position, from, to, recorded[], rewrite[], review[] }]` (see Q59) |
+| `retarget` | `{ op, from: removed path, to: moved file's current path }` for one suggestion, or `{ op }` for every pending one | `retargeted {…}` · `not-retargeted {reason}` · `rejected` · `unknown` |
+| `dismiss` | `{ from, to }` | `dismissed {from, to}` · `not-dismissed {reason: no-valid-suggestion}` |
+| `suggestions` | — | `[{ position, from, to, recorded[], rewrite[], review[] }]` |
+| `rebuild` | `(name, { confirm })` | `confirm-needed {pending[]}` (nothing done) · `rebuilt {forgotten[]}` |
 | `linksOf(note)` | note path | each link with its current resolution, from the index |
 
 **Error vocabulary:**
@@ -172,15 +235,16 @@ The sync-safety suites were **not rerun**: their entry points require the labell
   - `destination-folder-missing`;
   - `destination-inside-source`;
   - `sync-<reason>`, a receipted Sync refusal such as `sync-unsupported-name`.
-- `not-retargeted`: `index-not-ready`, `no-valid-suggestion`, `atlas-kept-changing`.
+- `not-retargeted`: `index-not-ready`, `no-valid-suggestion` (no such pending suggestion), `atlas-kept-changing`.
 - Review reasons:
   - `block-reference-unsupported`;
   - `unparseable-frontmatter`;
   - `unresolved-sync-conflict`;
   - `not-utf8`;
   - `no-verified-spelling`;
-  - `note-changed-since-move` (retarget only);
-  - `not-recorded-at-move` (retarget only).
+  - `pending-outside-move` (managed move, Q65 rule 3);
+  - `note-changed-since-move` (retarget);
+  - `note-removed`, `target-removed`, `note-pending-outside-move`, `target-pending-outside-move` (retarget, supervisor defaults G1 and G3).
 
 **Messages** (exact strings, from `describe`):
 
@@ -188,6 +252,7 @@ The sync-safety suites were **not rerun**: their entry points require the labell
 - `Moved A → B. No links needed repair.`
 - `Moved A → B. N links repaired; M need review:`, then one line per listed item.
 - `Moved A → B. Links were NOT repaired (--no-repair was requested).`
+- `Retargeted links for A → B. …` (one suggestion) or `Retargeted links for every pending suggestion. …` (no argument), with the same endings.
 - The suffix `(Search index: failed; the move itself is saved.)` when the commit is durable but indexing is not.
 - `Not moved: <reason in words>. Nothing was changed.`, for example `Not moved: the Atlas kept changing, try again. Nothing was changed.`
 - `Outcome unknown (the response was lost). Repeat the same command with operation id X …`
@@ -208,19 +273,20 @@ The sync-safety suites were **not rerun**: their entry points require the labell
    - The setup: an unrelated change lands while the original is in flight, so the same-id retry plans at a later position and commits first.
    - When the original then submits, Sync raises `operation identity reused`.
    - Notes catches exactly that error, rereads the receipt, and returns the committed outcome, which is the same as the retry's ([logged](logs/retry-overtakes-original.log)).
-5. Refusals and conflicts at the planned position:
-   - `position-changed` refusals leave no receipt, so a refused id can be retried.
+5. **Outcomes that commit nothing reserve nothing.**
+   - This covers a retarget with nothing to rewrite, every `not-moved` / `not-retargeted` pre-check, and `position-changed` refusals. They leave no receipt, so the operation id is not bound.
+   - Repeating such a request with the same input replans against the current state. With unchanged state it gives the same answer, which `external-retarget-note-edited` asserts for a no-op retarget.
+   - If the caller uses the same id for a different request in between (review N6, q59j), that is caller error. The repeated original is then rejected as `operation-id-reused`.
    - A Sync `conflict` at the planned position is receipted and returned again on retry.
-   - A retarget with nothing to rewrite submits nothing and leaves no receipt. Repeating it replans and returns the same kind of answer.
 6. Indexing runs after commit and never changes the outcome. A failed index keeps its previous coherent generation and checkpoint and resumes from them.
 
-Each commit (move, every rewrite, any suggestion rows and their recorded links) is applied to the index in one transaction with its checkpoint, so a reader sees all of a move or none of it.
+Each commit (a move, every rewrite, and any suggestion rows with their records and resolutions) is applied to the index in one transaction with its checkpoint, so a reader sees all of a move or none of it.
 
 ## Scenarios
 
 Each group runs as `node scenarios.mjs <group>` through [check.sh](check.sh). It logs the command, its output and the command's own exit status (`pipefail`, `PIPESTATUS[0]`).
 
-The full run is `./run-all.sh` inside the pinned shell: 50 groups and 8 negative controls ([summary](logs/summary.txt): Node v26.13.0, PostgreSQL 18.6, Linux 6.18.36, `fsync=on`). Every result below is from that run at commit `6dcf6db`, with each log holding only that run.
+The full run is `./run-all.sh` inside the pinned shell: 60 groups, 8 scenario negative controls, the property test and 5 property negative controls ([summary](logs/summary.txt): Node v26.13.0, PostgreSQL 18.6, Linux 6.18.36, `fsync=on` for the scenario Postgres). Every result below is from that one run at commit `6cb376f`, and each log holds only that run.
 
 **Result** means one of:
 
@@ -237,16 +303,17 @@ No scenario group fails. The negative controls are red on purpose.
 | [md-relative-source-move](logs/md-relative-source-move.log) | Q60, source note moves: file-relative link and image rewritten to `../Moves/…`; lookup shorthand and wikilink untouched | pass |
 | [md-relative-target-move](logs/md-relative-target-move.log) | Q60, target moves: `[t](Sub/T.md)` still found by suffix lookup, but rewritten so it stays a file path | pass |
 | [md-relative-folder-move](logs/md-relative-folder-move.log) | Q60, folder moves: `[d](Moves/Sub/N.md)` rewritten; links inside the folder untouched | pass |
+| [md-relative-interior-dot](logs/md-relative-interior-dot.log) | review B3, q60b: `[c](Sub/../B.md)` follows a target rename (`Goal.md`) and a source move (`../Proj/B.md`) | pass |
 | [md-relative-dot-slash-capture](logs/md-relative-dot-slash-capture.log) | review c23: the author's `./` is kept, so a later root `Goal.md` does not capture the link | pass |
 | [folder-move](logs/folder-move.log) | descendants and an empty subfolder move with their ids; links crossing the folder boundary in both directions rewritten; inside links untouched | pass |
 | [case-and-unicode](logs/case-and-unicode.log) | case-only rename changes no bytes; NFD relative link to `Café` repaired after a folder move | pass; limit noted (case-only rename keeps old-case spellings) |
-| [asset-move](logs/asset-move.log) | image link, sized embed, plain embed | pass; limit: **text assets only** (N4) |
+| [asset-move](logs/asset-move.log) | image link, sized embed, plain embed | pass; limit: **text assets only** (see *Limits*) |
 | [metadata-links](logs/metadata-links.log) | inline and block lists, both quote styles, alias, CRLF YAML; comment and unknown property byte-identical | pass |
 | [fragments-and-labels](logs/fragments-and-labels.log) | chained, repeated and unresolved headings; encoded and `<…>` Markdown; titles, embeds, labels; same-note links untouched | pass |
 | [bystander-switch](logs/bystander-switch.log) | source-folder capture, new ambiguity, new root exact match: each pinned to the original target | pass |
-| [broken-and-ambiguous-untouched](logs/broken-and-ambiguous-untouched.log) | strict `./`, missing, literal `%20`, alias-only, dot-segment, ambiguous and prospective links: bytes unchanged | pass |
+| [broken-and-ambiguous-untouched](logs/broken-and-ambiguous-untouched.log) | strict `./`, missing, literal `%20`, alias-only, interior-dot wikilink, ambiguous and prospective links: bytes unchanged | pass |
 | [byte-preservation](logs/byte-preservation.log) | CRLF, mixed newlines, no trailing newline, tabs, code spans, backtick and tilde fences, 3 links on one line, decoy `[[Targets]]` | pass; limit: covers code spans and fenced blocks only (indented code etc. are in `limit-parser-not-a-link`) |
-| [unrepairable-listed](logs/unrepairable-listed.log) | 3 block forms, a malformed-YAML metadata link, a single-edit conflict and a **replica-batch conflict** (B2) are listed; 2 repaired; message never says "All" | pass |
+| [unrepairable-listed](logs/unrepairable-listed.log) | 3 block forms, a malformed-YAML metadata link, a single-edit conflict and a replica-batch conflict are listed; 2 repaired; message never says "All" | pass |
 | [obsidian-managed-moves](logs/obsidian-managed-moves.log) | recorded Obsidian target, source, folder, asset and case-only stages vs Notes; divergences asserted | pass |
 | [adr-fixture-table](logs/adr-fixture-table.log) | 9 move-related ADR-0013 fixture rows | pass |
 | [limit-parser-missed](logs/limit-parser-missed.log) | 9 [acceptance rows](parser-acceptance.json): links this parser misses, so they are left stale and not listed | **limit** |
@@ -260,31 +327,40 @@ No scenario group fails. The negative controls are red on purpose.
 | [race-target-edited](logs/race-target-edited.log) | the moved note itself edited: new text kept; its relative links repaired | pass |
 | [race-churn-limit](logs/race-churn-limit.log) | 3 refusals → `Not moved: the Atlas kept changing, try again.`; nothing changed (Q61) | pass |
 | [sync-refusal-recorded](logs/sync-refusal-recorded.log) | a receipted Sync refusal is a stable not-moved; changed input under the same id rejected | pass; limit noted (ASCII names) |
-| [destination-validation](logs/destination-validation.log) | review N5, c18: leading `/`, `//`, `/./`, trailing `/` and a move onto itself → `rejected: invalid-input` with no commit; case-variant, root and NFD spellings of an occupied destination → `destination-occupied` | pass |
-| [retry-overtakes-original](logs/retry-overtakes-original.log) | review N2, c20: the overtaken original returns the retry's outcome; one commit | pass |
-| [repair-self-check-listed](logs/repair-self-check-listed.log) | review N2, c15: a new path whose backtick would swallow the link → listed `no-verified-spelling`; the move proceeds | pass |
+| [destination-validation](logs/destination-validation.log) | leading `/`, `//`, `/./`, trailing `/` and a move onto itself → `rejected: invalid-input` with no commit; case-variant, root and NFD spellings of an occupied destination → `destination-occupied` | pass |
+| [retry-overtakes-original](logs/retry-overtakes-original.log) | c20: the overtaken original returns the retry's outcome; one commit | pass |
+| [repair-self-check-listed](logs/repair-self-check-listed.log) | c15: a new path whose backtick would swallow the link → listed `no-verified-spelling`; the move proceeds | pass |
 | [crash-move](logs/crash-move.log) | fresh-process SIGKILL after planning, after bytes staged, after SQL commit (tree unpublished), after tree staged, after displaced, after response lost: one commit; original outcome; changed input rejected; a reader sees all or none | pass |
 | [crash-retarget](logs/crash-retarget.log) | the same six boundaries for retarget | pass |
 | [index-atomic-reader](logs/index-atomic-reader.log) | a real open apply transaction: a concurrent reader sees none of the move; abort leaves the old state; commit shows all | pass |
 | [durable-move-index-failure](logs/durable-move-index-failure.log) | index failure after commit: still `moved` (also on lookup); the index recovers | pass |
 | [index-lagging](logs/index-lagging.log) | the move waits for coverage; a link added during the lag is repaired | pass |
-| [index-stopped](logs/index-stopped.log) / [index-failed](logs/index-failed.log) | refuse after the bounded wait (880 / 977 ms for an 800 ms bound); an empty folder moves at once; `--no-repair` moves and says so | pass |
+| [index-stopped](logs/index-stopped.log) / [index-failed](logs/index-failed.log) | refuse after the bounded wait (887 / 881 ms for an 800 ms bound); an empty folder moves at once; `--no-repair` moves and says so | pass |
 | [index-rebuilding](logs/index-rebuilding.log) | refuses while rebuilding (the old generation serves coherently); succeeds after publish | pass |
 | [external-plain-move](logs/external-plain-move.log) | removal plus new identity; one broken and one **silently switched** link; the suggestion lists both recorded links with their current targets; retarget rewrites both in one batch | pass |
-| [external-retarget-written-after-move](logs/external-retarget-written-after-move.log) | review c14: `[[Target]]` written after the move still means `Toggle/Target.md`; listed `not-recorded-at-move`, never rewritten; the 2 recorded links rewritten | pass |
-| [external-retarget-note-edited](logs/external-retarget-note-edited.log) | the recorded note was edited after the move: both links listed `note-changed-since-move`; bytes untouched; no Sync batch submitted | pass |
+| [external-retarget-written-after-move](logs/external-retarget-written-after-move.log) | c14, rule 1: `[[Target]]` written after the move is neither rewritten nor listed; "All 2" for the recorded links | pass |
+| [external-retarget-note-edited](logs/external-retarget-note-edited.log) | the recorded note was edited: both links listed `note-changed-since-move`; no Sync batch; a repeated no-op retarget gives the same answer; the suggestion stays until `dismiss`, then cannot be retargeted | pass |
+| [external-retarget-changed-note-switched](logs/external-retarget-changed-note-switched.log) | review B1, q59g: the edited note's `[[Target]]`, now captured by a new root `Target.md`, is listed, not dropped; no "All" | pass |
+| [external-retarget-note-moved](logs/external-retarget-note-moved.log) | q59b: a recorded note moved through OS but unedited is repaired from its new folder; q59b2: moved and edited, its strict relative links are listed | pass |
+| [external-two-pending-same-link](logs/external-two-pending-same-link.log) | rule 2, review B2/q59k: the switched link stays with the earlier suggestion; the later retarget leaves it; the earlier one repairs it | pass |
+| [external-move-onto-old-path](logs/external-move-onto-old-path.log) | rule 3, N1/q59e: a managed move onto the old path lists both recorded links `pending-outside-move` and rewrites neither; retarget then repairs them | pass |
+| [external-folder-move](logs/external-folder-move.log) | rule 4, N2/N3: two files moved outside in one change; `retarget` with no argument repairs 5 links (inbound and own) in one commit | pass |
+| [external-removed-after-move](logs/external-removed-after-move.log) | G1: moved file deleted → `target-removed`; G3: recorded note deleted → `note removed`; dismissed | pass |
+| [external-two-renames](logs/external-two-renames.log) | G3/G5, q59c: a second outside rename is followed; retarget repairs to the final name | pass |
+| [external-swap](logs/external-swap.log) | G6, review N12/q59q: two notes swapped outside OS in one change → two suggestions; `retarget` repairs both silently swapped links | pass |
+| [external-empty-files-not-paired](logs/external-empty-files-not-paired.log) | q59r: an empty note deleted and another created → no suggestion | pass |
 | [external-move-plus-edit](logs/external-move-plus-edit.log) | different bytes → no suggestion | pass |
 | [external-identical-files](logs/external-identical-files.log) | 2↔2 and 1↔2 identical files → no suggestion | pass |
 | [external-obsidian-renamed](logs/external-obsidian-renamed.log) | recorded Obsidian rename plus its rewrites → nothing to do; edits kept | pass |
-| [external-retarget-race](logs/external-retarget-race.log) | a concurrent edit of the recorded note refuses the first submit; the replan lists its 3 links `note-changed-since-move` and keeps its bytes | pass |
-| [external-rebuild-loses-suggestion](logs/external-rebuild-loses-suggestion.log) | a rebuild drops the suggestion and its recorded links; links stay as they are | **limit** (as designed) |
+| [external-retarget-race](logs/external-retarget-race.log) | a concurrent edit of the recorded note refuses the first submit, and the replan lists its 3 links; G2: the moved file edited before submit, and the replan still repairs to it | pass |
+| [external-rebuild-loses-suggestion](logs/external-rebuild-loses-suggestion.log) | Q66: the rebuild refuses without confirmation and names the suggestion; confirmed, it forgets it; the broken link stays broken and the switched link stays switched | **limit** (accepted) |
 | [measure-inbound](logs/measure-inbound.log) | 500 links; see *Measured batch* | pass |
-| [no-socket-refused](logs/no-socket-refused.log) | review N8: `scenarios.mjs` and `try-it.mjs` without `SYNC_PROTOTYPE_PGHOST` refuse before any SQL; stub `docker` and `podman` on `PATH` are never called | pass |
+| [no-socket-refused](logs/no-socket-refused.log) | N5: `scenarios.mjs`, `try-it.mjs`, `notes-move.mjs --worker` and `property.mjs --worker` without `SYNC_PROTOTYPE_PGHOST` refuse before any SQL; stub `docker`/`podman` never called | pass |
 | [interface-boundary](logs/interface-boundary.log) | static check: Notes code reaches Sync only through `sync-batch.mjs`; the Sync side has no Markdown parsing | pass |
 
 ### Parser acceptance rows (Q62)
 
-[parser-acceptance.json](parser-acceptance.json) is one machine-readable file the production spec can adopt directly. Each row gives:
+[parser-acceptance.json](parser-acceptance.json) is one machine-readable file of required production-parser results. Each row gives:
 
 - the seed files (including the note text) and folders;
 - the move;
@@ -292,6 +368,8 @@ No scenario group fails. The negative controls are red on purpose.
 - `prototype`: what this throwaway produces.
 
 The three `limit-*` groups assert `prototype` exactly and assert that it is not `required`. If the prototype ever met a row, that group would go red.
+
+Three rows rest on the owner's Q62 list rather than on a specification: `percent-comment`, `math` and `table-escaped-wikilink-pipe`. Each carries the note "not CommonMark and not in ADR-0013; follows owner decision Q62; not observed in Obsidian" (review N7). Read literally, CommonMark and ADR-0013 treat `%% [[Target]] %%` and `$[[Target]]$` as text containing a link. A production spec adopting these rows needs a matching line in ADR-0013. Two more rows carry their own "not observed in Obsidian" note.
 
 | Row | Kind | Prototype today | Result |
 | --- | --- | --- | --- |
@@ -316,31 +394,32 @@ The three `limit-*` groups assert `prototype` exactly and assert that it is not 
 ### Red before green
 
 - **First writer** ([first run](logs-first-run/summary.txt)): three red groups, all wrong test expectations; see that run's notes in git history at `a62b4bc`.
-- **This fix pass** ([red logs](logs-red/summary.txt)):
-  - Every behaviour change was first added as a scenario and logged red against the `a62b4bc` implementation (commit `075957f`). Each red fails on the harm, not on a counter:
+- **Second pass** ([red logs](logs-red/summary.txt), commit `075957f`): 17 groups red against the `a62b4bc` implementation, plus one red against intermediate code; see git history at `7417899` for that table.
+- **This pass** ([red logs](logs-red-3/summary.txt)): every behaviour change was first added as a scenario and logged red against the `7417899` implementation, in commit `ec26c20` before any fix. The one exception is the swap row, as noted there. Each red fails on the harm:
 
-    | Item | Red group(s) | Red failure |
-    | --- | --- | --- |
-    | Q59 | [external-retarget-written-after-move](logs-red/external-retarget-written-after-move.log) | "a link written after the move must not be rewritten" |
-    | Q59 | [external-retarget-note-edited](logs-red/external-retarget-note-edited.log) | "a note changed since the move must not be rewritten" |
-    | Q59 | [external-retarget-race](logs-red/external-retarget-race.log) | the edited note rewritten |
-    | Q59 | [external-plain-move](logs-red/external-plain-move.log) | the suggestion was a count |
-    | Q60 | [md-relative-source-move](logs-red/md-relative-source-move.log), [md-relative-target-move](logs-red/md-relative-target-move.log), [md-relative-folder-move](logs-red/md-relative-folder-move.log), [file-move-across-folders](logs-red/file-move-across-folders.log) | file-relative path not kept |
-    | Q60 | [md-relative-dot-slash-capture](logs-red/md-relative-dot-slash-capture.log) | "a later root Goal.md must not capture the repaired link" |
-    | Q61 | [race-churn-limit](logs-red/race-churn-limit.log) | old message |
-    | B2 | [unrepairable-listed](logs-red/unrepairable-listed.log) | "a note with a batch conflict must not be rewritten" |
-    | N2 | [retry-overtakes-original](logs-red/retry-overtakes-original.log) | `ERROR: operation identity reused` |
-    | N2 | [repair-self-check-listed](logs-red/repair-self-check-listed.log) | `repair changed link structure in Notes/S.md` |
-    | N5 | [destination-validation](logs-red/destination-validation.log) | `/Free.md` moved |
-    | N8 | [no-socket-refused](logs-red/no-socket-refused.log) | `reached a container CLI: docker exec -i os-sync-commit-prototype psql …`, recorded by the stub, not a real container |
-    | qualified message | [file-rename](logs-red/file-rename.log), [durable-move-index-failure](logs-red/durable-move-index-failure.log) | old "All N" text |
+  | Item | Red group | Red failure (first assertion that failed) |
+  | --- | --- | --- |
+  | B3 | [md-relative-interior-dot](logs-red-3/md-relative-interior-dot.log) | `Proj/A.md` = `[c](Sub/../B.md) [k](Goal.md)` ("an interior-dot file-relative destination must follow the move") |
+  | Q65 rule 1 (c14) | [external-retarget-written-after-move](logs-red-3/external-retarget-written-after-move.log) | the unrecorded link was listed `not-recorded-at-move` |
+  | Q65 dismiss | [external-retarget-note-edited](logs-red-3/external-retarget-note-edited.log) | `notes.dismiss is not a function` (the no-op repeat assertion before it passed) |
+  | B1 (q59g) | [external-retarget-changed-note-switched](logs-red-3/external-retarget-changed-note-switched.log) | review `[]`: the captured link was dropped |
+  | B1 (q59b2) | [external-retarget-note-moved](logs-red-3/external-retarget-note-moved.log) | review `[]` for the moved and edited note |
+  | rule 2 (B2) | [external-two-pending-same-link](logs-red-3/external-two-pending-same-link.log) | `Closed/Source.md` became `[link](../Toggle/Moved.md)` |
+  | rule 3 (N1) | [external-move-onto-old-path](logs-red-3/external-move-onto-old-path.log) | the managed move rewrote `[link](../Toggle/Target.md)` |
+  | rule 4 (N2, N3) | [external-folder-move](logs-red-3/external-folder-move.log) | `Rejected: invalid-input.` for `retarget` with no argument |
+  | G1, G3 | [external-removed-after-move](logs-red-3/external-removed-after-move.log) | suggestions `[]` after the moved file was deleted |
+  | G3/G5 (q59c) | [external-two-renames](logs-red-3/external-two-renames.log) | suggestions `[]` after the second rename |
+  | empty files (q59r) | [external-empty-files-not-paired](logs-red-3/external-empty-files-not-paired.log) | a suggestion for two unrelated empty notes |
+  | G2 | [external-retarget-race](logs-red-3/external-retarget-race.log) | `Not retargeted: that suggestion is no longer valid.` |
+  | Q66 | [external-rebuild-loses-suggestion](logs-red-3/external-rebuild-loses-suggestion.log) | `rebuild` returned `undefined` without warning |
+  | G6 swap (N12) | [external-swap](logs-red-3/external-swap.log) | suggestions `[]` after the swap. Taken after the Q65 code was written, against the `7417899` implementation in a scratch copy (`git archive 7417899` plus the new `scenarios.mjs`): the swap result was an unplanned consequence of G6, checked once it was noticed. |
+  | N5 | [no-socket-refused](logs-red-3/no-socket-refused.log) | `notes-move.mjs reached a container CLI: docker exec -i os-sync-commit-prototype psql …` (a stub on a restricted `PATH`; no real container) |
 
-  - The no-empty-commit retarget was found in the try-it session after the Q59 fix. Its red ([log](logs-red/external-retarget-note-edited-empty-commit.log): `4 !== 3`) was taken against that intermediate code, before the fix.
-  - The `limit-*` groups assert today's behaviour and are not behaviour changes, so they have no red.
+  The property test found no counterexample, so it produced no further red logs. Its mutants are below.
 
 ### Negative controls (`NOTES_MOVE_MUTANT`, read only in `sync-batch.mjs` / `notes-move.mjs`)
 
-| Control | Scenario | Result |
+| Control | Run | Result |
 | --- | --- | --- |
 | drop the Atlas-position condition (`no-position`: Sync re-evaluates against the current tree) | [race-duplicate-name](logs/negative-no-position-race-duplicate-name.log) | **fails, exit 1**: `[[Target]]` now resolves to `Other/Target.md` |
 | drop the per-note revision conditions (`no-revision`) | [race-affected-note-edited](logs/negative-no-revision-race-affected-note-edited.log) | **stays green, exit 0.** With one hub writer, "Atlas still at *P*" implies every planned revision is current. Both conditions are kept because Sync's contract requires a revision check on every edit (Q61). |
@@ -348,6 +427,53 @@ The three `limit-*` groups assert `prototype` exactly and assert that it is not 
 | move and rewrites as a sequence (`sequence`) | [crash-move](logs/negative-sequence-crash-move.log) | **fails, exit 1**: after a kill at SQL commit, readers see the move with unrepaired links (half a move) |
 | text search-and-replace (`text-replace`) | [byte-preservation](logs/negative-text-replace-byte-preservation.log), [bystander-switch](logs/negative-text-replace-bystander-switch.log) | **fails, exit 1 / exit 1**: code spans rewritten; bystander capture missed |
 | reserialize the note or YAML (`reserialize`) | [byte-preservation](logs/negative-reserialize-byte-preservation.log), [metadata-links](logs/negative-reserialize-metadata-links.log) | **fails, exit 1 / exit 1**: CRLF and trailing newline changed; inline YAML list rewritten |
+| P1: drop the last planned edit of a managed move (`drop-edit`) | [property.mjs](logs/negative-property-P1-drop-edit.log) | **fails, exit 1**: managed sequence 5; shrunk: `[[Topic]]` names nothing after `B/Deep/Topic.md` moves and is not listed |
+| P2: reserialize the note (`reserialize`) | [property.mjs](logs/negative-property-P2-reserialize.log) | **fails, exit 1**: managed sequence 5; `B/Deep/Topic.md` changed outside link destination spans |
+| P3: rewrite a recorded span although its note changed (`rewrite-changed`) | [property.mjs](logs/negative-property-P3-rewrite-changed.log) | **fails, exit 1**: outside sequence 95; `C/Target.md` changed outside recorded spans of a note at its recorded revision |
+| P4: drop the `note-changed-since-move` listings (`retarget-unlisted`) | [property.mjs](logs/negative-property-P4-retarget-unlisted.log) | **fails, exit 1**: outside sequence 102; a link in the changed `A/Target.md` neither names its target nor is listed |
+| P5: no Q60 in the managed-move diff (`no-q60`) | [property.mjs](logs/negative-property-P5-no-q60.log) | **fails, exit 1**: managed sequence 1; shrunk: `![i](B/Topic.md)` is no longer a correct file path after its note moves to `C/`, and is not listed |
+
+## Convergence check (property.mjs)
+
+[property.mjs](property.mjs) generates small synthetic vaults and drives the real Notes runtime and Sync batch with random step sequences.
+
+- **Vaults:** 4–8 notes, sometimes an SVG, in folders drawn from `A`, `B`, `A/Sub`, `C`, `B/Deep`, with the same names in different folders.
+- **Link forms:** only ones this prototype's parser recognises:
+  - wikilinks with labels and headings; embeds;
+  - full-path and strict relative wikilinks;
+  - relative, `./`, lookup and root Markdown links, with fragments;
+  - images and interior-dot Markdown links;
+  - quoted metadata links;
+  - missing links.
+- **Steps:** managed moves of files and folders, outside moves (one file, two files, or a folder in one change), edits (a line appended or prepended), creations, deletions, retargets (all, or one suggestion) and dismissals.
+- **Two kinds of sequence** of 4–7 steps:
+  - *managed*: mostly managed moves, with some edits, creations, deletions and outside moves;
+  - *outside*: outside moves, retargets and dismissals mixed with managed moves, edits, creations and deletions.
+
+After every step it asserts:
+
+- **P1:** after a managed move, every link that named a file before names the same file identity afterwards, or is listed.
+- **P2:** a managed move changes no byte outside link destination spans.
+- **P3:** a retarget changes only recorded spans, in notes at their recorded revision.
+- **P4:** after a retarget, every recorded link is rewritten, already correct or listed, and "All" is printed only when nothing is listed.
+- **P5 (Q60):** a Markdown link that was file-relative-correct before a managed move is file-relative-correct to the same file afterwards, or is listed.
+
+P3 and P4 read the raw records as a test oracle and re-implement the pairing-following rule. Resolution itself uses links.mjs.
+
+On failure it prints the seed, the sequence number and a greedily shrunk reproduction (steps dropped, then seed files dropped, while the same property still fails): `REPRO {seed, kind, sequence, vault, steps}`. `node property.mjs --replay <kind> <sequence> [seed] [file]` reruns it.
+
+**Run** ([log](logs/property.log)): seed **34065**, **2,000 managed and 2,000 outside sequences**, 8 workers. Each worker has its own private Postgres from `pg.sh start fast`, which uses `fsync=off`, and its hub scratch directory on tmpfs under `/dev/shm/os-notes-move-property-*`. The Sync prototype fsyncs every hub file it writes, and durability is not a property under test here. The parent removes every worker directory and logs the count left (0).
+
+| Kind | Sequences | Steps | Checks | Wall time |
+| --- | --- | --- | --- | --- |
+| managed | 2,000 | 10,987: 6,521 managed moves (4,925 moved), 791 outside moves, 1,668 edits, 986 creations, 790 deletions, 231 skipped (nothing applicable) | P1 on 84,924 links; P2 on 10,276 notes a move rewrote; P5 on 27,703 file-relative Markdown links; 153 links listed `pending-outside-move` | 486 s |
+| outside | 2,000 | 10,939: 2,865 outside moves, 1,654 managed moves (1,306 moved), 2,054 retargets (711 retargeted), 273 dismissals, 1,630 edits, 766 creations, 664 deletions, 1,033 skipped | P3 on 1,540 notes a retarget rewrote; P4 on 4,112 recorded links; 2,169 links repaired by retarget; listed by retarget: `note-changed-since-move` 193, `note-removed` 55, `target-removed` 53, `target-pending-outside-move` 36, `note-pending-outside-move` 13; P1 21,024, P2 2,549, P5 6,522; 108 `pending-outside-move` | 279 s |
+
+Together that is about 13 minutes on this shared machine, slightly over the "about ten minutes" guide, so as to reach the 2,000 + 2,000 the owner asked for.
+
+**It found no counterexample**, so nothing was fixed or returned from it.
+
+Each property has a mutant that turns it red (P1 `drop-edit`, P2 `reserialize`, P3 `rewrite-changed`, P4 `retarget-unlisted`, P5 `no-q60`; logs under *Negative controls*). No property was weakened to pass.
 
 ## Measured batch
 
@@ -355,13 +481,13 @@ The run renames `Hub/Center.md` with 300 inbound notes plus one dense note: 302 
 
 | Run | Wait + planning | Submit | Index apply | Receipt request |
 | --- | --- | --- | --- | --- |
-| Final run ([log](logs/measure-inbound.log)) | 370 ms | 3,309 ms | 2,351 ms | 35,195 bytes |
-| First writer's run, same scenario | 310 ms | 2,635 ms | 2,257 ms | — |
+| This run ([log](logs/measure-inbound.log)) | 325 ms | 3,804 ms | 2,297 ms | 35,195 bytes |
+| Second pass, same scenario | 370 ms | 3,309 ms | 2,351 ms | 35,195 bytes |
 
 - Most of the submit cost comes from the Sync prototype's per-object fsync and its **whole-tree** hub materializer, which rewrites every hub file on each commit.
-- Index apply re-reads all bodies per commit.
+- Index apply re-reads all bodies per commit, and now also checks pending suggestions per commit.
 - Planning reparses every note in the Atlas, because there is no link table.
-- One laptop, one run each: this is not a capacity estimate.
+- One machine, shared with other work, one run each: this is not a capacity estimate.
 
 ## Limits, findings and surprises
 
@@ -374,7 +500,7 @@ The run renames `Hub/Center.md` with 300 inbound notes plus one dense note: 302 
   - a wikilink inside a Markdown label;
   - backslash-escaped destinations;
   - labels that span lines;
-  - whitespace around the wikilink pipe (N9; Obsidian's behaviour not observed, and ADR-0013 is silent);
+  - whitespace around the wikilink pipe (Obsidian's behaviour not observed, and ADR-0013 is silent);
   - YAML escapes inside quoted metadata links.
 
   If the old name is later reused, these point at a different file.
@@ -382,43 +508,63 @@ The run renames `Hub/Center.md` with 300 inbound notes plus one dense note: 302 
 
 A production parser must close both before the "all repaired" message can be trusted.
 
-Other limits and findings:
+Moves made outside OS:
 
-- **Valid YAML this prototype calls unparseable (N3):** block scalars, zero-indent sequences and multi-line flow collections. Their metadata links are listed with the reason `unparseable-frontmatter`. That is safe, but the reason is wrong.
-- **A link listed for review can later follow whatever file takes the old name (N7).** This is a limit of Q55 as accepted. Block links are the example. Once listed and left alone, they follow whatever file next takes the old name, without a second warning. Review case c11 (not rerun in this pass) swapped `A.md` and `B.md` in three moves; both block links ended up naming the swapped notes. Each was listed exactly once.
-- **Retarget after a rebuild:** suggestions and recorded links are gone. Links the outside move silently switched stay switched, with no warning (see Q59).
-- **Two external renames before confirmation lose the suggestion (N6).** The second rename removes the created file, so the first suggestion is invalid. The second commit's removed file has no links that still point at it, so there is no new suggestion. The links stay visibly broken (or silently switched). This follows from the code; the review observed the loss at `a62b4bc` (case c22), and it was not rerun here. It is consistent with Q57, but it is a gap.
-- **Retarget does not rewrite the moved file's own outbound links.** They are not among the recorded links, so they are listed `not-recorded-at-move`. This follows from the code and is not exercised by a scenario.
-- **A retarget with nothing to rewrite submits no Sync batch.** It answers `retargeted` with 0 repaired and lists the rest, and the suggestion stays listed while those links remain. This was chosen in this pass, so that a confirmation cannot produce an empty commit.
-- **Rewrites normalise more of the destination than the moved segment (N10).** For example: `[[Target.md]]` → `[[Archive/Goal]]`, `[[A/Café]]` → `[[Café]]`, `%4D` → `M`, `<… My Note.md>` → `<… My%20Note.md>`, `[z](Target)` → `[z](Goal.md)`. All still resolve, and only destination bytes change.
-- **The boundary holds by convention (N11).** `sync.feed()` events carry whole hub trees through `indexStep` as opaque values, and `interface-boundary` is a string grep.
-- **Unresolved-conflict status is not bound to *P*.** Conflict receipts do not advance the Atlas position. A conflict recorded between planning and submit is not detected, and the note is rewritten; its candidate is still preserved by Sync.
-- **Busy Atlas (Q61).** Any accepted change anywhere refuses the batch. A replica that syncs steadily can starve moves; the user sees "the Atlas kept changing, try again". This is unmeasured beyond the churn test.
+- **A rebuild forgets pending suggestions (Q66, accepted).** After a confirmed rebuild, a link an outside move silently switched to another same-named file stays switched with no reminder ([logged](logs/external-rebuild-loses-suggestion.log)).
+- **Pairing is by identical bytes alone (N12).** Two unrelated non-empty notes with the same bytes, one deleted and one created in the same change, are still paired. Only empty files are now excluded (q59r, [logged](logs/external-empty-files-not-paired.log)).
+- **The spelling rule lists more than the recorded link (G4).** A link with a recorded spelling typed into a changed note later is listed too, never rewritten.
+- **A resolved pairing is followed without its own confirmation (G3).** Two outside renames now repair to the final name, which is what the reviewer expected. But the second pairing's identical-bytes evidence is trusted when the first suggestion is confirmed. `to` in `suggestions` shows the final path before confirmation.
+- **Dismissal is a flag on the index's own derived row.** It is lost with the generation on a rebuild, as Q66 accepts for the suggestions themselves.
+
+Q60 and repair:
+
+- **When the two readings already disagree, the lookup wins (review N9, q60e/q60d).** Take `Notes/A.md` = `[x](Target.md)` with both `Notes/Target.md` and a root `Target.md`. Notes names the root file (ADR-0013 root precedence; the recorded Obsidian snapshot agrees), while a plain Markdown tool reads the neighbour. Moving the root file rewrites the link to `../Archive/Target.md`, which for a plain tool is a different target than before. The same holds for `![i](pic.svg)`.
+- **A bare file-relative link is rewritten bare (N9, c23 rerun).** For example, `[b](Goal.md)`; a later root `Goal.md` then captures it. Only an authored `./` is protected ([md-relative-dot-slash-capture](logs/md-relative-dot-slash-capture.log)).
+- **A link listed for review can later follow whatever file takes the old name.** This is a limit of Q55 as accepted. Block links are the example: once listed and left alone, they follow whatever file next takes the old name, without a second warning. First-review case c11 swapped `A.md` and `B.md` in three moves, and both block links ended up naming the swapped notes. Each was listed exactly once. Neither later pass reran c11.
+- **Rewrites normalise more of the destination than the moved segment.** For example: `[[Target.md]]` → `[[Archive/Goal]]`, `[[A/Café]]` → `[[Café]]`, `%4D` → `M`, `<… My Note.md>` → `<… My%20Note.md>`, `[z](Target)` → `[z](Goal.md)`. All still resolve, and only destination bytes change.
 - **Case-only renames** keep the old-case spellings. Every link still resolves under the case-insensitive profile, but plain Markdown on a case-sensitive filesystem would not follow them.
+
+Stated without a log of its own (review N11; each is a plain statement of the code, not rerun here):
+
+- **Binary assets:** any file containing a NUL byte makes `notes.install_tree` fail with `unsupported Unicode escape sequence`, because the index stores every body as JSON text (the reviewer reproduced it at `7417899`). `asset-move` holds for text assets only.
+- **Unresolved-conflict status is not bound to *P*.** Conflict receipts do not advance the Atlas position, so a conflict recorded between planning and submit is not detected and the note is rewritten. Its candidate is still preserved by Sync.
 - **Pre-commit crashes and refused submissions leave orphan bytes** in hub objects. They are retained, not collected; the Sync prototype has no GC.
-- **Shortcuts, labelled in code:**
-  - the YAML subset validator;
+
+Other limits:
+
+- **The boundary holds by convention.** `sync.feed()` events carry whole hub trees through `indexStep` as opaque values, and `interface-boundary` is a string grep.
+- **Busy Atlas (Q61).** Any accepted change anywhere refuses the batch. A replica that syncs steadily can starve moves; the user sees "the Atlas kept changing, try again". This is unmeasured beyond the churn test.
+- **Shortcuts.** Two are labelled `shortcut:` in code: the YAML subset validator, and the waiting caller driving the index worker. Three are not labelled:
   - single-line inline parsing;
-  - the waiting caller drives the index worker;
-  - the suggestion read is a separate statement from the index snapshot (bounded by position).
+  - the suggestion read is a separate statement from the index snapshot (same generation);
+  - the index re-evaluates every pending suggestion on every commit.
 - **Sync prototype limits inherited:**
   - ASCII `[A-Za-z0-9_.-]` names for moved and created entries (Unicode, space and backtick names exist only as seeded files);
   - whole-tree JSON;
   - a serialized harness;
   - SIGKILL, not power loss.
 
+### Corrections to the second write-up (review overclaims 1–6)
+
+1. "The unset-variable fallback is never reached from this directory" and "can never reach a container": false for `notes-move.mjs --worker`. The guard now sits in `sync-batch.mjs`, which every entry point loads, and four entry points are checked.
+2. "All N affected links repaired" for retarget counted only what the virtual-tree diff still found, so a recorded link could be dropped (B1). Retarget is now record-driven, and every recorded link ends rewritten, correct, no longer there or listed.
+3. Q60 was stated without the interior-dot-segment case (B3, now fixed) and without the disagreement case (N9, now a stated limit).
+4. "the production spec can adopt directly": three rows rested on Q62 alone, without saying so. They now carry a `notes` field, and the text above says what adoption needs.
+5. The rebuild limit's log did not assert the switched link. It now does.
+6. "Repeating it replans and returns the same kind of answer": that does not hold if the id was reused in between. *Recovery*, item 5, now states exactly what a no-commit outcome reserves (nothing), and the reuse case is caller error.
+
 ### Corrections to the first write-up
 
-The first report and README overclaimed in eight places:
+The first report and README overclaimed in eight places, corrected in the second pass. In short:
 
-1. "No case failed the preservation contract": wrong. Indented code, HTML and `%%` comments, math and YAML comments are rewritten. They are now logged limits.
-2. "every link it contains": now "every link this prototype's parser recognises". The missed forms are logged limits.
-3. "notes with an unresolved Sync conflict are reported": it covered single-entry edits only. Batch conflicts are now seen (B2).
-4. "retarget: the same repair rule": it also rewrote links that never pointed at the removed file. It now follows the Q59 rule.
-5. "Outcomes are exactly…": two paths threw. They now return outcomes (N2).
-6. "All is never printed when M > 0": true, but "All N" was printed in the B1, B2 and B3 cases. The message is now qualified, and B1 and B2 are fixed.
-7. `asset-move` "pass": it holds for text assets only (N4).
-8. `byte-preservation` "pass": it holds for code spans and fenced blocks only.
+- preservation (indented code, HTML and `%%` comments, math and YAML comments are rewritten);
+- "every link it contains";
+- batch conflicts;
+- the retarget rule;
+- outcomes that threw;
+- "All" when items were listed;
+- `asset-move` (text assets only);
+- `byte-preservation` (code spans and fenced blocks only).
 
 ## Untested
 
@@ -429,12 +575,10 @@ The first report and README overclaimed in eight places:
 - a production CommonMark/YAML parser;
 - the Unicode/case path contract beyond these fixtures;
 - concurrent index workers;
-- **external folder moves**, which pair each file separately and were not exercised;
-- chains of external renames beyond N6;
-- suggestion recovery after a rebuild;
-- **binary assets (N4)**: any file containing a NUL byte makes `notes.install_tree` fail with `unsupported Unicode escape sequence`, because the index stores every body as JSON text;
-- the moved file's own outbound links under retarget;
-- performance at Atlas scale.
+- recovering suggestions after a rebuild (Q66 accepts the loss; replay from a cursor before the commit is not implemented);
+- binary assets (see *Limits*);
+- link forms the parser does not recognise, under the property test (it generates only recognised forms);
+- performance at Atlas scale, and the per-commit cost of re-evaluating many pending suggestions.
 
 ## Requirements for production
 
@@ -443,22 +587,28 @@ The first report and README overclaimed in eight places:
    - An opaque caller `intent` stored with the receipt and returned on lookup.
 
    Sync's conflict listing must name entries from batch receipts as well as single edits.
-2. **The parser acceptance file.** [parser-acceptance.json](parser-acceptance.json) holds 17 rows (`required` results) that a production parser must pass, alongside ADR-0013's fixtures.
-3. **The index's suggestion record.** When a commit removes a file paired with a unique identical creation, the index stores which notes pointed at it just before: note id, content revision, and each link's span and authored spelling. It is stored in the same transaction as the commit. Retarget rewrites only those links, in unchanged notes, and lists the rest with reasons. Decide whether a rebuild must replay to recover these records.
-4. **The outcome vocabulary.**
+2. **The parser acceptance file.** [parser-acceptance.json](parser-acceptance.json) holds 17 rows (`required` results) that a production parser must pass, alongside ADR-0013's fixtures. Three of them need an ADR-0013 line first (see *Parser acceptance rows*).
+3. **The outside-move record and its rules (Q65).**
+   - The record: when a commit removes a non-empty file paired uniquely with an identical creation, the index stores inbound and own links (note id, content revision, span, spelling, target, file-relative flag). It is stored in the same transaction as the commit.
+   - The four rules: recorded links only, the earlier suggestion owns a link, managed moves list pending links, and one all-or-nothing batch for `retarget` with no argument.
+   - `dismiss`, and permanent disappearance once nothing is left.
+   - The owner should confirm or overrule supervisor defaults G1–G7 and G9.
+4. **Rebuild (Q66).** An explicit rebuild names the pending suggestions it will forget and needs confirmation.
+5. **The outcome vocabulary.**
    - Outcomes: `moved` / `retargeted` with all N repaired (qualified by what the parser recognises); with N repaired and M listed; `not-moved` / `not-retargeted` with a reason; `rejected`; `unknown`.
    - The not-moved, rejected and review reason lists above.
-   - The recovery rule: same id and same input returns the original outcome, including when a retry overtakes the original.
+   - The recovery rule: same id and same input returns the original outcome, including when a retry overtakes the original. Outcomes that commit nothing reserve no id.
+6. **The convergence properties P1–P5** as a standing randomised test against the production implementation, with link forms from the production parser.
 
 ## Files and running
 
-- [links.mjs](links.mjs): pure parse, resolve, generate and diff.
-- [notes-move.mjs](notes-move.mjs): the Notes runtime.
-- [notes-move.sql](notes-move.sql): `notes` worker and suggestions tables, with recorded links.
-- [sync-batch.mjs](sync-batch.mjs): the Sync interface.
-- [harness.mjs](harness.mjs): test seed and oracle (direct Sync table access, test only). It refuses to load without `SYNC_PROTOTYPE_PGHOST`.
+- [links.mjs](links.mjs): pure parse, resolve, generate, the managed-move diff and the record-driven retarget plan.
+- [notes-move.mjs](notes-move.mjs): the Notes runtime (index worker, move, the record, suggestions, retarget, dismiss, rebuild).
+- [notes-move.sql](notes-move.sql): `notes` worker and suggestions tables, with the record.
+- [sync-batch.mjs](sync-batch.mjs): the Sync interface and the socket guard.
+- [harness.mjs](harness.mjs): test seed and oracle (direct Sync table access, test only).
 - [parser-acceptance.json](parser-acceptance.json).
-- [scenarios.mjs](scenarios.mjs), [run-all.sh](run-all.sh), [check.sh](check.sh), [pg.sh](pg.sh), [try-it.sh](try-it.sh) / [try-it.mjs](try-it.mjs).
+- [scenarios.mjs](scenarios.mjs), [property.mjs](property.mjs), [run-all.sh](run-all.sh), [check.sh](check.sh), [pg.sh](pg.sh), [try-it.sh](try-it.sh) / [try-it.mjs](try-it.mjs).
 - [fixtures/obsidian-probe](fixtures/obsidian-probe/PROVENANCE.md).
 
 Toolchain: `nix shell github:NixOS/nixpkgs/f9a75f41be3a74eab55d3a7679d34ad6cc0da977#{nodejs_26,postgresql_18}`. No npm packages and no containers. `pg.sh` refuses to delete anything outside `/tmp/os-notes-move-*`.
