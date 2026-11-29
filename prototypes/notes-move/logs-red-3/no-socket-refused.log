@@ -1,0 +1,15 @@
+
+$ node scenarios.mjs no-socket-refused
+# no-socket-refused node=v26.13.0 PostgreSQL 18.6 fsync=on mutant=
+  ok scenarios.mjs file-rename without SYNC_PROTOTYPE_PGHOST refuses before any SQL (no docker/podman call)
+  ok try-it.mjs without SYNC_PROTOTYPE_PGHOST refuses before any SQL (no docker/podman call)
+FAIL no-socket-refused: AssertionError [ERR_ASSERTION]: notes-move.mjs reached a container CLI: docker exec -i os-sync-commit-prototype psql -X -qAt -v ON_ERROR_STOP=1 --single-transaction -U postgres -d sync_prototype -f -
+
++ actual - expected
+
++ 'docker exec -i os-sync-commit-prototype psql -X -qAt -v ON_ERROR_STOP=1 --single-transaction -U postgres -d sync_prototype -f -\n'
+- ''
+
+    at Object.no-socket-refused (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/scenarios.mjs:986:14)
+    at file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/scenarios.mjs:1012:23
+[exit 1] node scenarios.mjs no-socket-refused

@@ -1,0 +1,29 @@
+
+$ node scenarios.mjs external-removed-after-move
+# external-removed-after-move node=v26.13.0 PostgreSQL 18.6 fsync=on mutant=
+FAIL external-removed-after-move: AssertionError [ERR_ASSERTION]: the moved file was deleted: its recorded links stay listed
++ actual - expected
+
++ []
+- [
+-   [
+-     'Closed/Target.md',
+-     [],
+-     [
+-       [
+-         'Closed/Source.md',
+-         '[[Closed/Target]]',
+-         'target-removed'
+-       ],
+-       [
+-         'Closed/Source.md',
+-         '[link](Target.md)',
+-         'target-removed'
+-       ]
+-     ]
+-   ]
+- ]
+
+    at Object.external-removed-after-move (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/scenarios.mjs:844:10)
+    at file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/scenarios.mjs:1012:23
+[exit 1] node scenarios.mjs external-removed-after-move

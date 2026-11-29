@@ -1,0 +1,13 @@
+
+$ node scenarios.mjs md-relative-interior-dot
+# md-relative-interior-dot node=v26.13.0 PostgreSQL 18.6 fsync=on mutant=
+FAIL md-relative-interior-dot: AssertionError [ERR_ASSERTION]: target rename: an interior-dot file-relative destination must follow the move
++ actual - expected
+
++ '[c](Sub/../B.md) [k](Goal.md)\n'
+- '[c](Goal.md) [k](Goal.md)\n'
+       ^
+
+    at Object.md-relative-interior-dot (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/scenarios.mjs:122:10)
+    at file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/scenarios.mjs:1012:23
+[exit 1] node scenarios.mjs md-relative-interior-dot

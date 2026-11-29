@@ -1,0 +1,32 @@
+
+$ node scenarios.mjs external-empty-files-not-paired
+# external-empty-files-not-paired node=v26.13.0 PostgreSQL 18.6 fsync=on mutant=
+FAIL external-empty-files-not-paired: AssertionError [ERR_ASSERTION]: two unrelated empty notes must not be paired
++ actual - expected
+
++ [
++   {
++     from: 'Notes/Empty.md',
++     position: 2,
++     recorded: [
++       {
++         link: '[[Empty]]',
++         note: 'Notes/Ref.md',
++         now: 'missing'
++       }
++     ],
++     review: [],
++     rewrite: [
++       {
++         link: '[[Empty]]',
++         note: 'Notes/Ref.md'
++       }
++     ],
++     to: 'Notes/Blank.md'
++   }
++ ]
+- []
+
+    at Object.external-empty-files-not-paired (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/scenarios.mjs:873:10)
+    at file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/scenarios.mjs:1012:23
+[exit 1] node scenarios.mjs external-empty-files-not-paired

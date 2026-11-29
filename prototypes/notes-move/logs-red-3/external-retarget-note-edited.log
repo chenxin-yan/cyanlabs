@@ -1,0 +1,11 @@
+
+$ node scenarios.mjs external-retarget-note-edited
+# external-retarget-note-edited node=v26.13.0 PostgreSQL 18.6 fsync=on mutant=
+  ok the recorded note changed after the move: its links are listed (note-changed-since-move), its bytes untouched
+  ok nothing to rewrite, so no Sync batch was submitted (no empty commit, no receipt)
+  ok the suggestion showed 2 recorded links, 0 to rewrite and 2 for review before confirmation
+  ok repeating the no-op retarget with the same id and unchanged state gives the same answer (it reserved nothing)
+FAIL external-retarget-note-edited: TypeError: notes.dismiss is not a function
+    at Object.external-retarget-note-edited (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/scenarios.mjs:737:19)
+    at file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/scenarios.mjs:1012:23
+[exit 1] node scenarios.mjs external-retarget-note-edited

@@ -1,0 +1,19 @@
+
+$ node scenarios.mjs external-retarget-race
+# external-retarget-race node=v26.13.0 PostgreSQL 18.6 fsync=on mutant=
+  ok retarget refused once by a concurrent edit of the recorded note, replanned: that note changed since the move, so its 3 links are listed and its bytes kept
+FAIL external-retarget-race: AssertionError [ERR_ASSERTION]: Not retargeted: that suggestion is no longer valid. Nothing was changed.
++ actual - expected
+
+  [
++   'not-retargeted',
++   undefined,
++   undefined
+-   'retargeted',
+-   2,
+-   []
+  ]
+
+    at Object.external-retarget-race (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/scenarios.mjs:925:10)
+    at file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/scenarios.mjs:1012:23
+[exit 1] node scenarios.mjs external-retarget-race

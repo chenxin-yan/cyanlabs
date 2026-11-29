@@ -1,0 +1,12 @@
+
+$ node scenarios.mjs external-move-onto-old-path
+# external-move-onto-old-path node=v26.13.0 PostgreSQL 18.6 fsync=on mutant=
+FAIL external-move-onto-old-path: AssertionError [ERR_ASSERTION]: a managed move must not rewrite links recorded in a pending suggestion
++ actual - expected
+
++ '[[Closed/Target]]\n[link](../Toggle/Target.md)\n'
+- '[[Closed/Target]]\n[link](Target.md)\n'
+
+    at Object.external-move-onto-old-path (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/scenarios.mjs:810:10)
+    at file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/scenarios.mjs:1012:23
+[exit 1] node scenarios.mjs external-move-onto-old-path

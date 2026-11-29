@@ -12,6 +12,7 @@ import { applySQL, serving } from '../sync-safety/tree-feed.mjs';
 import { paused, position } from '../sync-safety/notes-feed.mjs';
 import * as sync from './sync-batch.mjs';
 import { move, retarget, suggestions, describe, indexStep, indexStatus, setWorker, rebuild, linksOf, ATTEMPTS } from './notes-move.mjs';
+import * as notes from './notes-move.mjs'; // dismiss and rebuild confirmation (Q65, Q66)
 import { seed, atlas, folders, idAt, generation, receipts, published, coherent, dropSchemas } from './harness.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -111,6 +112,21 @@ group('md-relative-folder-move', () => {
     'Root.md': '[d](Archive/Moves/Sub/N.md) [[Moves/Sub/N]]\n', 'Archive/Moves/Sub/N.md': '[s](Sib.md) [o](../../../Root.md)\n' });
   moved(o, 2);
   ok('folder move: [d](Moves/Sub/N.md) (still found by suffix lookup) rewritten to the new file path; links inside the folder untouched');
+});
+// Review B3 (q60b): Notes' lookup calls `Sub/../B.md` invalid (interior dot segments), but read strictly from the
+// note's folder it names Proj/B.md, so Q60 applies to it like any file-relative destination.
+group('md-relative-interior-dot', () => {
+  const files = { 'Proj/A.md': '[c](Sub/../B.md) [k](B.md)\n', 'Proj/B.md': 'b\n' };
+  seed(hub, files, ['Other']);
+  let o = mv('m1', 'Proj/B.md', 'Proj/Goal.md');
+  assert.equal(atlas(hub)['Proj/A.md'], '[c](Goal.md) [k](Goal.md)\n', 'target rename: an interior-dot file-relative destination must follow the move');
+  moved(o, 2);
+  ok('target rename: [c](Sub/../B.md) rewritten to Goal.md like the plain file-relative [k](B.md)');
+  seed(hub, files, ['Other']);
+  o = mv('m2', 'Proj/A.md', 'Other/A.md');
+  assert.equal(atlas(hub)['Other/A.md'], '[c](../Proj/B.md) [k](../Proj/B.md)\n', 'source move: an interior-dot file-relative destination must stay a correct file path');
+  moved(o, 2);
+  ok('source move: [c](Sub/../B.md) rewritten to ../Proj/B.md; no "All" while it was left stale');
 });
 group('md-relative-dot-slash-capture', () => {
   const files = { 'Notes/Target.md': 't\n', 'Notes/S.md': '[y](./Target.md) [k](./Keep.md)\n', 'Notes/Keep.md': 'k\n' };
@@ -547,10 +563,10 @@ group('crash-move', () => {
     () => ({ ...relocated(files, 'Notes/Target.md', 'Notes/Goal.md'), 'Notes/Source.md': '[[Goal]] one\n', 'Other/Ref.md': '[r](../Notes/Goal.md)\n' }));
 });
 const closed = pick('Closed/', 'External/', 'Toggle/');
-function externalMove() {
-  seed(hub, closed);
-  assert.equal(sync.external(hub, 'scan-1', [{ kind: 'move', path: 'Closed/Target.md', to: 'Closed/Renamed.md' }]).kind, 'accepted');
-  indexStep(hub);
+const ext = (id, list) => { assert.equal(sync.external(hub, id, list).kind, 'accepted'); indexStep(hub); };
+function externalMove(files = closed, dirs = []) {
+  seed(hub, files, dirs);
+  ext('scan-1', [{ kind: 'move', path: 'Closed/Target.md', to: 'Closed/Renamed.md' }]);
 }
 group('crash-retarget', () => {
   crashes('retarget', externalMove, { op: 'op-rt', from: 'Closed/Target.md', to: 'Closed/Renamed.md' }, 2, () => ({
@@ -680,7 +696,7 @@ group('external-plain-move', () => {
   assert.equal(generation(), 3);
   ok('confirmed retarget is one all-or-nothing batch; afterwards nothing is left to suggest');
 });
-// Q59 (review c14): a link written after the external move is never rewritten by retarget.
+// Q59/Q65 (review c14): a link written after the external move is not recorded, so retarget never rewrites or lists it.
 group('external-retarget-written-after-move', () => {
   externalMove();
   assert.equal(sync.external(hub, 'device-create', [{ kind: 'create', path: 'Closed/New.md', body: '[[Target]] written after the move; means Toggle\n' }]).kind, 'accepted');
@@ -691,12 +707,11 @@ group('external-retarget-written-after-move', () => {
   assert.equal(atlas(hub)['Closed/New.md'], '[[Target]] written after the move; means Toggle\n', 'a link written after the move must not be rewritten');
   assert.equal(linksOf('Closed/New.md').links[0].result, 'Toggle/Target.md');
   assert.equal(atlas(hub)['Closed/Source.md'], '[[Renamed]]\n[link](Renamed.md)\n');
-  assert.deepEqual([o.kind, o.repaired, o.review.map((r) => [r.note, r.link, r.reason])],
-    ['retargeted', 2, [['Closed/New.md', '[[Target]]', 'not-recorded-at-move']]]);
-  assert.match(describe(o), /^Retargeted links for Closed\/Target\.md → Closed\/Renamed\.md\. 2 links repaired; 1 need review:/);
-  ok('only the 2 recorded links were rewritten; [[Target]] written after the move still means Toggle/Target.md and is listed for review');
-  assert.deepEqual(listed.map((s) => [s.recorded.length, s.rewrite.length, s.review]), [[2, 2, [{ note: 'Closed/New.md', link: '[[Target]]', reason: 'not-recorded-at-move' }]]]);
-  ok('the suggestion showed it beforehand: 2 recorded links to rewrite, the later link listed with its reason');
+  assert.deepEqual([o.kind, o.repaired, o.review], ['retargeted', 2, []], 'Q65: a link that was not recorded is never listed');
+  assert.equal(describe(o), "Retargeted links for Closed/Target.md → Closed/Renamed.md. All 2 affected links repaired (all links this prototype's parser recognises).");
+  ok('only the 2 recorded links were rewritten; [[Target]] written after the move still means Toggle/Target.md and is neither rewritten nor listed');
+  assert.deepEqual(listed.map((s) => [s.recorded.length, s.rewrite.length, s.review]), [[2, 2, []]]);
+  ok('the suggestion showed it beforehand: 2 recorded links to rewrite, nothing else');
 });
 // Q59: a recorded note edited after the external move is listed, never rewritten.
 group('external-retarget-note-edited', () => {
@@ -715,6 +730,149 @@ group('external-retarget-note-edited', () => {
   ok('nothing to rewrite, so no Sync batch was submitted (no empty commit, no receipt)');
   assert.deepEqual(listed.map((s) => [s.recorded.map((r) => r.now), s.rewrite.length, s.review.length]), [[['missing', 'Toggle/Target.md'], 0, 2]]);
   ok('the suggestion showed 2 recorded links, 0 to rewrite and 2 for review before confirmation');
+  assert.deepEqual(retarget(hub, { op: 'rt1', from: 'Closed/Target.md', to: 'Closed/Renamed.md' }), o);
+  assert.equal(generation(), 3);
+  ok('repeating the no-op retarget with the same id and unchanged state gives the same answer (it reserved nothing)');
+  assert.equal(suggestions(hub).length, 1, 'a suggestion with listed links stays until dismissed');
+  const d = notes.dismiss(hub, { from: 'Closed/Target.md', to: 'Closed/Renamed.md' });
+  assert.deepEqual(d, { kind: 'dismissed', from: 'Closed/Target.md', to: 'Closed/Renamed.md' });
+  assert.deepEqual(suggestions(hub), []);
+  assert.equal(retarget(hub, { op: 'rt2', from: 'Closed/Target.md', to: 'Closed/Renamed.md' }).reason, 'no-valid-suggestion');
+  assert.deepEqual(notes.dismiss(hub, { from: 'Closed/Target.md', to: 'Closed/Renamed.md' }), { kind: 'not-dismissed', reason: 'no-valid-suggestion' });
+  assert.equal(atlas(hub)['Closed/Source.md'], edited);
+  assert.equal(generation(), 3);
+  ok('dismiss removes the suggestion without touching any note or committing anything; it cannot be retargeted afterwards');
+});
+// Review B1 (q59g): the recorded note changed and a same-named root file now captures its recorded link.
+group('external-retarget-changed-note-switched', () => {
+  const files = { 'Closed/Target.md': '# T\n', 'Closed/Source.md': 'see [[Target]]\n', 'Closed/Second.md': 'second [[Closed/Target]]\n' };
+  externalMove(files);
+  ext('device-edit', [{ kind: 'edit', path: 'Closed/Source.md', body: 'see [[Target]]\nunrelated line\n' }]);
+  ext('device-create', [{ kind: 'create', path: 'Target.md', body: 'unrelated root\n' }]);
+  assert.equal(linksOf('Closed/Source.md').links[0].result, 'Target.md');
+  const listed = suggestions(hub);
+  const o = retarget(hub, { op: 'rt1', from: 'Closed/Target.md', to: 'Closed/Renamed.md' });
+  assert.deepEqual(o.review.map((r) => [r.note, r.link, r.reason]), [['Closed/Source.md', '[[Target]]', 'note-changed-since-move']],
+    'a recorded link in a changed note that now points elsewhere must be listed');
+  assert.doesNotMatch(describe(o), /All/);
+  assert.equal(o.repaired, 1);
+  assert.equal(atlas(hub)['Closed/Source.md'], 'see [[Target]]\nunrelated line\n');
+  assert.equal(atlas(hub)['Closed/Second.md'], 'second [[Renamed]]\n');
+  ok('q59g: [[Target]] in the edited note (now captured by root Target.md) is listed note-changed-since-move, never rewritten; "All" is not printed');
+  assert.deepEqual(listed[0].recorded, [{ note: 'Closed/Source.md', link: '[[Target]]', now: 'Target.md' }, { note: 'Closed/Second.md', link: '[[Closed/Target]]', now: 'missing' }]);
+  assert.deepEqual(suggestions(hub).map((s) => [s.rewrite, s.review.map((r) => r.reason)]), [[[], ['note-changed-since-move']]]);
+  ok('the suggestion stays with the listed link until dismissed');
+});
+// q59b and review B1 (q59b2): a recorded note moved through OS qualifies while unedited; once edited, its links are listed.
+group('external-retarget-note-moved', () => {
+  externalMove(closed, ['Other']);
+  moved(mv('m1', 'Closed/Source.md', 'Other/Source.md'), 0);
+  let o = retarget(hub, { op: 'rt1', from: 'Closed/Target.md', to: 'Closed/Renamed.md' });
+  assert.equal(atlas(hub)['Other/Source.md'], '[[Renamed]]\n[link](../Closed/Renamed.md)\n');
+  assert.deepEqual([o.repaired, o.review], [2, []]);
+  ok('q59b: the recorded note was moved through OS but not edited: its recorded links are rewritten from its new folder');
+  const files = { 'Closed/Target.md': '# T\n', 'Closed/Source.md': '[[./Target]] [d](./Target.md)\n', 'Closed/Second.md': '[[Closed/Target]]\n' };
+  externalMove(files, ['Other']);
+  moved(mv('m1', 'Closed/Source.md', 'Other/Source.md'), 0);
+  ext('device-edit', [{ kind: 'edit', path: 'Other/Source.md', body: '[[./Target]] [d](./Target.md)\nedited\n' }]);
+  o = retarget(hub, { op: 'rt1', from: 'Closed/Target.md', to: 'Closed/Renamed.md' });
+  assert.deepEqual(o.review.map((r) => [r.note, r.link, r.reason]), [['Other/Source.md', '[[./Target]]', 'note-changed-since-move'], ['Other/Source.md', '[d](./Target.md)', 'note-changed-since-move']],
+    'recorded links in a moved and edited note must be listed');
+  assert.doesNotMatch(describe(o), /All/);
+  assert.equal(atlas(hub)['Other/Source.md'], '[[./Target]] [d](./Target.md)\nedited\n');
+  assert.equal(atlas(hub)['Closed/Second.md'], '[[Renamed]]\n');
+  ok('q59b2: moved and edited note: both strict relative links listed note-changed-since-move; the other note repaired; no "All"');
+});
+// Q65 rule 2 (review B2, q59k): a link recorded by an earlier pending suggestion is not recorded again by a later one.
+group('external-two-pending-same-link', () => {
+  externalMove();
+  ext('scan-2', [{ kind: 'move', path: 'Toggle/Target.md', to: 'Toggle/Moved.md' }]);
+  const listed = suggestions(hub);
+  const o2 = retarget(hub, { op: 'rt2', from: 'Toggle/Target.md', to: 'Toggle/Moved.md' });
+  assert.equal(atlas(hub)['Closed/Source.md'], closed['Closed/Source.md'], 'the later suggestion must not rewrite a link the earlier one recorded');
+  assert.deepEqual([o2.kind, o2.repaired, o2.review], ['retargeted', 1, []]);
+  assert.equal(atlas(hub)['Toggle/Source.md'], '[[Moved]]\n');
+  ok('the second retarget rewrote only its own recorded link; [link](Target.md), silently switched by the first outside move, was left to the first suggestion');
+  assert.deepEqual(listed.map((s) => [s.from, s.recorded.map((r) => `${r.note}: ${r.link}`)]), [
+    ['Closed/Target.md', ['Closed/Source.md: [[Closed/Target]]', 'Closed/Source.md: [link](Target.md)']],
+    ['Toggle/Target.md', ['Toggle/Source.md: [[Toggle/Target]]']]]);
+  ok('suggestions showed the switched link only under the earlier suggestion');
+  const o1 = retarget(hub, { op: 'rt1', from: 'Closed/Target.md', to: 'Closed/Renamed.md' });
+  assert.deepEqual([o1.repaired, o1.review], [2, []]);
+  assert.equal(atlas(hub)['Closed/Source.md'], '[[Renamed]]\n[link](Renamed.md)\n');
+  assert.deepEqual(suggestions(hub), []);
+  ok('the first retarget then sends both its links to the file they were written for');
+});
+// Q65 rule 3 (review N1, q59e): a managed move onto a pending suggestion's old path lists the recorded links it would affect.
+group('external-move-onto-old-path', () => {
+  externalMove({ ...closed, 'Closed/Other.md': '# other\n' });
+  const o = mv('m1', 'Closed/Other.md', 'Closed/Target.md');
+  assert.equal(atlas(hub)['Closed/Source.md'], closed['Closed/Source.md'], 'a managed move must not rewrite links recorded in a pending suggestion');
+  assert.deepEqual([o.kind, o.repaired, o.review.map((r) => [r.note, r.link, r.reason])], ['moved', 0, [
+    ['Closed/Source.md', '[[Closed/Target]]', 'pending-outside-move'], ['Closed/Source.md', '[link](Target.md)', 'pending-outside-move']]]);
+  assert.doesNotMatch(describe(o), /All/);
+  assert.equal(suggestions(hub).length, 1);
+  ok('the move onto the old path lists both recorded links (one would be captured, one rewritten) and rewrites neither');
+  const r = retarget(hub, { op: 'rt1', from: 'Closed/Target.md', to: 'Closed/Renamed.md' });
+  assert.deepEqual([r.repaired, r.review], [2, []]);
+  assert.equal(atlas(hub)['Closed/Source.md'], '[[Renamed]]\n[link](Renamed.md)\n');
+  moved(mv('m2', 'Closed/Target.md', 'Closed/Final.md'), 0);
+  assert.equal(atlas(hub)['Closed/Source.md'], '[[Renamed]]\n[link](Renamed.md)\n');
+  ok('retarget then repairs both to Closed/Renamed.md; moving the newcomer on changes nothing in Closed/Source.md');
+});
+// Q65 rule 4 (review N2, N3; q59h, q59i): retarget with no argument repairs a folder moved outside OS in one batch.
+group('external-folder-move', () => {
+  const files = { 'Proj/A.md': '# A\n[s](Sibling.md) [[./Sibling]] [b](B.md)\n', 'Proj/B.md': '# B\n', 'Proj/Sibling.md': 'sib\n',
+    'Notes/Both.md': '[[Proj/A]] [[Proj/B]] [a](../Proj/A.md)\n' };
+  seed(hub, files, ['Far']);
+  ext('scan-1', [{ kind: 'move', path: 'Proj/A.md', to: 'Far/A.md' }, { kind: 'move', path: 'Proj/B.md', to: 'Far/B.md' }]);
+  const o = retarget(hub, { op: 'rt-all' });
+  assert.equal(o.kind, 'retargeted', describe(o));
+  expectAtlas(relocated(relocated(files, 'Proj/A.md', 'Far/A.md'), 'Proj/B.md', 'Far/B.md'), {
+    'Far/A.md': '# A\n[s](../Proj/Sibling.md) [[../Proj/Sibling]] [b](B.md)\n', 'Notes/Both.md': '[[A]] [[B]] [a](../Far/A.md)\n' });
+  assert.deepEqual([o.repaired, o.review], [5, []]);
+  assert.equal(describe(o), "Retargeted links for every pending suggestion. All 5 affected links repaired (all links this prototype's parser recognises).");
+  assert.equal(generation(), 3);
+  assert.deepEqual(receipts(), ['rt-all', 'scan-1']);
+  assert.deepEqual(suggestions(hub), []);
+  ok('one batch, one operation id: a note linking to both moved files and the moved note\'s own relative links are all repaired; [b](B.md) moved with its target and stays');
+});
+// Supervisor default (G1, G3): the created file or a recorded note removed later; its links are listed until dismissed.
+group('external-removed-after-move', () => {
+  externalMove();
+  ext('device-delete', [{ kind: 'delete', path: 'Closed/Renamed.md' }]);
+  assert.deepEqual(suggestions(hub).map((s) => [s.from, s.rewrite, s.review.map((r) => [r.note, r.link, r.reason])]), [['Closed/Target.md', [], [
+    ['Closed/Source.md', '[[Closed/Target]]', 'target-removed'], ['Closed/Source.md', '[link](Target.md)', 'target-removed']]]],
+  'the moved file was deleted: its recorded links stay listed');
+  const o = retarget(hub, { op: 'rt1', from: 'Closed/Target.md', to: 'Closed/Renamed.md' });
+  assert.deepEqual([o.repaired, o.review.length], [0, 2]);
+  assert.equal(generation(), 3);
+  ok('created file deleted: both recorded links listed target-removed; retarget commits nothing');
+  externalMove();
+  ext('device-delete', [{ kind: 'delete', path: 'Closed/Source.md' }]);
+  assert.deepEqual(suggestions(hub).map((s) => [s.recorded.map((r) => r.now), s.review.map((r) => [r.note, r.reason])]), [[['note removed', 'note removed'], [
+    ['Closed/Source.md', 'note-removed'], ['Closed/Source.md', 'note-removed']]]], 'the recorded note was deleted: its links stay listed');
+  assert.equal(notes.dismiss(hub, { from: 'Closed/Target.md', to: 'Closed/Renamed.md' }).kind, 'dismissed');
+  assert.deepEqual(suggestions(hub), []);
+  ok('recorded note deleted: its links listed note-removed until the suggestion is dismissed');
+});
+// Supervisor default (G5, review q59c): a second outside rename of the created file is followed.
+group('external-two-renames', () => {
+  externalMove();
+  ext('scan-2', [{ kind: 'move', path: 'Closed/Renamed.md', to: 'Closed/Final.md' }]);
+  assert.deepEqual(suggestions(hub).map((s) => [s.from, s.to]), [['Closed/Target.md', 'Closed/Final.md']], 'the pending suggestion follows a later outside rename of its created file');
+  const o = retarget(hub, { op: 'rt1', from: 'Closed/Target.md', to: 'Closed/Final.md' });
+  assert.deepEqual([o.repaired, o.review], [2, []]);
+  assert.equal(atlas(hub)['Closed/Source.md'], '[[Final]]\n[link](Final.md)\n');
+  ok('two outside renames before confirmation: retarget sends the recorded links to the final file');
+});
+// Q57 plus Q65: empty files are never paired (review q59r).
+group('external-empty-files-not-paired', () => {
+  seed(hub, { 'Notes/Empty.md': '', 'Notes/Ref.md': '[[Empty]]\n' });
+  ext('scan-1', [{ kind: 'delete', path: 'Notes/Empty.md' }, { kind: 'create', path: 'Notes/Blank.md', body: '' }]);
+  assert.deepEqual(suggestions(hub), [], 'two unrelated empty notes must not be paired');
+  assert.equal(linksOf('Notes/Ref.md').links[0].result, 'missing');
+  ok('an empty note deleted and another created in one change: no suggestion; the link shows as broken');
 });
 group('external-move-plus-edit', () => {
   seed(hub, closed);
@@ -761,22 +919,27 @@ group('external-retarget-race', () => {
   assert.deepEqual([o.repaired, o.review.map((r) => r.reason)], [0, ['note-changed-since-move', 'note-changed-since-move', 'note-changed-since-move']]);
   ok('retarget refused once by a concurrent edit of the recorded note, replanned: that note changed since the move, so its 3 links are listed and its bytes kept');
   externalMove();
-  const stale = retarget(hub, { op: 'rt2', from: 'Closed/Target.md', to: 'Closed/Renamed.md' }, { beforeSubmit: (a) => {
+  const late = retarget(hub, { op: 'rt2', from: 'Closed/Target.md', to: 'Closed/Renamed.md' }, { beforeSubmit: (a) => {
     if (a === 1) sync.external(hub, 'device-edit', [{ kind: 'edit', path: 'Closed/Renamed.md', body: '# changed after the move\n' }]);
   } });
-  assert.equal(stale.kind, 'not-retargeted');
-  assert.equal(stale.reason, 'no-valid-suggestion');
-  assert.equal(atlas(hub)['Closed/Source.md'], closed['Closed/Source.md']);
-  ok('created file edited before submit: identity evidence (identical bytes) gone, retarget refused, nothing changed');
+  assert.deepEqual([late.kind, late.repaired, late.review], ['retargeted', 2, []], describe(late));
+  assert.equal(atlas(hub)['Closed/Source.md'], '[[Renamed]]\n[link](Renamed.md)\n');
+  assert.equal(atlas(hub)['Closed/Renamed.md'], '# changed after the move\n');
+  ok('supervisor default G2: the created file edited before submit is still the moved file (paired at the commit); replanned, the recorded links follow it');
 });
 group('external-rebuild-loses-suggestion', () => {
   externalMove();
   assert.equal(suggestions(hub).length, 1);
-  rebuild(hub, 'g2');
+  const warned = notes.rebuild(hub, 'g2');
+  assert.deepEqual(warned, { kind: 'confirm-needed', pending: [{ from: 'Closed/Target.md', to: 'Closed/Renamed.md' }] }, 'Q66: an explicit rebuild must warn first, naming the pending suggestions');
+  assert.equal(suggestions(hub).length, 1);
+  assert.equal(indexStatus().position, 2);
+  ok('Q66: the rebuild refused without confirmation, naming Closed/Target.md → Closed/Renamed.md; nothing changed');
+  assert.deepEqual(notes.rebuild(hub, 'g2', { confirm: true }), { kind: 'rebuilt', forgotten: [{ from: 'Closed/Target.md', to: 'Closed/Renamed.md' }] });
   assert.deepEqual(suggestions(hub), []);
-  assert.equal(linksOf('Closed/Source.md').links[0].result, 'missing');
+  assert.deepEqual(linksOf('Closed/Source.md').links.map((l) => l.result), ['missing', 'Toggle/Target.md']);
   assert.equal(retarget(hub, { op: 'rt1', from: 'Closed/Target.md', to: 'Closed/Renamed.md' }).reason, 'no-valid-suggestion');
-  ok('LIMIT (as designed): suggestions are derived rows of the generation that processed the change; a rebuild from a later snapshot loses them, links stay visibly broken');
+  ok('LIMIT (Q66, accepted): the confirmed rebuild forgets the suggestion; [[Closed/Target]] stays visibly broken and [link](Target.md) stays silently switched to Toggle/Target.md with no reminder');
 });
 
 // ---------- measurement ----------
@@ -816,7 +979,8 @@ group('no-socket-refused', () => {
   const env = { ...process.env, PATH: `${stub}:${path.dirname(process.execPath)}` };
   delete env.SYNC_PROTOTYPE_PGHOST;
   try {
-    for (const args of [['scenarios.mjs', 'file-rename'], ['try-it.mjs']]) {
+    for (const args of [['scenarios.mjs', 'file-rename'], ['try-it.mjs'],
+      ['notes-move.mjs', '--worker', 'move', stub, '{"op":"m1","from":"A.md","to":"B.md"}'], ['property.mjs', '--worker', 'managed', '0', '1']]) {
       const r = spawnSync(process.execPath, args, { cwd: here, env, input: 'quit\n', encoding: 'utf8', timeout: 60000 });
       const called = fs.existsSync(marker) ? fs.readFileSync(marker, 'utf8') : '';
       assert.equal(called, '', `${args[0]} reached a container CLI: ${called}`);

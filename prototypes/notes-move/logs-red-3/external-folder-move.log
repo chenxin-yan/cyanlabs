@@ -1,0 +1,13 @@
+
+$ node scenarios.mjs external-folder-move
+# external-folder-move node=v26.13.0 PostgreSQL 18.6 fsync=on mutant=
+FAIL external-folder-move: AssertionError [ERR_ASSERTION]: Rejected: invalid-input.
++ actual - expected
+
++ 'rejected'
+- 'retargeted'
+     ^
+
+    at Object.external-folder-move (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/scenarios.mjs:830:10)
+    at file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/scenarios.mjs:1012:23
+[exit 1] node scenarios.mjs external-folder-move

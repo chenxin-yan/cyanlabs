@@ -1,0 +1,18 @@
+
+$ node scenarios.mjs external-retarget-changed-note-switched
+# external-retarget-changed-note-switched node=v26.13.0 PostgreSQL 18.6 fsync=on mutant=
+FAIL external-retarget-changed-note-switched: AssertionError [ERR_ASSERTION]: a recorded link in a changed note that now points elsewhere must be listed
++ actual - expected
+
++ []
+- [
+-   [
+-     'Closed/Source.md',
+-     '[[Target]]',
+-     'note-changed-since-move'
+-   ]
+- ]
+
+    at Object.external-retarget-changed-note-switched (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/scenarios.mjs:755:10)
+    at file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/scenarios.mjs:1012:23
+[exit 1] node scenarios.mjs external-retarget-changed-note-switched

@@ -1,0 +1,15 @@
+# red run: 7417899 implementation + new scenarios (uncommitted) 2026-11-29T07:19:32Z v26.13.0
+group md-relative-interior-dot exit=1
+group external-retarget-written-after-move exit=1
+group external-retarget-note-edited exit=1
+group external-retarget-changed-note-switched exit=1
+group external-retarget-note-moved exit=1
+group external-two-pending-same-link exit=1
+group external-move-onto-old-path exit=1
+group external-folder-move exit=1
+group external-removed-after-move exit=1
+group external-two-renames exit=1
+group external-empty-files-not-paired exit=1
+group external-retarget-race exit=1
+group external-rebuild-loses-suggestion exit=1
+group no-socket-refused exit=1
