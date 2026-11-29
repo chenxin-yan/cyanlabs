@@ -1,0 +1,9 @@
+
+$ env NOTES_MOVE_MUTANT=rewrite-changed node property.mjs --managed 0 --outside 400 --workers 8
+# property seed=34065 workers=8 managed=0 outside=400 mutant=rewrite-changed node=v26.13.0
+FAIL seed=34065 kind=outside sequence=95 P3: C/Target.md changed outside recorded spans of a note at its recorded revision:
+MINIMAL P3: C/Target.md changed outside recorded spans of a note at its recorded revision:
+REPRO {"seed":34065,"kind":"outside","sequence":95,"vault":{"files":{"A/Sub/Topic.md":"---\ntopics: [\"[[Note]]\", \"[[A/Sub/Topic]]\"]\n---\n# Topic.md\n\n## H\nline 0 ![i](../../C/Note.md) text\nline 1 [l](Sub/../Index.md) text\nline 2 ![[Topic]] text\nline 3 [[Topic]] text\n","A/Sub/Index.md":"---\ntopics: [\"[[Target]]\", \"[[Sib]]\"]\n---\n# Index.md\n\n## H\nline 0 [[Target|label]] text\nline 1 [l](./Sib.md) text\nline 2 ![[Topic]] text\n","C/Target.md":"---\ntopics: [\"[[Index]]\", \"[[A/Sub/Index]]\"]\n---\n# Target.md\n\n## H\nline 0 ![i](../A/Sub/Topic.md) text\nline 1 [l](../A/Sub/Sib.md) text\nline 2 [[Topic]] text\n","A/Sub/Sib.md":"# Sib.md\n\n## H\nline 0 [l](Index.md) text\nline 1 [l](../../C/Target.md) text\nline 2 [l](../../Target.md) text\n"},"dirs":["A/Sub","C","B/Deep"]},"steps":[{"op":"outside","mkdir":[],"moves":[["A/Sub/Sib.md","A/Sib.md"],["A/Sub/Index.md","C/X1-1.md"]]},{"op":"move","from":"A","to":"C/F2"},{"op":"retarget"}]}
+PROPERTY outside {"sequences":11,"steps":58,"outside":16,"create":3,"move":8,"skip":5,"retarget":9,"moved":5,"P2":10,"P1":79,"P5":19,"edit":12,"dismiss":2,"delete":3,"retargeted":3,"retarget-repaired":18,"P4":28,"P3":12} seconds=37 (stopped at the first counterexample)
+worker Postgres and hub directories left (/tmp/os-notes-move-*, /dev/shm/os-notes-move-property-*): 0
+[exit 1] env NOTES_MOVE_MUTANT=rewrite-changed node property.mjs --managed 0 --outside 400 --workers 8

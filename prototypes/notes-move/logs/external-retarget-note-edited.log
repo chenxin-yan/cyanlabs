@@ -4,5 +4,7 @@ $ node scenarios.mjs external-retarget-note-edited
   ok the recorded note changed after the move: its links are listed (note-changed-since-move), its bytes untouched
   ok nothing to rewrite, so no Sync batch was submitted (no empty commit, no receipt)
   ok the suggestion showed 2 recorded links, 0 to rewrite and 2 for review before confirmation
+  ok repeating the no-op retarget with the same id and unchanged state gives the same answer (it reserved nothing)
+  ok dismiss removes the suggestion without touching any note or committing anything; it cannot be retargeted afterwards
 PASS external-retarget-note-edited
 [exit 0] node scenarios.mjs external-retarget-note-edited

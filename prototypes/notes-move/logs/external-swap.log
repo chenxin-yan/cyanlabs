@@ -1,0 +1,7 @@
+
+$ node scenarios.mjs external-swap
+# external-swap node=v26.13.0 PostgreSQL 18.6 fsync=on mutant=
+  ok both links silently swapped; one suggestion per swapped note
+  ok retarget with no argument sends each link to the note it was written for, now at the other name
+PASS external-swap
+[exit 0] node scenarios.mjs external-swap

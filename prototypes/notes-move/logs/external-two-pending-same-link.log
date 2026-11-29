@@ -1,0 +1,8 @@
+
+$ node scenarios.mjs external-two-pending-same-link
+# external-two-pending-same-link node=v26.13.0 PostgreSQL 18.6 fsync=on mutant=
+  ok the second retarget rewrote only its own recorded link; [link](Target.md), silently switched by the first outside move, was left to the first suggestion
+  ok suggestions showed the switched link only under the earlier suggestion
+  ok the first retarget then sends both its links to the file they were written for
+PASS external-two-pending-same-link
+[exit 0] node scenarios.mjs external-two-pending-same-link

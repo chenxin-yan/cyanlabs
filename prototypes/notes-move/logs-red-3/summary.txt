@@ -13,3 +13,4 @@ group external-empty-files-not-paired exit=1
 group external-retarget-race exit=1
 group external-rebuild-loses-suggestion exit=1
 group no-socket-refused exit=1
+group external-swap exit=1 (added after the Q65 code was written; run against the 7417899 implementation in a scratch copy, git archive 7417899 plus this scenarios.mjs)

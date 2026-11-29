@@ -1,0 +1,6 @@
+
+$ node scenarios.mjs external-two-renames
+# external-two-renames node=v26.13.0 PostgreSQL 18.6 fsync=on mutant=
+  ok two outside renames before confirmation: retarget sends the recorded links to the final file
+PASS external-two-renames
+[exit 0] node scenarios.mjs external-two-renames

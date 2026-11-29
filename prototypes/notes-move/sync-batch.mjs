@@ -13,6 +13,13 @@ import { admit, decideBatch } from '../sync-safety/scan-fallback.mjs';
 import { repair } from '../sync-safety/subtree-lifecycle.mjs';
 import { snapshot, rows, feed, changes, build } from '../sync-safety/tree-feed.mjs';
 
+// Review N5: every entry point (scenarios, try-it, property test, the Notes `--worker` child, harness) imports this module.
+// Without the private socket the Sync prototype falls back to `docker exec … psql`, so refuse before any SQL
+// (imports are evaluated first, but none of them runs SQL at load).
+if (!process.env.SYNC_PROTOTYPE_PGHOST) {
+  throw new Error('refusing to run: SYNC_PROTOTYPE_PGHOST is not set (use run-all.sh or try-it.sh, which start a private unix-socket Postgres)');
+}
+
 // Negative controls only (README "Negative controls"); empty in every normal run.
 const MUTANT = new Set((process.env.NOTES_MOVE_MUTANT ?? '').split(',').filter(Boolean));
 const boundary = (point, fault) => { if (point === fault) process.kill(process.pid, 'SIGKILL'); };
@@ -105,6 +112,8 @@ function external(hub, id, list) {
         kind: c.kind === 'mkdir' ? 'dir' : 'file', hash: c.kind === 'mkdir' ? null : store(hub, Buffer.from(bytes)),
         to: location(tree, parentOf(target)) });
       byPath.set(target, fresh);
+      // A folder created earlier in the same batch is a valid parent for later creations (decideBatch applies in order).
+      if (c.kind === 'mkdir') tree[fresh] = { parent: parentOf(target), name: nameOf(target), kind: 'dir', content: 0, place: 0, hash: null, deleted: false };
     }
   }
   const result = admit({ id, operations });

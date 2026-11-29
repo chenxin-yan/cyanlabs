@@ -31,4 +31,19 @@ text-replace bystander-switch
 reserialize byte-preservation
 reserialize metadata-links
 LIST
+  # Convergence check (property.mjs): fixed seed, 2000 + 2000 sequences, 8 workers each with its own pg.sh Postgres.
+  ./check.sh logs/property.log node property.mjs --managed 2000 --outside 2000 --workers 8 >/dev/null
+  echo "property exit=$?" | tee -a "$summary"
+  # One negative control per property: each must turn its property red (stops at the first counterexample).
+  while read -r property mutant managed outside; do
+    NOTES_MOVE_MUTANT=$mutant ./check.sh "logs/negative-property-$property-$mutant.log" env NOTES_MOVE_MUTANT="$mutant" \
+      node property.mjs --managed "$managed" --outside "$outside" --workers 8 >/dev/null
+    echo "negative property $property $mutant exit=$?" | tee -a "$summary"
+  done <<'LIST'
+P1 drop-edit 200 0
+P2 reserialize 200 0
+P3 rewrite-changed 0 400
+P4 retarget-unlisted 0 400
+P5 no-q60 200 0
+LIST
 fi

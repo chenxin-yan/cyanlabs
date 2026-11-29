@@ -866,6 +866,22 @@ group('external-two-renames', () => {
   assert.equal(atlas(hub)['Closed/Source.md'], '[[Final]]\n[link](Final.md)\n');
   ok('two outside renames before confirmation: retarget sends the recorded links to the final file');
 });
+// Review N12 (q59q): two notes swapped outside OS in one change. Each old path is reoccupied; supervisor default G6
+// keeps such suggestions, so the silently swapped links can be repaired.
+group('external-swap', () => {
+  seed(hub, { 'Notes/A.md': '# A\n', 'Notes/B.md': '# B\n', 'Notes/Ref.md': '[[A]] [b](B.md)\n' });
+  ext('swap', [{ kind: 'delete', path: 'Notes/A.md' }, { kind: 'delete', path: 'Notes/B.md' },
+    { kind: 'create', path: 'Notes/A.md', body: '# B\n' }, { kind: 'create', path: 'Notes/B.md', body: '# A\n' }]);
+  assert.deepEqual(linksOf('Notes/Ref.md').links.map((l) => l.result), ['Notes/A.md', 'Notes/B.md']);
+  assert.deepEqual(suggestions(hub).map((s) => `${s.from} → ${s.to}`).sort(), ['Notes/A.md → Notes/B.md', 'Notes/B.md → Notes/A.md'],
+    'a swap outside OS must leave a suggestion for each note');
+  ok('both links silently swapped; one suggestion per swapped note');
+  const o = retarget(hub, { op: 'rt-all' });
+  assert.deepEqual([o.kind, o.repaired, o.review], ['retargeted', 2, []], describe(o));
+  assert.equal(atlas(hub)['Notes/Ref.md'], '[[B]] [b](A.md)\n');
+  assert.deepEqual(suggestions(hub), []);
+  ok('retarget with no argument sends each link to the note it was written for, now at the other name');
+});
 // Q57 plus Q65: empty files are never paired (review q59r).
 group('external-empty-files-not-paired', () => {
   seed(hub, { 'Notes/Empty.md': '', 'Notes/Ref.md': '[[Empty]]\n' });

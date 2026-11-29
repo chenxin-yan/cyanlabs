@@ -5,7 +5,7 @@ import * as path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import * as readline from 'node:readline/promises';
 import * as sync from './sync-batch.mjs';
-import { move, retarget, suggestions, describe, indexStep, indexStatus, setWorker, linksOf, saveNote } from './notes-move.mjs';
+import { move, retarget, dismiss, suggestions, describe, indexStep, indexStatus, setWorker, rebuild, linksOf, saveNote } from './notes-move.mjs';
 import { seed } from './harness.mjs';
 
 const hub = fs.mkdtempSync(path.join(os.tmpdir(), 'try-it-hub-'));
@@ -24,10 +24,13 @@ const help = `Commands:
   mv <from> <to> [--no-repair]  move/rename through OS (Notes plans + one Sync batch)
   edit <note>                 change a note ($EDITOR, or type lines and end with a single ".")
   external-mv <from> <to>     simulate another device's file manager move (no OS involvement)
-  suggestions                 list retarget suggestions for external moves: each link that pointed at the
-                              file when it moved, what it resolves to now, and what retarget would do
-  retarget [n]                confirm suggestion n (default 1): rewrites only the listed links in unchanged notes
+  suggestions                 list pending suggestions for external moves: each recorded link (it pointed at the
+                              file, or was inside it, when it moved), what it names now, and what retarget would do
+  retarget [n]                confirm suggestion n, or with no n every pending suggestion in ONE batch: rewrites only
+                              recorded links in notes unchanged since the move; lists the rest
+  dismiss <n>                 drop suggestion n without changing any note
   index stop|start|status     control the link index worker
+  index rebuild [--confirm]   rebuild the index from a snapshot; it forgets pending suggestions, so it asks first
   quit
 Paths are Atlas paths like Notes/Seeds.md. Folder and file names for moves: letters, digits, . _ - only (Sync prototype rule).`;
 
@@ -91,18 +94,31 @@ for (;;) {
       const list = suggestions(hub);
       if (!list.length) console.log('No suggestions.');
       list.forEach((s, i) => {
-        console.log(`  ${i + 1}. ${s.from} was replaced by identical ${s.to} in one change (Atlas position ${s.position}). Links that pointed at it then:`);
+        console.log(`  ${i + 1}. ${s.from} was replaced by identical ${s.to} in one change (Atlas position ${s.position}). Recorded links:`);
         for (const r of s.recorded) console.log(`       ${r.note}: ${r.link}  ->  now ${r.now}`);
         console.log(`     retarget ${i + 1} would rewrite: ${s.rewrite.map((r) => `${r.note}: ${r.link}`).join('; ') || 'nothing'}`);
         for (const r of s.review) console.log(`     listed for review, not rewritten: ${r.note}: ${r.link} (${r.reason})`);
       });
-    } else if (cmd === 'retarget') {
-      const s = suggestions(hub)[Number(args[0] ?? 1) - 1];
-      if (!s) { console.log('No such suggestion.'); continue; }
+    } else if (cmd === 'retarget' || cmd === 'dismiss') {
+      const s = args[0] === undefined ? null : suggestions(hub)[Number(args[0]) - 1];
+      if (args[0] !== undefined && !s) { console.log('No such suggestion.'); continue; }
+      if (cmd === 'dismiss') {
+        const d = s ? dismiss(hub, { from: s.from, to: s.to }) : { kind: 'not-dismissed' };
+        console.log(d.kind === 'dismissed' ? `Dismissed the suggestion for ${d.from} → ${d.to}. No note was changed.` : 'Usage: dismiss <n>.');
+        continue;
+      }
       const id = op();
       console.log(`  operation id ${id}`);
-      console.log(describe(retarget(hub, { op: id, from: s.from, to: s.to })));
+      console.log(describe(retarget(hub, s ? { op: id, from: s.from, to: s.to } : { op: id })));
     } else if (cmd === 'index') {
+      if (args[0] === 'rebuild') {
+        const r = rebuild(hub, `rebuilt-${++counter}`, { confirm: args[1] === '--confirm' });
+        const names = (list) => list.map((p) => `${p.from} → ${p.to}`).join('; ');
+        if (r.kind === 'confirm-needed') {
+          console.log(`Not rebuilt. A rebuild forgets these pending suggestions: ${names(r.pending)}. Their broken links stay broken and links an outside move silently switched to another same-named file stay switched, with no reminder. Run "index rebuild --confirm" to proceed.`);
+        } else console.log(`Rebuilt the index.${r.forgotten.length ? ` Forgotten suggestions: ${names(r.forgotten)}.` : ''}`);
+        continue;
+      }
       if (args[0] === 'stop') setWorker('stopped');
       if (args[0] === 'start') { setWorker('running'); indexStep(hub); }
       console.log(JSON.stringify(indexStatus()));

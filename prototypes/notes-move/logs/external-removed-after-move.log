@@ -1,0 +1,7 @@
+
+$ node scenarios.mjs external-removed-after-move
+# external-removed-after-move node=v26.13.0 PostgreSQL 18.6 fsync=on mutant=
+  ok created file deleted: both recorded links listed target-removed; retarget commits nothing
+  ok recorded note deleted: its links listed note-removed until the suggestion is dismissed
+PASS external-removed-after-move
+[exit 0] node scenarios.mjs external-removed-after-move

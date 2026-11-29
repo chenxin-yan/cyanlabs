@@ -17,7 +17,7 @@ FAIL bystander-switch: AssertionError [ERR_ASSERTION]: Expected values to be str
     'X/Unique.md': 'thing\n'
   }
 
-    at expectAtlas (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/scenarios.mjs:28:51)
-    at Object.bystander-switch (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/scenarios.mjs:207:3)
-    at file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/scenarios.mjs:848:23
+    at expectAtlas (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/scenarios.mjs:29:51)
+    at Object.bystander-switch (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/scenarios.mjs:223:3)
+    at file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/scenarios.mjs:1028:23
 [exit 1] env NOTES_MOVE_MUTANT=text-replace node scenarios.mjs bystander-switch

@@ -1,0 +1,8 @@
+
+$ node property.mjs --managed 2000 --outside 2000 --workers 8
+# property seed=34065 workers=8 managed=2000 outside=2000 mutant= node=v26.13.0
+PROPERTY managed {"sequences":2000,"steps":10987,"move":6521,"moved":4925,"P1":84924,"P5":27703,"P2":10276,"edit":1668,"create":986,"outside":791,"move-listed pending-outside-move":153,"delete":790,"skip":231} seconds=486
+PROPERTY outside {"sequences":2000,"steps":10939,"outside":2865,"edit":1630,"move":1654,"moved":1306,"P2":2549,"P1":21024,"P5":6522,"create":766,"retarget":2054,"retargeted":711,"retarget-repaired":2169,"P4":4112,"P3":1540,"skip":1033,"dismiss":273,"delete":664,"retarget-listed note-changed-since-move":193,"retarget-listed target-pending-outside-move":36,"retarget-listed note-pending-outside-move":13,"move-listed pending-outside-move":108,"retarget-listed target-removed":53,"retarget-listed note-removed":55} seconds=279
+worker Postgres and hub directories left (/tmp/os-notes-move-*, /dev/shm/os-notes-move-property-*): 0
+PASS property
+[exit 0] node property.mjs --managed 2000 --outside 2000 --workers 8

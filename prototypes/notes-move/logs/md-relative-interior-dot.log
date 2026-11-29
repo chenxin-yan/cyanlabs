@@ -1,0 +1,7 @@
+
+$ node scenarios.mjs md-relative-interior-dot
+# md-relative-interior-dot node=v26.13.0 PostgreSQL 18.6 fsync=on mutant=
+  ok target rename: [c](Sub/../B.md) rewritten to Goal.md like the plain file-relative [k](B.md)
+  ok source move: [c](Sub/../B.md) rewritten to ../Proj/B.md; no "All" while it was left stale
+PASS md-relative-interior-dot
+[exit 0] node scenarios.mjs md-relative-interior-dot

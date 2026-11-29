@@ -1,6 +1,7 @@
 
 $ node scenarios.mjs external-rebuild-loses-suggestion
 # external-rebuild-loses-suggestion node=v26.13.0 PostgreSQL 18.6 fsync=on mutant=
-  ok LIMIT (as designed): suggestions are derived rows of the generation that processed the change; a rebuild from a later snapshot loses them, links stay visibly broken
+  ok Q66: the rebuild refused without confirmation, naming Closed/Target.md → Closed/Renamed.md; nothing changed
+  ok LIMIT (Q66, accepted): the confirmed rebuild forgets the suggestion; [[Closed/Target]] stays visibly broken and [link](Target.md) stays silently switched to Toggle/Target.md with no reminder
 PASS external-rebuild-loses-suggestion
 [exit 0] node scenarios.mjs external-rebuild-loses-suggestion

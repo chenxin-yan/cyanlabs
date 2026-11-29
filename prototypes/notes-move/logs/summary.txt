@@ -1,9 +1,10 @@
-# 2026-11-27T03:30:38Z v26.13.0 postgres (PostgreSQL) 18.6 Linux 6.18.36
+# 2026-11-29T09:59:16Z v26.13.0 postgres (PostgreSQL) 18.6 Linux 6.18.36
 group file-rename exit=0
 group file-move-across-folders exit=0
 group md-relative-source-move exit=0
 group md-relative-target-move exit=0
 group md-relative-folder-move exit=0
+group md-relative-interior-dot exit=0
 group md-relative-dot-slash-capture exit=0
 group folder-move exit=0
 group case-and-unicode exit=0
@@ -41,6 +42,15 @@ group index-rebuilding exit=0
 group external-plain-move exit=0
 group external-retarget-written-after-move exit=0
 group external-retarget-note-edited exit=0
+group external-retarget-changed-note-switched exit=0
+group external-retarget-note-moved exit=0
+group external-two-pending-same-link exit=0
+group external-move-onto-old-path exit=0
+group external-folder-move exit=0
+group external-removed-after-move exit=0
+group external-two-renames exit=0
+group external-swap exit=0
+group external-empty-files-not-paired exit=0
 group external-move-plus-edit exit=0
 group external-identical-files exit=0
 group external-obsidian-renamed exit=0
@@ -57,3 +67,9 @@ negative text-replace on byte-preservation exit=1
 negative text-replace on bystander-switch exit=1
 negative reserialize on byte-preservation exit=1
 negative reserialize on metadata-links exit=1
+property exit=0
+negative property P1 drop-edit exit=1
+negative property P2 reserialize exit=1
+negative property P3 rewrite-changed exit=1
+negative property P4 retarget-unlisted exit=1
+negative property P5 no-q60 exit=1

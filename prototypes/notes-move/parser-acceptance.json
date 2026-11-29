@@ -5,6 +5,7 @@
    "id": "table-escaped-wikilink-pipe",
    "kind": "missed",
    "limit": "Wikilinks with an escaped pipe inside a table",
+   "notes": "not CommonMark and not in ADR-0013; follows owner decision Q62; not observed in Obsidian",
    "files": {
     "Notes/Target.md": "# T\n\n## H\n",
     "Notes/Table.md": "| a | b |\n| - | - |\n| [[Target\\|label]] | ![[Target\\|x]] |\n"
@@ -289,6 +290,7 @@
    "id": "percent-comment",
    "kind": "not-a-link",
    "limit": "%% comments",
+   "notes": "not CommonMark and not in ADR-0013; follows owner decision Q62; not observed in Obsidian",
    "files": {
     "Notes/Target.md": "# T\n\n## H\n",
     "Notes/Percent.md": "real [[Target]]\n\n%% [[Target]] in an Obsidian comment %%\n"
@@ -314,6 +316,7 @@
    "id": "math",
    "kind": "not-a-link",
    "limit": "Math",
+   "notes": "not CommonMark and not in ADR-0013; follows owner decision Q62; not observed in Obsidian",
    "files": {
     "Notes/Target.md": "# T\n\n## H\n",
     "Notes/Math.md": "real [[Target]]\n\n$[[Target]]$ inline math\n\n$$\n[t](Target.md)\n$$\n"

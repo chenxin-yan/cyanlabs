@@ -8,11 +8,6 @@ import { repair } from '../sync-safety/subtree-lifecycle.mjs';
 import { rows, serving } from '../sync-safety/tree-feed.mjs';
 import { initIndex } from './notes-move.mjs';
 
-// Review N8: without the private socket the Sync prototype falls back to `docker exec … psql`, and schema() drops schemas.
-if (!process.env.SYNC_PROTOTYPE_PGHOST) {
-  throw new Error('refusing to run: SYNC_PROTOTYPE_PGHOST is not set (use run-all.sh or try-it.sh, which start a private unix-socket Postgres)');
-}
-
 const here = path.dirname(fileURLToPath(import.meta.url));
 const read = (file) => fs.readFileSync(path.join(here, file), 'utf8');
 
@@ -60,6 +55,12 @@ export function atlas(hub) {
   return Object.fromEntries(rows(tree).filter((r) => r.kind === 'file')
     .map((r) => [r.path, fs.readFileSync(path.join(hub, 'objects', r.hash), 'utf8')]));
 }
+// Oracle: accepted files with identity and content revision, for property.mjs.
+export const entries = (hub) => rows(json('SELECT tree FROM directory_state;')).filter((r) => r.kind === 'file')
+  .map((r) => ({ id: r.id, path: r.path, content: r.content, body: fs.readFileSync(path.join(hub, 'objects', r.hash), 'utf8') }));
+// Oracle: the serving generation's outside-move records (every state), oldest first.
+export const records = () => json(`SELECT coalesce(json_agg(s ORDER BY position, created), '[]') FROM notes.suggestions s
+  JOIN notes.serving v ON v.generation = s.generation;`);
 export const folders = () => rows(json('SELECT tree FROM directory_state;')).filter((r) => r.kind === 'dir').map((r) => r.path).sort();
 export const idAt = (p) => rows(json('SELECT tree FROM directory_state;')).find((r) => r.path === p)?.id;
 export const generation = () => json('SELECT to_json(generation) FROM directory_state;');

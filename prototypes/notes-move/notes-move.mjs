@@ -7,7 +7,7 @@ import { sql, json, literal } from '../sync-safety/hub-commit.mjs'; // Postgres 
 import { serving, view, applySQL } from '../sync-safety/tree-feed.mjs'; // Notes projection (notes schema)
 import { publish, position, text } from '../sync-safety/notes-feed.mjs';
 import * as sync from './sync-batch.mjs';
-import { parse, resolve, planRepair, key, dirOf, baseOf, isNote } from './links.mjs';
+import { parse, resolve, target, fileRelative, outstanding, planRepair, planRecorded, key, dirOf, baseOf, isNote } from './links.mjs';
 
 export const ATTEMPTS = 3;
 const MUTANT = sync.MUTANT;
@@ -41,9 +41,7 @@ export function indexStep(hub) {
         if (event.to <= position(g)) continue;
         const result = sync.changes(hub, event);
         if (result.kind !== 'ok') throw new Error(`content ${result.reason}`);
-        const inserts = suggestionsFor(view(g).entries, result.event).map((p) => `INSERT INTO notes.suggestions VALUES (
-          ${text(g)}, ${result.event.to}, ${text(p.removed.id)}, ${text(p.removed.path)}, ${text(p.created.id)}, ${text(p.created.hash)}, ${literal(p.links)});`);
-        sql([applySQL(g, result.event, w.state === 'failing'), ...inserts].join('\n'));
+        sql([applySQL(g, result.event, w.state === 'failing'), ...suggestionSQL(g, view(g).entries, result.event)].join('\n'));
       }
       if (batch.next >= batch.observedHead) break;
     }
@@ -55,10 +53,16 @@ export function indexStep(hub) {
     return 'failed';
   }
 }
-export function rebuild(hub, name) {
+// Q66: a rebuilt generation never sees the outside moves' commits, so it forgets every pending suggestion. An explicit
+// rebuild names them and proceeds only when confirmed.
+export function rebuild(hub, name, { confirm = false } = {}) {
+  const s = serving();
+  const pending = s.kind === 'ok' ? open(s).map(({ from, to }) => ({ from, to })) : [];
+  if (pending.length && !confirm) return { kind: 'confirm-needed', pending };
   sync.build(hub, name); // private, complete generation from a consistent snapshot
   publish(name); // atomic switch; refuses to regress
   setWorker('running');
+  return { kind: 'rebuilt', forgotten: pending };
 }
 export function indexStatus() {
   const w = worker();
@@ -84,23 +88,30 @@ function waitIndex(hub, ms) {
 // ---------- shared repair planning ----------
 
 const filesOf = (rows) => rows.filter((r) => r.kind === 'file');
-function repairPlan(rows, at, move, beforePath, afterPath, recorded = null) {
+const idsOf = (rows) => filesOf(rows).map((r) => ({ id: r.id, path: r.path }));
+function blockedOf(rows) {
   const conflicted = sync.conflicts();
   const blocked = new Map();
   for (const r of filesOf(rows)) {
     if (conflicted.has(r.id)) blocked.set(r.id, 'unresolved-sync-conflict');
     else if (isNote(r.path) && sha(r.body) !== r.hash) blocked.set(r.id, 'not-utf8');
   }
+  return blocked;
+}
+const planned = (plan, rows) => {
+  const version = new Map(rows.map((r) => [r.id, r.content]));
+  return plan.edits.map((e) => ({ entry: e.id, expected: version.get(e.id), body: MUTANT.has('reserialize') ? reserialize(e.body) : e.body }));
+};
+// pinned: Q65 rule 3, see pins().
+function repairPlan(rows, at, move, beforePath, afterPath, pinned) {
   const files = filesOf(rows);
   const before = files.map((r) => ({ id: r.id, path: beforePath(r) }));
   const after = files.map((r) => ({ id: r.id, path: afterPath(r) }));
   const notes = files.filter((r) => isNote(r.path)).map((r) => ({ id: r.id, revision: r.content, before: beforePath(r), after: afterPath(r), body: r.body }));
-  const plan = MUTANT.has('text-replace') ? textReplace(before, after, notes) : planRepair({ before, after, notes, blocked, recorded });
-  const version = new Map(rows.map((r) => [r.id, r.content]));
-  const edits = plan.edits.map((e) => ({ entry: e.id, expected: version.get(e.id),
-    body: MUTANT.has('reserialize') ? reserialize(e.body) : e.body }));
-  return { position: at, move, edits, affected: plan.affected, rewrite: plan.rewrite ?? [],
-    report: { repaired: plan.repaired, review: plan.review, skipped: false } };
+  const plan = MUTANT.has('text-replace') ? textReplace(before, after, notes)
+    : planRepair({ before, after, notes, blocked: blockedOf(rows), pinned, q60: !MUTANT.has('no-q60') });
+  if (MUTANT.has('drop-edit')) plan.edits = plan.edits.slice(0, -1); // negative control for property P1
+  return { position: at, move, edits: planned(plan, rows), report: { repaired: plan.repaired, review: plan.review, skipped: false } };
 }
 // Negative control: naive search-and-replace of the moved file's old name.
 function textReplace(before, after, notes) {
@@ -192,9 +203,9 @@ export function move(hub, raw, options = {}) {
     const listing = sync.accepted(); // index-independent browsing
     const listed = listing.rows.find((r) => r.path === input.from);
     const emptyFolder = listed?.kind === 'dir' && !listing.rows.some((r) => r.path.startsWith(`${input.from}/`));
-    let rows = listing.rows, at = listing.position, repair = !input.noRepair && !emptyFolder;
+    let rows = listing.rows, at = listing.position, repair = !input.noRepair && !emptyFolder, indexed = null;
     if (repair) {
-      const indexed = waitIndex(hub, waitMs);
+      indexed = waitIndex(hub, waitMs);
       if (indexed.kind !== 'ok') return { refuse: 'index-not-ready', index: indexed.index };
       rows = indexed.entries; at = indexed.position;
     }
@@ -209,83 +220,187 @@ export function move(hub, raw, options = {}) {
     const spec = { entry: source.id, parent: parent?.id ?? null, name };
     if (!repair) return { position: at, move: spec, edits: [], report: { repaired: 0, review: [], skipped: input.noRepair } };
     const relocate = (p) => (p === source.path ? input.to : p.startsWith(`${source.path}/`) ? input.to + p.slice(source.path.length) : p);
-    return repairPlan(rows, at, spec, (r) => r.path, (r) => relocate(r.path));
+    return repairPlan(rows, at, spec, (r) => r.path, (r) => relocate(r.path), pins(indexed));
   }, options);
 }
 
-// ---------- external moves: suggestions and retarget ----------
+// ---------- outside moves: the record, suggestions, retarget and dismiss (Q65) ----------
 
-// Q59: retarget rewrites only the links recorded as pointing at the removed file when its commit was indexed, in
-// notes still at the recorded revision. Links the virtual-tree diff (created file put back at the removed path)
-// would also change are listed for review with a reason, never rewritten.
-function retargetPlan(rows, s) {
-  const created = rows.find((r) => r.id === s.created && r.kind === 'file');
-  if (!created || created.hash !== s.hash) return null;
-  if (rows.some((r) => key(r.path) === key(s.removedPath))) return null;
-  const plan = repairPlan(rows, null, null, (r) => (r.id === s.created ? s.removedPath : r.path), (r) => r.path,
-    { target: s.created, notes: s.links });
-  return { created, plan };
+// Rows of notes.suggestions in generation g (every state), oldest first.
+const storedSuggestions = (g) => json(`SELECT coalesce(json_agg(s ORDER BY position, created), '[]') FROM notes.suggestions s
+  WHERE generation = ${text(g)};`);
+// Follow outside-move pairings from a recorded identity: a removed file paired with an identical creation continues as
+// that creation (supervisor default G3). `usable(s)` says whether pairing s may be followed. `current`: the identity is
+// still at the recorded revision (a creation starts with the bytes the removed file had at its last revision).
+function follow(pairs, id, revision, usable) {
+  let current = true;
+  for (let s = pairs.get(id); s; s = pairs.get(id)) {
+    if (s.state === 'dismissed') return { stop: 'removed' };
+    if (!usable(s)) return { stop: 'pending' };
+    current = current && revision === s.removed_revision;
+    id = s.created;
+    revision = s.created_revision;
+  }
+  return { id, revision, current };
 }
-// Notes that pointed at `fileId` in the index's before-state: identity, content revision, each link's span and spelling.
-function linksTo(entries, fileId) {
-  const files = filesOf(entries).map((r) => ({ id: r.id, path: r.path }));
-  return filesOf(entries).filter((r) => isNote(r.path) && r.id !== fileId).flatMap((r) => {
-    const links = parse(r.body).links.filter((l) => {
-      const was = l.spelling === '' ? null : resolve(l.spelling, r.path, files);
-      return was?.kind === 'file' && was.id === fileId;
-    }).map(({ start, spelling, text: authored }) => ({ start, spelling, text: authored }));
-    return links.length ? [{ note: r.id, path: r.path, revision: r.content, links }] : [];
+const anyPairing = () => true;
+// The record as planRecorded items against `rows`. Whether a link already names its target follows every pairing not
+// dismissed; `usable` decides whether THIS retarget may rely on a pairing to rewrite (rule 4 batch, supervisor G3).
+function itemsFor(rows, all, s, usable = anyPairing) {
+  const byId = new Map(rows.map((r) => [r.id, r]));
+  const pairs = new Map(all.map((x) => [x.removed, x]));
+  return s.links.map((l) => {
+    const n = follow(pairs, l.note, l.revision, anyPairing), t = follow(pairs, l.target, null, anyPairing);
+    const row = n.id === undefined ? null : byId.get(n.id) ?? null;
+    const goal = t.id === undefined ? null : byId.get(t.id);
+    const stop = !row ? 'note-removed'
+      : follow(pairs, l.note, l.revision, usable).stop === 'pending' ? 'note-pending-outside-move'
+        : goal?.kind !== 'file' ? 'target-removed'
+          : follow(pairs, l.target, null, usable).stop === 'pending' ? 'target-pending-outside-move' : null;
+    let current = Boolean(row) && n.current && row.content === n.revision;
+    // Negative control for property P3: rewrite a recorded span although the note changed.
+    if (row && !current && MUTANT.has('rewrite-changed')) current = parse(row.body).links.some((x) => x.start === l.start && x.spelling === l.spelling);
+    return { path: row?.path ?? l.path, start: l.start, spelling: l.spelling, text: l.text, relative: l.relative,
+      note: row ? { id: row.id, path: row.path, body: row.body, current } : null, target: goal?.kind === 'file' ? goal.id : null, stop };
   });
 }
-// Unique byte-identical removed/created pair inside ONE accepted commit, with something to repair.
-function suggestionsFor(before, event) {
+// A suggestion is settled when no recorded link is left to rewrite or list (supervisor default G5).
+const settled = (rows, all, s) => planRecorded({ files: idsOf(rows), items: itemsFor(rows, all, s) }).outcomes
+  .every((o) => o === 'correct' || o === 'gone');
+
+// Q65 record, built by the index from the before-state it already holds, for every unique byte-identical pair of a
+// removed and a created non-empty file in ONE commit (Q57): inbound links that named the removed file, and the removed
+// note's own links with the file each named. Rule 2: a link an earlier pending suggestion recorded (same note, revision
+// and span, following pairings) stays its own. A note removed in the same commit is skipped as an inbound source: if it
+// was paired, the link is recorded as that note's own link; otherwise it is gone.
+function suggestionSQL(g, before, event) {
   const old = new Map(before.map((r) => [r.id, r]));
-  const removed = event.removed.map((id) => old.get(id)).filter((r) => r?.kind === 'file');
-  const created = event.upserted.filter((r) => r.kind === 'file' && !old.has(r.id));
+  const removed = event.removed.map((id) => old.get(id)).filter((r) => r?.kind === 'file' && r.body !== '');
+  const created = event.upserted.filter((r) => r.kind === 'file' && !old.has(r.id) && r.body !== '');
+  const pairs = removed.flatMap((r) => {
+    const match = created.filter((c) => c.hash === r.hash);
+    return match.length === 1 && removed.filter((x) => x.hash === r.hash).length === 1 ? [{ r, c: match[0] }] : [];
+  });
+  const stored = storedSuggestions(g);
+  if (!pairs.length && !stored.some((s) => s.state === null)) return [];
+  const gone = new Set(event.removed);
+  const files = idsOf(before);
+  const byPairing = new Map(stored.map((x) => [x.removed, x]));
+  const owned = new Set(stored.filter((s) => s.state === null).flatMap((s) => s.links.map((l) => {
+    const n = follow(byPairing, l.note, l.revision, anyPairing);
+    return n.current ? `${n.id} ${n.revision} ${l.start}` : null;
+  })));
+  const fresh = pairs.map(({ r, c }) => {
+    const links = [];
+    const add = (note, l, id) => {
+      if (!owned.has(`${note.id} ${note.content} ${l.start}`)) links.push({ note: note.id, path: note.path, revision: note.content,
+        start: l.start, end: l.end, spelling: l.spelling, text: l.text, target: id, relative: fileRelative(l, note.path, files) === id });
+    };
+    if (isNote(r.path)) {
+      for (const l of parse(r.body).links) {
+        const t = l.spelling === '' ? null : target(l, r.path, files);
+        if (t?.kind === 'file') add(r, l, t.id);
+      }
+    }
+    for (const n of filesOf(before)) {
+      if (n.id === r.id || gone.has(n.id) || !isNote(n.path)) continue;
+      for (const l of parse(n.body).links) {
+        const t = l.spelling === '' ? null : target(l, n.path, files);
+        if (t?.kind === 'file' && t.id === r.id) add(n, l, r.id);
+      }
+    }
+    return { position: event.to, removed: r.id, removed_path: r.path, removed_revision: r.content, created: c.id,
+      created_path: c.path, created_revision: c.content, hash: r.hash, links, state: null };
+  });
   const changed = new Set([...event.removed, ...event.upserted.map((u) => u.id)]);
   const after = [...before.filter((r) => !changed.has(r.id)), ...event.upserted];
-  return removed.flatMap((r) => {
-    const match = created.filter((c) => c.hash === r.hash);
-    if (match.length !== 1 || removed.filter((x) => x.hash === r.hash).length !== 1) return [];
-    const links = linksTo(before, r.id);
-    const check = retargetPlan(after, { created: match[0].id, removedPath: r.path, hash: r.hash, links });
-    return check && check.plan.affected > 0 ? [{ removed: r, created: match[0], links }] : [];
+  const all = [...stored, ...fresh];
+  const done = new Set(all.filter((s) => s.state === null && settled(after, all, s)).map((s) => s.created));
+  return [...fresh.map((p) => `INSERT INTO notes.suggestions VALUES (${text(g)}, ${p.position}, ${text(p.removed)}, ${text(p.removed_path)},
+      ${p.removed_revision}, ${text(p.created)}, ${text(p.created_path)}, ${p.created_revision}, ${text(p.hash)}, ${literal(p.links)},
+      ${done.has(p.created) ? "'resolved'" : 'NULL'});`),
+    ...stored.filter((s) => done.has(s.created)).map((s) => `UPDATE notes.suggestions SET state = 'resolved'
+      WHERE generation = ${text(g)} AND created = ${text(s.created)};`)];
+}
+
+// Pending suggestions at the index's position, each with `from` (removed path) and `to` (where the moved file is now,
+// following later outside renames; its last known path if it was removed).
+function open(indexed) {
+  const all = storedSuggestions(indexed.generation);
+  const pairs = new Map(all.map((x) => [x.removed, x]));
+  const byId = new Map(indexed.entries.map((e) => [e.id, e]));
+  return all.filter((s) => s.state === null).map((s) => {
+    const t = follow(pairs, s.created, null, anyPairing);
+    return { ...s, all, from: s.removed_path, to: byId.get(t.id)?.path ?? s.created_path };
   });
+}
+// Plan one retarget over `batch` (pending suggestions) as ONE set of edits: every recorded link ends rewritten, already
+// correct, no longer there or listed (rule 1, rule 4).
+function retargetPlan(indexed, batch) {
+  const rows = indexed.entries;
+  const inBatch = new Set(batch.map((s) => s.created));
+  const usable = (x) => x.state === 'resolved' || inBatch.has(x.created);
+  const items = batch.flatMap((s) => itemsFor(rows, s.all, s, usable));
+  const plan = planRecorded({ files: idsOf(rows), items, blocked: blockedOf(rows) });
+  // Negative control for property P4: drop the links listed because their note changed.
+  if (MUTANT.has('retarget-unlisted')) plan.review = plan.review.filter((r) => r.reason !== 'note-changed-since-move');
+  return { position: indexed.position, move: null, edits: planned(plan, rows), rewrite: plan.rewrite,
+    report: { repaired: plan.repaired, review: plan.review, skipped: false } };
+}
+// Q65 rule 3: links recorded by a pending suggestion that do not name their target yet, by note: a managed move lists
+// them instead of rewriting them.
+function pins(indexed) {
+  const pinned = new Map();
+  if (!indexed) return pinned;
+  const files = idsOf(indexed.entries);
+  for (const s of open(indexed)) {
+    for (const item of itemsFor(indexed.entries, s.all, s)) {
+      if (!item.note) continue;
+      for (const l of outstanding(item, files)) {
+        if (!pinned.has(item.note.id)) pinned.set(item.note.id, new Set());
+        pinned.get(item.note.id).add(l.start);
+      }
+    }
+  }
+  return pinned;
 }
 const label = (r) => (r.kind === 'file' ? r.path : r.kind === 'ambiguous' ? `ambiguous: ${r.candidates.join(', ')}` : r.kind);
-// Valid suggestions with their plan: every recorded link (note, authored text, what it resolves to now), the links a
-// confirmation would rewrite, and the links listed for review.
-function pending(indexed) {
-  const stored = json(`SELECT coalesce(json_agg(s ORDER BY position, created), '[]') FROM notes.suggestions s
-    WHERE generation = ${text(indexed.generation)} AND position <= ${indexed.position};`);
-  const files = filesOf(indexed.entries).map((e) => ({ id: e.id, path: e.path }));
-  const byId = new Map(indexed.entries.map((e) => [e.id, e]));
-  return stored.flatMap((s) => {
-    const check = retargetPlan(indexed.entries, { created: s.created, removedPath: s.removed_path, hash: s.hash, links: s.links });
-    if (!check || check.plan.affected === 0) return [];
-    const recorded = s.links.flatMap((n) => n.links.map((l) => {
-      const note = byId.get(n.note);
-      return { note: note?.path ?? n.path, link: l.text, now: note ? label(resolve(l.spelling, note.path, files)) : 'note removed' };
-    }));
-    return [{ position: s.position, from: s.removed_path, to: check.created.path, recorded,
-      rewrite: check.plan.rewrite, review: check.plan.report.review, plan: check.plan }];
+// N10: every recorded link with what it names now in the note's current text (or that it is no longer there), and what
+// `retarget` of that suggestion alone would rewrite and list.
+export function suggestions(hub) {
+  const indexed = serving();
+  if (indexed.kind !== 'ok') return [];
+  const files = idsOf(indexed.entries);
+  return open(indexed).map((s) => {
+    const recorded = itemsFor(indexed.entries, s.all, s).map((item) => {
+      const now = !item.note ? 'note removed' : parse(item.note.body).links
+        .find((l) => l.spelling === item.spelling && (!item.note.current || l.start === item.start));
+      return { note: item.path, link: item.text, now: typeof now === 'string' ? now : now ? label(target(now, item.note.path, files)) : 'no longer there' };
+    });
+    const plan = retargetPlan(indexed, [s]);
+    return { position: s.position, from: s.from, to: s.to, recorded, rewrite: plan.rewrite, review: plan.report.review };
   });
 }
-export function suggestions(hub) {
-  const s = serving();
-  return s.kind === 'ok' ? pending(s).map(({ plan, ...shown }) => shown) : [];
-}
-// input: { op, from (removed path), to (created file's current path) }
+// input: { op, from (removed path), to (moved file's current path) } for one suggestion, or { op } for every pending one.
 export function retarget(hub, raw, options = {}) {
-  const input = { kind: 'retarget', op: raw.op, from: raw.from, to: raw.to };
-  if (![input.op, input.from, input.to].every((v) => typeof v === 'string' && v)) return { kind: 'rejected', reason: 'invalid-input' };
+  const every = raw.from === undefined && raw.to === undefined;
+  const input = every ? { kind: 'retarget', op: raw.op } : { kind: 'retarget', op: raw.op, from: raw.from, to: raw.to };
+  if (![input.op, ...(every ? [] : [input.from, input.to])].every((v) => typeof v === 'string' && v)) return { kind: 'rejected', reason: 'invalid-input' };
   return run(hub, input, () => {
     const indexed = waitIndex(hub, options.waitMs ?? 1500);
     if (indexed.kind !== 'ok') return { refuse: 'index-not-ready', index: indexed.index };
-    const s = pending(indexed).find((x) => x.from === input.from && x.to === input.to);
-    if (!s) return { refuse: 'no-valid-suggestion' };
-    return { ...s.plan, position: indexed.position };
+    const pending = open(indexed);
+    const batch = every ? pending : pending.filter((s) => s.from === input.from && s.to === input.to);
+    return batch.length ? retargetPlan(indexed, batch) : { refuse: 'no-valid-suggestion' };
   }, options);
+}
+// The owner rejects a suggestion: it stops being pending. Notes changes no note and Sync commits nothing.
+export function dismiss(hub, raw) {
+  const indexed = serving();
+  const s = indexed.kind === 'ok' && open(indexed).find((x) => x.from === raw.from && x.to === raw.to);
+  if (!s) return { kind: 'not-dismissed', reason: 'no-valid-suggestion' };
+  sql(`UPDATE notes.suggestions SET state = 'dismissed' WHERE generation = ${text(indexed.generation)} AND created = ${text(s.created)};`);
+  return { kind: 'dismissed', from: s.from, to: s.to };
 }
 
 // Ordinary conditional save of one note (no repair involved): stale `expected` becomes a Sync conflict.
@@ -325,7 +440,7 @@ const words = {
 export function describe(o) {
   const verb = o.kind?.includes('retarget') ? 'Retargeted links for' : 'Moved';
   if (o.kind === 'moved' || o.kind === 'retargeted') {
-    const head = `${verb} ${o.from} → ${o.to}.`;
+    const head = o.from === undefined ? 'Retargeted links for every pending suggestion.' : `${verb} ${o.from} → ${o.to}.`;
     const index = o.index && o.index.state !== 'ready' ? ` (Search index: ${o.index.state}; the move itself is saved.)` : '';
     if (o.skipped) return `${head} Links were NOT repaired (--no-repair was requested).${index}`;
     if (!o.review.length) return `${head} ${o.repaired ? `All ${o.repaired} affected links repaired (all links this prototype's parser recognises).` : 'No links needed repair.'}${index}`;

@@ -1,0 +1,15 @@
+
+$ node scenarios.mjs external-swap
+# external-swap node=v26.13.0 PostgreSQL 18.6 fsync=on mutant=
+FAIL external-swap: AssertionError [ERR_ASSERTION]: a swap outside OS must leave a suggestion for each note
++ actual - expected
+
++ []
+- [
+-   'Notes/A.md → Notes/B.md',
+-   'Notes/B.md → Notes/A.md'
+- ]
+
+    at Object.external-swap (file:///tmp/nm3-old/prototypes/notes-move/scenarios.mjs:876:10)
+    at file:///tmp/nm3-old/prototypes/notes-move/scenarios.mjs:1028:23
+[exit 1] node scenarios.mjs external-swap

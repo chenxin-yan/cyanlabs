@@ -1,0 +1,6 @@
+
+$ node scenarios.mjs external-empty-files-not-paired
+# external-empty-files-not-paired node=v26.13.0 PostgreSQL 18.6 fsync=on mutant=
+  ok an empty note deleted and another created in one change: no suggestion; the link shows as broken
+PASS external-empty-files-not-paired
+[exit 0] node scenarios.mjs external-empty-files-not-paired

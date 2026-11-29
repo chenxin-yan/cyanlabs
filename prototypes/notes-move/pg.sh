@@ -2,14 +2,16 @@
 # THROWAWAY: private PostgreSQL for prototypes/notes-move. Unix socket only (listen_addresses=''),
 # data under a fresh /tmp/os-notes-move-* directory. No containers. Run inside the pinned nix shell.
 #   pg.sh start        -> prints the scratch directory (also the socket directory)
+#   pg.sh start fast   -> the same with fsync=off, for property.mjs workers only (durability is not under test there)
 #   pg.sh stop <dir>   -> stops that server and removes the directory
 set -euo pipefail
 case "${1:-}" in
   start)
     dir=$(mktemp -d /tmp/os-notes-move-XXXXXX)
+    durable=on; [ "${2:-}" = fast ] && durable=off
     initdb -D "$dir/data" -U postgres --auth=trust -E UTF8 --locale=C >"$dir/initdb.log" 2>&1
     pg_ctl -D "$dir/data" -l "$dir/postgres.log" -w \
-      -o "-c listen_addresses='' -c unix_socket_directories='$dir' -c fsync=on -c synchronous_commit=on" start >/dev/null
+      -o "-c listen_addresses='' -c unix_socket_directories='$dir' -c fsync=$durable -c synchronous_commit=$durable" start >/dev/null
     createdb -h "$dir" -U postgres sync_prototype
     mkdir "$dir/tmp"
     echo "$dir"

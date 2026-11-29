@@ -27,7 +27,7 @@ FAIL metadata-links: AssertionError [ERR_ASSERTION]: Expected values to be stric
     'Notes/Renamed.md': '# T\n'
   }
 
-    at expectAtlas (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/scenarios.mjs:28:51)
-    at Object.metadata-links (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/scenarios.mjs:182:3)
-    at file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/scenarios.mjs:848:23
+    at expectAtlas (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/scenarios.mjs:29:51)
+    at Object.metadata-links (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/scenarios.mjs:198:3)
+    at file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/scenarios.mjs:1028:23
 [exit 1] env NOTES_MOVE_MUTANT=reserialize node scenarios.mjs metadata-links

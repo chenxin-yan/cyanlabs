@@ -1,0 +1,9 @@
+
+$ env NOTES_MOVE_MUTANT=no-q60 node property.mjs --managed 200 --outside 0 --workers 8
+# property seed=34065 workers=8 managed=200 outside=0 mutant=no-q60 node=v26.13.0
+FAIL seed=34065 kind=managed sequence=1 P5: Note.md ![i](A/Sub/M1.md) was a correct file-relative path to A/Sub/M1.md; after the move C/Note.md ![i](A/Sub/M1.md) is not, and not listed
+MINIMAL P5: Note.md ![i](B/Topic.md) was a correct file-relative path to B/Topic.md; after the move C/Note.md ![i](B/Topic.md) is not, and not listed
+REPRO {"seed":34065,"kind":"managed","sequence":1,"vault":{"files":{"Note.md":"# Note.md\n\n## H\nline 0 [[Note#H]] text\nline 1 ![i](B/Topic.md) text\nline 2 [[Sib]] text\n","B/Topic.md":"# Topic.md\n\n## H\nline 0 ![i](Topic.md) text\nline 1 [[Sib#H]] text\n"},"dirs":["B","A/Sub","C","B/Deep"]},"steps":[{"op":"move","from":"Note.md","to":"C/Note.md"}]}
+PROPERTY managed {"sequences":0,"steps":0} seconds=21 (stopped at the first counterexample)
+worker Postgres and hub directories left (/tmp/os-notes-move-*, /dev/shm/os-notes-move-property-*): 0
+[exit 1] env NOTES_MOVE_MUTANT=no-q60 node property.mjs --managed 200 --outside 0 --workers 8

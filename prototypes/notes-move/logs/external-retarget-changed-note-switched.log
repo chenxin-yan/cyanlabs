@@ -1,0 +1,7 @@
+
+$ node scenarios.mjs external-retarget-changed-note-switched
+# external-retarget-changed-note-switched node=v26.13.0 PostgreSQL 18.6 fsync=on mutant=
+  ok q59g: [[Target]] in the edited note (now captured by root Target.md) is listed note-changed-since-move, never rewritten; "All" is not printed
+  ok the suggestion stays with the listed link until dismissed
+PASS external-retarget-changed-note-switched
+[exit 0] node scenarios.mjs external-retarget-changed-note-switched

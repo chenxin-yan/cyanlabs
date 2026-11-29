@@ -1,0 +1,7 @@
+
+$ node scenarios.mjs external-retarget-note-moved
+# external-retarget-note-moved node=v26.13.0 PostgreSQL 18.6 fsync=on mutant=
+  ok q59b: the recorded note was moved through OS but not edited: its recorded links are rewritten from its new folder
+  ok q59b2: moved and edited note: both strict relative links listed note-changed-since-move; the other note repaired; no "All"
+PASS external-retarget-note-moved
+[exit 0] node scenarios.mjs external-retarget-note-moved
