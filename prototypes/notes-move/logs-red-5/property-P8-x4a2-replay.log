@@ -1,0 +1,55 @@
+
+$ node property.mjs --replay outside 0 34065 logs-red-5/property-P8-x4a2.json
+  outside [["Closed/Target.md","Closed/Renamed.md"]] -> accepted
+  outside [["Closed/Renamed.md","Elsewhere/Unrelated.md"]] -> accepted
+  retarget all: Retargeted links for every pending suggestion. All 2 affected links repaired (all links this prototype's parser recognises).
+{
+ "vault": {
+  "files": {
+   "Closed/Target.md": "# Closed target\n",
+   "Closed/Source.md": "[[Closed/Target]]\n[link](Target.md)\n",
+   "Toggle/Target.md": "# Toggle target\n",
+   "Toggle/Source.md": "[[Toggle/Target]]\n"
+  },
+  "dirs": [
+   "Elsewhere"
+  ]
+ },
+ "steps": [
+  {
+   "op": "outside",
+   "mkdir": [],
+   "moves": [
+    [
+     "Closed/Target.md",
+     "Closed/Renamed.md"
+    ]
+   ]
+  },
+  {
+   "op": "outside",
+   "mkdir": [],
+   "moves": [
+    [
+     "Closed/Renamed.md",
+     "Elsewhere/Unrelated.md"
+    ]
+   ],
+   "vacate": true
+  },
+  {
+   "op": "retarget",
+   "position": 2
+  }
+ ]
+}
+FAIL Error: P8: Closed/Source.md: a retarget at position 2 rewrote [[Closed/Target]] to [[Unrelated]], which names Elsewhere/Unrelated.md, a file that entered through the pairing Closed/Renamed.md -> Elsewhere/Unrelated.md recorded at position 3
+    at check (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/property.mjs:106:73)
+    at file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/property.mjs:516:11
+    at Array.forEach (<anonymous>)
+    at retargeted (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/property.mjs:511:13)
+    at apply (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/property.mjs:366:12)
+    at sequence (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/property.mjs:544:11)
+    at replay (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/property.mjs:604:23)
+    at async file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/property.mjs:683:34
+[exit 1] node property.mjs --replay outside 0 34065 logs-red-5/property-P8-x4a2.json

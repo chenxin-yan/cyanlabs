@@ -1,0 +1,51 @@
+
+$ bash -c git show ed9b056:prototypes/notes-move/property.mjs > property-ed9b056.mjs; NOTES_MOVE_MUTANT=rule2-revision node property-ed9b056.mjs --replay outside 0 34065 logs-red-5/property-P6-resolved.json; status=$?; rm property-ed9b056.mjs; exit $status
+  outside [["Closed/Target.md","Closed/Renamed.md"]] -> accepted
+  edit "Closed/Source.md" -> accepted
+  outside [["Toggle/Target.md","Toggle/Moved.md"]] -> accepted
+  retarget Toggle/Target.md: Retargeted links for Toggle/Target.md → Toggle/Moved.md. All 2 affected links repaired (all links this prototype's parser recognises).
+{
+ "vault": {
+  "files": {
+   "Closed/Target.md": "# Closed target\n",
+   "Closed/Source.md": "[link](Target.md)\n",
+   "Toggle/Target.md": "# Toggle target\n",
+   "Toggle/Source.md": "[[Toggle/Target]]\n"
+  },
+  "dirs": []
+ },
+ "steps": [
+  {
+   "op": "outside",
+   "mkdir": [],
+   "moves": [
+    [
+     "Closed/Target.md",
+     "Closed/Renamed.md"
+    ]
+   ]
+  },
+  {
+   "op": "edit",
+   "path": "Closed/Source.md",
+   "body": "[link](Target.md)\nunrelated\n"
+  },
+  {
+   "op": "outside",
+   "mkdir": [],
+   "moves": [
+    [
+     "Toggle/Target.md",
+     "Toggle/Moved.md"
+    ]
+   ]
+  },
+  {
+   "op": "retarget",
+   "from": "Toggle/Target.md",
+   "to": "Toggle/Moved.md"
+  }
+ ]
+}
+PASS
+[exit 0] bash -c git show ed9b056:prototypes/notes-move/property.mjs > property-ed9b056.mjs; NOTES_MOVE_MUTANT=rule2-revision node property-ed9b056.mjs --replay outside 0 34065 logs-red-5/property-P6-resolved.json; status=$?; rm property-ed9b056.mjs; exit $status

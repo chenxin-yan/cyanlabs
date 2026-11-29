@@ -1,0 +1,11 @@
+# red run: ed9b056 implementation (notes-move.mjs, links.mjs, try-it.mjs, run-all.sh unchanged) + new scenarios.mjs and property.mjs (uncommitted) 2026-11-29T13:45:03Z v26.13.0 postgres (PostgreSQL) 18.6 Linux 6.18.36
+group external-retarget-position-pairing-deleted exit=1
+group external-retarget-position-pairing-renamed exit=1
+group external-retarget-position-above-index exit=1
+property P8 replay of x4a2 exit=1
+property P6-resolved replay, no mutant exit=0
+property P6-resolved replay under rule2-revision, stronger P6 exit=1
+property P6-resolved replay under rule2-revision, property.mjs as at ed9b056 (still-pending P6) exit=0
+property seed 34065, 0 + 2000, new property.mjs on the ed9b056 runtime exit=1
+property seed 20261129, 0 + 1000, new property.mjs on the ed9b056 runtime exit=1
+try-it 'retarget 9' with 1 suggestion, ed9b056 try-it.mjs (N5; not a red: already says so) exit=0

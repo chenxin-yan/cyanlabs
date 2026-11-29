@@ -1,0 +1,47 @@
+
+$ ./try-it.sh
+PROTOTYPE (throwaway) — safe Notes move and link repair, issue #34. Private scratch database; nothing real is touched.
+Commands:
+  ls                          list the Atlas (accepted state from Sync)
+  cat <note>                  show a note's accepted bytes
+  links <note>                show each link and what it resolves to (from the index)
+  mv <from> <to> [--no-repair]  move/rename through OS (Notes plans + one Sync batch)
+  edit <note>                 change a note ($EDITOR, or type lines and end with a single ".")
+  external-mv <from> <to>     simulate another device's file manager move (no OS involvement)
+  suggestions                 list pending suggestions for external moves: each recorded link (it pointed at the
+                              file, or was inside it, when it moved), what it names now, and what retarget would do
+  retarget [n]                confirm suggestion n, or with no n every suggestion the last "suggestions" showed, in ONE
+                              batch: rewrites only recorded links in notes unchanged since the move; lists the rest
+  dismiss <n>                 drop suggestion n without changing any note
+  index stop|start|status     control the link index worker
+  index rebuild [--confirm]   rebuild the index from a snapshot; it forgets pending suggestions, so it asks first
+  quit
+Paths are Atlas paths like Notes/Seeds.md. Folder and file names for moves: letters, digits, . _ - only (Sync prototype rule).
+
+[index ready at 1; Atlas at 1]
+> Another device moved Notes/Seeds.md -> Archive/Seeds.md. Sync recorded a removal plus a NEW file (it never claims a rename). Links were not repaired; see "suggestions".
+
+[index ready at 2; Atlas at 2]
+>   1. Notes/Seeds.md was replaced by identical Archive/Seeds.md in one change (Atlas position 2). Recorded links:
+       Archive/Seeds.md: [[Garden]]  ->  now Projects/Garden.md
+       Projects/Garden.md: [[Seeds]]  ->  now Archive/Seeds.md
+       Notes/Tomatoes.md: [[Seeds#Storage|how to store seeds]]  ->  now Archive/Seeds.md
+       Topics/Gardening.md: [[Seeds]]  ->  now Archive/Seeds.md
+       Topics/Gardening.md: [seed notes](../Notes/Seeds.md)  ->  now missing
+     retarget 1 would rewrite: Topics/Gardening.md: [seed notes](../Notes/Seeds.md)
+
+[index ready at 2; Atlas at 2]
+> No such suggestion.
+
+[index ready at 2; Atlas at 2]
+>   1. Notes/Seeds.md was replaced by identical Archive/Seeds.md in one change (Atlas position 2). Recorded links:
+       Archive/Seeds.md: [[Garden]]  ->  now Projects/Garden.md
+       Projects/Garden.md: [[Seeds]]  ->  now Archive/Seeds.md
+       Notes/Tomatoes.md: [[Seeds#Storage|how to store seeds]]  ->  now Archive/Seeds.md
+       Topics/Gardening.md: [[Seeds]]  ->  now Archive/Seeds.md
+       Topics/Gardening.md: [seed notes](../Notes/Seeds.md)  ->  now missing
+     retarget 1 would rewrite: Topics/Gardening.md: [seed notes](../Notes/Seeds.md)
+
+[index ready at 2; Atlas at 2]
+> Bye. Scratch data removed.
+[exit 0] ./try-it.sh

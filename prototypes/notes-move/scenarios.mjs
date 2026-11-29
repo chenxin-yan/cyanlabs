@@ -885,6 +885,54 @@ group('external-retarget-position-newer-left', () => {
   assert.deepEqual(suggestions(hub).pending.map((s) => s.from), ['Closed/Target.md', 'Toggle/Target.md']);
   ok('the newer suggestion stays pending');
 });
+// Fourth review B1: a retarget at position p follows a resolved pairing only if it was recorded at or before p. `change` is
+// the outside change after the caller was shown position 2; it pairs Closed/Renamed.md with `to` at position 3, nothing recorded.
+function stalePositionPairing(change, to) {
+  externalMove(closed, ['Elsewhere']);
+  const shown = suggestions(hub);
+  assert.deepEqual([shown.position, shown.pending.map((s) => [s.from, s.to, s.rewrite.length])], [2, [['Closed/Target.md', 'Closed/Renamed.md', 2]]]);
+  ext('scan-2', change);
+  const o = retarget(hub, { op: 'rt-stale', position: shown.position });
+  assert.equal(atlas(hub)['Closed/Source.md'], closed['Closed/Source.md'], `a retarget at position 2 must not follow the pairing to ${to} recorded at position 3`);
+  assert.equal(generation(), 3);
+  assert.deepEqual(receipts(), ['scan-1', 'scan-2']);
+  assert.deepEqual([o.kind, o.repaired, o.newer], ['retargeted', 0, 0], describe(o));
+  assert.equal(describe(o), 'Retargeted links for every pending suggestion. 0 links repaired; 2 need review:\n'
+    + '  - Closed/Source.md: [[Closed/Target]] (target-pending-outside-move)\n  - Closed/Source.md: [link](Target.md) (target-pending-outside-move)');
+  ok(`the retarget at position 2 lists both links target-pending-outside-move and commits nothing; Closed/Source.md is unchanged`);
+  const next = suggestions(hub);
+  assert.deepEqual([next.position, next.pending.map((s) => [s.from, s.to, s.rewrite.length, s.review])], [3, [['Closed/Target.md', to, 2, []]]]);
+  ok(`the suggestion stays; the next suggestions (position 3) shows Closed/Target.md -> ${to}`);
+  assert.deepEqual(notes.dismiss(hub, { from: 'Closed/Target.md', to }), { kind: 'dismissed', from: 'Closed/Target.md', to });
+  assert.deepEqual(suggestions(hub).pending, []);
+  assert.equal(atlas(hub)['Closed/Source.md'], closed['Closed/Source.md']);
+  assert.equal(generation(), 3);
+  ok('the owner dismisses it; no note changed and nothing committed');
+}
+// x4a2: the shown file is deleted and an unrelated note with equal bytes is created in one outside change.
+group('external-retarget-position-pairing-deleted', () => stalePositionPairing([{ kind: 'delete', path: 'Closed/Renamed.md' },
+  { kind: 'create', path: 'Elsewhere/Unrelated.md', body: closed['Closed/Target.md'] }], 'Elsewhere/Unrelated.md'));
+// x4a: the shown file is renamed outside OS again.
+group('external-retarget-position-pairing-renamed', () => {
+  stalePositionPairing([{ kind: 'move', path: 'Closed/Renamed.md', to: 'Closed/Final.md' }], 'Closed/Final.md');
+});
+// Fourth review N3: a position above the index's processed position was never shown, so it is refused.
+group('external-retarget-position-above-index', () => {
+  externalMove();
+  assert.equal(suggestions(hub).position, 2);
+  for (const position of [3, 1000000000]) {
+    const o = retarget(hub, { op: `rt-${position}`, position });
+    assert.equal(atlas(hub)['Closed/Source.md'], closed['Closed/Source.md'], `position ${position} is above the index position 2 and must apply nothing`);
+    assert.deepEqual(o, { kind: 'rejected', reason: 'invalid-input' });
+    assert.equal(describe(o), 'Rejected: invalid-input.');
+  }
+  assert.equal(generation(), 2);
+  assert.deepEqual(receipts(), ['scan-1']);
+  ok('positions 3 and 1000000000 (index at 2): Rejected: invalid-input; nothing changed, no receipt');
+  const r = retarget(hub, { op: 'rt-2', position: 2 });
+  assert.deepEqual([r.kind, r.repaired, r.review, r.newer], ['retargeted', 2, [], 0], describe(r));
+  ok('position 2, the index position: both links repaired');
+});
 // LIMIT of supervisor default G4 (property F2): the spelling rule also matches a link a later repair wrote into a changed
 // note, so the earlier suggestion shows one spurious review item until dismissed.
 group('limit-spelling-rule-batch-rewrite', () => {

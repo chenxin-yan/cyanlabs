@@ -1,0 +1,4 @@
+{"vault":{"files":{"Closed/Target.md":"# Closed target\n","Closed/Source.md":"[[Closed/Target]]\n[link](Target.md)\n","Toggle/Target.md":"# Toggle target\n","Toggle/Source.md":"[[Toggle/Target]]\n"},"dirs":["Elsewhere"]},
+ "steps":[{"op":"outside","mkdir":[],"moves":[["Closed/Target.md","Closed/Renamed.md"]]},
+  {"op":"outside","mkdir":[],"moves":[["Closed/Renamed.md","Elsewhere/Unrelated.md"]],"vacate":true},
+  {"op":"retarget","position":2}]}

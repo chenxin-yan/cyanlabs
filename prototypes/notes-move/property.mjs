@@ -7,8 +7,11 @@
 //   P3 a retarget changes only recorded spans in notes at their recorded revision;
 //   P4 after a retarget every recorded link is rewritten, already correct or listed; "All" only when nothing is listed;
 //   P5 (Q60) a Markdown link that was file-relative-correct before a managed move still is, to the same file, or is listed;
-//   P6 (Q65 rule 2) after a retarget, no link a still-pending suggestion claims was rewritten to a file other than its target;
-//   P7 (Q65 rule 3) a managed move never rewrites a link a pending suggestion claims.
+//   P6 (Q65 rule 2) after a retarget, no link a pending suggestion claimed before it was rewritten to a file other than its
+//      target, whether or not that suggestion is still pending afterwards;
+//   P7 (Q65 rule 3) a managed move never rewrites a link a pending suggestion claims;
+//   P8 (G11) a retarget at position p rewrites no link to a file that entered through a pairing recorded after p, and changes
+//      the state of no suggestion recorded after p.
 // Usage, inside the pinned nix shell, from this directory:
 //   node property.mjs [--managed N] [--outside N] [--seed S] [--workers W]
 //       parent: W worker processes per kind, each with its own private Postgres from pg.sh (unix socket, /tmp/os-notes-move-*)
@@ -25,6 +28,7 @@ import { parse, target, fileRelative, reaches, isNote, dirOf, baseOf, key } from
 const here = path.dirname(fileURLToPath(import.meta.url));
 const SEED = 34065;
 const CHAIN_SHARE = 0.3; // share of outside sequences that start with review B1's chain (see stepper)
+const STALE_SHARE = 0.2; // share of no-argument retargets that take the position of an earlier `suggestions` call (fourth review N4)
 const argv = process.argv.slice(2);
 
 // ---------- deterministic generation ----------
@@ -179,6 +183,16 @@ function stepper(env, kind, r, counts, log, directed = false) {
   // move of the file the link switched to; a retarget.
   let chain = directed ? { stage: 0 } : null;
   if (directed) count('chain-directed');
+  // Outside sequences read `suggestions` before every step. A no-argument retarget takes the position of a random earlier
+  // call, with at least one other step in between, instead of the fresh one (STALE_SHARE).
+  const calls = [];
+  const noArgument = (shown, tag) => {
+    count('retarget-no-argument');
+    const earlier = calls.filter((c) => c.tag < tag - 1);
+    const stale = earlier.length > 0 && r() < STALE_SHARE;
+    if (stale) count('retarget-stale-position');
+    return { op: 'retarget', position: stale ? pick(r, earlier).position : shown.position };
+  };
   const renamed = (p, prefix, tag) => join(dirOf(p), `${prefix}${tag}${isNote(p) ? '.md' : '.svg'}`);
   function chainStep(files, tag) {
     const byId = new Map(files.map((f) => [f.id, f]));
@@ -227,13 +241,14 @@ function stepper(env, kind, r, counts, log, directed = false) {
     const { files, folders } = state();
     const places = ['', ...folders];
     const tag = ++k;
+    const shown = kind === 'outside' ? rt.suggestions(hub) : null;
+    if (shown) calls.push({ position: shown.position, tag });
     if (chain?.stage === 3) {
       const from = chain.from;
       chain = null;
       count('chain-retarget');
-      const shown = rt.suggestions(hub);
       const s = shown.pending.find((x) => x.from === from);
-      return s && r() < 0.5 ? { op: 'retarget', from: s.from, to: s.to } : { op: 'retarget', position: shown.position };
+      return s && r() < 0.5 ? { op: 'retarget', from: s.from, to: s.to } : noArgument(shown, tag);
     }
     if (chain) {
       const step = chainStep(files, tag);
@@ -307,8 +322,8 @@ function stepper(env, kind, r, counts, log, directed = false) {
     }
     if (op === 'delete' && files.length) return { op: 'delete', path: pick(r, files).path };
     if (op === 'retarget' || op === 'dismiss') {
-      const shown = rt.suggestions(hub), list = shown.pending;
-      if (op === 'retarget' && (!list.length || r() < 0.5)) return { op: 'retarget', position: shown.position };
+      const list = shown.pending;
+      if (op === 'retarget' && (!list.length || r() < 0.5)) return noArgument(shown, tag);
       if (!list.length) return { op: 'skip' };
       const s = pick(r, list);
       return { op, from: s.from, to: s.to };
@@ -410,6 +425,7 @@ function stepper(env, kind, r, counts, log, directed = false) {
     // With no argument, only suggestions recorded at or before the position the step was shown (review L1).
     const batch = step.from === undefined ? pending.filter((s) => s.position <= step.position)
       : pending.filter((s) => s.removed_path === step.from && toOf(s) === step.to);
+    if (step.from === undefined && step.position < rt.indexStatus().position) count('retarget-position-behind-index');
     const o = rt.retarget(hub, step.from === undefined ? { op: id, position: step.position } : { op: id, from: step.from, to: step.to });
     log(`  retarget ${step.from ?? 'all'}: ${rt.describe(o).split('\n')[0]}`);
     const after = state();
@@ -470,16 +486,40 @@ function stepper(env, kind, r, counts, log, directed = false) {
       check('P3', spans.has(f.id) && spansOnly(f.body, g.body, spans.get(f.id)),
         () => `${f.path} changed outside recorded spans of a note at its recorded revision:\n${JSON.stringify(f.body)}\n${JSON.stringify(g.body)}`);
     }
-    const still = new Set(harness.records().filter((s) => s.state === null).map((s) => s.created));
-    for (const c of claimed.filter((x) => still.has(x.suggestion))) {
+    const records = harness.records();
+    const still = new Set(records.filter((s) => s.state === null).map((s) => s.created));
+    for (const c of claimed) {
       count('P6');
       if (!c.current) count('P6-changed-note');
+      if (!still.has(c.suggestion)) count('P6-suggestion-no-longer-pending');
       const g = a.get(c.note);
       const m = parse(g.body).links[c.index];
       if (m.spelling === c.spelling) continue;
       const t = target(m, g.path, files);
       check('P6', t.kind === 'file' && t.id === c.goal,
-        () => `${g.path}: ${c.text}, claimed by the still-pending suggestion for ${c.from}, was rewritten to ${m.text}, which names ${t.path ?? t.kind}, not that suggestion's target`);
+        () => `${g.path}: ${c.text}, claimed by the pending suggestion for ${c.from} (${still.has(c.suggestion) ? 'still pending' : 'no longer pending'} after the retarget), was rewritten to ${m.text}, which names ${t.path ?? t.kind}, not that suggestion's target`);
+    }
+    if (step.from === undefined) {
+      const later = rows.filter((s) => s.position > step.position);
+      if (later.length) count('P8-later-pairings');
+      const entered = new Map(later.map((s) => [s.created, s]));
+      for (const f of before.files) {
+        const g = a.get(f.id);
+        if (g.body === f.body) continue;
+        const was = parse(f.body).links, now = parse(g.body).links;
+        now.forEach((m, i) => {
+          if (m.spelling === was[i]?.spelling) return;
+          count('P8');
+          const t = target(m, g.path, files);
+          const s = t.kind === 'file' ? entered.get(t.id) : undefined;
+          check('P8', !s, () => `${g.path}: a retarget at position ${step.position} rewrote ${was[i]?.text} to ${m.text}, which names ${t.path}, a file that entered through the pairing ${s.removed_path} -> ${s.created_path} recorded at position ${s.position}`);
+        });
+      }
+      const state = new Map(records.map((s) => [s.created, s.state]));
+      for (const s of later) {
+        count('P8');
+        check('P8', state.get(s.created) === s.state, () => `a retarget at position ${step.position} changed the suggestion ${s.removed_path} -> ${s.created_path} recorded at position ${s.position} from ${s.state ?? 'pending'} to ${state.get(s.created) ?? 'pending'}`);
+      }
     }
   }
   return { generate, apply };
