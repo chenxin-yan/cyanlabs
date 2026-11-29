@@ -47,6 +47,19 @@ LIST
   NOTES_MOVE_MUTANT=rule2-revision ./check.sh logs/negative-property-P6-rule2-revision-replay-a3.4.log env NOTES_MOVE_MUTANT=rule2-revision \
     node property.mjs --replay outside 0 34065 logs-red-4/property-P6-a3.4.json >/dev/null
   echo "negative property P6 rule2-revision replay a3.4 exit=$?" | tee -a "$summary"
+  # Fourth review N1: the wrong rewrite also resolves the claiming suggestion. P6 without the still-pending filter is red
+  # under the P6 mutant; the ed9b056 P6 was not (logs-red-5).
+  ./check.sh logs/property-replay-P6-resolved.log node property.mjs --replay outside 0 34065 logs-red-5/property-P6-resolved.json >/dev/null
+  echo "property replay P6-resolved exit=$?" | tee -a "$summary"
+  NOTES_MOVE_MUTANT=rule2-revision ./check.sh logs/negative-property-P6-rule2-revision-replay-P6-resolved.log env NOTES_MOVE_MUTANT=rule2-revision \
+    node property.mjs --replay outside 0 34065 logs-red-5/property-P6-resolved.json >/dev/null
+  echo "negative property P6 rule2-revision replay P6-resolved exit=$?" | tee -a "$summary"
+  # Fourth review B1 (x4a2) as a property replay: green here, red with the P8 mutant and against ed9b056 (logs-red-5).
+  ./check.sh logs/property-replay-x4a2.log node property.mjs --replay outside 0 34065 logs-red-5/property-P8-x4a2.json >/dev/null
+  echo "property replay x4a2 exit=$?" | tee -a "$summary"
+  NOTES_MOVE_MUTANT=unbound-pairings ./check.sh logs/negative-property-P8-unbound-pairings-replay-x4a2.log env NOTES_MOVE_MUTANT=unbound-pairings \
+    node property.mjs --replay outside 0 34065 logs-red-5/property-P8-x4a2.json >/dev/null
+  echo "negative property P8 unbound-pairings replay x4a2 exit=$?" | tee -a "$summary"
   # Review L8: a foreign /tmp/os-notes-move-* directory does not fail the property run; pg.sh removes its directory when initdb fails.
   ./check.sh logs/property-foreign-directory.log bash -c 'foreign=$(mktemp -d /tmp/os-notes-move-foreign-XXXXXX); node property.mjs --managed 16 --outside 0 --workers 2; status=$?; rmdir "$foreign"; echo "foreign directory $foreign removed"; exit $status' >/dev/null
   echo "property with a foreign directory exit=$?" | tee -a "$summary"
@@ -65,5 +78,6 @@ P4 retarget-unlisted 0 400
 P5 no-q60 200 0
 P6 rule2-revision 0 400
 P7 ignore-pins 200 0
+P8 unbound-pairings 0 2000
 LIST
 fi

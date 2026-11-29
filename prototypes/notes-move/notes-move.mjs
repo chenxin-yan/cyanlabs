@@ -342,11 +342,13 @@ function open(indexed) {
   });
 }
 // Plan one retarget over `batch` (pending suggestions) as ONE set of edits: every recorded link ends rewritten, already
-// correct, no longer there or listed (rule 1, rule 4).
-function retargetPlan(indexed, batch) {
+// correct, no longer there or listed (rule 1, rule 4). A resolved pairing is followed only if it was recorded at or before
+// `position`, the position the caller was shown (G11, fourth review B1).
+function retargetPlan(indexed, batch, position = Infinity) {
   const rows = indexed.entries;
   const inBatch = new Set(batch.map((s) => s.created));
-  const usable = (x) => x.state === 'resolved' || inBatch.has(x.created);
+  // Negative control for property P8: follow resolved pairings recorded after the position (the ed9b056 rule).
+  const usable = (x) => inBatch.has(x.created) || (x.state === 'resolved' && (x.position <= position || MUTANT.has('unbound-pairings')));
   const items = batch.flatMap((s) => itemsFor(rows, s.all, s, usable));
   const plan = planRecorded({ files: idsOf(rows), items, blocked: blockedOf(rows) });
   // Negative control for property P4: drop the links listed because their note changed.
@@ -391,12 +393,15 @@ export function suggestions(hub) {
 }
 // input: { op, from (removed path), to (moved file's current path) } for one suggestion, or { op, position } for every
 // pending suggestion recorded at or before `position`, the index position `suggestions` was read at. The position is part
-// of the request, so repeating an operation id never applies a suggestion the caller was not shown (review L1).
+// of the request, so repeating an operation id never applies a suggestion the caller was not shown (review L1). A position
+// above the index's position was never shown and is refused (fourth review N3); the index position never regresses.
 export function retarget(hub, raw, options = {}) {
   const every = raw.from === undefined && raw.to === undefined;
   const input = every ? { kind: 'retarget', op: raw.op, position: raw.position } : { kind: 'retarget', op: raw.op, from: raw.from, to: raw.to };
   if (![input.op, ...(every ? [] : [input.from, input.to])].every((v) => typeof v === 'string' && v)
-    || (every && !(Number.isInteger(input.position) && input.position >= 0))) return { kind: 'rejected', reason: 'invalid-input' };
+    || (every && !(Number.isInteger(input.position) && input.position >= 0 && input.position <= (indexStatus().position ?? Infinity)))) {
+    return { kind: 'rejected', reason: 'invalid-input' };
+  }
   return run(hub, input, () => {
     const indexed = waitIndex(hub, options.waitMs ?? 1500);
     if (indexed.kind !== 'ok') return { refuse: 'index-not-ready', index: indexed.index };
@@ -408,7 +413,7 @@ export function retarget(hub, raw, options = {}) {
     const batch = pending.filter((s) => s.position <= input.position);
     const newer = pending.length - batch.length;
     if (!batch.length) return { refuse: 'no-valid-suggestion', newer };
-    const plan = retargetPlan(indexed, batch);
+    const plan = retargetPlan(indexed, batch, input.position);
     plan.report.newer = newer;
     return plan;
   }, options);
