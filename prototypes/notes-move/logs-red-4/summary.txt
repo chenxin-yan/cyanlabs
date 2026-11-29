@@ -8,3 +8,8 @@ property P6 replay of review a3.4 exit=1
 property P6 random outside sequences (seed 34065, 400) exit=1
 property with a foreign /tmp/os-notes-move-* directory present (review L8) exit=1
 pg.sh start with a failing initdb leaves no directory (review L8) exit=1
+# second red run: a128471 implementation (property.mjs, links.mjs as committed) 2026-11-29T12:03:28Z v26.13.0
+property seed 34065 2000+2000 at a128471 (run-all) exit=1: F1, outside sequence 541 (logs-red-4/property-34065-F1.log)
+property seed 20261129 1000+1000 at a128471 (run-all) exit=1: F2, outside sequence 705 (logs-red-4/property-20261129-F2.log)
+property F1 replay (swap, unlisted note-removed link) exit=1
+property F2 replay (spelling rule matches a span the batch wrote) exit=1
