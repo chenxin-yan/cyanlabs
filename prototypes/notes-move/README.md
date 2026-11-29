@@ -23,6 +23,7 @@ Results are printed in the same plain language a caller would get. On exit it re
 - two moves outside OS;
 - `suggestions` listing every recorded link with what it names now (including a note that followed a later outside move, and a link that is no longer there);
 - `retarget` with no argument before any `suggestions`, which try-it refuses: it has no position to confirm;
+- `retarget 9` with only two suggestions shown: `No such suggestion.`, and nothing is applied;
 - `retarget 1`, which rewrites one link;
 - `retarget` with no argument, which try-it sends with the position of its last `suggestions`; it lists a link in a note edited after the move and commits nothing; repeated, it gives the same answer;
 - `dismiss 1`;
@@ -123,15 +124,22 @@ A note removed in the same commit is not recorded as an inbound source. If that 
    - while the note is at the recorded revision, the link at the recorded span;
    - once the note has changed, every link in it with the recorded spelling that does not already name the right file (the spelling rule, G4).
 
-   Before this pass the rule was "same note, revision and span", which was only an implementation shortcut. Under it, any change to the note in between ended the claim, and a later retarget rewrote the link to the wrong file with "All 2 affected links repaired" (third review B1). The change could be the owner's edit, or a managed move's rewrite of another link in the note. Logged: [external-two-pending-same-link](logs/external-two-pending-same-link.log) (review q59k), [external-rule2-note-edited](logs/external-rule2-note-edited.log) (a3.4), [external-rule2-retarget-all](logs/external-rule2-retarget-all.log) (a3.5), [external-rule2-managed-rewrite](logs/external-rule2-managed-rewrite.log) (a3.6).
+   Retyping a claimed link's destination ends the claim: once the note has changed, the claim follows the recorded spelling, so a link whose spelling no longer matches is an ordinary link, and a later outside move may record it and rewrite it (fourth review N2).
+
+   Before the fourth pass the rule was "same note, revision and span", which was only an implementation shortcut. Under it, any change to the note in between ended the claim, and a later retarget rewrote the link to the wrong file with "All 2 affected links repaired" (third review B1). The change could be the owner's edit, or a managed move's rewrite of another link in the note. Logged: [external-two-pending-same-link](logs/external-two-pending-same-link.log) (review q59k), [external-rule2-note-edited](logs/external-rule2-note-edited.log) (a3.4), [external-rule2-retarget-all](logs/external-rule2-retarget-all.log) (a3.5), [external-rule2-managed-rewrite](logs/external-rule2-managed-rewrite.log) (a3.6).
 3. **Managed moves leave pending links alone.** While a suggestion is pending, a move made through OS never rewrites a link recorded in it.
    - It lists the link as `pending-outside-move` if the move would rewrite it or change what it names, and it does not then say "All".
    - This covers a managed move onto the old path, which would capture a broken recorded link without rewriting it ([external-move-onto-old-path](logs/external-move-onto-old-path.log), review N1/q59e).
 4. **One batch for everything that was shown.** `retarget` with no argument takes the index position `suggestions` was read at. It applies every pending suggestion recorded at or before that position in **one** all-or-nothing Sync batch under one operation id.
    - A folder moved outside OS is repaired completely, including a note that links to two moved files and the moved notes' own relative links ([external-folder-move](logs/external-folder-move.log), review N2/N3, q59h/q59i).
-   - **The confirmation names what was shown (third review L1, precedent ADR-0004: an approval binds to what was reviewed).** A suggestion recorded after the position is left pending, and the answer says how many newer suggestions were not applied. The position is part of the request input, so repeating the same operation id can never apply a suggestion the caller was not shown.
+   - **The position bounds the confirmation (third review L1, fourth review B1 and N3; precedent ADR-0004: an approval binds to what was reviewed).** It bounds two things:
+     - **which suggestions are applied:** a suggestion recorded after the position is left pending, and the answer says how many newer suggestions were not applied;
+     - **which pairings are followed:** a resolved pairing is followed only if it was recorded at or before the position. A recorded link that would follow a later pairing is listed `target-pending-outside-move` (or `note-pending-outside-move`) and nothing is committed for it.
+   - The position is caller input. It is part of the request, so repeating the same operation id can never apply a suggestion the caller was not shown. A position above the index's position was never shown and is refused: `Rejected: invalid-input.` ([external-retarget-position-above-index](logs/external-retarget-position-above-index.log), positions 3 and 1,000,000,000 with the index at 2). Any position at or below the index's is accepted as given.
      - Nothing was pending when the caller looked, then an outside move arrived: the repeated request commits nothing and answers `Not retargeted: that suggestion is no longer valid. Nothing was changed. 1 newer suggestion was not applied (it was recorded after the suggestions you confirmed).` ([external-retarget-position-nothing-shown](logs/external-retarget-position-nothing-shown.log), a6.2).
      - A repeated no-op lists the same 2 links and leaves the new suggestion pending ([external-retarget-position-newer-left](logs/external-retarget-position-newer-left.log), a6.4).
+     - The caller was shown `Closed/Target.md -> Closed/Renamed.md` at position 2. Then one outside change deleted `Closed/Renamed.md` and created an unrelated `Elsewhere/Unrelated.md` with the same bytes, which the index pairs at position 3 with nothing recorded. `retarget` at position 2 answers `0 links repaired; 2 need review`, both links `target-pending-outside-move`, and commits nothing. The suggestion stays; the next `suggestions` shows `Closed/Target.md -> Elsewhere/Unrelated.md`, and the owner can dismiss it ([external-retarget-position-pairing-deleted](logs/external-retarget-position-pairing-deleted.log), x4a2). Before the fix the same request answered "All 2 affected links repaired" and rewrote both links to the unrelated note.
+     - The same when the shown file is renamed outside again, to `Closed/Final.md` ([external-retarget-position-pairing-renamed](logs/external-retarget-position-pairing-renamed.log), x4a). The target would be right, but it was not what was shown.
    - `retarget` of a single suggestion stays available. It names its suggestion by `from` and `to`, so it needs no position.
 
 ### Finding a recorded link now (supervisor default G4)
@@ -159,7 +167,7 @@ These fill gaps Q65 does not cover:
 
 - **G1:** if the moved file (or an own link's target) is deleted later, its recorded links are listed `target-removed` ([external-removed-after-move](logs/external-removed-after-move.log)).
 - **G2:** if the created file is edited after the move, inbound recorded links still retarget to it, because the pairing was proven at the commit. Its own links are then listed `note-changed-since-move` ([external-retarget-race](logs/external-retarget-race.log), part 2).
-- **G3:** a recorded identity that was itself removed and paired follows its pairing to the created file. This applies when that pairing is in the same retarget batch or already resolved; a resolved pairing is followed without its own confirmation.
+- **G3:** a recorded identity that was itself removed and paired follows its pairing to the created file. This applies when that pairing is in the same retarget batch or already resolved; a resolved pairing is followed without its own confirmation. A no-argument `retarget` follows a resolved pairing only if it was recorded at or before its position (G11).
   - If the pairing is pending but outside the batch, the link is listed `target-pending-outside-move` / `note-pending-outside-move`.
   - If it was dismissed, the link is listed `target-removed` / `note-removed`.
   - A recorded note that is otherwise gone is listed `note-removed`.
@@ -171,7 +179,7 @@ These fill gaps Q65 does not cover:
 - **G8 (rejected):** there is no Notes-side operation table (ADR-0011: no second Notes mutation log). See *Recovery*, item 5.
 - **G9:** the file-relative flag in the record, as above.
 - **G10: rule 2 by the pin definition.** "Claims" in rule 2 is rule 3's `pins()` definition (exact span while the note is unchanged, the spelling rule once it changed), plus, while the note is unchanged, the exact recorded span even when that link already names the right file (the earlier rule). A link in a changed note that already names the right file is not claimed. This is how the supervisor reads the owner's intent in Q65 ("the earlier pending move owns the link"); the owner can overrule it.
-- **G11: position-bound confirmation.** `retarget` with no argument applies only suggestions recorded at or before the position `suggestions` returned, and the position is part of the request input (rule 4).
+- **G11: position-bound confirmation.** `retarget` with no argument carries the position `suggestions` returned as caller input. The position bounds both which suggestions are applied (those recorded at or before it) and which resolved pairings are followed (those recorded at or before it). A position above the index's position is refused as `invalid-input` (rule 4).
 
 ### Index rebuild (Q66)
 
@@ -227,7 +235,7 @@ The unset-variable fallback is not reached from this directory. `sync-batch.mjs`
 | Operation | Input | Outcomes (`kind`) |
 | --- | --- | --- |
 | `move` | `{ op, from, to, noRepair? }` (Atlas paths) | `moved {repaired, review[], skipped, position, index}` · `not-moved {reason}` · `rejected {reason}` · *(caller-side)* `unknown` |
-| `retarget` | `{ op, from: removed path, to: moved file's current path }` for one suggestion, or `{ op, position }` for every pending one recorded at or before `position` (from `suggestions`) | `retargeted {…, newer}` · `not-retargeted {reason, newer?}` · `rejected` · `unknown`; `newer` (no argument only): pending suggestions recorded after `position`, left pending |
+| `retarget` | `{ op, from: removed path, to: moved file's current path }` for one suggestion, or `{ op, position }` for every pending one recorded at or before `position` (from `suggestions`; at most the index's position) | `retargeted {…, newer}` · `not-retargeted {reason, newer?}` · `rejected` · `unknown`; `newer` (no argument only): pending suggestions recorded after `position`, left pending |
 | `dismiss` | `{ from, to }` | `dismissed {from, to}` · `not-dismissed {reason: no-valid-suggestion}` |
 | `suggestions` | — | `{ position, pending: [{ position, from, to, recorded[], rewrite[], review[] }] }` |
 | `rebuild` | `(name, { confirm })` | `confirm-needed {pending[]}` (nothing done) · `rebuilt {forgotten[]}` |
@@ -237,7 +245,7 @@ The unset-variable fallback is not reached from this directory. `sync-batch.mjs`
 
 - `rejected`:
   - `operation-id-reused`;
-  - `invalid-input`: a missing id, a `retarget` with no `from`/`to` and no non-negative integer `position`, or a path with a leading or trailing `/`, an empty, `.` or `..` segment, or a move onto itself.
+  - `invalid-input`: a missing id, a `retarget` with no `from`/`to` and no non-negative integer `position` at or below the index's position, or a path with a leading or trailing `/`, an empty, `.` or `..` segment, or a move onto itself.
 - `not-moved`:
   - `index-not-ready`, with index state `stopped`, `failed`, `rebuilding` or `catching-up`;
   - `atlas-kept-changing`;
@@ -301,13 +309,14 @@ Each group runs as `node scenarios.mjs <group>` through [check.sh](check.sh). It
 
 The full run is `./run-all.sh` inside the pinned shell ([summary](logs/summary.txt): Node v26.13.0, PostgreSQL 18.6, Linux 6.18.36, `fsync=on` for the scenario Postgres). It runs:
 
-- 66 groups and 8 scenario negative controls;
+- 69 groups and 8 scenario negative controls;
 - the property test at seed 34065 (2,000 + 2,000) and at seed 20261129 (1,000 + 1,000);
-- three property replays (review a3.4 and the generator's findings F1 and F2) and the a3.4 replay under the P6 mutant;
+- five property replays: review a3.4, the generator's findings F1 and F2 (re-issued, see *Red before green*), the stronger-P6 case `P6-resolved`, and the fourth review's x4a2;
+- three of them again under their property's mutant: a3.4 and `P6-resolved` under the P6 mutant, x4a2 under the P8 mutant;
 - the two review-L8 checks: a foreign `/tmp/os-notes-move-*` directory, and `pg.sh` with a failing `initdb`;
-- 7 property negative controls.
+- 8 property negative controls.
 
-Every result below is from that one run at commit `4a4b680`, and each log holds only that run.
+Every result below is from that one run at commit `50657e5` (exit 0, 97 logs), and each log holds only that run. The try-it smoke log is the 98th; it is not part of `run-all.sh`.
 
 **Result** means one of:
 
@@ -356,7 +365,7 @@ No scenario group fails. The negative controls are red on purpose.
 | [index-atomic-reader](logs/index-atomic-reader.log) | a real open apply transaction: a concurrent reader sees none of the move; abort leaves the old state; commit shows all | pass |
 | [durable-move-index-failure](logs/durable-move-index-failure.log) | index failure after commit: still `moved` (also on lookup); the index recovers | pass |
 | [index-lagging](logs/index-lagging.log) | the move waits for coverage; a link added during the lag is repaired | pass |
-| [index-stopped](logs/index-stopped.log) / [index-failed](logs/index-failed.log) | refuse after the bounded wait (884 / 873 ms for an 800 ms bound); an empty folder moves at once; `--no-repair` moves and says so | pass |
+| [index-stopped](logs/index-stopped.log) / [index-failed](logs/index-failed.log) | refuse after the bounded wait (877 / 878 ms for an 800 ms bound); an empty folder moves at once; `--no-repair` moves and says so | pass |
 | [index-rebuilding](logs/index-rebuilding.log) | refuses while rebuilding (the old generation serves coherently); succeeds after publish | pass |
 | [external-plain-move](logs/external-plain-move.log) | removal plus new identity; one broken and one **silently switched** link; the suggestion lists both recorded links with their current targets; retarget rewrites both in one batch | pass |
 | [external-retarget-written-after-move](logs/external-retarget-written-after-move.log) | c14, rule 1: `[[Target]]` written after the move is neither rewritten nor listed; "All 2" for the recorded links | pass |
@@ -369,6 +378,9 @@ No scenario group fails. The negative controls are red on purpose.
 | [external-rule2-managed-rewrite](logs/external-rule2-managed-rewrite.log) | a3.6: the change in between is a managed move's rewrite of `[[Other]]` in the recorded note ("All 1" for that move); the later outside move does not take `[link](Target.md)` | pass |
 | [external-retarget-position-nothing-shown](logs/external-retarget-position-nothing-shown.log) | rule 4 by position, third review L1/a6.2: nothing pending when shown; the same request after an outside move commits nothing and says 1 newer suggestion was not applied; with the new position it repairs both | pass |
 | [external-retarget-position-newer-left](logs/external-retarget-position-newer-left.log) | a6.4: a repeated no-op `retarget` lists the same 2 links, commits nothing, says 1 newer suggestion was not applied, and leaves it pending | pass |
+| [external-retarget-position-pairing-deleted](logs/external-retarget-position-pairing-deleted.log) | rule 4, fourth review B1/x4a2: shown at position 2; the shown file is then deleted and an unrelated equal-bytes note created (pairing at 3, nothing recorded); `retarget` at 2 lists both links `target-pending-outside-move` and commits nothing; the next `suggestions` shows the new `to`, which is dismissed | pass |
+| [external-retarget-position-pairing-renamed](logs/external-retarget-position-pairing-renamed.log) | x4a: the same when the shown file is renamed outside again (`Closed/Final.md`) | pass |
+| [external-retarget-position-above-index](logs/external-retarget-position-above-index.log) | rule 4, fourth review N3: positions 3 and 1,000,000,000 with the index at 2 → `Rejected: invalid-input.`, no commit, no receipt; position 2 repairs both links | pass |
 | [limit-spelling-rule-batch-rewrite](logs/limit-spelling-rule-batch-rewrite.log) | G4, property finding F2: a batch rewrites a link to a spelling the earlier suggestion recorded, and lists the same link for it (no "All"); afterwards that suggestion shows one spurious review item until `dismiss` | **limit** |
 | [external-move-onto-old-path](logs/external-move-onto-old-path.log) | rule 3, N1/q59e: a managed move onto the old path lists both recorded links `pending-outside-move` and rewrites neither; retarget then repairs them | pass |
 | [external-folder-move](logs/external-folder-move.log) | rule 4, N2/N3: two files moved outside in one change; `retarget` with no argument repairs 5 links (inbound and own) in one commit | pass |
@@ -443,7 +455,7 @@ Three rows rest on the owner's Q62 list rather than on a specification: `percent
   | N5 | [no-socket-refused](logs-red-3/no-socket-refused.log) | `notes-move.mjs reached a container CLI: docker exec -i os-sync-commit-prototype psql …` (a stub on a restricted `PATH`; no real container) |
 
   That pass's property test found no counterexample, so it produced no further red logs.
-- **This pass** ([red logs](logs-red-4/summary.txt)): every behaviour change was first logged red against the `7fdf8b7` implementation, in commit `b78ede8` before any fix. The two property findings were logged red at `a128471` in commit `b349efa` before their fix. Each red fails on the harm:
+- **Fourth pass** ([red logs](logs-red-4/summary.txt)): every behaviour change was first logged red against the `7fdf8b7` implementation, in commit `b78ede8` before any fix. The two property findings were logged red at `a128471` in commit `b349efa` before their fix. Each red fails on the harm:
 
   | Item | Red | Red failure (first assertion that failed) |
   | --- | --- | --- |
@@ -458,7 +470,19 @@ Three rows rest on the owner's Q62 list rather than on a specification: `percent
   | F1 (generator finding) | [run](logs-red-4/property-34065-F1.log), [replay](logs-red-4/property-F1-swap-listing-replay.log) ([steps](logs-red-4/property-F1-swap-listing.json)) | `P4: B/Target.md [l](/G1/Index.md): note gone, not listed` |
   | F2 (generator finding) | [run](logs-red-4/property-20261129-F2.log), [replay](logs-red-4/property-F2-spelling-rule-replay.log) ([steps](logs-red-4/property-F2-spelling-rule.json)) | `P4: R1.md changed since the move; [[Sib]] does not name its target and is not listed` |
 
-  P7 (rule 3) has no red against `7fdf8b7`, because rule 3 already held there; its mutant is below. F1 and F2 both reproduce on the unchanged `7fdf8b7` runtime (checked in a scratch copy); they predate this pass.
+  P7 (rule 3) has no red against `7fdf8b7`, because rule 3 already held there; its mutant is below. F1 and F2 both reproduce on the unchanged `7fdf8b7` runtime (checked in a scratch copy); they predate that pass.
+- **Fifth pass, fourth review** ([red logs](logs-red-5/summary.txt)): every behaviour change was first logged red against the `ed9b056` implementation, in commit `a2c491a` before the fix (`82b8b3c`). Each red fails on the harm:
+
+  | Item | Red | Red failure (first assertion that failed) |
+  | --- | --- | --- |
+  | B1, x4a2 | [external-retarget-position-pairing-deleted](logs-red-5/external-retarget-position-pairing-deleted.log) | "a retarget at position 2 must not follow the pairing to Elsewhere/Unrelated.md recorded at position 3": `Closed/Source.md` was rewritten |
+  | B1, x4a | [external-retarget-position-pairing-renamed](logs-red-5/external-retarget-position-pairing-renamed.log) | the same for `Closed/Final.md` |
+  | N3 | [external-retarget-position-above-index](logs-red-5/external-retarget-position-above-index.log) | "position 3 is above the index position 2 and must apply nothing": it applied the suggestion |
+  | B1 as a property (P8) | [x4a2 replay](logs-red-5/property-P8-x4a2-replay.log) ([steps](logs-red-5/property-P8-x4a2.json)); random runs at [seed 34065](logs-red-5/property-34065-outside.log) and [seed 20261129](logs-red-5/property-20261129-outside.log) (outside sequences only) | `P8: Closed/Source.md: a retarget at position 2 rewrote [[Closed/Target]] to [[Unrelated]], which names Elsewhere/Unrelated.md, a file that entered through the pairing Closed/Renamed.md -> Elsewhere/Unrelated.md recorded at position 3`; the random runs fail P8 at outside sequence 630 and 94 |
+  | N1, the stronger P6 | [P6-resolved](logs-red-5/property-P6-resolved.json) under the P6 mutant: [red with the stronger P6](logs-red-5/property-P6-resolved-rule2-revision.log), [green with `ed9b056`'s P6](logs-red-5/property-P6-resolved-rule2-revision-ed9b056-P6.log); [green without the mutant](logs-red-5/property-P6-resolved-replay.log) | `P6: Closed/Source.md: [link](Target.md), claimed by the pending suggestion for Closed/Target.md (no longer pending after the retarget), was rewritten to [link](../Toggle/Moved.md)`. The wrong rewrite removed the claiming suggestion's last outstanding link, so that suggestion resolved in the same commit and the still-pending filter skipped it |
+  | N5 | [try-it `retarget 9`](logs-red-5/try-it-retarget-missing.log) | not red: try-it at `ed9b056` already answered `No such suggestion.` and applied nothing (the fourth review read the code, not a run). No code change; the smoke log now includes the line |
+
+  **Re-issued replays.** A shrunk replay keeps each retarget position of the unshrunk sequence, so the F1 and F2 files carried positions above their own index, which N3 now rejects (both replays exited 1 in the first full run, at `82b8b3c`: [logs](logs-red-5/run-all-82b8b3c/summary.txt)); they are re-issued in `logs-red-5` with each position clamped to the index position at that step, which selects the same batch under both rules, and are still red at `a128471` for the original reasons ([F1](logs-red-5/property-F1-swap-listing-clamped-a128471.log), [F2](logs-red-5/property-F2-spelling-rule-clamped-a128471.log)). The same rejection made the P4 mutant's MINIMAL line in that run an artifact (`retarget refused (invalid-input)`), so its FAIL line, not an artifact, is its evidence ([log](logs-red-5/run-all-82b8b3c/negative-property-P4-retarget-unlisted.log)); the oracle now checks the rejection as its own outcome (`above-index`).
 
 ### Negative controls (`NOTES_MOVE_MUTANT`, read only in `sync-batch.mjs` / `notes-move.mjs`)
 
@@ -475,8 +499,9 @@ Three rows rest on the owner's Q62 list rather than on a specification: `percent
 | P3: rewrite a recorded span although its note changed (`rewrite-changed`) | [property.mjs](logs/negative-property-P3-rewrite-changed.log) | **fails, exit 1**: outside sequence 7; `R1.md` changed outside recorded spans of a note at its recorded revision |
 | P4: drop the `note-changed-since-move` listings (`retarget-unlisted`) | [property.mjs](logs/negative-property-P4-retarget-unlisted.log) | **fails, exit 1**: outside sequence 7; `[[Target]]` in the changed `R1.md` neither names its target nor is listed (with the P4 refinement below in place) |
 | P5: no Q60 in the managed-move diff (`no-q60`) | [property.mjs](logs/negative-property-P5-no-q60.log) | **fails, exit 1**: managed sequence 10; shrunk: `[l](Topic.md)` in `A/Sub/Target.md` is no longer a correct file path after the note moves to `B/M2.md`, and is not listed |
-| P6: rule 2 by note, revision and span only, the `7fdf8b7` definition (`rule2-revision`) | [property.mjs](logs/negative-property-P6-rule2-revision.log), [a3.4 replay](logs/negative-property-P6-rule2-revision-replay-a3.4.log) | **fails, exit 1 / exit 1**: outside sequence 0; `[[Index]]` in `B/Sib.md`, claimed by the still-pending suggestion for `B/Deep/Index.md`, rewritten to `[[S3]]` (`A/S3.md`); the a3.4 replay fails P6 on `[link](Target.md)` |
+| P6: rule 2 by note, revision and span only, the `7fdf8b7` definition (`rule2-revision`) | [property.mjs](logs/negative-property-P6-rule2-revision.log), [a3.4 replay](logs/negative-property-P6-rule2-revision-replay-a3.4.log), [P6-resolved replay](logs/negative-property-P6-rule2-revision-replay-P6-resolved.log) | **fails, exit 1 / exit 1 / exit 1**: outside sequence 0; `[[Index]]` in `B/Sib.md`, claimed by the pending suggestion for `B/Deep/Index.md` (still pending afterwards), rewritten to `[[S3]]` (`A/S3.md`); the a3.4 replay fails P6 on `[link](Target.md)`; the P6-resolved replay fails P6 on `[link](Target.md)` although its suggestion is no longer pending afterwards |
 | P7: the managed move ignores rule 3 (`ignore-pins`) | [property.mjs](logs/negative-property-P7-ignore-pins.log) | **fails, exit 1**: managed sequence 134; the move rewrote `[[Topic]]` in `B/X0-1.md`, claimed by the pending suggestion for `B/Deep/Target.md`, to `[[B/Topic]]` |
+| P8: a no-argument retarget follows resolved pairings recorded after its position, the `ed9b056` rule (`unbound-pairings`) | [property.mjs](logs/negative-property-P8-unbound-pairings.log) (0 + 2,000), [x4a2 replay](logs/negative-property-P8-unbound-pairings-replay-x4a2.log) | **fails, exit 1 / exit 1**: outside sequence 630; shrunk: a retarget at position 2 rewrote `[[A/Topic]]` in `A/Sub/R1.md` to `[[S3]]`, which names `A/S3.md`, a file that entered through the pairing `A/Topic.md -> A/S3.md` recorded at position 3; the x4a2 replay fails P8 on `[[Closed/Target]]` → `[[Unrelated]]` |
 
 ## Convergence check (property.mjs)
 
@@ -495,6 +520,7 @@ Three rows rest on the owner's Q62 list rather than on a specification: `percent
   - outside moves: one file, two files, or a folder in one change. One in five is a move onto a path another file vacates in the same change: either a swap, or one file moving away while another takes its path;
   - edits: half delete a link or respell it as a fresh link to a random file, half add a line;
   - creations, deletions, retargets (all, or one suggestion) and dismissals.
+- **Stale positions (fourth review N4):** outside sequences read `suggestions` before every step. When an earlier call exists with at least one other step in between, a no-argument retarget takes the position of a random earlier call with probability 0.2 (`STALE_SHARE`), otherwise the fresh one. The first two steps of a sequence have no such call, so the realised share is about one in seven: 223 of 1,589 no-argument retargets at seed 34065 and 105 of 819 at seed 20261129. Of those, 217 and 103 were below the index position when applied.
 - **Two kinds of sequence** of 4–7 steps:
   - *managed*: mostly managed moves, with some edits, creations, deletions and outside moves;
   - *outside*: outside moves, retargets and dismissals mixed with managed moves, edits, creations and deletions. 30% of them are directed and start with the third review's B1 chain:
@@ -512,8 +538,11 @@ After every step it asserts:
 - **P3:** a retarget changes only recorded spans, in notes at their recorded revision.
 - **P4:** after a retarget, every recorded link of the batch is rewritten, already correct, no longer there, or listed, and "All" is printed only when nothing is listed.
 - **P5 (Q60):** a Markdown link that was file-relative-correct before a managed move is file-relative-correct to the same file afterwards, or is listed.
-- **P6 (rule 2):** after any retarget, no link a still-pending suggestion claims (the `pins()` definition, read from the raw records) has been rewritten to a file other than that link's recorded target.
+- **P6 (rule 2):** after any retarget, no link a pending suggestion claimed before it (the `pins()` definition, read from the raw records) has been rewritten to a file other than that link's recorded target, whether or not that suggestion is still pending afterwards (fourth review N1). The fourth pass's form checked only suggestions still pending afterwards, so it missed a wrong rewrite that also resolved the claiming suggestion.
 - **P7 (rule 3):** a managed move never rewrites a link a pending suggestion claims.
+- **P8 (G11):** a no-argument retarget at position *p* rewrites no link to a file that entered through a pairing recorded after *p*, and changes the state of no suggestion recorded after *p*.
+
+A no-argument retarget whose position is above the index position must answer `rejected: invalid-input` and change no file and no suggestion (N3); the oracle checks this as its own outcome, `above-index`. The generator never produces such a position; a shrunk replay can.
 
 **P4 has four outcomes, not three.** The brief's invariant names three: rewritten, already correct, listed. The fourth, "no longer there", is the spelling rule (G4). A changed note with no link of the recorded spelling has nothing a retarget could rewrite or point at. Once a note changed, its spans no longer identify the recorded link, so the spelling is the only remaining trace. The fourth outcome is where B1 hid: the earlier suggestion's link counted as "no longer there" after the later suggestion had rewritten it. P6 now covers that.
 
@@ -522,31 +551,31 @@ After every step it asserts:
 - It hides nothing else: the P4 mutant is still red on P4, and the a3.4 replay is still red under the P6 mutant (*Negative controls*).
 - The runtime still lists such a link afterwards, as a labelled limit (see *Limits*).
 
-P3, P4, P6 and P7 read the raw records as a test oracle and re-implement the pairing-following rule. Resolution itself uses links.mjs.
+P3, P4, P6, P7 and P8 read the raw records as a test oracle and re-implement the pairing-following rule. Resolution itself uses links.mjs.
 
 On failure it prints the seed, the sequence number and a greedily shrunk reproduction (steps dropped, then seed files dropped, while the same property still fails): `REPRO {seed, kind, sequence, vault, steps}`. `node property.mjs --replay <kind> <sequence> [seed] [file]` reruns it.
 
 **Runs** ([seed 34065](logs/property.log), [seed 20261129](logs/property-seed-20261129.log)): seed **34065** with **2,000 managed and 2,000 outside sequences**, and seed **20261129** with **1,000 + 1,000**, 8 workers each.
 - Each worker has its own private Postgres from `pg.sh start fast`, which uses `fsync=off`, and its hub scratch directory on tmpfs under `/dev/shm/os-notes-move-property-*`. The Sync prototype fsyncs every hub file it writes, and durability is not a property under test here.
-- The parent removes every directory it created and logs how many of those are left (0 of 32 in each run). It counts only its own directories, so another run's directory no longer fails it (review L8; [check](logs/property-foreign-directory.log)).
+- The parent removes every directory it created and logs how many of those are left (0 of 32 in each run, and 0 of 16 in each mutant run). It counts only its own directories, so another run's directory no longer fails it (review L8; [check](logs/property-foreign-directory.log)).
 
 | Seed, kind | Sequences | Steps | Hard shapes | Checks | Wall time |
 | --- | --- | --- | --- | --- | --- |
-| 34065 managed | 2,000 | 11,009: 6,599 managed moves (5,034 moved), 791 outside moves, 1,705 edits, 928 creations, 777 deletions, 209 skipped | edits deleting / respelling / adding: 444 / 419 / 842; outside swaps 80, onto a vacated path 76; vaults with equal bytes 509 | P1 84,950; P2 10,252; P5 27,153; P7 3,080 (490 in changed notes); 242 links listed `pending-outside-move` | 352 s |
-| 34065 outside | 2,000 | 10,961: 3,516 outside moves, 1,514 managed moves (1,237 moved), 2,124 retargets (1,187 retargeted), 284 dismissals, 1,629 edits, 655 creations, 570 deletions, 669 skipped | directed 603, of which 503 ran the whole chain (note changed by edit 303, by managed move 200); edits deleting / respelling / adding: 324 / 312 / 690; swaps 274, onto a vacated path 281; vaults with equal bytes 507 | P3 2,554; P4 7,918; P6 4,499 (1,872 in changed notes); P7 2,894 (372); 3,608 links repaired by retarget; listed by retarget: `note-changed-since-move` 1,037, `note-removed` 90, `target-pending-outside-move` 75, `target-removed` 73, `note-pending-outside-move` 17; P1 19,336, P2 2,458, P5 5,977; 162 `pending-outside-move` | 300 s |
-| 20261129 managed | 1,000 | 5,457: 3,353 managed moves (2,511 moved), 403 outside moves, 786 edits, 444 creations, 373 deletions, 98 skipped | edits 190 / 200 / 396; swaps 43, onto a vacated path 38; equal bytes 244 | P1 42,021; P2 4,901; P5 13,190; P7 1,856 (260); 159 `pending-outside-move` | 176 s |
-| 20261129 outside | 1,000 | 5,513: 1,763 outside moves, 780 managed moves (638 moved), 1,091 retargets (582 retargeted), 119 dismissals, 806 edits, 351 creations, 257 deletions, 346 skipped | directed 312, whole chain 255 (edit 149, managed move 106); edits 158 / 163 / 336; swaps 136, onto a vacated path 150; equal bytes 231 | P3 1,316; P4 3,864; P6 2,002 (843); P7 1,416 (181); 1,844 repaired by retarget; listed: `note-changed-since-move` 438, `note-removed` 30, `target-pending-outside-move` 23, `target-removed` 19, `note-pending-outside-move` 10; P1 10,571, P2 1,262, P5 3,197; 95 `pending-outside-move` | 155 s |
+| 34065 managed | 2,000 | 11,009: 6,599 managed moves (5,034 moved), 791 outside moves, 1,705 edits, 928 creations, 777 deletions, 209 skipped | edits deleting / respelling / adding: 444 / 419 / 842; outside swaps 80, onto a vacated path 76; vaults with equal bytes 509 | P1 84,950; P2 10,252; P5 27,153; P7 3,080 (490 in changed notes); 242 links listed `pending-outside-move` | 355 s |
+| 34065 outside | 2,000 | 10,961: 3,512 outside moves, 1,519 managed moves (1,239 moved), 2,126 retargets (1,137 retargeted), 279 dismissals, 1,651 edits, 654 creations, 564 deletions, 656 skipped | directed 603, of which 503 ran the whole chain (note changed by edit 303, by managed move 200); edits deleting / respelling / adding: 324 / 316 / 708; swaps 263, onto a vacated path 288; vaults with equal bytes 507; no-argument retargets 1,589, of which 223 took an earlier position (217 below the index); retargets with a pairing recorded after the position 46 | P3 2,373; P4 7,342; P6 6,558 (1,839 in changed notes; 2,066 whose suggestion was no longer pending afterwards); P7 2,949 (393); P8 2,301; 3,322 links repaired by retarget; listed by retarget: `note-changed-since-move` 972, `target-pending-outside-move` 90, `note-removed` 85, `target-removed` 71, `note-pending-outside-move` 42; P1 19,260, P2 2,449, P5 5,948; 159 `pending-outside-move` | 332 s |
+| 20261129 managed | 1,000 | 5,457: 3,353 managed moves (2,511 moved), 403 outside moves, 786 edits, 444 creations, 373 deletions, 98 skipped | edits 190 / 200 / 396; swaps 43, onto a vacated path 38; equal bytes 244 | P1 42,021; P2 4,901; P5 13,190; P7 1,856 (260); 159 `pending-outside-move` | 192 s |
+| 20261129 outside | 1,000 | 5,513: 1,765 outside moves, 760 managed moves (621 moved), 1,088 retargets (545 retargeted), 131 dismissals, 808 edits, 348 creations, 261 deletions, 352 skipped | directed 312, whole chain 255 (edit 149, managed move 106); edits 160 / 166 / 333; swaps 136, onto a vacated path 146; equal bytes 231; no-argument retargets 819, earlier position 105 (103 below the index); pairing after the position 18 | P3 1,209; P4 3,488; P6 3,070 (757; 1,132 no longer pending); P7 1,420 (162); P8 1,101; 1,670 repaired by retarget; listed: `note-changed-since-move` 372, `target-pending-outside-move` 33, `note-pending-outside-move` 24, `target-removed` 20, `note-removed` 18; P1 10,183, P2 1,226, P5 3,112; 84 `pending-outside-move` | 166 s |
 
-That is about 11 minutes for seed 34065 and 5.5 minutes for seed 20261129 on this shared machine.
+That is about 11.5 minutes for seed 34065 and 6 minutes for seed 20261129 on this shared machine. The managed halves are unchanged from the fourth pass in every count, since the generator change touches outside sequences only.
 
-**What it found.** In this pass's first full run (at `a128471`) the extended generator found two P4 counterexamples. Both reproduce on the `7fdf8b7` runtime:
+**What it found.** In the fourth pass's first full run (at `a128471`) the extended generator found two P4 counterexamples. Both reproduce on the `7fdf8b7` runtime:
 
 - **F1, an unlisted recorded link (fixed).** Found by the swap shape, seed 34065, outside sequence 541. A recorded link whose note is gone is listed `note-removed`, but `planRecorded` deduplicated listings by note path, offset and reason. After an outside swap, two removed notes (the Index suggestion's `B/Target.md` and the swap suggestion's `B/Target.md`) shared path and offset 107. So `[l](/G1/Index.md)` was never listed; the answer was not "All", because 4 other links were listed. Fix: no dedupe for links whose note is gone (`links.mjs`); the [replay](logs/property-replay-F1.log) is now green.
 - **F2, a spurious listing (oracle refinement plus a labelled limit).** Seed 20261129, outside sequence 705. Nothing was rewritten wrongly. See the P4 refinement above, and the G4 limit under *Limits*.
 
-The rerun at `4a4b680` (the table above) found no further counterexample.
+The rerun at `4a4b680` found no further counterexample. In the fifth pass, P8 and the stale positions found the fourth review's B1 on the `ed9b056` runtime at both seeds (outside sequences 630 and 94; *Red before green*). The run at `50657e5` (the table above) found no counterexample.
 
-Each property has a mutant that turns it red on its own property: P1 `drop-edit`, P2 `reserialize`, P3 `rewrite-changed`, P4 `retarget-unlisted`, P5 `no-q60`, P6 `rule2-revision`, P7 `ignore-pins` (logs under *Negative controls*). No property was weakened to pass; P4's one refinement is stated above, with what it can no longer see.
+Each property has a mutant that turns it red on its own property: P1 `drop-edit`, P2 `reserialize`, P3 `rewrite-changed`, P4 `retarget-unlisted`, P5 `no-q60`, P6 `rule2-revision`, P7 `ignore-pins`, P8 `unbound-pairings` (logs under *Negative controls*). No property was weakened to pass; P4's one refinement is stated above, with what it can no longer see.
 
 ## Measured batch
 
@@ -554,8 +583,8 @@ The run renames `Hub/Center.md` with 300 inbound notes plus one dense note: 302 
 
 | Run | Wait + planning | Submit | Index apply | Receipt request |
 | --- | --- | --- | --- | --- |
-| This run ([log](logs/measure-inbound.log)) | 326 ms | 4,372 ms | 2,297 ms | 35,195 bytes |
-| Third pass, same scenario | 325 ms | 3,804 ms | 2,297 ms | 35,195 bytes |
+| This run ([log](logs/measure-inbound.log)) | 319 ms | 2,694 ms | 2,285 ms | 35,195 bytes |
+| Fourth pass, same scenario | 326 ms | 4,372 ms | 2,297 ms | 35,195 bytes |
 
 - Most of the submit cost comes from the Sync prototype's per-object fsync and its **whole-tree** hub materializer, which rewrites every hub file on each commit.
 - Index apply re-reads all bodies per commit, and now also checks pending suggestions per commit.
@@ -590,7 +619,7 @@ Moves made outside OS:
   - `A/Sub/Sib.md` then moves outside to `C/Sib.md`. The metadata link already named the right file, so the first suggestion does not claim it (rule 2 by pin) and the second records it.
   - `retarget` with no argument answers `1 links repaired; 2 need review: R1.md: [[A/Sub/Sib]] (note-changed-since-move), B/Ref.md: …`, so no "All". The batch rewrote the link to `[[Sib]]`, which names `C/Sib.md`, the file it was written for, and in the same answer listed its old text for the first suggestion.
   - The first suggestion afterwards lists `R1.md: [[Sib]] (note-changed-since-move)`, because it has the spelling of its own recorded `[[Sib]]`. That is one spurious review item until `dismiss`, which clears it and changes no note.
-- **A resolved pairing is followed without its own confirmation (G3).** Two outside renames now repair to the final name, which is what the reviewer expected. But the second pairing's identical-bytes evidence is trusted when the first suggestion is confirmed. `to` in `suggestions` shows the final path before confirmation.
+- **A resolved pairing is followed without its own confirmation (G3).** Two outside renames now repair to the final name, which is what the reviewer expected. But the second pairing's identical-bytes evidence is trusted when the first suggestion is confirmed. `to` in `suggestions` shows the final path before confirmation, and a no-argument `retarget` follows only pairings recorded at or before the position it was shown (G11), so a pairing recorded later is listed, not followed.
 - **Dismissal is a flag on the index's own derived row.** It is lost with the generation on a rebuild, as Q66 accepts for the suggestions themselves.
 - **A dismissed suggestion's links become ordinary links that name whatever they name now (third review L3).** The result depends on the order of dismissal and later outside moves.
   - Dismiss the first suggestion, then a second outside move happens: the second suggestion records the switched `[link](Target.md)` and rewrites it to `../Toggle/Moved.md` with "All 2 affected links repaired" (a3.1).
@@ -602,7 +631,7 @@ Moves made outside OS:
   - In a5.2, retarget of one suggestion changed `X/A.md`. The two links listed for the other suggestion could then never be rewritten.
   - Running `retarget` with no argument first avoids it, because all pending suggestions are planned at once.
   - Rules 1 and 3 hold to the letter. A production index could carry a record across Notes' own rewrites, since Notes knows the spans it replaced (see *Requirements for production*).
-- **An operation identity is bound only by a commit (third review L5).** Outcomes that commit nothing, such as a no-op retarget or any refusal, are replanned when repeated, so the answer can change with the state (*Recovery*, item 5). Since this pass, the position in a no-argument `retarget` means such a repeat can no longer apply a suggestion the caller was not shown.
+- **An operation identity is bound only by a commit (third review L5).** Outcomes that commit nothing, such as a no-op retarget or any refusal, are replanned when repeated, so the answer can change with the state (*Recovery*, item 5). Since the fourth pass, the position in a no-argument `retarget` means such a repeat can no longer apply a suggestion the caller was not shown.
 
 Q60 and repair:
 
@@ -679,7 +708,7 @@ The first report and README overclaimed in eight places, corrected in the second
 3. **The outside-move record and its rules (Q65).**
    - The record: when a commit removes a non-empty file paired uniquely with an identical creation, the index stores inbound and own links (note id, content revision, span, spelling, target, file-relative flag). It is stored in the same transaction as the commit.
    - The four rules: recorded links only, the earlier suggestion owns a link (by the pin definition, G10, so the claim survives a change to the note), managed moves list pending links, and one all-or-nothing batch for `retarget` with no argument.
-   - **The confirmation names what was shown (G11; ADR-0004 binds an approval to what was reviewed).** `suggestions` returns the index position it was read at. `retarget` with no argument carries that position in its request input and applies only suggestions recorded at or before it, saying how many newer ones it left.
+   - **The confirmation names what was shown (G11; ADR-0004 binds an approval to what was reviewed).** `suggestions` returns the index position it was read at. `retarget` with no argument carries that position as caller input in its request. It applies only suggestions recorded at or before it, saying how many newer ones it left, and follows only resolved pairings recorded at or before it, listing a link that would follow a later one. A position above the index's position is refused.
    - `dismiss`, and permanent disappearance once nothing is left. A dismissed suggestion's links become ordinary links, and a pairing with nothing recorded is never shown and cannot be rejected, yet is followed (G3; see *Limits*).
    - **Candidate requirement (L2):** a rewrite of another link in a note, by a managed move or a single-suggestion retarget, strands that note's recorded links as review items. `retarget` with no argument first avoids it. A production index could carry the record across Notes' own rewrites, because Notes knows the spans it replaced. The "All N" of such a managed move is about that move's links only.
    - The owner should confirm or overrule supervisor defaults G1–G7 and G9–G11.
@@ -688,7 +717,7 @@ The first report and README overclaimed in eight places, corrected in the second
    - Outcomes: `moved` / `retargeted` with all N repaired (qualified by what the parser recognises); with N repaired and M listed; `not-moved` / `not-retargeted` with a reason; `rejected`; `unknown`.
    - The not-moved, rejected and review reason lists above.
    - The recovery rule: same id and same input returns the original outcome, including when a retry overtakes the original. Outcomes that commit nothing reserve no id: an operation identity is bound only by a commit, and an outcome that commits nothing is replanned when repeated (L5).
-6. **The convergence properties P1–P7** as a standing randomised test against the production implementation, with link forms from the production parser.
+6. **The convergence properties P1–P8** as a standing randomised test against the production implementation, with link forms from the production parser. P6 in the stronger form: a link a pending suggestion claimed before a retarget is never rewritten to a file other than that suggestion's target, even when that rewrite resolves the suggestion. P8: a retarget at a position never rewrites a link to a file that entered through a later pairing, and changes no later suggestion's state. The generator should include no-argument retargets at stale positions.
 
 ## Files and running
 

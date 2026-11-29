@@ -1,0 +1,8 @@
+
+$ node scenarios.mjs external-retarget-position-pairing-renamed
+# external-retarget-position-pairing-renamed node=v26.13.0 PostgreSQL 18.6 fsync=on mutant=
+  ok the retarget at position 2 lists both links target-pending-outside-move and commits nothing; Closed/Source.md is unchanged
+  ok the suggestion stays; the next suggestions (position 3) shows Closed/Target.md -> Closed/Final.md
+  ok the owner dismisses it; no note changed and nothing committed
+PASS external-retarget-position-pairing-renamed
+[exit 0] node scenarios.mjs external-retarget-position-pairing-renamed

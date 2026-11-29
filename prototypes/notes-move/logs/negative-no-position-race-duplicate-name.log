@@ -8,5 +8,5 @@ FAIL race-duplicate-name: AssertionError [ERR_ASSERTION]: link must still point 
 - 'Archive/Target.md'
 
     at Object.race-duplicate-name (file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/scenarios.mjs:437:10)
-    at file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/scenarios.mjs:1136:23
+    at file:///home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/scenarios.mjs:1184:23
 [exit 1] env NOTES_MOVE_MUTANT=no-position node scenarios.mjs race-duplicate-name

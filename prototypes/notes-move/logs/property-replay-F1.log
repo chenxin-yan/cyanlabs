@@ -1,5 +1,5 @@
 
-$ node property.mjs --replay outside 541 34065 logs-red-4/property-F1-swap-listing.json
+$ node property.mjs --replay outside 541 34065 logs-red-5/property-F1-swap-listing-clamped.json
   outside [["B/Deep/Topic.md","G1/Topic.md"],["B/Deep/Index.md","G1/Index.md"]] -> accepted
   dismiss B/Deep/Topic.md -> dismissed
   retarget B/Deep/Index.md: Retargeted links for B/Deep/Index.md → G1/Index.md. 1 links repaired; 1 need review:
@@ -68,9 +68,9 @@ $ node property.mjs --replay outside 541 34065 logs-red-4/property-F1-swap-listi
   },
   {
    "op": "retarget",
-   "position": 6
+   "position": 5
   }
  ]
 }
 PASS
-[exit 0] node property.mjs --replay outside 541 34065 logs-red-4/property-F1-swap-listing.json
+[exit 0] node property.mjs --replay outside 541 34065 logs-red-5/property-F1-swap-listing-clamped.json

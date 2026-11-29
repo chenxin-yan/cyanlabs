@@ -1,0 +1,9 @@
+
+$ env NOTES_MOVE_MUTANT=retarget-unlisted node property.mjs --managed 0 --outside 400 --workers 8
+# property seed=34065 workers=8 managed=0 outside=400 mutant=retarget-unlisted node=v26.13.0
+FAIL seed=34065 kind=outside sequence=7 P4: R1.md changed since the move; [[Target]] does not name its target and is not listed
+MINIMAL P4: retarget refused (invalid-input) with 1 pending suggestions in the batch
+REPRO {"seed":34065,"kind":"outside","sequence":7,"vault":{"files":{"Target.md":"---\ntopics: [\"[[Target]]\", \"[[B/Topic]]\"]\n---\n# Target.md\n\n## H\nline 0 ![i](A/Target.md) text\nline 1 [l](Topic.md) text\nline 2 [[Missing]] text\nline 3 [l](B/Deep/Note.md#H) text\n"},"dirs":["A","B","B/Deep"]},"steps":[{"op":"outside","mkdir":[],"moves":[["Target.md","R1.md"]]},{"op":"retarget","position":4}]}
+PROPERTY outside {"sequences":0,"steps":0} seconds=23 (stopped at the first counterexample)
+worker Postgres and hub directories this run created (16) left: 0
+[exit 1] env NOTES_MOVE_MUTANT=retarget-unlisted node property.mjs --managed 0 --outside 400 --workers 8

@@ -1,5 +1,5 @@
 
-$ node property.mjs --replay outside 705 20261129 logs-red-4/property-F2-spelling-rule.json
+$ node property.mjs --replay outside 705 20261129 logs-red-5/property-F2-spelling-rule-clamped.json
   outside [["Sib.md","R1.md"]] -> accepted
   move Topic.md -> M2.md: Moved Topic.md → M2.md. All 1 affected links repaired (all links this prototype's parser recognises).
   retarget all: Retargeted links for every pending suggestion. 3 links repaired; 1 need review:
@@ -47,7 +47,7 @@ $ node property.mjs --replay outside 705 20261129 logs-red-4/property-F2-spellin
   },
   {
    "op": "retarget",
-   "position": 4
+   "position": 3
   },
   {
    "op": "outside",
@@ -64,9 +64,9 @@ $ node property.mjs --replay outside 705 20261129 logs-red-4/property-F2-spellin
   },
   {
    "op": "retarget",
-   "position": 7
+   "position": 5
   }
  ]
 }
 PASS
-[exit 0] node property.mjs --replay outside 705 20261129 logs-red-4/property-F2-spelling-rule.json
+[exit 0] node property.mjs --replay outside 705 20261129 logs-red-5/property-F2-spelling-rule-clamped.json

@@ -1,0 +1,7 @@
+
+$ node scenarios.mjs external-retarget-position-above-index
+# external-retarget-position-above-index node=v26.13.0 PostgreSQL 18.6 fsync=on mutant=
+  ok positions 3 and 1000000000 (index at 2): Rejected: invalid-input; nothing changed, no receipt
+  ok position 2, the index position: both links repaired
+PASS external-retarget-position-above-index
+[exit 0] node scenarios.mjs external-retarget-position-above-index

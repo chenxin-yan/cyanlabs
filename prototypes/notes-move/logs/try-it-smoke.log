@@ -38,7 +38,7 @@ Paths are Atlas paths like Notes/Seeds.md. Folder and file names for moves: lett
   ![bed](../Assets/bed.svg)  ->  Assets/bed.svg
 
 [index ready at 1; Atlas at 1]
->   operation id op-mx1tclxt-1
+>   operation id op-mx1ycj4u-1
 Moved Notes/Tomatoes.md → Archive/Tomatoes.md. All 1 affected links repaired (all links this prototype's parser recognises).
 
 [index ready at 2; Atlas at 2]
@@ -88,7 +88,10 @@ Saved Topics/Gardening.md.
      listed for review, not rewritten: Topics/Gardening.md: [seed notes](../Notes/Seeds.md) (note-changed-since-move)
 
 [index ready at 5; Atlas at 5]
->   operation id op-mx1tcmpo-5
+> No such suggestion.
+
+[index ready at 5; Atlas at 5]
+>   operation id op-mx1ycjwd-5
 Retargeted links for Projects/Garden.md → Archive/Garden.md. All 1 affected links repaired (all links this prototype's parser recognises).
 
 [index ready at 6; Atlas at 6]
@@ -108,12 +111,12 @@ Back to the [plan](Garden.md).
      listed for review, not rewritten: Topics/Gardening.md: [seed notes](../Notes/Seeds.md) (note-changed-since-move)
 
 [index ready at 6; Atlas at 6]
->   operation id op-mx1tcmyz-6; confirming the suggestions shown at index position 6
+>   operation id op-mx1yck5g-6; confirming the suggestions shown at index position 6
 Retargeted links for every pending suggestion. 0 links repaired; 1 need review:
   - Topics/Gardening.md: [seed notes](../Notes/Seeds.md) (note-changed-since-move)
 
 [index ready at 6; Atlas at 6]
->   operation id op-mx1tcn1z-7; confirming the suggestions shown at index position 6
+>   operation id op-mx1yck93-7; confirming the suggestions shown at index position 6
 Retargeted links for every pending suggestion. 0 links repaired; 1 need review:
   - Topics/Gardening.md: [seed notes](../Notes/Seeds.md) (note-changed-since-move)
 
@@ -127,7 +130,7 @@ Retargeted links for every pending suggestion. 0 links repaired; 1 need review:
 > Another device moved Archive/Tomatoes.md -> Notes/Tomatoes.md. Sync recorded a removal plus a NEW file (it never claims a rename). Links were not repaired; see "suggestions".
 
 [index ready at 7; Atlas at 7]
->   operation id op-mx1tcncc-9; confirming the suggestions shown at index position 6
+>   operation id op-mx1yckk5-9; confirming the suggestions shown at index position 6
 Not retargeted: that suggestion is no longer valid. Nothing was changed. 1 newer suggestion was not applied (it was recorded after the suggestions you confirmed).
 
 [index ready at 7; Atlas at 7]
@@ -162,15 +165,15 @@ Not retargeted: that suggestion is no longer valid. Nothing was changed. 1 newer
 Saved Topics/Gardening.md.
 
 [index stopped at 7; Atlas at 8]
->   operation id op-mx1tcnpz-13
+>   operation id op-mx1yckya-13
 Not moved: the link index has not caught up with the Atlas (index: stopped). Nothing was changed.
 
 [index stopped at 7; Atlas at 8]
->   operation id op-mx1tcoy3-14
+>   operation id op-mx1ycm5n-14
 Moved Archive/Garden.md → Projects/Garden.md. Links were NOT repaired (--no-repair was requested). (Search index: stopped; the move itself is saved.)
 
 [index stopped at 7; Atlas at 9]
->   operation id op-mx1tcp3l-15
+>   operation id op-mx1ycm95-15
 Rejected: invalid-input.
 
 [index stopped at 7; Atlas at 9]

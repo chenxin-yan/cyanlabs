@@ -1,4 +1,4 @@
-# 2026-11-29T12:04:16Z v26.13.0 postgres (PostgreSQL) 18.6 Linux 6.18.36
+# 2026-11-29T14:20:21Z v26.13.0 postgres (PostgreSQL) 18.6 Linux 6.18.36
 group file-rename exit=0
 group file-move-across-folders exit=0
 group md-relative-source-move exit=0
@@ -50,6 +50,9 @@ group external-rule2-retarget-all exit=0
 group external-rule2-managed-rewrite exit=0
 group external-retarget-position-nothing-shown exit=0
 group external-retarget-position-newer-left exit=0
+group external-retarget-position-pairing-deleted exit=0
+group external-retarget-position-pairing-renamed exit=0
+group external-retarget-position-above-index exit=0
 group limit-spelling-rule-batch-rewrite exit=0
 group external-move-onto-old-path exit=0
 group external-folder-move exit=0
@@ -79,6 +82,10 @@ property replay a3.4 exit=0
 property replay F1 exit=0
 property replay F2 exit=0
 negative property P6 rule2-revision replay a3.4 exit=1
+property replay P6-resolved exit=0
+negative property P6 rule2-revision replay P6-resolved exit=1
+property replay x4a2 exit=0
+negative property P8 unbound-pairings replay x4a2 exit=1
 property with a foreign directory exit=0
 pg.sh initdb failure exit=0
 negative property P1 drop-edit exit=1
@@ -88,3 +95,4 @@ negative property P4 retarget-unlisted exit=1
 negative property P5 no-q60 exit=1
 negative property P6 rule2-revision exit=1
 negative property P7 ignore-pins exit=1
+negative property P8 unbound-pairings exit=1

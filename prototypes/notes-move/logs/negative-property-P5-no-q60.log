@@ -4,6 +4,6 @@ $ env NOTES_MOVE_MUTANT=no-q60 node property.mjs --managed 200 --outside 0 --wor
 FAIL seed=34065 kind=managed sequence=10 P5: A/Sub/Target.md [l](Topic.md) was a correct file-relative path to A/Sub/Topic.md; after the move B/M2.md [l](Topic.md) is not, and not listed
 MINIMAL P5: A/Sub/Target.md [l](Topic.md) was a correct file-relative path to A/Sub/Topic.md; after the move B/M2.md [l](Topic.md) is not, and not listed
 REPRO {"seed":34065,"kind":"managed","sequence":10,"vault":{"files":{"A/Sub/Target.md":"# Target.md\n\n## H\nline 0 ![i](../../B/Deep/Index.md) text\nline 1 [l](Topic.md) text\nline 2 [[B/Deep/Sib]] text\nline 3 [l](../../B/Deep/Index.md) text\n","A/Sub/Topic.md":"# Topic.md\n\n## H\nline 0 ![[Note]] text\n"},"dirs":["A/Sub","B/Deep"]},"steps":[{"op":"move","from":"A/Sub/Target.md","to":"B/M2.md"}]}
-PROPERTY managed {"sequences":1,"steps":4,"vault-equal-bytes":1,"move":3,"moved":3,"P1":39,"P5":15,"P2":7,"edit-add-line":1,"edit":1} seconds=47 (stopped at the first counterexample)
+PROPERTY managed {"sequences":1,"steps":4,"vault-equal-bytes":1,"move":3,"moved":3,"P1":39,"P5":15,"P2":7,"edit-add-line":1,"edit":1} seconds=49 (stopped at the first counterexample)
 worker Postgres and hub directories this run created (16) left: 0
 [exit 1] env NOTES_MOVE_MUTANT=no-q60 node property.mjs --managed 200 --outside 0 --workers 8
