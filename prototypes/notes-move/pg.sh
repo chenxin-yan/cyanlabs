@@ -9,7 +9,9 @@ case "${1:-}" in
   start)
     dir=$(mktemp -d /tmp/os-notes-move-XXXXXX)
     durable=on; [ "${2:-}" = fast ] && durable=off
-    initdb -D "$dir/data" -U postgres --auth=trust -E UTF8 --locale=C >"$dir/initdb.log" 2>&1
+    if ! initdb -D "$dir/data" -U postgres --auth=trust -E UTF8 --locale=C >"$dir/initdb.log" 2>&1; then
+      cat "$dir/initdb.log" >&2; rm -rf "$dir"; exit 1
+    fi
     pg_ctl -D "$dir/data" -l "$dir/postgres.log" -w \
       -o "-c listen_addresses='' -c unix_socket_directories='$dir' -c fsync=$durable -c synchronous_commit=$durable" start >/dev/null
     createdb -h "$dir" -U postgres sync_prototype

@@ -156,7 +156,10 @@ function run(hub, input, planner, { fault = '', beforeSubmit } = {}) {
   const refused = `not-${input.kind === 'move' ? 'moved' : 'retargeted'}`;
   for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
     const plan = planner();
-    if (plan.refuse) return { kind: refused, op: input.op, from: input.from, to: input.to, reason: plan.refuse, ...(plan.index ? { index: plan.index } : {}) };
+    if (plan.refuse) {
+      return { kind: refused, op: input.op, from: input.from, to: input.to, reason: plan.refuse,
+        ...(plan.index ? { index: plan.index } : {}), ...(plan.newer ? { newer: plan.newer } : {}) };
+    }
     boundary('planned', fault);
     beforeSubmit?.(attempt);
     // A retarget with nothing to rewrite (everything listed for review) submits no empty Sync batch.
@@ -220,7 +223,8 @@ export function move(hub, raw, options = {}) {
     const spec = { entry: source.id, parent: parent?.id ?? null, name };
     if (!repair) return { position: at, move: spec, edits: [], report: { repaired: 0, review: [], skipped: input.noRepair } };
     const relocate = (p) => (p === source.path ? input.to : p.startsWith(`${source.path}/`) ? input.to + p.slice(source.path.length) : p);
-    return repairPlan(rows, at, spec, (r) => r.path, (r) => relocate(r.path), pins(indexed));
+    // Negative control for property P7: the managed move ignores Q65 rule 3.
+    return repairPlan(rows, at, spec, (r) => r.path, (r) => relocate(r.path), MUTANT.has('ignore-pins') ? new Map() : pins(indexed));
   }, options);
 }
 
@@ -270,8 +274,9 @@ const settled = (rows, all, s) => planRecorded({ files: idsOf(rows), items: item
 
 // Q65 record, built by the index from the before-state it already holds, for every unique byte-identical pair of a
 // removed and a created non-empty file in ONE commit (Q57): inbound links that named the removed file, and the removed
-// note's own links with the file each named. Rule 2: a link an earlier pending suggestion recorded (same note, revision
-// and span, following pairings) stays its own. A note removed in the same commit is skipped as an inbound source: if it
+// note's own links with the file each named. Rule 2: a link an earlier pending suggestion claims stays its own: the same
+// note, revision and span (following pairings), or a link rule 3 pins for it (pins(): the exact span while the note is
+// unchanged, the spelling rule once it changed). A note removed in the same commit is skipped as an inbound source: if it
 // was paired, the link is recorded as that note's own link; otherwise it is gone.
 function suggestionSQL(g, before, event) {
   const old = new Map(before.map((r) => [r.id, r]));
@@ -290,10 +295,12 @@ function suggestionSQL(g, before, event) {
     const n = follow(byPairing, l.note, l.revision, anyPairing);
     return n.current ? `${n.id} ${n.revision} ${l.start}` : null;
   })));
+  // Negative control for property P6: rule 2 by note, revision and span only (the 7fdf8b7 definition, review B1).
+  const pinned = MUTANT.has('rule2-revision') ? new Map() : pins({ generation: g, entries: before });
   const fresh = pairs.map(({ r, c }) => {
     const links = [];
     const add = (note, l, id) => {
-      if (!owned.has(`${note.id} ${note.content} ${l.start}`)) links.push({ note: note.id, path: note.path, revision: note.content,
+      if (!owned.has(`${note.id} ${note.content} ${l.start}`) && !pinned.get(note.id)?.has(l.start)) links.push({ note: note.id, path: note.path, revision: note.content,
         start: l.start, end: l.end, spelling: l.spelling, text: l.text, target: id, relative: fileRelative(l, note.path, files) === id });
     };
     if (isNote(r.path)) {
@@ -366,12 +373,13 @@ function pins(indexed) {
 }
 const label = (r) => (r.kind === 'file' ? r.path : r.kind === 'ambiguous' ? `ambiguous: ${r.candidates.join(', ')}` : r.kind);
 // N10: every recorded link with what it names now in the note's current text (or that it is no longer there), and what
-// `retarget` of that suggestion alone would rewrite and list.
+// `retarget` of that suggestion alone would rewrite and list. `position` is the index position it was read at; `retarget`
+// with no argument takes it and applies only suggestions recorded at or before it (review L1).
 export function suggestions(hub) {
   const indexed = serving();
-  if (indexed.kind !== 'ok') return [];
+  if (indexed.kind !== 'ok') return { position: null, pending: [] };
   const files = idsOf(indexed.entries);
-  return open(indexed).map((s) => {
+  return { position: indexed.position, pending: open(indexed).map((s) => {
     const recorded = itemsFor(indexed.entries, s.all, s).map((item) => {
       const now = !item.note ? 'note removed' : parse(item.note.body).links
         .find((l) => l.spelling === item.spelling && (!item.note.current || l.start === item.start));
@@ -379,19 +387,30 @@ export function suggestions(hub) {
     });
     const plan = retargetPlan(indexed, [s]);
     return { position: s.position, from: s.from, to: s.to, recorded, rewrite: plan.rewrite, review: plan.report.review };
-  });
+  }) };
 }
-// input: { op, from (removed path), to (moved file's current path) } for one suggestion, or { op } for every pending one.
+// input: { op, from (removed path), to (moved file's current path) } for one suggestion, or { op, position } for every
+// pending suggestion recorded at or before `position`, the index position `suggestions` was read at. The position is part
+// of the request, so repeating an operation id never applies a suggestion the caller was not shown (review L1).
 export function retarget(hub, raw, options = {}) {
   const every = raw.from === undefined && raw.to === undefined;
-  const input = every ? { kind: 'retarget', op: raw.op } : { kind: 'retarget', op: raw.op, from: raw.from, to: raw.to };
-  if (![input.op, ...(every ? [] : [input.from, input.to])].every((v) => typeof v === 'string' && v)) return { kind: 'rejected', reason: 'invalid-input' };
+  const input = every ? { kind: 'retarget', op: raw.op, position: raw.position } : { kind: 'retarget', op: raw.op, from: raw.from, to: raw.to };
+  if (![input.op, ...(every ? [] : [input.from, input.to])].every((v) => typeof v === 'string' && v)
+    || (every && !(Number.isInteger(input.position) && input.position >= 0))) return { kind: 'rejected', reason: 'invalid-input' };
   return run(hub, input, () => {
     const indexed = waitIndex(hub, options.waitMs ?? 1500);
     if (indexed.kind !== 'ok') return { refuse: 'index-not-ready', index: indexed.index };
     const pending = open(indexed);
-    const batch = every ? pending : pending.filter((s) => s.from === input.from && s.to === input.to);
-    return batch.length ? retargetPlan(indexed, batch) : { refuse: 'no-valid-suggestion' };
+    if (!every) {
+      const batch = pending.filter((s) => s.from === input.from && s.to === input.to);
+      return batch.length ? retargetPlan(indexed, batch) : { refuse: 'no-valid-suggestion' };
+    }
+    const batch = pending.filter((s) => s.position <= input.position);
+    const newer = pending.length - batch.length;
+    if (!batch.length) return { refuse: 'no-valid-suggestion', newer };
+    const plan = retargetPlan(indexed, batch);
+    plan.report.newer = newer;
+    return plan;
   }, options);
 }
 // The owner rejects a suggestion: it stops being pending. Notes changes no note and Sync commits nothing.
@@ -439,8 +458,9 @@ const words = {
 // Plain-language result a caller sees. Never says "all repaired" when anything is listed for review.
 export function describe(o) {
   const verb = o.kind?.includes('retarget') ? 'Retargeted links for' : 'Moved';
+  const newer = o.newer ? ` ${o.newer} newer suggestion${o.newer === 1 ? ' was' : 's were'} not applied (${o.newer === 1 ? 'it was' : 'they were'} recorded after the suggestions you confirmed).` : '';
   if (o.kind === 'moved' || o.kind === 'retargeted') {
-    const head = o.from === undefined ? 'Retargeted links for every pending suggestion.' : `${verb} ${o.from} → ${o.to}.`;
+    const head = o.from === undefined ? `Retargeted links for every pending suggestion.${newer}` : `${verb} ${o.from} → ${o.to}.`;
     const index = o.index && o.index.state !== 'ready' ? ` (Search index: ${o.index.state}; the move itself is saved.)` : '';
     if (o.skipped) return `${head} Links were NOT repaired (--no-repair was requested).${index}`;
     if (!o.review.length) return `${head} ${o.repaired ? `All ${o.repaired} affected links repaired (all links this prototype's parser recognises).` : 'No links needed repair.'}${index}`;
@@ -449,7 +469,7 @@ export function describe(o) {
   }
   if (o.kind === 'not-moved' || o.kind === 'not-retargeted') {
     const why = words[o.reason] ?? `Sync refused it (${o.reason.replace(/^sync-/, '')})`;
-    return `Not ${o.kind === 'not-moved' ? 'moved' : 'retargeted'}: ${why}${o.index ? ` (index: ${o.index.state})` : ''}. Nothing was changed.`;
+    return `Not ${o.kind === 'not-moved' ? 'moved' : 'retargeted'}: ${why}${o.index ? ` (index: ${o.index.state})` : ''}. Nothing was changed.${newer}`;
   }
   if (o.kind === 'unknown') return `Outcome unknown (the response was lost). Repeat the same command with operation id ${o.op} to recover it; do not issue a new move.`;
   if (o.kind === 'rejected') return o.reason === 'operation-id-reused'

@@ -34,6 +34,19 @@ LIST
   # Convergence check (property.mjs): fixed seed, 2000 + 2000 sequences, 8 workers each with its own pg.sh Postgres.
   ./check.sh logs/property.log node property.mjs --managed 2000 --outside 2000 --workers 8 >/dev/null
   echo "property exit=$?" | tee -a "$summary"
+  ./check.sh logs/property-seed-20261129.log node property.mjs --seed 20261129 --managed 1000 --outside 1000 --workers 8 >/dev/null
+  echo "property seed 20261129 exit=$?" | tee -a "$summary"
+  # Review B1 (a3.4) as a property replay: green here, red with the P6 mutant below and against 7fdf8b7 (logs-red-4).
+  ./check.sh logs/property-replay-a3.4.log node property.mjs --replay outside 0 34065 logs-red-4/property-P6-a3.4.json >/dev/null
+  echo "property replay a3.4 exit=$?" | tee -a "$summary"
+  NOTES_MOVE_MUTANT=rule2-revision ./check.sh logs/negative-property-P6-rule2-revision-replay-a3.4.log env NOTES_MOVE_MUTANT=rule2-revision \
+    node property.mjs --replay outside 0 34065 logs-red-4/property-P6-a3.4.json >/dev/null
+  echo "negative property P6 rule2-revision replay a3.4 exit=$?" | tee -a "$summary"
+  # Review L8: a foreign /tmp/os-notes-move-* directory does not fail the property run; pg.sh removes its directory when initdb fails.
+  ./check.sh logs/property-foreign-directory.log bash -c 'foreign=$(mktemp -d /tmp/os-notes-move-foreign-XXXXXX); node property.mjs --managed 16 --outside 0 --workers 2; status=$?; rmdir "$foreign"; echo "foreign directory $foreign removed"; exit $status' >/dev/null
+  echo "property with a foreign directory exit=$?" | tee -a "$summary"
+  ./check.sh logs/pg-initdb-failure.log bash -c 'stub=$(mktemp -d /tmp/notes-move-initdb-stub-XXXXXX); printf "#!/bin/sh\necho stub initdb fails >&2\nexit 1\n" > "$stub/initdb"; chmod +x "$stub/initdb"; before=$(ls -d /tmp/os-notes-move-* 2>/dev/null); PATH="$stub:$PATH" ./pg.sh start; echo "pg.sh start exit $?"; added=$(comm -13 <(echo "$before") <(ls -d /tmp/os-notes-move-* 2>/dev/null)); echo "directories left by pg.sh: ${added:-none}"; [ -n "$added" ] && rm -rf $added; rm -rf "$stub"; [ -z "$added" ]' >/dev/null
+  echo "pg.sh initdb failure exit=$?" | tee -a "$summary"
   # One negative control per property: each must turn its property red (stops at the first counterexample).
   while read -r property mutant managed outside; do
     NOTES_MOVE_MUTANT=$mutant ./check.sh "logs/negative-property-$property-$mutant.log" env NOTES_MOVE_MUTANT="$mutant" \
@@ -45,5 +58,7 @@ P2 reserialize 200 0
 P3 rewrite-changed 0 400
 P4 retarget-unlisted 0 400
 P5 no-q60 200 0
+P6 rule2-revision 0 400
+P7 ignore-pins 200 0
 LIST
 fi

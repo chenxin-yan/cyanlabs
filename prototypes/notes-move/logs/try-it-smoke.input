@@ -1,0 +1,38 @@
+ls
+links Projects/Garden.md
+mv Notes/Tomatoes.md Archive/Tomatoes.md
+cat Projects/Garden.md
+external-mv Projects/Garden.md Archive/Garden.md
+links Archive/Tomatoes.md
+external-mv Notes/Seeds.md Archive/Seeds.md
+retarget
+edit Topics/Gardening.md
+# Gardening
+Notes: [[Seeds]], [[Tomatoes]], [seed notes](../Notes/Seeds.md). Edited after the move.
+.
+suggestions
+retarget 1
+cat Archive/Tomatoes.md
+suggestions
+retarget
+retarget
+dismiss 1
+suggestions
+external-mv Archive/Tomatoes.md Notes/Tomatoes.md
+retarget
+suggestions
+index rebuild
+index rebuild --confirm
+suggestions
+links Archive/Garden.md
+index stop
+edit Topics/Gardening.md
+# Gardening
+Edited while the index is stopped.
+.
+mv Archive/Garden.md Projects/Garden.md
+mv Archive/Garden.md Projects/Garden.md --no-repair
+mv /Projects/Garden.md Archive/Garden.md
+index start
+links Projects/Garden.md
+quit

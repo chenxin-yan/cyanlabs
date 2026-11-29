@@ -231,8 +231,9 @@ function stepper(env, kind, r, counts, log, directed = false) {
       const from = chain.from;
       chain = null;
       count('chain-retarget');
-      const s = rt.suggestions(hub).find((x) => x.from === from);
-      return s && r() < 0.5 ? { op: 'retarget', from: s.from, to: s.to } : { op: 'retarget' };
+      const shown = rt.suggestions(hub);
+      const s = shown.pending.find((x) => x.from === from);
+      return s && r() < 0.5 ? { op: 'retarget', from: s.from, to: s.to } : { op: 'retarget', position: shown.position };
     }
     if (chain) {
       const step = chainStep(files, tag);
@@ -306,8 +307,8 @@ function stepper(env, kind, r, counts, log, directed = false) {
     }
     if (op === 'delete' && files.length) return { op: 'delete', path: pick(r, files).path };
     if (op === 'retarget' || op === 'dismiss') {
-      const list = rt.suggestions(hub);
-      if (op === 'retarget' && (!list.length || r() < 0.5)) return { op: 'retarget' };
+      const shown = rt.suggestions(hub), list = shown.pending;
+      if (op === 'retarget' && (!list.length || r() < 0.5)) return { op: 'retarget', position: shown.position };
       if (!list.length) return { op: 'skip' };
       const s = pick(r, list);
       return { op, from: s.from, to: s.to };
@@ -406,8 +407,10 @@ function stepper(env, kind, r, counts, log, directed = false) {
     const toOf = (s) => byId.get(follow(pairs, s.created, null, () => true).id)?.path ?? s.created_path;
     const pending = rows.filter((s) => s.state === null);
     const claimed = claims(before.files, rows);
-    const batch = step.from === undefined ? pending : pending.filter((s) => s.removed_path === step.from && toOf(s) === step.to);
-    const o = rt.retarget(hub, step.from === undefined ? { op: id } : { op: id, from: step.from, to: step.to });
+    // With no argument, only suggestions recorded at or before the position the step was shown (review L1).
+    const batch = step.from === undefined ? pending.filter((s) => s.position <= step.position)
+      : pending.filter((s) => s.removed_path === step.from && toOf(s) === step.to);
+    const o = rt.retarget(hub, step.from === undefined ? { op: id, position: step.position } : { op: id, from: step.from, to: step.to });
     log(`  retarget ${step.from ?? 'all'}: ${rt.describe(o).split('\n')[0]}`);
     const after = state();
     if (o.kind !== 'retargeted') {
@@ -566,6 +569,7 @@ async function parent() {
   const plan = [['managed', opt('--managed', 2000)], ['outside', opt('--outside', 2000)]];
   console.log(`# property seed=${seed} workers=${workers} ${plan.map(([k, n]) => `${k}=${n}`).join(' ')} mutant=${process.env.NOTES_MOVE_MUTANT ?? ''} node=${process.version}`);
   let failed = false;
+  const created = []; // review L8: only directories this run created count as left over
   for (const [kind, count] of plan) {
     if (!count) continue;
     const t0 = Date.now();
@@ -576,9 +580,11 @@ async function parent() {
         const started = spawnSync(path.join(here, 'pg.sh'), ['start', 'fast'], { encoding: 'utf8' });
         assert.equal(started.status, 0, started.stderr);
         dirs.push(started.stdout.trim());
+        created.push(dirs.at(-1));
         // The Sync prototype fsyncs every hub file it writes; durability is not under test here, so the hub scratch
         // directory is on tmpfs. Postgres stays in pg.sh's /tmp/os-notes-move-* directory.
         hubs.push(fs.mkdtempSync('/dev/shm/os-notes-move-property-'));
+        created.push(hubs.at(-1));
       }
       const results = await Promise.all(dirs.map((dir, w) => new Promise((resolve) => {
         const child = spawn(process.execPath, [path.join(here, 'property.mjs'), '--worker', kind, String(w), String(workers), String(count), String(seed)],
@@ -619,9 +625,8 @@ async function parent() {
       for (const hub of hubs) fs.rmSync(hub, { recursive: true, force: true });
     }
   }
-  const left = [...fs.readdirSync('/tmp').filter((d) => d.startsWith('os-notes-move-') && !(process.env.SYNC_PROTOTYPE_PGHOST ?? '').endsWith(d)),
-    ...fs.readdirSync('/dev/shm').filter((d) => d.startsWith('os-notes-move-property-'))];
-  console.log(`worker Postgres and hub directories left (/tmp/os-notes-move-*, /dev/shm/os-notes-move-property-*): ${left.length}`);
+  const left = created.filter((d) => fs.existsSync(d));
+  console.log(`worker Postgres and hub directories this run created (${created.length}) left: ${left.length}`);
   if (failed || left.length) process.exitCode = 1;
   else console.log('PASS property');
 }
