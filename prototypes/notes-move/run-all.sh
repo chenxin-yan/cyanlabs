@@ -40,9 +40,10 @@ LIST
   ./check.sh logs/property-replay-a3.4.log node property.mjs --replay outside 0 34065 logs-red-4/property-P6-a3.4.json >/dev/null
   echo "property replay a3.4 exit=$?" | tee -a "$summary"
   # The two counterexamples the extended generator found at a128471 (logs-red-4): F1 fixed in links.mjs, F2 by the P4 refinement.
-  ./check.sh logs/property-replay-F1.log node property.mjs --replay outside 541 34065 logs-red-4/property-F1-swap-listing.json >/dev/null
+  # Re-issued in logs-red-5 with each retarget position clamped to the index position at that step (fourth review N3).
+  ./check.sh logs/property-replay-F1.log node property.mjs --replay outside 541 34065 logs-red-5/property-F1-swap-listing-clamped.json >/dev/null
   echo "property replay F1 exit=$?" | tee -a "$summary"
-  ./check.sh logs/property-replay-F2.log node property.mjs --replay outside 705 20261129 logs-red-4/property-F2-spelling-rule.json >/dev/null
+  ./check.sh logs/property-replay-F2.log node property.mjs --replay outside 705 20261129 logs-red-5/property-F2-spelling-rule-clamped.json >/dev/null
   echo "property replay F2 exit=$?" | tee -a "$summary"
   NOTES_MOVE_MUTANT=rule2-revision ./check.sh logs/negative-property-P6-rule2-revision-replay-a3.4.log env NOTES_MOVE_MUTANT=rule2-revision \
     node property.mjs --replay outside 0 34065 logs-red-4/property-P6-a3.4.json >/dev/null

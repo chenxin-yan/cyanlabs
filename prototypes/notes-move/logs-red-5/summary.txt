@@ -9,3 +9,6 @@ property P6-resolved replay under rule2-revision, property.mjs as at ed9b056 (st
 property seed 34065, 0 + 2000, new property.mjs on the ed9b056 runtime exit=1
 property seed 20261129, 0 + 1000, new property.mjs on the ed9b056 runtime exit=1
 try-it 'retarget 9' with 1 suggestion, ed9b056 try-it.mjs (N5; not a red: already says so) exit=0
+# re-issued F1/F2 replays (positions clamped to the index position), against a128471 (git archive a128471 prototypes, scratch copy) 2026-11-29T14:20:07Z v26.13.0
+property F1 clamped replay at a128471 exit=1
+property F2 clamped replay at a128471 exit=1

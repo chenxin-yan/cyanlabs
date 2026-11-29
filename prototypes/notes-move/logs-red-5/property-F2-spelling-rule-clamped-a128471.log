@@ -1,0 +1,78 @@
+
+$ bash -c cd /tmp/os-notes-move-scripts/a128471/prototypes/notes-move && node property.mjs --replay outside 705 20261129 /home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/logs-red-5/property-F2-spelling-rule-clamped.json
+  outside [["Sib.md","R1.md"]] -> accepted
+  move Topic.md -> M2.md: Moved Topic.md → M2.md. All 1 affected links repaired (all links this prototype's parser recognises).
+  retarget all: Retargeted links for every pending suggestion. 3 links repaired; 1 need review:
+  outside [["A/Sub/Sib.md","G5/Sub/Sib.md"]] -> accepted
+  retarget all: Retargeted links for every pending suggestion. 1 links repaired; 2 need review:
+{
+ "vault": {
+  "files": {
+   "A/Sub/Sib.md": "# Sib.md\n\n## H\nline 0 [l](/Sib.md) text\nline 1 [l](Sib.md) text\nline 2 [[./Sib]] text\n",
+   "Topic.md": "# Topic.md\n\n## H\nline 0 [[Missing]] text\nline 1 [[Note]] text\n",
+   "B/Topic.md": "# Topic.md\n\n## H\nline 0 ![[Note]] text\nline 1 [[Missing]] text\nline 2 [l](Topic.md) text\nline 3 [l](Sib.md) text\n",
+   "Sib.md": "---\ntopics: [\"[[Index]]\", \"[[A/Sub/Sib]]\"]\n---\n# Sib.md\n\n## H\nline 0 [[Sib]] text\n"
+  },
+  "dirs": [
+   "B",
+   "A/Sub",
+   "B/Deep"
+  ]
+ },
+ "steps": [
+  {
+   "op": "outside",
+   "mkdir": [],
+   "moves": [
+    [
+     "Sib.md",
+     "R1.md"
+    ]
+   ]
+  },
+  {
+   "op": "move",
+   "from": "Topic.md",
+   "to": "M2.md"
+  },
+  {
+   "op": "outside",
+   "mkdir": [],
+   "moves": [
+    [
+     "B/Sib.md",
+     "B/S3.md"
+    ]
+   ]
+  },
+  {
+   "op": "retarget",
+   "position": 3
+  },
+  {
+   "op": "outside",
+   "mkdir": [
+    "G5",
+    "G5/Sub"
+   ],
+   "moves": [
+    [
+     "A/Sub/Sib.md",
+     "G5/Sub/Sib.md"
+    ]
+   ]
+  },
+  {
+   "op": "retarget",
+   "position": 5
+  }
+ ]
+}
+FAIL Error: P4: R1.md changed since the move; [[Sib]] does not name its target and is not listed
+    at check (file:///tmp/os-notes-move-scripts/a128471/prototypes/notes-move/property.mjs:102:73)
+    at retargeted (file:///tmp/os-notes-move-scripts/a128471/prototypes/notes-move/property.mjs:453:13)
+    at apply (file:///tmp/os-notes-move-scripts/a128471/prototypes/notes-move/property.mjs:350:12)
+    at sequence (file:///tmp/os-notes-move-scripts/a128471/prototypes/notes-move/property.mjs:496:11)
+    at replay (file:///tmp/os-notes-move-scripts/a128471/prototypes/notes-move/property.mjs:556:23)
+    at async file:///tmp/os-notes-move-scripts/a128471/prototypes/notes-move/property.mjs:635:34
+[exit 1] bash -c cd /tmp/os-notes-move-scripts/a128471/prototypes/notes-move && node property.mjs --replay outside 705 20261129 /home/cyan/dev/github.com/chenxin-yan/os-prototypes/notes-move/prototypes/notes-move/logs-red-5/property-F2-spelling-rule-clamped.json

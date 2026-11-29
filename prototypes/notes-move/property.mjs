@@ -104,6 +104,7 @@ class PropertyFailure extends Error {
   constructor(property, message) { super(`${property}: ${message}`); this.property = property; }
 }
 const check = (property, condition, message) => { if (!condition) throw new PropertyFailure(property, message()); };
+const same = (a, b) => { try { assert.deepEqual(a, b); return true; } catch { return false; } };
 const free = (files, folders, p) => !files.some((f) => key(f.path) === key(p)) && !folders.some((d) => key(d) === key(p));
 
 // Follow outside-move pairings in the raw records (oracle copy of the runtime rule, supervisor default G3).
@@ -425,10 +426,18 @@ function stepper(env, kind, r, counts, log, directed = false) {
     // With no argument, only suggestions recorded at or before the position the step was shown (review L1).
     const batch = step.from === undefined ? pending.filter((s) => s.position <= step.position)
       : pending.filter((s) => s.removed_path === step.from && toOf(s) === step.to);
-    if (step.from === undefined && step.position < rt.indexStatus().position) count('retarget-position-behind-index');
+    const indexAt = rt.indexStatus().position;
+    if (step.from === undefined && step.position < indexAt) count('retarget-position-behind-index');
     const o = rt.retarget(hub, step.from === undefined ? { op: id, position: step.position } : { op: id, from: step.from, to: step.to });
     log(`  retarget ${step.from ?? 'all'}: ${rt.describe(o).split('\n')[0]}`);
     const after = state();
+    // A position above the index was never shown (fourth review N3). The generator never makes one; a shrunk replay can.
+    if (step.from === undefined && step.position > indexAt) {
+      count('retarget-position-above-index');
+      check('above-index', o.kind === 'rejected' && o.reason === 'invalid-input', () => `retarget at position ${step.position}, above the index position ${indexAt}, answered ${rt.describe(o)}`);
+      check('above-index', same(after.files, before.files) && same(harness.records(), rows), () => `retarget at position ${step.position}, above the index position ${indexAt}, changed a file or a suggestion`);
+      return;
+    }
     if (o.kind !== 'retargeted') {
       check('P4', !batch.length, () => `retarget refused (${o.reason}) with ${batch.length} pending suggestions in the batch`);
       assert.deepEqual(after.files, before.files, `${o.kind} changed files`);
