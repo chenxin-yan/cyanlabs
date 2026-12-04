@@ -89,7 +89,7 @@ Notes should automatically repair affected internal document links for OS-manage
 
 Never overwrite concurrent edits or claim every link was repaired when some rewrites failed. External moves permit automatic repair only when identity is established; uncertain observations remain unresolved for review, not guessed from names/content. Handle edits already made by an external editor without duplicating or undoing its repair.
 
-[Prototype: safe Notes move and link repair](https://github.com/chenxin-yan/os/issues/34) must select the concrete affected-set, acknowledgement, crash/retry and partial-failure contract against the Sync safety prototype and link-compatibility profile. A lagging index is not proof of a complete repair set; a move plus several note rewrites is not implicitly atomic. Automatic repair is accepted intent, not a promise that the existing single-operation contract already implements it. If it cannot preserve work, return to the owner rather than silently weakening safety.
+[ADR-0022](0022-notes-move-and-link-repair.md) now selects the concrete affected-set, acknowledgement, crash/retry and partial-failure contract, from [Prototype: safe Notes move and link repair](https://github.com/chenxin-yan/os/issues/34). The rest of this paragraph is the gate it had to pass. A lagging index is not proof of a complete repair set; a move plus several note rewrites is not implicitly atomic. Automatic repair is accepted intent, not a promise that the existing single-operation contract already implements it. If it cannot preserve work, return to the owner rather than silently weakening safety.
 
 ## Trade-offs and verification boundary
 

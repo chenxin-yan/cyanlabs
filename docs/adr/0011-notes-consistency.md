@@ -41,7 +41,7 @@ The checkpoint is the reconciliation position: recovery resumes ordered replay, 
 Notes owns these capabilities for every Surface; this is not an exact TypeScript or HTTP schema:
 
 - Read accepted file content and list immediate directories with revisions.
-- Submit conditional file/directory mutations and recover their outcomes by operation identity.
+- Submit conditional file/directory mutations and recover their outcomes by operation identity. [ADR-0022](0022-notes-move-and-link-repair.md) defines the outcomes of a move with link repair.
 - Query interpreted content with optional minimum indexed position and coherent freshness/status information.
 - Inspect index/recovery status and per-file diagnostics.
 
