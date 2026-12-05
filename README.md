@@ -32,7 +32,7 @@ packages/
     migrations/         # one committed SQL/snapshot history
 infra/                  # @cy/infra: Alchemy cloud resources (ADR-0023); never imported by apps
 nix/                    # CLI package, development shell, Home Manager module
-                        # and the NixOS server configuration
+                        # and the NixOS module the server imports (ADR-0023)
 flake.nix
 flake.lock
 package.json            # private root; scripts and package-manager identity
@@ -173,7 +173,7 @@ Failures and limits the implementation must carry:
 
 ### Hosted deployment
 
-[ADR-0023](docs/adr/0023-raspberry-pi-server-and-alchemy.md) puts the server on the owner's Raspberry Pi 5 at home and declares cloud resources with Alchemy in the `infra/` workspace. [ADR-0018](docs/adr/0018-nixos-server-and-declarative-infrastructure.md) still governs the rest: NixOS, sops-nix for secrets and Tailscale-only ingress. Application code must not import infrastructure definitions or depend on provider-specific identifiers. This section is the deployment contract settled in [Deployment contract](https://github.com/chenxin-yan/cy/issues/22). Nothing here is provisioned or verified yet.
+[ADR-0023](docs/adr/0023-raspberry-pi-server-and-alchemy.md) puts the server on the owner's Raspberry Pi 5 at home. The owner's dotfiles own that machine's NixOS configuration and import the NixOS module this repository exports; cloud resources are declared with Alchemy in the `infra/` workspace. [ADR-0018](docs/adr/0018-nixos-server-and-declarative-infrastructure.md) still governs the rest: NixOS, sops-nix for secrets and Tailscale-only ingress. Application code must not import infrastructure definitions or depend on provider-specific identifiers. This section is the deployment contract settled in [Deployment contract](https://github.com/chenxin-yan/cy/issues/22). Nothing here is provisioned or verified yet.
 
 **Server layout**
 
@@ -183,39 +183,39 @@ Failures and limits the implementation must carry:
 | `cy-web` | Added with the web slice. SvelteKit adapter-node SSR; calls `cy-api` over a local socket as an ordinary API caller ([ADR-0014](docs/adr/0014-surface-runtime.md)) |
 | Caddy | Listens only on the Tailscale interface; `/api/` goes to `cy-api`, everything else to `cy-web`; enforces ADR-0014's Host and forwarding-header rules |
 | Postgres | Local; services connect over its Unix socket with peer authentication, so there is no database password |
-| Timers | `cy` CLI backup every 6 hours, weekly sample check and monthly throwaway restore ([ADR-0017](docs/adr/0017-backup-and-recovery.md)) |
+| Timers | Backup every 6 hours, weekly sample check and monthly throwaway restore ([ADR-0017](docs/adr/0017-backup-and-recovery.md)) |
 
 - Durable state is the Postgres data directory and Sync's stored contents under one Cy state directory. Everything else is rebuilt from the flake.
+- Migrate, backup and restore are commands of the server release, not of the desktop `cy` CLI: they must run when the API is stopped or absent. `cy status` reports their results through the API.
 - Certificates come from NixOS's ACME module, using DNS-01 through a Cloudflare token limited to DNS edits on the zone. Caddy uses those certificates rather than a custom Caddy build.
 - The public DNS record for the chosen domain points at the server's Tailscale address. The Alchemy program sets it. The domain is already on Cloudflare; which name to use is still open.
 
 **Deploys and migrations**
 
-- The owner deploys a git commit from their Linux computer with deploy-rs. It copies the built system over Tailscale and switches, rolling back automatically if the server becomes unreachable or activation fails. Brief restart downtime is accepted. The Pi is `aarch64-linux`; slice 0 decides whether that build runs on the Pi or under emulation on the Linux computer.
+- A deploy is a dotfiles change: point the Cy flake input at a commit, push, and switch the Pi, which builds the system itself. The dotfiles' nightly upgrade also activates whatever is pushed. Brief restart downtime is accepted.
 - Pending migrations run as a one-shot unit before `cy-api` starts:
   1. A fresh backup runs first.
   2. All pending migrations apply in one transaction.
   3. If they fail, nothing changes and the previous release comes back.
   4. If they succeed and the new release then fails, fix forward or restore from that backup. An older release refuses a newer schema ([ADR-0003](docs/adr/0003-tech-stack.md)).
 - `cy-api` and `cy-web` drain and exit 130 on SIGTERM (Effect's `runMain`, Kit's adapter), so their units set `SuccessExitStatus=130`. systemd runs them with plain Node, never through `vp run`.
-- The server never updates itself. The weekly dependency review below bumps every pin, nixpkgs included, and the owner deploys.
-- If a bad deploy survives rollback, the last way in is physical: a keyboard and screen on the Pi, or reinstalling and restoring from backup. The console password is in 1Password, and only its hash is in the configuration.
+- Versions move only when the owner moves them: the weekly dependency review below bumps this repository's pins, and the dotfiles' own lockfile pins the rest of the system.
+- There is no automatic rollback. A bad deploy is recovered by switching to the previous NixOS generation over SSH, which is also open on the home network. Beyond that the way in is physical: a keyboard and screen on the Pi, or reinstalling and restoring from backup.
 
 **Cloud resources and bootstrap**
 
 - The Alchemy program in `infra/` declares:
   - the R2 backup bucket, its lock rules and scoped keys;
-  - the DNS record;
-  - the Tailscale policy and tags, through a small resource of our own, or a policy file pasted once if that proves awkward.
+  - the DNS record.
 
-  There is no cloud server. Its state is a local folder on the owner's Linux computer, covered by that computer's backups. Plan and apply are explicit uncached actions.
+  There is no cloud server, and the Tailscale policy stays with the owner's fleet. Its state is a local folder on the owner's Linux computer, covered by that computer's backups. Plan and apply are explicit uncached actions.
 - Manual bootstrap, kept as a checklist:
-  1. Create the Cloudflare, Tailscale and Google Cloud accounts.
-  2. Mint the first API tokens Alchemy runs with, and the Tailscale key that enrolls the Pi.
-  3. Create the sops keys and the 1Password recovery entries.
+  1. Create the Cloudflare and Google Cloud accounts.
+  2. Mint the first API token Alchemy runs with.
+  3. Add the secrets below to the dotfiles' sops file for the Pi, and create the 1Password recovery entries.
   4. Create the Google OAuth client (Google has no declarative API for it).
-  5. Install NixOS on the Pi once, from an image built by the flake.
-- sops-nix holds the Google client secret, the R2 backup key and restic password, the ACME DNS token, the Tailscale auth key and the console password hash. Google refresh tokens are runtime data protected per ADR-0009/0010, not deployment secrets.
+  5. Give the Pi read access to this repository, add it as a dotfiles input and enable the module.
+- The dotfiles' sops-nix holds the Google client secret, the R2 backup key, the restic password and the ACME DNS token. The module receives file paths. Google refresh tokens are runtime data protected per ADR-0009/0010, not deployment secrets.
 
 **Google sign-in**
 
@@ -231,23 +231,22 @@ One Google Cloud project serves Calendar and Mail:
   - keep the last 5 NixOS system versions, with weekly garbage collection;
   - cap the system journal at 1 GB;
   - Mail's own 30-day cache and sweep ([ADR-0019](docs/adr/0019-mail-recent-window-cache.md)).
-- The one rule: above 85% disk use, Today warns, `cy status` exits non-zero and Mail pauses downloads. Authoritative data is never deleted to make room. The Pi's drive is 2 TB, so this is a guard, not an expected event. The headroom protects Postgres from crashing on a full disk.
+- The one rule: above 85% disk use, Today warns, `cy status` exits non-zero and Mail pauses downloads. Authoritative data is never deleted to make room. The Pi's drive is 1 TB, so this is a guard, not an expected event. The headroom protects Postgres from crashing on a full disk.
 
 **Verification checklist**
 
 The implementation must run these on the real server:
 - **The Pi itself** ([ADR-0023](docs/adr/0023-raspberry-pi-server-and-alchemy.md)), before anything else:
-  - NixOS boots and runs from the NVMe drive.
-  - `pg_test_fsync` and a pull-the-plug test under write load show the drive honours flushes and that Postgres and the Sync hub recover.
+  - `pg_test_fsync` and a pull-the-plug test under write load show the drive honours flushes and that Postgres recovers. Repeat with the Sync hub when it exists.
   - The Cy package builds for `aarch64-linux`.
 - **Access:**
   - Enrolled desktop and phone open the domain over HTTPS with no Cy login.
-  - An unenrolled device cannot connect, and scans from the home network and of the home's public address find no open port, SSH included.
+  - An unenrolled device cannot connect, a scan of the home's public address finds no open port, and a scan from the home network finds only SSH.
   - ADR-0014's Host, Origin and request-header checks reject forged requests through the real Caddy ingress.
 - **Certificates:** a forced renewal succeeds.
 - **Deploys:**
   - Data survives a redeploy and a reboot.
-  - A deploy that breaks Tailscale rolls back on its own.
+  - Switching to the previous generation by hand brings the previous release back.
   - A failing migration leaves the schema and the previous release intact.
 - **Google:**
   - Connecting a personal Google account works through the private callback.

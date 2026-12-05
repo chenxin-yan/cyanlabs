@@ -10,7 +10,7 @@ The owner selected Cy-orchestrated backups using restic as the storage engine, s
 
 - Cy owns what is captured and when, as well as verification, restore drills and status reporting. restic owns encryption, deduplication, snapshots, pruning and integrity checks in its open repository format. No custom backup format.
 - Back up to Cloudflare R2. Desktop Atlas replicas are an incidental extra copy, not a counted backup.
-- Backups run as a scheduled CLI command on the server that runs Cy, next to its database and stored file contents. Desktops do not pull backups. Scheduling mechanics belong to deployment.
+- Backups run as a scheduled command on the server that runs Cy, next to its database and stored file contents. It is a command of the server release, not of the desktop `cy` CLI, because it must also run while the API is stopped for a migration. Desktops do not pull backups. Scheduling mechanics belong to deployment.
 
 ## Protection
 
