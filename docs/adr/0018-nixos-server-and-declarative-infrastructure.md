@@ -4,6 +4,8 @@ status: accepted
 
 # One NixOS server on DigitalOcean, with all infrastructure declared in Nix
 
+**The host and the cloud-resource tool are superseded by [ADR-0023](0023-raspberry-pi-server-and-alchemy.md):** the server is a Raspberry Pi at home and cloud resources are declared with Alchemy. NixOS, sops-nix, Tailscale-only access, deploy-rs and the no-self-update rule below still apply. The droplet and OpenTofu remain the documented fallback.
+
 Run the hosted OS on a single DigitalOcean droplet running NixOS, replacing Railway from [ADR-0002](0002-hosting-and-access.md). Declare the machine with NixOS and every cloud-side resource with OpenTofu written in Nix, replacing Alchemy. Nothing is configured by hand except creating accounts and the first API tokens. Decided in [Hosting: move off Railway — host and deployment tooling](https://github.com/chenxin-yan/os/issues/38).
 
 The owner wanted to leave Railway, keep access independent of home power and internet, prefer a popular, battle-tested provider, and make all infrastructure declarative with minimal lock-in.

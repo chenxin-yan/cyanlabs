@@ -37,7 +37,7 @@ The disk duplicates disappear when the TS6 companion is removed.
 
 SvelteKit 3 and adapter-node 6 have been stable since 1 Oct 2026, Effect 4 since 1 Oct 2026, and Vite+ since 28 Sep 2026. **Only Drizzle remains a prerelease exception:** its native Effect driver exists only on the 1.0 release-candidate line. Pin tagged RCs, never snapshot builds.
 
-Effect 4's `http`, `http-api` and `sql` modules are still marked unstable and may change in minor releases. The weekly upgrade review treats Effect minor versions as potentially breaking. Their paths moved out of `effect/unstable/*` at 4.0 (`effect/http`, `effect/http-api`, `effect/sql`).
+Effect 4's `http`, `http-api` and `sql` modules are still marked unstable and may change in minor releases; so are `reactivity` ([ADR-0024](0024-live-views-through-change-hints.md)), `rpc`, `eventlog` and `ui`. Alchemy, a second prerelease, is accepted for the `infra/` workspace only ([ADR-0023](0023-raspberry-pi-server-and-alchemy.md)). The weekly upgrade review treats Effect minor versions as potentially breaking. Their paths moved out of `effect/unstable/*` at 4.0 (`effect/http`, `effect/http-api`, `effect/sql`).
 
 ## Unchanged
 

@@ -4,7 +4,7 @@ status: accepted; Railway host superseded by ADR-0018
 
 # Railway hosting with private access and a portable exit
 
-**The Railway host choice is superseded by [ADR-0018](0018-nixos-server-and-declarative-infrastructure.md), which runs the OS on a NixOS server.** The access, portability, budget and recovery constraints below still apply; read "Railway" in them as the production host.
+**The Railway host choice is superseded by [ADR-0018](0018-nixos-server-and-declarative-infrastructure.md), which runs the OS on a NixOS server.** The access, portability, budget and recovery constraints below still apply; read "Railway" in them as the production host. One exception: [ADR-0023](0023-raspberry-pi-server-and-alchemy.md) hosts the OS on a Raspberry Pi at home, so the owner no longer requires access independent of home power and internet.
 
 Run the OS on Railway to avoid managing a server, rather than a home Raspberry Pi or a self-managed VPS. The owner accepts provider access to readable hosted data, has no regional restriction, and wants access independent of home power and internet. Railway is the selected host, not a required part of the OS's domain model.
 

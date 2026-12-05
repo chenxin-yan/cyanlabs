@@ -4,7 +4,7 @@ status: accepted
 
 # One private Surface runtime with bounded queries and isolated content
 
-Keep the single HttpApi contract and polling architecture from [ADR-0003](0003-tech-stack.md) and [ADR-0007](0007-headless-first-surfaces.md). Make admission explicit rather than relying on network membership or SvelteKit form protection; keep drafts separate from refreshed data, and bound queries instead of building a reactive framework. The owner selected conflict review over automatic field merging, blocked external images, Calendar queries up to one year, and small repeatable performance checks on their actual devices.
+Keep the single HttpApi contract and polling architecture from [ADR-0003](0003-tech-stack.md) and [ADR-0007](0007-headless-first-surfaces.md). [ADR-0024](0024-live-views-through-change-hints.md) adds a change-hint stream: while it is connected the five-second polling below drops to a slow safety net, and while it is not, this contract applies unchanged. Make admission explicit rather than relying on network membership or SvelteKit form protection; keep drafts separate from refreshed data, and bound queries instead of building a reactive framework. The owner selected conflict review over automatic field merging, blocked external images, Calendar queries up to one year, and small repeatable performance checks on their actual devices.
 
 This is the concrete contract for [Surface runtime contract: request safety, query lifecycle and benchmark fixtures](https://github.com/chenxin-yan/os/issues/28). Numeric limits below are initial implementation/test envelopes, not observed library sizes, production capacity or latency guarantees. They are ordinary constants, not a new configuration system.
 

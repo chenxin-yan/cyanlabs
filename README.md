@@ -28,8 +28,9 @@ packages/
   db/                   # @os/db: migration tooling, never a runtime library
     drizzle.config.ts
     migrations/         # one committed SQL/snapshot history
-nix/                    # CLI package, development shell, Home Manager module,
-                        # NixOS server configuration and OpenTofu (terranix) infrastructure
+infra/                  # @os/infra: Alchemy cloud resources (ADR-0023); never imported by apps
+nix/                    # CLI package, development shell, Home Manager module
+                        # and the NixOS server configuration
 flake.nix
 flake.lock
 package.json            # private root; scripts and package-manager identity
@@ -170,25 +171,25 @@ Failures and limits the implementation must carry:
 
 ### Hosted deployment
 
-[ADR-0018](docs/adr/0018-nixos-server-and-declarative-infrastructure.md) selects the host and tooling: one NixOS droplet, OpenTofu generated with terranix for cloud resources, sops-nix for secrets and Tailscale-only ingress. Application code must not import infrastructure definitions or depend on provider-specific identifiers. There is no JavaScript infrastructure workspace. This section is the deployment contract settled in [Deployment contract](https://github.com/chenxin-yan/os/issues/22). Nothing here is provisioned or verified yet.
+[ADR-0023](docs/adr/0023-raspberry-pi-server-and-alchemy.md) puts the server on the owner's Raspberry Pi 5 at home and declares cloud resources with Alchemy in the `infra/` workspace. [ADR-0018](docs/adr/0018-nixos-server-and-declarative-infrastructure.md) still governs the rest: NixOS, sops-nix for secrets and Tailscale-only ingress. Application code must not import infrastructure definitions or depend on provider-specific identifiers. This section is the deployment contract settled in [Deployment contract](https://github.com/chenxin-yan/os/issues/22). Nothing here is provisioned or verified yet.
 
 **Server layout**
 
 | Unit | Role |
 | --- | --- |
 | `os-api` | Node API; also hosts the Sync hub and Mail/Calendar polling as scoped background work. No separate worker application |
-| `os-web` | SvelteKit adapter-node SSR; calls `os-api` over a local socket as an ordinary API caller ([ADR-0014](docs/adr/0014-surface-runtime.md)) |
+| `os-web` | Added with the web slice. SvelteKit adapter-node SSR; calls `os-api` over a local socket as an ordinary API caller ([ADR-0014](docs/adr/0014-surface-runtime.md)) |
 | Caddy | Listens only on the Tailscale interface; `/api/` goes to `os-api`, everything else to `os-web`; enforces ADR-0014's Host and forwarding-header rules |
 | Postgres | Local; services connect over its Unix socket with peer authentication, so there is no database password |
 | Timers | `os` CLI backup every 6 hours, weekly sample check and monthly throwaway restore ([ADR-0017](docs/adr/0017-backup-and-recovery.md)) |
 
 - Durable state is the Postgres data directory and Sync's stored contents under one OS state directory. Everything else is rebuilt from the flake.
 - Certificates come from NixOS's ACME module, using DNS-01 through a Cloudflare token limited to DNS edits on the zone. Caddy uses those certificates rather than a custom Caddy build.
-- The public DNS record for the chosen domain points at the server's Tailscale address. OpenTofu reads that address from Tailscale. The domain is already on Cloudflare; which name to use is still open.
+- The public DNS record for the chosen domain points at the server's Tailscale address. The Alchemy program sets it. The domain is already on Cloudflare; which name to use is still open.
 
 **Deploys and migrations**
 
-- The owner deploys a git commit from their Linux computer with deploy-rs. It builds locally, copies the result over Tailscale and switches, rolling back automatically if the server becomes unreachable or activation fails. Brief restart downtime is accepted.
+- The owner deploys a git commit from their Linux computer with deploy-rs. It copies the built system over Tailscale and switches, rolling back automatically if the server becomes unreachable or activation fails. Brief restart downtime is accepted. The Pi is `aarch64-linux`; slice 0 decides whether that build runs on the Pi or under emulation on the Linux computer.
 - Pending migrations run as a one-shot unit before `os-api` starts:
   1. A fresh backup runs first.
   2. All pending migrations apply in one transaction.
@@ -196,24 +197,22 @@ Failures and limits the implementation must carry:
   4. If they succeed and the new release then fails, fix forward or restore from that backup. An older release refuses a newer schema ([ADR-0003](docs/adr/0003-tech-stack.md)).
 - `os-api` and `os-web` drain and exit 130 on SIGTERM (Effect's `runMain`, Kit's adapter), so their units set `SuccessExitStatus=130`. systemd runs them with plain Node, never through `vp run`.
 - The server never updates itself. The weekly dependency review below bumps every pin, nixpkgs included, and the owner deploys.
-- If a bad deploy survives rollback, DigitalOcean's Recovery Console is the last way in. Its console password is in 1Password, and only its hash is in the configuration.
+- If a bad deploy survives rollback, the last way in is physical: a keyboard and screen on the Pi, or reinstalling and restoring from backup. The console password is in 1Password, and only its hash is in the configuration.
 
 **Cloud resources and bootstrap**
 
-- `nix run` targets plan and apply OpenTofu for:
-  - the droplet;
+- The Alchemy program in `infra/` declares:
   - the R2 backup bucket, its lock rules and scoped keys;
   - the DNS record;
-  - the Tailscale policy, tags and server auth key;
-  - an optional temporary drill droplet.
+  - the Tailscale policy and tags, through a small resource of our own, or a policy file pasted once if that proves awkward.
 
-  State is encrypted (OpenTofu state encryption) in R2. These are explicit uncached actions.
+  There is no cloud server. Its state is a local folder on the owner's Linux computer, covered by that computer's backups. Plan and apply are explicit uncached actions.
 - Manual bootstrap, kept as a checklist:
-  1. Create the DigitalOcean, Cloudflare, Tailscale and Google Cloud accounts.
-  2. Mint the first API tokens OpenTofu runs with.
+  1. Create the Cloudflare, Tailscale and Google Cloud accounts.
+  2. Mint the first API tokens Alchemy runs with, and the Tailscale key that enrolls the Pi.
   3. Create the sops keys and the 1Password recovery entries.
   4. Create the Google OAuth client (Google has no declarative API for it).
-  5. Run `nixos-anywhere` once.
+  5. Install NixOS on the Pi once, from an image built by the flake.
 - sops-nix holds the Google client secret, the R2 backup key and restic password, the ACME DNS token, the Tailscale auth key and the console password hash. Google refresh tokens are runtime data protected per ADR-0009/0010, not deployment secrets.
 
 **Google sign-in**
@@ -230,14 +229,18 @@ One Google Cloud project serves Calendar and Mail:
   - keep the last 5 NixOS system versions, with weekly garbage collection;
   - cap the system journal at 1 GB;
   - Mail's own 30-day cache and sweep ([ADR-0019](docs/adr/0019-mail-recent-window-cache.md)).
-- The one rule: above 85% disk use, Today warns, `os status` exits non-zero and Mail pauses downloads. Authoritative data is never deleted to make room. The owner resizes the droplet or approves a volume through OpenTofu. The headroom protects Postgres from crashing on a full disk.
+- The one rule: above 85% disk use, Today warns, `os status` exits non-zero and Mail pauses downloads. Authoritative data is never deleted to make room. The Pi's drive is 2 TB, so this is a guard, not an expected event. The headroom protects Postgres from crashing on a full disk.
 
 **Verification checklist**
 
 The implementation must run these on the real server:
+- **The Pi itself** ([ADR-0023](docs/adr/0023-raspberry-pi-server-and-alchemy.md)), before anything else:
+  - NixOS boots and runs from the NVMe drive.
+  - `pg_test_fsync` and a pull-the-plug test under write load show the drive honours flushes and that Postgres and the Sync hub recover.
+  - The OS package builds for `aarch64-linux`.
 - **Access:**
   - Enrolled desktop and phone open the domain over HTTPS with no OS login.
-  - An unenrolled device cannot connect, and a scan of the public IP finds no open port, SSH included.
+  - An unenrolled device cannot connect, and scans from the home network and of the home's public address find no open port, SSH included.
   - ADR-0014's Host, Origin and request-header checks reject forged requests through the real Caddy ingress.
 - **Certificates:** a forced renewal succeeds.
 - **Deploys:**
@@ -254,7 +257,7 @@ The implementation must run these on the real server:
 - **Capacity:** record memory, CPU and disk use during a Mail backfill and a Sync enrollment, including the Sync cost measurement [ADR-0004](docs/adr/0004-sync-semantics.md) requires.
 - **Backups and restore:**
   - Backups and their checks run per ADR-0017.
-  - The restore drill uses a temporary droplet created by OpenTofu: restore from R2, reconnect Tailscale, verify representative reads and writes and the new hub identity within the 24-hour target, then destroy the droplet.
+  - The restore drill uses a throwaway virtual machine on the owner's Linux computer: restore from R2, verify representative reads and writes and the new hub identity within the 24-hour target, then delete the machine.
 
 ## Development and release contract
 
@@ -265,7 +268,7 @@ The implementation must run these on the real server:
 - Use project-local Vite+ for the coordinated Vite/Rolldown, Vitest, Oxlint/Oxfmt and Vite Task toolchain. Follow its documented core alias and Vitest alignment rules; do not independently upgrade bundled tools into an untested combination. Nix supplies Node and the pnpm for direct commands; do not add Vite+'s global environment manager or a second orchestrator.
 - Vite+'s bundled `vpx` is the API/CLI development source runner ([ADR-0020](docs/adr/0020-node-26-vpx-and-dependency-exceptions.md)), replacing the earlier Nub candidate. The compatibility gate below must still prove source exports, source maps, watch/restart, cancellation and bounded loader propagation. It does not wrap every Vite/test/build command or run production artifacts.
 - Maintain one compatible Effect version and runtime copy across integrations. Verify installed resolution and identity, including the selected test integrations and Vite+/Vitest; catalog equality or deduplication output alone is not proof. Effect needs one installed copy. While the TS6 companion exists, the Vite+ core and Vitest may have one copy per TypeScript context, but every process must load exactly one of each ([ADR-0020](docs/adr/0020-node-26-vpx-and-dependency-exceptions.md)). Do not override incompatible peer requirements to force a green install. The one exception is ADR-0020's narrow Vite alias rule: exact-version `allowedVersions` entries for named consumers that fail only because the Vite+ core alias reports its own version. Remove it when [vite-plus#2806](https://github.com/voidzero-dev/vite-plus/issues/2806) ships; never use blanket `allowAny`.
-- Prefer compatible stable releases. The only prerelease exception is Drizzle's 1.0 release-candidate line, which holds the native Effect driver; pin tagged RCs, never snapshots. Effect's `http`, `http-api` and `sql` modules are marked unstable, so treat Effect minor upgrades as potentially breaking. Review dependency/toolchain upgrades weekly as a group and run affected gates before adoption. Exact pins and a lockfile are required, but the replacement compatible bundle has not yet been verified. No floating production upgrades or independently published workspace packages.
+- Prefer compatible stable releases. The only prerelease exception in application code is Drizzle's 1.0 release-candidate line, which holds the native Effect driver; pin tagged RCs, never snapshots. The `infra/` workspace alone may pin an Alchemy beta ([ADR-0023](docs/adr/0023-raspberry-pi-server-and-alchemy.md)). Effect's `http`, `http-api`, `sql` and `reactivity` modules are marked unstable, as is `ui`, so treat Effect minor upgrades as potentially breaking. Review dependency/toolchain upgrades weekly as a group and run affected gates before adoption. Exact pins and a lockfile are required, but the replacement compatible bundle has not yet been verified. No floating production upgrades or independently published workspace packages.
 
 ### Temporary TS6 companion
 
@@ -307,6 +310,27 @@ No Bun is in the toolchain; Nix derivations must patch Crust's embedded Bun and 
 
 Keep dev/watch tasks persistent and uncached. Migration generation/application, infrastructure plan/apply/destroy, service/skill installation and external-state tests are uncached. Only deterministic tests with described inputs are cacheable. Never put credentials, Atlas content, provider mail or infrastructure state in build artifacts/caches.
 
+## Build order
+
+Decided in [Build order: first slice and Module sequence](https://github.com/chenxin-yan/os/issues/39). Each slice goes through `/to-spec`, `/to-tickets` and `/implement`. One slice at a time: a slice is finished when its checks pass, it is deployed to the server and the owner has used it. Only then does the next one start.
+
+| # | Slice | Finished when |
+| --- | --- | --- |
+| 0 | **Foundation.** Refresh every pinned version and rerun the stack checks, removing exceptions that no longer apply. Repository, gates, Core, API host, CLI, the Pi's three checks, NixOS on the Pi, deploys, cloud resources, backups and one restore drill | The API answers over Tailscale and a restore works |
+| 1 | **Tasks**, API and CLI | The owner and agents manage tasks from the terminal |
+| 2 | **Calendar**, API and CLI, with Google sign-in | Events are read and edited from the terminal |
+| 3 | **Sync**: hub, desktop replica, Home Manager module, conflicts | A test folder syncs between machines; the real Atlas only after ADR-0004's enrollment and reset tests pass |
+| 4 | **Notes**, API and CLI | Notes are read, searched, edited and moved from the terminal |
+| 5 | **Mail**, API and CLI | Mail is read and sent from the terminal |
+| 6 | **Web.** Re-check the web framework first ([ADR-0021](docs/adr/0021-one-web-app-with-module-slices.md)), then the shell, Today, the live stream ([ADR-0024](docs/adr/0024-live-views-through-change-hints.md)) and each Module's screens | Daily use on desktop and phone |
+
+- Every Module's API and CLI come before any web screen. The owner chose this over starting the web after Calendar; nothing is usable on a phone until slice 6, and the web framework decision stays open until then.
+- Tasks and Calendar come before Sync: the easiest Module proves the whole stack first.
+- Each Module announces its changes from its first slice (ADR-0024).
+- [Prototype: Mail rendering and rich-text draft fidelity](https://github.com/chenxin-yan/os/issues/30) must close before the Mail screens in slice 6.
+- Slice 0 needs the owner's Cloudflare and Tailscale accounts and the domain name; slice 2 needs the Google Cloud project.
+- Migration of existing data, phone share-sheet capture and configuration schemas are outside this sequence.
+
 ## Verification and remaining decisions
 
 This remains a planning contract, not a production scaffold. [ADR-0012](docs/adr/0012-runtime-and-development-tooling.md) records the owner-approved tooling reconsideration. The [earlier Bun baseline](docs/research/stack-compatibility.md) preserves valid historical evidence, not a compatible catalog for this Node/pnpm/Vite+ selection. Production packages, Nix derivations and deployment/service lifecycles remain unimplemented. [Current tooling research](docs/research/runtime-tooling-reconsideration.md) records technical and community evidence; [earlier tooling research](docs/research/monorepo-tooling.md) is historical.
@@ -317,7 +341,7 @@ This remains a planning contract, not a production scaffold. [ADR-0012](docs/adr
 
   A non-gating trial shows `--tsgo-experimental-api` catches both gaps; selecting that experimental mode is a later owner decision.
 - [Deployment contract](https://github.com/chenxin-yan/os/issues/22) is settled in [Hosted deployment](#hosted-deployment). Its verification checklist runs during implementation, not planning.
-- [Desktop distribution and Sync lifecycle](https://github.com/chenxin-yan/os/issues/29) settles the Nix/Home Manager-only desktop contract above. [Verify Nix desktop packaging and supervised Sync lifecycle](https://github.com/chenxin-yan/os/issues/35) owns the remaining build and real-supervisor evidence.
-- Module operation details, declarative configuration schemas and the final Module build sequence remain with the architecture map. Headless domain capability must precede web implementation; Sync precedes Notes. This layout does not invent the remaining sequence.
+- [Desktop distribution and Sync lifecycle](https://github.com/chenxin-yan/os/issues/29) settles the Nix/Home Manager-only desktop contract above. [Verify Nix desktop packaging and supervised Sync lifecycle](https://github.com/chenxin-yan/os/issues/35) supplied the build and real-supervisor evidence recorded under Desktop verification boundary.
+- Declarative configuration schemas remain with the architecture map and are deferred until Modules exist to configure. The build sequence is [Build order](#build-order) below.
 
 Decisions: [Monorepo layout and per-package contract](https://github.com/chenxin-yan/os/issues/16), recorded in [ADR-0008](docs/adr/0008-monorepo-contract.md), with runtime/tooling superseded by [Reconsider runtime and development tooling](https://github.com/chenxin-yan/os/issues/31) and [ADR-0012](docs/adr/0012-runtime-and-development-tooling.md).

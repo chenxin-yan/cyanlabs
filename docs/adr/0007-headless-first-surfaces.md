@@ -70,7 +70,7 @@ Preserve [ADR-0002](0002-hosting-and-access.md): Tailscale-only custom-domain HT
 ## Considered alternatives
 
 - **Convex:** its reactive query-dependency tracking is useful, but adopting it changes the persistence/function model and subscription integration rather than replacing Postgres behind unchanged HTTP snapshots. Private deployment, exact runtime integration and costs were not verified. The owner chose the smaller polling path; ADR-0003 is not reopened. See the [primary-source comparison](../research/convex-vs-postgres-live-updates.md).
-- **SSE/WebSocket invalidation:** possible if a future measured requirement justifies it, but unnecessary for the selected five-second active-view refresh. Do not build a general live-data framework at v1.
+- **SSE/WebSocket invalidation:** possible if a future measured requirement justifies it, but unnecessary for the selected five-second active-view refresh. Do not build a general live-data framework at v1. **Superseded by [ADR-0024](0024-live-views-through-change-hints.md):** the owner later chose change hints over server-sent events, with polling as the fallback.
 - **Dedicated planning software:** rejected in favor of reusable Tasks and Calendar pieces and owner-directed procedures. This does not remove the previously accepted Task/Calendar domain models.
 
 ## Decision record
