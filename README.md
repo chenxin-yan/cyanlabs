@@ -342,6 +342,6 @@ This remains a planning contract, not a production scaffold. [ADR-0012](docs/adr
   A non-gating trial shows `--tsgo-experimental-api` catches both gaps; selecting that experimental mode is a later owner decision.
 - [Deployment contract](https://github.com/chenxin-yan/os/issues/22) is settled in [Hosted deployment](#hosted-deployment). Its verification checklist runs during implementation, not planning.
 - [Desktop distribution and Sync lifecycle](https://github.com/chenxin-yan/os/issues/29) settles the Nix/Home Manager-only desktop contract above. [Verify Nix desktop packaging and supervised Sync lifecycle](https://github.com/chenxin-yan/os/issues/35) supplied the build and real-supervisor evidence recorded under Desktop verification boundary.
-- Declarative configuration schemas remain with the architecture map and are deferred until Modules exist to configure. The build sequence is [Build order](#build-order) below.
+- Declarative configuration schemas remain with the architecture map and are deferred until Modules exist to configure. The build sequence is [Build order](#build-order) above.
 
 Decisions: [Monorepo layout and per-package contract](https://github.com/chenxin-yan/os/issues/16), recorded in [ADR-0008](docs/adr/0008-monorepo-contract.md), with runtime/tooling superseded by [Reconsider runtime and development tooling](https://github.com/chenxin-yan/os/issues/31) and [ADR-0012](docs/adr/0012-runtime-and-development-tooling.md).
