@@ -196,7 +196,7 @@ Failures and limits the implementation must carry:
 - Pending migrations run as a one-shot unit before `cy-api` starts:
   1. A fresh backup runs first.
   2. All pending migrations apply in one transaction.
-  3. If they fail, nothing changes and the previous release comes back.
+  3. If they fail, nothing changes and `cy-api` stays down until the owner switches back to the previous generation or fixes forward. Activate a deploy that carries a migration by hand, not through the nightly upgrade.
   4. If they succeed and the new release then fails, fix forward or restore from that backup. An older release refuses a newer schema ([ADR-0003](docs/adr/0003-tech-stack.md)).
 - `cy-api` and `cy-web` drain and exit 130 on SIGTERM (Effect's `runMain`, Kit's adapter), so their units set `SuccessExitStatus=130`. systemd runs them with plain Node, never through `vp run`.
 - Versions move only when the owner moves them: the weekly dependency review below bumps this repository's pins, and the dotfiles' own lockfile pins the rest of the system.
@@ -227,7 +227,7 @@ One Google Cloud project serves Calendar and Mail:
 
 **Storage**
 
-- Growth limits are set once in configuration:
+- Growth limits are set once in configuration. The first two are host settings in the dotfiles; the third is Cy's own:
   - keep the last 5 NixOS system versions, with weekly garbage collection;
   - cap the system journal at 1 GB;
   - Mail's own 30-day cache and sweep ([ADR-0019](docs/adr/0019-mail-recent-window-cache.md)).
