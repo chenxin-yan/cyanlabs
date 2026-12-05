@@ -38,7 +38,7 @@ All mutations carry the relevant expected revision or expected absence. Writes w
 | Rename / rename, or occupied destination | Never overwrite another entry. Preserve the proposals and ask for review. |
 | Folder deletion / descendant edit or creation | Do not silently discard the descendant. Validate the affected subtree and surface a conflict. |
 
-Sync's internal entry identity is distinct from a public note address or Core's cross-Module Ref. [ADR-0013](0013-notes-semantics.md) selects path-based Notes addresses without frontmatter IDs. Rename tracking cannot require files to contain frontmatter. Explicit OS moves can carry known identity; filesystem observations must not treat matching names or content alone as proof of identity. File-manager and shell moves are a normal usage path, not an exceptional recovery case. The protocol must demonstrate automatic reconciliation of ordinary external moves; requiring OS-issued moves or routine manual pairing is not an acceptable substitute. When move identity cannot be established, a healthy baseline-backed scan may automatically reconcile the resulting files as conditional creations/removals without claiming a rename. Old history stays with the old entry; the new entry starts its own history. Durably preserve candidate content and validate original preconditions before accepting the fallback; competing hub edits, occupied destinations, unhealthy or missing baselines, exclusions and bulk-deletion guards still prevent unsafe application. Identity uncertainty alone need not interrupt routine sync, but conflicting changes still require review. Bounded prototype evidence supports this fallback; it is part of the selected protocol below. Case-only renames are supported, and no reconciliation may discard pending work.
+Sync's internal entry identity is distinct from a public note address or Core's cross-Module Ref. [ADR-0013](0013-notes-semantics.md) selects path-based Notes addresses without frontmatter IDs. Rename tracking cannot require files to contain frontmatter. Explicit Cy moves can carry known identity; filesystem observations must not treat matching names or content alone as proof of identity. File-manager and shell moves are a normal usage path, not an exceptional recovery case. The protocol must demonstrate automatic reconciliation of ordinary external moves; requiring Cy-issued moves or routine manual pairing is not an acceptable substitute. When move identity cannot be established, a healthy baseline-backed scan may automatically reconcile the resulting files as conditional creations/removals without claiming a rename. Old history stays with the old entry; the new entry starts its own history. Durably preserve candidate content and validate original preconditions before accepting the fallback; competing hub edits, occupied destinations, unhealthy or missing baselines, exclusions and bulk-deletion guards still prevent unsafe application. Identity uncertainty alone need not interrupt routine sync, but conflicting changes still require review. Bounded prototype evidence supports this fallback; it is part of the selected protocol below. Case-only renames are supported, and no reconciliation may discard pending work.
 
 Paths preserve spelling, with consistent Unicode normalization and case-insensitive sibling uniqueness across macOS/Linux. Reject collisions rather than choosing a winner or automatically changing filenames. The working draft's lowercase naming convention is not a Sync content-rewriting rule. Reject traversal, paths outside Atlas and unsupported names; never follow a symlink encountered while applying an operation. Report an unrepresentable path instead of silently omitting it.
 
@@ -75,7 +75,7 @@ Retries identify the same logical request and return its existing outcome, not a
 
 Knowing a pending operation's hub outcome does not finish local recovery: durably apply that outcome to the comparison baseline before admitting a newer proposal. Keep the outcome and local application status recoverable across either write. A recovered receipt must not reconstruct a lost baseline. Retained-original captures keep the pre-install revision and stable capture identity when entering the outbox; installing a newer hub revision does not rebase an older editor's work. Installation recovery must keep new capture and retirement blocked until the delivered baseline and local completion are recorded.
 
-These offline-recovery and lifecycle coordination rules come from the bounded [Prototype: Sync commit recovery and ordinary-editor safety](https://github.com/chenxin-yan/os/issues/26). Live-editor capture, installation and retirement are part of the selected protocol below; multi-entry reset remains one of its conditions.
+These offline-recovery and lifecycle coordination rules come from the bounded [Prototype: Sync commit recovery and ordinary-editor safety](https://github.com/chenxin-yan/cy/issues/26). Live-editor capture, installation and retirement are part of the selected protocol below; multi-entry reset remains one of its conditions.
 
 ## Ordinary-editor safety boundary
 
@@ -100,11 +100,11 @@ The small Sync interface provides these capabilities; exact TypeScript names bel
 
 The change feed is replayable and ordered by hub commit, not device clocks or watcher order. Consumers must tolerate replay and checkpoint only after processing successfully. Snapshot plus cursor must not lose changes occurring during a rebuild; if a cursor cannot be served, return an explicit resnapshot requirement, not an apparently empty feed. Consumers read revision-bound content or restart from a newer consistent snapshot if that content has expired. Conflict-only updates must not masquerade as accepted note edits.
 
-Notes uses this interface rather than watching or reading the hub's Store directly. A Sync commit is independent of Notes projection success; [ADR-0011](0011-notes-consistency.md) defines Notes query freshness, read-after-write and saved-file/index-failure responses. Sync does not rewrite Markdown links or interpret note/project metadata. [Prototype: safe Notes move and link repair](https://github.com/chenxin-yan/os/issues/34) owns any additional Sync capabilities needed for Notes to safely repair links across multiple files; this ADR does not imply an atomic move-plus-repair transaction.
+Notes uses this interface rather than watching or reading the hub's Store directly. A Sync commit is independent of Notes projection success; [ADR-0011](0011-notes-consistency.md) defines Notes query freshness, read-after-write and saved-file/index-failure responses. Sync does not rewrite Markdown links or interpret note/project metadata. [Prototype: safe Notes move and link repair](https://github.com/chenxin-yan/cy/issues/34) owns any additional Sync capabilities needed for Notes to safely repair links across multiple files; this ADR does not imply an atomic move-plus-repair transaction.
 
 ## Selected commit and replica protocol
 
-The owner selected this protocol, with the conditions below, from [Prototype: Sync commit recovery and ordinary-editor safety](https://github.com/chenxin-yan/os/issues/26). Its [decision brief](https://github.com/chenxin-yan/os/blob/ddde27e45053fd8a0dbbf6206ff20372b39ca1a6/prototypes/sync-safety/decision-brief.md) links the bounded synthetic evidence; none of it is production code.
+The owner selected this protocol, with the conditions below, from [Prototype: Sync commit recovery and ordinary-editor safety](https://github.com/chenxin-yan/cy/issues/26). Its [decision brief](https://github.com/chenxin-yan/cy/blob/ddde27e45053fd8a0dbbf6206ff20372b39ca1a6/prototypes/sync-safety/decision-brief.md) links the bounded synthetic evidence; none of it is production code.
 
 1. **Capture:** a replica durably stores candidate bytes and an immutable request (operation identity plus original preconditions) in its outbox, separately from its comparison baseline. Later saves create new requests and never rewrite an uncertain one.
 2. **Admit:** the hub verifies and durably stores bytes, then one Postgres transaction records the accepted revision or conflict together with the retry receipt. A batch is admitted or refused whole.
@@ -121,7 +121,7 @@ The production Sync specification must carry these as acceptance tests. Failing 
 - **Enrollment and reset** of a many-file replica through the reviewed comparison above, including lost-baseline recovery. This must pass before Sync first touches the real Atlas.
 - **Manual conflict resolution** end to end: keep, accept, edited and deletion resolutions against the current revision and conflict state, rejecting stale reviews and keeping further candidates.
 - **Capture lifecycle:** resolved captures and candidates enter normal revision retention; unresolved ones are never aged out. The prototype keeps every capture forever.
-- **One writer per root and replica state.** The [desktop probe](https://github.com/chenxin-yan/os/issues/35) showed a workable strategy, which production Sync must carry (or an equivalent) together with its race tests:
+- **One writer per root and replica state.** The [desktop probe](https://github.com/chenxin-yan/cy/issues/35) showed a workable strategy, which production Sync must carry (or an equivalent) together with its race tests:
   - a kernel-held exclusive lock on the replica state, taken through Node's built-in `node:sqlite`, so it dies with the process and needs no PID file;
   - a second lock held while a root is first bound, because without it two simultaneous first starts were both admitted;
   - a stored binding between root and state that refuses aliases, overlapping roots, an unenrolled root and lost state.
@@ -131,7 +131,7 @@ The production Sync specification must carry these as acceptance tests. Failing 
 - **A stop never waits for the hub.** The prototype's submission is synchronous: a stop during an in-flight submission waited until the supervisor killed it at the deadline. Recovery was safe, but production submissions must be abortable.
 - **Batches for Notes moves** ([ADR-0022](0022-notes-move-and-link-repair.md)): one batch may mix a known-identity move with conditional content edits, and may be conditional on the Atlas position, refusing without a receipt when the position changed instead of re-evaluating. An opaque caller note is stored with the receipt and returned on lookup. Conflict listings must name entries from batch receipts as well as single edits.
 - **Path portability:** define and test the Unicode-normalization and case-folding contract on Linux and default case-insensitive APFS. Prototype evidence covers ASCII names only.
-- **Cost:** measure whole-folder installs and capture growth on a representative Atlas within [Deployment contract](https://github.com/chenxin-yan/os/issues/22). A tiny fixture measured about 33\× pull write amplification for whole-folder versus 1.18\× for isolated changes; that is not a capacity estimate.
+- **Cost:** measure whole-folder installs and capture growth on a representative Atlas within [Deployment contract](https://github.com/chenxin-yan/cy/issues/22). A tiny fixture measured about 33\× pull write amplification for whole-folder versus 1.18\× for isolated changes; that is not a capacity estimate.
 
 Accepted limits remain: uncaptured racing writes under the boundary above, ambiguous external moves recorded as separate create/remove histories, and no power-loss or hardware-flush certification (fsync ordering was tested only under process kills).
 
@@ -139,7 +139,7 @@ Accepted limits remain: uncaptured racing writes under the boundary above, ambig
 
 These are accepted requirements, not implemented or verified guarantees. The earlier Atlas-index prototype used a Sync stand-in and did not establish multi-device or crash safety.
 
-[Prototype: Sync commit recovery and ordinary-editor safety](https://github.com/chenxin-yan/os/issues/26) exercised the selected protocol against these obligations in bounded synthetic Linux and native macOS runs:
+[Prototype: Sync commit recovery and ordinary-editor safety](https://github.com/chenxin-yan/cy/issues/26) exercised the selected protocol against these obligations in bounded synthetic Linux and native macOS runs:
 
 1. Two stale-base edits, a lost response with retry, and a stale manual resolution: no silent overwrite or duplicate commit.
 2. Interruptions between content, log, tree materialization and acknowledgement; restart, hash mismatch and disk-full: one recoverable accepted outcome, never a falsely successful partial one.
@@ -148,7 +148,7 @@ These are accepted requirements, not implemented or verified guarantees. The ear
 5. Offline/state-lost replicas returning after content expiry, unresolved-conflict retention and exclusion changes: preserved pending content and explicit reconciliation.
 6. Notes snapshot/feed restart, duplicate delivery and expired cursors/content: no missed accepted change or falsely fresh index.
 
-Bounded evidence is not production verification; the conditions above and implementation tests carry the remaining proof. If the implementation cannot meet the ordinary-editor contract, return to the owner; do not silently broaden its exception, require edits through the OS or weaken protection of captured work.
+Bounded evidence is not production verification; the conditions above and implementation tests carry the remaining proof. If the implementation cannot meet the ordinary-editor contract, return to the owner; do not silently broaden its exception, require edits through Cy or weaken protection of captured work.
 
 [ADR-0011](0011-notes-consistency.md) owns Notes freshness; [ADR-0017](0017-backup-and-recovery.md) owns backup and restore, including the new hub identity that forces reviewed replica reconciliation; deployment owns capacity. Backup must cover hub files, Sync metadata/history/conflicts, configuration and excluded designated-computer Git history. Deployment must size current content plus configurable retention and pinned conflicts against the existing budget; selecting 90 days does not prove affordability. No independent backup or restore has been verified here.
 
@@ -156,10 +156,10 @@ Bounded evidence is not production verification; the conditions above and implem
 
 Manual review costs attention but avoids mistaking a timestamp or model answer for user intent. A separate conflict area keeps ordinary Atlas meaning clean at the cost of requiring explicit discovery through Sync Surfaces. Full desktop replicas and document-only metadata reduce scope but do not replace filesystem-faithful backup. Backups remain necessary even with the bulk-deletion guard and revision history.
 
-- [Sync Module: build vs adopt, conflict/rename/version semantics](https://github.com/chenxin-yan/os/issues/8)
-- [Notes Module: index freshness, write acknowledgement and recovery](https://github.com/chenxin-yan/os/issues/24)
-- [Backup & recovery: self-built independent copies and portable restore](https://github.com/chenxin-yan/os/issues/21)
-- [Deployment contract](https://github.com/chenxin-yan/os/issues/22)
+- [Sync Module: build vs adopt, conflict/rename/version semantics](https://github.com/chenxin-yan/cy/issues/8)
+- [Notes Module: index freshness, write acknowledgement and recovery](https://github.com/chenxin-yan/cy/issues/24)
+- [Backup & recovery: self-built independent copies and portable restore](https://github.com/chenxin-yan/cy/issues/21)
+- [Deployment contract](https://github.com/chenxin-yan/cy/issues/22)
 - [Syncthing conflict semantics](https://docs.syncthing.net/users/syncing.html#conflicting-changes): preserves divergent content, mechanically chooses the current filename; not semantic merging.
 - [Syncthing filesystem coverage](https://docs.syncthing.net/users/faq.html#what-things-are-synced): broader platform-dependent support than the selected document-focused contract.
 - [Syncthing versioning](https://docs.syncthing.net/users/versioning.html): configurable, off by default and triggered by incoming remote replacements/deletions; not the selected hub revision model.

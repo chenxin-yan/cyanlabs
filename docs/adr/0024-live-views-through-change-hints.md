@@ -4,9 +4,9 @@ status: accepted
 
 # Live views through change hints, not a sync engine
 
-Open views update by themselves when any device, the CLI or an agent changes data. Each Module announces what changed after a committed write, the API streams those announcements to open clients, and the clients refetch. Postgres, Drizzle and the single HttpApi contract stay as they are. This replaces five-second polling as the main freshness mechanism in [ADR-0007](0007-headless-first-surfaces.md) and [ADR-0014](0014-surface-runtime.md); polling remains as the fallback. Decided in [Build order: first slice and Module sequence](https://github.com/chenxin-yan/os/issues/39), from the [live-data re-check](../research/live-data-options.md).
+Open views update by themselves when any device, the CLI or an agent changes data. Each Module announces what changed after a committed write, the API streams those announcements to open clients, and the clients refetch. Postgres, Drizzle and the single HttpApi contract stay as they are. This replaces five-second polling as the main freshness mechanism in [ADR-0007](0007-headless-first-surfaces.md) and [ADR-0014](0014-surface-runtime.md); polling remains as the fallback. Decided in [Build order: first slice and Module sequence](https://github.com/chenxin-yan/cy/issues/39), from the [live-data re-check](../research/live-data-options.md).
 
-The owner wanted end-to-end reactivity like Convex. Effect 4.2 has no automatic live query, but it has the parts for a small manual one, and every writer in this system is the one `os-api` process, so in-process announcements see every change.
+The owner wanted end-to-end reactivity like Convex. Effect 4.2 has no automatic live query, but it has the parts for a small manual one, and every writer in this system is the one `cy-api` process, so in-process announcements see every change.
 
 ## The mechanism
 
@@ -19,7 +19,7 @@ The owner wanted end-to-end reactivity like Convex. Effect 4.2 has no automatic 
 
 - Every Module announces its changes from its first slice, starting with Tasks. A forgotten announcement fails silently until the safety poll, so each Module's tests must cover it.
 - The stream and the refetching are built with the web app. The CLI ignores the stream.
-- The stream request carries the `X-OS-Request` header like every API request, so the client reads it with `fetch`, not the browser's `EventSource`, and owns its reconnect loop.
+- The stream request carries the `X-Cy-Request` header like every API request, so the client reads it with `fetch`, not the browser's `EventSource`, and owns its reconnect loop.
 - Use Postgres `LISTEN`/`NOTIFY` only if a second writing process ever appears.
 - Pushing full results over the stream, instead of a hint, is allowed later for a single view whose refetch cost is measured to matter.
 

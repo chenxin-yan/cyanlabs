@@ -19,13 +19,13 @@ The headless-first constraint precedes web implementation, not Module design. It
 
 ## Shared navigation
 
-Use a desktop sidebar for Tasks, Calendar, Mail, Notes and Sync. The **OS** name/logo is the home link to Today's content; do not add a Today/Home sidebar entry or a separate dashboard destination. On phones, a menu button opens the same sidebar and OS remains the home link. Project folders stay under Notes, not another top-level destination.
+Use a desktop sidebar for Tasks, Calendar, Mail, Notes and Sync. The **Cy** name/logo is the home link to Today's content; do not add a Today/Home sidebar entry or a separate dashboard destination. On phones, a menu button opens the same sidebar and Cy remains the home link. Project folders stay under Notes, not another top-level destination.
 
-The owner accepted this structure in [Prototype: web navigation and desktop/phone composition](https://github.com/chenxin-yan/os/issues/36), but rejected the proposed visual designs for a separate design pass. The trial was desktop-only; the phone menu was chosen in conversation, not verified on a real phone. Disposable variant A was revised to demonstrate OS-as-home and the Module-only sidebar; no production Surface was implemented.
+The owner accepted this structure in [Prototype: web navigation and desktop/phone composition](https://github.com/chenxin-yan/cy/issues/36), but rejected the proposed visual designs for a separate design pass. The trial was desktop-only; the phone menu was chosen in conversation, not verified on a real phone. Disposable variant A was revised to demonstrate Cy-as-home and the Module-only sidebar; no production Surface was implemented.
 
 ## Visual direction
 
-[Prototype: Today and Notes layouts within the sidebar shell](https://github.com/chenxin-yan/os/issues/37) selected a calm Linear/Things-style direction (prototype "Focus"): the sidebar sits on a secondary pane, with page content in one inset panel. Today shows Tasks beside a narrow schedule; Notes shows a file list beside the document, with Atlas folders opened on demand. Capture and a Sync attention summary stay at the foot of the sidebar. Detailed Notes composition and other Module screens are settled during implementation, within the existing behavior/safety contracts.
+[Prototype: Today and Notes layouts within the sidebar shell](https://github.com/chenxin-yan/cy/issues/37) selected a calm Linear/Things-style direction (prototype "Focus"): the sidebar sits on a secondary pane, with page content in one inset panel. Today shows Tasks beside a narrow schedule; Notes shows a file list beside the document, with Atlas folders opened on demand. Capture and a Sync attention summary stay at the foot of the sidebar. Detailed Notes composition and other Module screens are settled during implementation, within the existing behavior/safety contracts.
 
 - **Color:** [Catppuccin](https://github.com/catppuccin/catppuccin/blob/main/docs/style-guide.md) Latte for light mode and Mocha for dark mode. Follow the device setting, with a Light/Dark/System override. Use the style guide's roles: Base panes, Mantle secondary panes, Surface elements, Blue links and primary actions, Yellow warnings, Red errors, Green success. Lavender is the accent for fills only (selection, checked controls, Blocks), never text, because Latte Lavender falls below 3:1 on Base. Deviate only for legibility: Latte muted copy uses Subtext 1, and warning text is Yellow darkened toward Text.
 - **Type:** [Figtree](https://github.com/erikdkennedy/figtree) for all interface text, including dates, times and counts, which align with `tabular-nums`. [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) only for text written as Markdown or code: note bodies, source mode, Note capture text and code. Note titles and Mail bodies use Figtree. Interface weight is heavier than regular (body 450, titles and controls about 520, headings about 650) for readability on light themes. Both fonts are OFL-1.1 and self-hosted, never loaded from another origin.
@@ -37,7 +37,7 @@ Monospace note bodies are a preference, not a Vim requirement: CodeMirror 6 Vim 
 
 Use the request-scoped SSR/hydration and single TanStack Svelte Query cache ownership established in [ADR-0003](0003-tech-stack.md). Relevant active views refresh approximately every five seconds and on return/reconnect. Successful local mutations refresh affected views. Do not poll inactive pages merely to keep an unused cache current, and never replace an unsent draft with a refreshed server value.
 
-The interval applies after the OS has ingested a change and made it queryable; Mail/Calendar ingestion and Notes index freshness are separate Module contracts. Polling is not a guarantee that provider changes appear within five seconds or that background/suspended browsers keep refreshing on schedule. Keep loaded data visibly stale when disconnected. If one Module is unavailable, keep working sections usable, mark unavailable/stale sections and provide retry; missing Calendar results must not look like an empty calendar.
+The interval applies after Cy has ingested a change and made it queryable; Mail/Calendar ingestion and Notes index freshness are separate Module contracts. Polling is not a guarantee that provider changes appear within five seconds or that background/suspended browsers keep refreshing on schedule. Keep loaded data visibly stale when disconnected. If one Module is unavailable, keep working sections usable, mark unavailable/stale sections and provide retry; missing Calendar results must not look like an empty calendar.
 
 [ADR-0014](0014-surface-runtime.md) specifies query identity, invalidation coverage, in-flight read/retry ownership, response-version handling and concrete measurement fixtures. These are accepted contracts, not implemented or verified behavior.
 
@@ -59,13 +59,13 @@ These are approved production acceptance targets, not measurements. Measure the 
 | Useful initial content | ≤2 s | ≤3 s |
 | Navigation to useful content | ≤500 ms | ≤800 ms |
 | Local interaction feedback | ≤100 ms | ≤200 ms |
-| Confirmed OS-local mutation | ≤1 s | ≤1.5 s |
+| Confirmed Cy-local mutation | ≤1 s | ≤1.5 s |
 
 Provider completion is separate. [ADR-0014](0014-surface-runtime.md#small-reproducible-acceptance-check) defines representative datasets, network/cache conditions, timing boundaries and sample collection on the owner's actual devices, whose hardware/browser versions are recorded when measuring. Exact stack compatibility belongs to the existing stack verification task; real private ingress and capacity belong to Deployment contract. No benchmark project or verified latency claim is implied.
 
 ## Request safety
 
-Preserve [ADR-0002](0002-hosting-and-access.md): Tailscale-only custom-domain HTTPS, no separate OS login, no public bypass, browser-origin/CSRF protection and no trust in caller-supplied proxy identity. [ADR-0014](0014-surface-runtime.md#private-origin-admission) makes browser and non-browser admission rules concrete without inventing a new public access model; deployment still must verify them. Private device access alone does not make arbitrary websites trustworthy.
+Preserve [ADR-0002](0002-hosting-and-access.md): Tailscale-only custom-domain HTTPS, no separate Cy login, no public bypass, browser-origin/CSRF protection and no trust in caller-supplied proxy identity. [ADR-0014](0014-surface-runtime.md#private-origin-admission) makes browser and non-browser admission rules concrete without inventing a new public access model; deployment still must verify them. Private device access alone does not make arbitrary websites trustworthy.
 
 ## Considered alternatives
 
@@ -75,4 +75,4 @@ Preserve [ADR-0002](0002-hosting-and-access.md): Tailscale-only custom-domain HT
 
 ## Decision record
 
-[Surfaces: web, CLI, API scope and composition at v1](https://github.com/chenxin-yan/os/issues/15). Owner-confirmed planning decision only; no production Surface, runtime behavior or performance guarantee was implemented or verified.
+[Surfaces: web, CLI, API scope and composition at v1](https://github.com/chenxin-yan/cy/issues/15). Owner-confirmed planning decision only; no production Surface, runtime behavior or performance guarantee was implemented or verified.

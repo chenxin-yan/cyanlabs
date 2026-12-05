@@ -1,4 +1,4 @@
-# OS
+# Cy
 
 A single-user personal operating system: self-written software replacing the scattered productivity tools (Todoist, Obsidian, Google Calendar, email client, sync) with one integrated, composable system the owner controls for life.
 
@@ -6,9 +6,9 @@ A single-user personal operating system: self-written software replacing the sca
 
 ### Structure
 
-**OS**:
+**Cy**:
 The whole system: every Module, Surface, and Store, developed in this monorepo.
-_Avoid_: app, the system, productivity system
+_Avoid_: OS (the earlier name), app, the system, productivity system
 
 **Module**:
 One self-contained domain package holding all of that domain's logic and none of its UI. The Modules are Tasks, Notes, Calendar, Mail, Sync.
@@ -19,7 +19,7 @@ Shared non-domain code every Module and Surface may depend on: any cross-Module 
 _Avoid_: kernel, shared, common, platform
 
 **Surface**:
-A way into the OS that a person or agent uses: web app, CLI, HTTP API.
+A way into Cy that a person or agent uses: web app, CLI, HTTP API.
 _Avoid_: client, frontend, interface
 
 **Workflow**:
@@ -31,13 +31,13 @@ Where authoritative state lives for facts a Module owns. Each independently edit
 _Avoid_: database, source of truth, backend
 
 **Ref**:
-An opaque OS-wide reference to an item in any Module, stored only by the referrer. Backlinks are derived by query, never stored.
+An opaque Cy-wide reference to an item in any Module, stored only by the referrer. Backlinks are derived by query, never stored.
 _Avoid_: link (reserved for Markdown links inside notes), foreign key, pointer
 
 ### Domain
 
 **Mail mirror**:
-The OS's downloaded copy of a connected mailbox's last 30 days of ordinary mail plus recently opened messages, following provider message changes and deletion. Older mail is fetched from Gmail on demand. It is not an independent correspondence archive.
+Cy's downloaded copy of a connected mailbox's last 30 days of ordinary mail plus recently opened messages, following provider message changes and deletion. Older mail is fetched from Gmail on demand. It is not an independent correspondence archive.
 _Avoid_: mail archive, mail backup
 
 **Atlas**:

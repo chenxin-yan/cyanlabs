@@ -4,7 +4,7 @@ status: accepted
 
 # Durable Notes saves with an independently recoverable index
 
-Notes acknowledges a durable Sync commit without waiting for its derived Postgres index. File reads and folder navigation use Sync's accepted state; cross-note queries use a coherent, explicitly versioned index. This prevents an indexing failure from disguising a successful save, as demonstrated by the [Atlas-index prototype](https://github.com/chenxin-yan/os/issues/6#issuecomment-5786523460).
+Notes acknowledges a durable Sync commit without waiting for its derived Postgres index. File reads and folder navigation use Sync's accepted state; cross-note queries use a coherent, explicitly versioned index. This prevents an indexing failure from disguising a successful save, as demonstrated by the [Atlas-index prototype](https://github.com/chenxin-yan/cy/issues/6#issuecomment-5786523460).
 
 ## Saves and authoritative reads
 
@@ -34,7 +34,7 @@ A malformed note is a per-file diagnostic, not a reason to stop all subsequent i
 
 For first setup, lost/unusable index state, or an explicit replay/content-expiry reset, build a replacement from Sync's consistent snapshot and corresponding cursor. Keep the previous usable index serving with rebuilding/stale status while constructing the replacement. Replay changes after the snapshot without gaps, and atomically publish complete replacement data with its matching checkpoint; changes after that checkpoint continue through the feed. Do not chase a moving hub head indefinitely or call the replacement current without comparing its coverage. If revision-bound content needed for the rebuild expires, obtain a newer consistent snapshot rather than mixing revisions or skipping content. A failed rebuild must not replace a usable serving index with partial data.
 
-The checkpoint is the reconciliation position: recovery resumes ordered replay, or resnapshots when Sync explicitly cannot serve the required history. Watcher notifications, device clocks and session-local counters are not substitutes. [Prototype: Sync commit recovery and ordinary-editor safety](https://github.com/chenxin-yan/os/issues/26) must demonstrate the underlying durable commit, snapshot/feed and reset guarantees; they are requirements, not verified implementation claims.
+The checkpoint is the reconciliation position: recovery resumes ordered replay, or resnapshots when Sync explicitly cannot serve the required history. Watcher notifications, device clocks and session-local counters are not substitutes. [Prototype: Sync commit recovery and ordinary-editor safety](https://github.com/chenxin-yan/cy/issues/26) must demonstrate the underlying durable commit, snapshot/feed and reset guarantees; they are requirements, not verified implementation claims.
 
 ## Small shared interface
 
@@ -62,4 +62,4 @@ Future implementation checks must cover:
 
 These are acceptance scenarios, not tests run by this decision. The bounded prototype established feasibility and exposed partial failure; it did not verify this production contract. [ADR-0016](0016-notes-editor-fidelity.md) specifies editor fidelity and save scheduling against this contract; its synthetic prototype does not verify real Notes/Sync integration. No new metadata schema, latency guarantee, production implementation or migration is selected here.
 
-Decision: [Notes Module: index freshness, write acknowledgement and recovery](https://github.com/chenxin-yan/os/issues/24), confirmed by the owner in live discussion.
+Decision: [Notes Module: index freshness, write acknowledgement and recovery](https://github.com/chenxin-yan/cy/issues/24), confirmed by the owner in live discussion.

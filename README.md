@@ -1,8 +1,10 @@
-# OS
+# Cy
 
-A single-user personal OS built from composable Modules and Surfaces. This repository currently contains its architecture specification, not an implemented application.
+Cy is a single-user personal operating system built from composable Modules and Surfaces. This repository currently contains its architecture specification, not an implemented application.
 
-- [Architecture map](https://github.com/chenxin-yan/os/issues/1): remaining decisions and their dependencies.
+Cy was called OS until December 2026. Prototype branches, research briefs and closed issues keep the old name; `os`, `@os/*` and `X-OS-Request` there mean `cy`, `@cy/*` and `X-Cy-Request`.
+
+- [Architecture map](https://github.com/chenxin-yan/cy/issues/1): remaining decisions and their dependencies.
 - [Domain glossary](CONTEXT.md): canonical language.
 - [Architecture decisions](docs/adr/): accepted constraints and trade-offs.
 - [Operating model](Productivity%20System%20-%20Working%20Draft.md): owner workflows, revised as decisions simplify them.
@@ -13,22 +15,22 @@ This tree is the agreed skeleton, not a claim that these packages or commands ex
 
 ```text
 apps/
-  api/                  # @os/api: HTTP host and server composition
-  cli/                  # @os/cli: remote commands and local Sync lifecycle
-  web/                  # @os/web: SvelteKit Surface, one slice per Module (ADR-0021)
+  api/                  # @cy/api: HTTP host and server composition
+  cli/                  # @cy/cli: remote commands and local Sync lifecycle
+  web/                  # @cy/web: SvelteKit Surface, one slice per Module (ADR-0021)
 packages/
-  core/                 # @os/core: domain-free shared mechanics
-  tasks/                # @os/tasks
-  notes/                # @os/notes
-  calendar/             # @os/calendar
-  mail/                 # @os/mail
-  sync/                 # @os/sync: hub and desktop replica implementation
-  workflows/            # @os/workflows: stateless cross-Module functions
-  api-client/           # @os/api-client: assembled HTTP contract and client
-  db/                   # @os/db: migration tooling, never a runtime library
+  core/                 # @cy/core: domain-free shared mechanics
+  tasks/                # @cy/tasks
+  notes/                # @cy/notes
+  calendar/             # @cy/calendar
+  mail/                 # @cy/mail
+  sync/                 # @cy/sync: hub and desktop replica implementation
+  workflows/            # @cy/workflows: stateless cross-Module functions
+  api-client/           # @cy/api-client: assembled HTTP contract and client
+  db/                   # @cy/db: migration tooling, never a runtime library
     drizzle.config.ts
     migrations/         # one committed SQL/snapshot history
-infra/                  # @os/infra: Alchemy cloud resources (ADR-0023); never imported by apps
+infra/                  # @cy/infra: Alchemy cloud resources (ADR-0023); never imported by apps
 nix/                    # CLI package, development shell, Home Manager module
                         # and the NixOS server configuration
 flake.nix
@@ -39,7 +41,7 @@ pnpm-lock.yaml
 vite.config.ts          # shared tooling and Vite Task configuration
 ```
 
-pnpm workspaces cover `apps/*` and `packages/*`. Workspaces are private and ship under one OS release identity, not independent package versions. CLI/API matching remains [ADR-0006](docs/adr/0006-agents-use-the-cli.md). Applications may not import another application's source; shared behavior belongs in the owning Module, Workflow or Core.
+pnpm workspaces cover `apps/*` and `packages/*`. Workspaces are private and ship under one Cy release identity, not independent package versions. CLI/API matching remains [ADR-0006](docs/adr/0006-agents-use-the-cli.md). Applications may not import another application's source; shared behavior belongs in the owning Module, Workflow or Core.
 
 Internal packages export TypeScript source through explicit package exports. They do not invent a build script or declaration distribution solely to look like published libraries. Application builds consume those sources and produce release artifacts. The compatibility gate must prove that every selected consumer handles those exports; do not silently add a second source/compiled resolution model.
 
@@ -49,24 +51,24 @@ Each Module keeps its interface and implementation together, separated by public
 
 | Entry                    | Responsibility                                                                             | Allowed callers                                        |
 | ------------------------ | ------------------------------------------------------------------------------------------ | ------------------------------------------------------ |
-| `@os/<module>`           | Effect service interface; typed operations and required services, no live implementation   | Other Modules, Workflows, server handlers, tests       |
-| `@os/<module>/contracts` | Effect Schema input/output models and public domain errors                                 | Any caller needing portable domain contracts           |
-| `@os/<module>/http`      | HttpApi description built from those contracts, no handlers                                | HTTP contract assembly and transport callers           |
-| `@os/<module>/server`    | Live implementation Layers and HTTP handler wiring; private adapters/Stores stay behind it | Server composition roots and that Module's tests       |
-| `@os/sync/replica`       | Local filesystem reconciliation and replica runtime                                        | The CLI's local Sync runtime entry and Sync tests only |
+| `@cy/<module>`           | Effect service interface; typed operations and required services, no live implementation   | Other Modules, Workflows, server handlers, tests       |
+| `@cy/<module>/contracts` | Effect Schema input/output models and public domain errors                                 | Any caller needing portable domain contracts           |
+| `@cy/<module>/http`      | HttpApi description built from those contracts, no handlers                                | HTTP contract assembly and transport callers           |
+| `@cy/<module>/server`    | Live implementation Layers and HTTP handler wiring; private adapters/Stores stay behind it | Server composition roots and that Module's tests       |
+| `@cy/sync/replica`       | Local filesystem reconciliation and replica runtime                                        | The CLI's local Sync runtime entry and Sync tests only |
 
 These are entry-point roles, not a requirement to create an empty file for unused capabilities. Schemas have one definition; HTTP, CLI and tests consume them instead of copying validators. Persistence declarations are not public request/response models. Domain-specific failures belong to their Module; translate SQL/provider errors at its interface, preserving useful distinctions rather than collapsing them into a universal error.
 
-Core's portable root owns genuinely shared non-domain types, including the single Ref type if cross-Module references are introduced. No Module requires structured Refs at v1; Notes uses path-based addresses under [ADR-0013](docs/adr/0013-notes-semantics.md). Server-only hosting, resource and configuration-loading mechanics live behind `@os/core/server`; Core never imports a Module or the aggregate API contract. Modules own their configuration schemas. Configuration syntax/defaults remain the map's declarative-config decision.
+Core's portable root owns genuinely shared non-domain types, including the single Ref type if cross-Module references are introduced. No Module requires structured Refs at v1; Notes uses path-based addresses under [ADR-0013](docs/adr/0013-notes-semantics.md). Server-only hosting, resource and configuration-loading mechanics live behind `@cy/core/server`; Core never imports a Module or the aggregate API contract. Modules own their configuration schemas. Configuration syntax/defaults remain the map's declarative-config decision.
 
 An implementation Layer receives its dependencies. Package import must not read credentials, open connections, start watchers or launch jobs. Application entry points assemble Layers, supply configuration and resources, and own startup/shutdown scopes. The API root supplies shared server resources without giving one Module access to another's Store. Physical API/worker process placement remains the deployment decision; do not create speculative worker applications.
 
 ### HTTP and Workflow assembly
 
-- `@os/api-client/contract` assembles Module and Workflow HTTP descriptions. The package root exports the reusable typed client. Both are browser-safe; neither contains handlers, Stores or global mutable client state. Surfaces supply request-specific transport/configuration where required by SSR.
+- `@cy/api-client/contract` assembles Module and Workflow HTTP descriptions. The package root exports the reusable typed client. Both are browser-safe; neither contains handlers, Stores or global mutable client state. Surfaces supply request-specific transport/configuration where required by SSR.
 - Workflows are plain stateless functions over Module interfaces, not new domain authorities. Their portable contracts/HTTP descriptions follow the same split; implementations do not import Module `/server` entries.
 - Web and ordinary CLI commands use HTTP, never Module implementation Layers. SvelteKit server loads are still Surface callers. Surface scope remains [ADR-0007](docs/adr/0007-headless-first-surfaces.md); [ADR-0014](docs/adr/0014-surface-runtime.md) specifies request admission, query/draft lifecycle, content isolation and measurement fixtures.
-- The local replica uses Sync's own HTTP description, not `@os/api-client`. Otherwise the aggregate client depending on Sync contracts would create a package cycle back from Sync to the aggregate client. Modules never depend on aggregate assembly, Workflows or applications.
+- The local replica uses Sync's own HTTP description, not `@cy/api-client`. Otherwise the aggregate client depending on Sync contracts would create a package cycle back from Sync to the aggregate client. Modules never depend on aggregate assembly, Workflows or applications.
 
 ### Automated dependency gates
 
@@ -80,42 +82,42 @@ Use Oxlint's import restrictions/cycle checks where supported, plus a small repo
 
 ## Migration tooling
 
-`@os/db` is a private tooling workspace, not a shared Store. Modules retain their relational declarations inside their private implementations. Its one Drizzle configuration selects those schema files explicitly and writes one history to `packages/db/migrations/`. This schema collection is the narrow tooling exception to cross-package private-source access, not permission for runtime SQL across Modules.
+`@cy/db` is a private tooling workspace, not a shared Store. Modules retain their relational declarations inside their private implementations. Its one Drizzle configuration selects those schema files explicitly and writes one history to `packages/db/migrations/`. This schema collection is the narrow tooling exception to cross-package private-source access, not permission for runtime SQL across Modules.
 
-Invoke migration tooling from the repository root with an explicit config path; verify path anchoring against the selected Drizzle version. Commit generated SQL and snapshots after review. Generation writes history and is not a normal application build. Deployment applies that history once as an explicit, uncached release step; neither API nor workers run competing startup migrations. Modules and Surfaces never import `@os/db`. Destructive-change and recovery requirements remain [ADR-0003](docs/adr/0003-tech-stack.md).
+Invoke migration tooling from the repository root with an explicit config path; verify path anchoring against the selected Drizzle version. Commit generated SQL and snapshots after review. Generation writes history and is not a normal application build. Deployment applies that history once as an explicit, uncached release step; neither API nor workers run competing startup migrations. Modules and Surfaces never import `@cy/db`. Destructive-change and recovery requirements remain [ADR-0003](docs/adr/0003-tech-stack.md).
 
 ## Desktop and infrastructure ownership
 
 ### CLI and Sync
 
-The executable name is provisionally `os`; these command meanings are agreed, not implemented:
+The executable name is `cy`; these command meanings are agreed, not implemented:
 
 | Command          | Meaning                                                                        |
 | ---------------- | ------------------------------------------------------------------------------ |
-| `os sync run`    | Run the local replica in the foreground; service managers supervise this entry |
-| `os sync up`     | Start the already configured local service                                     |
-| `os sync down`   | Stop that service without deleting files or changing persistent enablement     |
-| `os sync status` | Expose service/connection state and pending/conflicted work, not merely a PID  |
+| `cy sync run`    | Run the local replica in the foreground; service managers supervise this entry |
+| `cy sync up`     | Start the already configured local service                                     |
+| `cy sync down`   | Stop that service without deleting files or changing persistent enablement     |
+| `cy sync status` | Expose service/connection state and pending/conflicted work, not merely a PID  |
 
-`up/down` means lifecycle, not upload/download: the replica reconciles both directions under hub authority. Only the local Sync runtime entry loads `@os/sync/replica`; command parsing/presentation does not implement reconciliation. Local lifecycle commands are the explicit exception to the ordinary CLI's remote-only rule. CLI help and skill generation must not start a replica. Replica bookkeeping works offline and never requires direct access to hosted Postgres.
+`up/down` means lifecycle, not upload/download: the replica reconciles both directions under hub authority. Only the local Sync runtime entry loads `@cy/sync/replica`; command parsing/presentation does not implement reconciliation. Local lifecycle commands are the explicit exception to the ordinary CLI's remote-only rule. CLI help and skill generation must not start a replica. Replica bookkeeping works offline and never requires direct access to hosted Postgres.
 
-The desktop contract below is owner-approved in [Desktop distribution and Sync lifecycle](https://github.com/chenxin-yan/os/issues/29), with rationale in [ADR-0015](docs/adr/0015-desktop-distribution-and-sync-lifecycle.md). It specifies requirements, not implemented or verified packaging/service behavior.
+The desktop contract below is owner-approved in [Desktop distribution and Sync lifecycle](https://github.com/chenxin-yan/cy/issues/29), with rationale in [ADR-0015](docs/adr/0015-desktop-distribution-and-sync-lifecycle.md). It specifies requirements, not implemented or verified packaging/service behavior.
 
 ### Desktop distribution and configuration
 
 Require Nix and Home Manager on every supported desktop: `x86_64-linux` with systemd (NixOS is primary) and `aarch64-darwin`. Other architectures, non-systemd Linux, non-Nix installers, system-wide/root Sync services and a custom supervisor are outside v1. The ordinary CLI may be installed without enabling a local replica.
 
-Expose these planned flake outputs; consumers pin the OS source and flake inputs rather than installing a floating release:
+Expose these planned flake outputs; consumers pin the Cy source and flake inputs rather than installing a floating release:
 
 | Output | Contract |
 | --- | --- |
-| `packages.<system>.os` | CLI, matching generated skills and runtime closure for that target |
-| `apps.<system>.os` | Invoke the packaged CLI, not a development loader |
+| `packages.<system>.cy` | CLI, matching generated skills and runtime closure for that target |
+| `apps.<system>.cy` | Invoke the packaged CLI, not a development loader |
 | `devShells.<system>.default` | The pinned development toolchain; not a packaging proof |
 | `homeManagerModules.default` | Reusable desktop installation, configuration and Sync service integration |
 | `checks.<system>` | Explicit packaging and Home Manager evaluation fixtures; lifecycle checks also need real supervisors |
 
-Build with the same workspace catalog, frozen pnpm lockfile and application/skill scripts as other releases. The Nix package includes the pinned Node runtime, required production dependencies/native assets and generated skills under `share/os/skills`; it runs outside the source checkout and dev shell, without pnpm or network downloads at runtime. Skills are generated with the CLI, not copied from a separate version. Linking skills into an agent's configuration is an explicit Home Manager/owner choice, never an automatic build side effect. Use locked Nixpkgs pnpm helpers, with separately hash-locked dependency fetching and network-isolated builds; establish exact helper options against the selected pins.
+Build with the same workspace catalog, frozen pnpm lockfile and application/skill scripts as other releases. The Nix package includes the pinned Node runtime, required production dependencies/native assets and generated skills under `share/cy/skills`; it runs outside the source checkout and dev shell, without pnpm or network downloads at runtime. Skills are generated with the CLI, not copied from a separate version. Linking skills into an agent's configuration is an explicit Home Manager/owner choice, never an automatic build side effect. Use locked Nixpkgs pnpm helpers, with separately hash-locked dependency fetching and network-isolated builds; establish exact helper options against the selected pins.
 
 The Home Manager integration owns CLI installation/package selection, common non-secret settings and persistent Sync enablement. The service must use the same selected package as the installed CLI, not an independently versioned executable. Reuse one shared module in the owner's machine configuration and apply host-specific overrides there. Sharing a module does not distribute updates: each machine still pins and activates its generation explicitly.
 
@@ -123,7 +125,7 @@ Generate runtime configuration from those declared non-secret settings. Core loa
 
 ### Supervised lifecycle
 
-Use a systemd user service on Linux and a Home Manager LaunchAgent in the graphical-login domain on macOS. Both run the packaged foreground `os sync run` with explicit configuration and runtime paths, not an interactive shell profile. Do not change global Home Manager activation settings or the machine's lingering policy just to manage this service.
+Use a systemd user service on Linux and a Home Manager LaunchAgent in the graphical-login domain on macOS. Both run the packaged foreground `cy sync run` with explicit configuration and runtime paths, not an interactive shell profile. Do not change global Home Manager activation settings or the machine's lingering policy just to manage this service.
 
 Follow the native user-manager lifecycle. On Linux, existing lingering may start the user manager at boot and keep it after logout; without it, follow the manager's normal session teardown. macOS's agent belongs to the graphical-login session, not a system daemon or background user domain. Screen locking is not logout. There is no guarantee of pre-login operation, execution during sleep or immediate synchronization on wake; reconnect and reconcile when execution and connectivity resume. Remote-only macOS sessions are not a promised agent startup path.
 
@@ -136,7 +138,7 @@ Follow the native user-manager lifecycle. On Linux, existing lingering may start
   - **Linux:** restart 5 s after a crash, give up after 5 failures in 300 s, 10 s stop deadline, exit 130 counted as success. `up` clears the failure counter first.
   - **Refusals** (bad settings, unenrolled root, lost or newer state, second writer) exit 78. Linux does not restart them, so a root missing at login stays down until the next `up`, activation or login.
   - **macOS:** launchd cannot give up. It retries crashes and refusals about every 10 s, one short log line each.
-  - **macOS logs:** a private file under `~/Library/Logs/os/`, bounded by a small periodic copy-and-truncate job (1 MiB by default). Lines written between the copy and the truncate can be lost.
+  - **macOS logs:** a private file under `~/Library/Logs/cy/`, bounded by a small periodic copy-and-truncate job (1 MiB by default). Lines written between the copy and the truncate can be lost.
 - `status` reports lifecycle (including absent/stopped/failed), connectivity/version compatibility, pending work and conflicts separately. Include actionable errors and distinguish unavailable or stale observations from zero pending work. A PID, successful start, or last known completed scan is not evidence that Atlas is currently caught up. Preserve the shared JSON/noninteractive CLI contract.
 
 ### Local safety and release changes
@@ -145,13 +147,13 @@ Service-manager uniqueness is insufficient: every `sync run`, including foregrou
 
 On interruption or service stop, stop admitting new work, finish or preserve recoverable local operations, close resources and release ownership only after writes have ceased. Graceful shutdown has a bounded supervisor deadline and must not wait for hub acceptance or network recovery. Forced termination after the deadline still requires safe recovery at next start; never claim it was a clean stop. [ADR-0004](docs/adr/0004-sync-semantics.md) governs missing roots/state, deletion inference and preservation; installation, configuration changes, restart and upgrades cannot bypass it. Initial enrollment is distinct from recovery and must not be silently repeated when state disappears.
 
-One OS release identity covers CLI/API/skills. The owner manually deploys the API and updates/activates each desktop's pinned package; no automatic updater or old-client compatibility window. Detect incompatible releases before remote domain operations. A disconnected or mismatched replica keeps local files editable and pending work preserved, pauses remote synchronization and reports why. Local lifecycle/status operations must remain usable without a matching reachable API.
+One Cy release identity covers CLI/API/skills. The owner manually deploys the API and updates/activates each desktop's pinned package; no automatic updater or old-client compatibility window. Detect incompatible releases before remote domain operations. A disconnected or mismatched replica keeps local files editable and pending work preserved, pauses remote synchronization and reports why. Local lifecycle/status operations must remain usable without a matching reachable API.
 
 Keep previous Nix generations/closures while package rollback is needed; garbage-collected artifacts are not guaranteed to be available offline. Home Manager rollback changes executable/configuration, not Atlas or local state. Check local-state compatibility before modification: an older executable refuses incompatible newer state without automatic downgrade, deletion or re-enrollment. Reinstall the compatible release to resume. Any future state migration must preserve pending/conflicted work under Sync's recovery contract; package rollback is not data recovery or a substitute for independent backups.
 
 ### Desktop verification boundary
 
-[Task: verify Nix desktop packaging and supervised Sync lifecycle](https://github.com/chenxin-yan/os/issues/35) ran this contract on real supervisors: systemd in NixOS test VMs and launchd in a throwaway macOS VM. Its [probe](https://github.com/chenxin-yan/os/tree/probe/nix-desktop/prototypes/node-vite-nub) (branch `probe/nix-desktop`) holds the flake outputs, the Home Manager module, a thin `os sync run` around the Sync prototype, and a requirement-by-requirement table. It is evidence, not production code.
+[Task: verify Nix desktop packaging and supervised Sync lifecycle](https://github.com/chenxin-yan/cy/issues/35) ran this contract on real supervisors: systemd in NixOS test VMs and launchd in a throwaway macOS VM. Its [probe](https://github.com/chenxin-yan/cy/tree/probe/nix-desktop/prototypes/node-vite-nub) (branch `probe/nix-desktop`) holds the flake outputs, the Home Manager module, a thin `cy sync run` around the Sync prototype, and a requirement-by-requirement table. It is evidence, not production code.
 
 Demonstrated on both platforms:
 - the offline-fetched Nix package with matching skills, run outside the checkout, and rebuilt bit-for-bit;
@@ -164,38 +166,38 @@ Failures and limits the implementation must carry:
 - **macOS reboot:** Sync refused to run after reboots because stored identities contain a device number, which macOS may change per boot. ADR-0004 now forbids device numbers in stored identity.
 - **Stop during an upload** waits for the hub until the deadline kill. ADR-0004 now requires abortable submissions.
 - **Stop while the hub is unreachable** needed an explicit process exit after cleanup, because Node's `fetch` keeps an aborted connection alive for 10 s ([undici#4405](https://github.com/nodejs/undici/issues/4405)). With it, a stop takes about 0.2 s.
-- **macOS before 26:** `launchctl bootout` returns before the service has stopped. `os sync down` therefore waits until launchd drops the service. Home Manager's own restart waits a fixed 1 s ([home-manager#10177](https://github.com/nix-community/home-manager/issues/10177)); a normal stop takes about 30 ms, so this is accepted unpatched.
+- **macOS before 26:** `launchctl bootout` returns before the service has stopped. `cy sync down` therefore waits until launchd drops the service. Home Manager's own restart waits a fixed 1 s ([home-manager#10177](https://github.com/nix-community/home-manager/issues/10177)); a normal stop takes about 30 ms, so this is accepted unpatched.
 - **macOS builds are unsandboxed** (the nix-darwin default). The sandboxed build fails in pnpm 12.9's launcher script; recheck when Nixpkgs ships pnpm 12.19 or later ([pnpm#17750](https://github.com/pnpm/pnpm/issues/17750)). Network-isolated builds are proven on Linux.
 - **Linux-only evidence:** uploads, conflicts and "no remote mutation on a release mismatch", because the macOS VM cannot run the prototype hub.
 - **Not tested:** Tailscale itself, network-interface loss on macOS, and garbage collection of old generations. Sleep and wake are manual checks with scripts in the probe.
 
 ### Hosted deployment
 
-[ADR-0023](docs/adr/0023-raspberry-pi-server-and-alchemy.md) puts the server on the owner's Raspberry Pi 5 at home and declares cloud resources with Alchemy in the `infra/` workspace. [ADR-0018](docs/adr/0018-nixos-server-and-declarative-infrastructure.md) still governs the rest: NixOS, sops-nix for secrets and Tailscale-only ingress. Application code must not import infrastructure definitions or depend on provider-specific identifiers. This section is the deployment contract settled in [Deployment contract](https://github.com/chenxin-yan/os/issues/22). Nothing here is provisioned or verified yet.
+[ADR-0023](docs/adr/0023-raspberry-pi-server-and-alchemy.md) puts the server on the owner's Raspberry Pi 5 at home and declares cloud resources with Alchemy in the `infra/` workspace. [ADR-0018](docs/adr/0018-nixos-server-and-declarative-infrastructure.md) still governs the rest: NixOS, sops-nix for secrets and Tailscale-only ingress. Application code must not import infrastructure definitions or depend on provider-specific identifiers. This section is the deployment contract settled in [Deployment contract](https://github.com/chenxin-yan/cy/issues/22). Nothing here is provisioned or verified yet.
 
 **Server layout**
 
 | Unit | Role |
 | --- | --- |
-| `os-api` | Node API; also hosts the Sync hub and Mail/Calendar polling as scoped background work. No separate worker application |
-| `os-web` | Added with the web slice. SvelteKit adapter-node SSR; calls `os-api` over a local socket as an ordinary API caller ([ADR-0014](docs/adr/0014-surface-runtime.md)) |
-| Caddy | Listens only on the Tailscale interface; `/api/` goes to `os-api`, everything else to `os-web`; enforces ADR-0014's Host and forwarding-header rules |
+| `cy-api` | Node API; also hosts the Sync hub and Mail/Calendar polling as scoped background work. No separate worker application |
+| `cy-web` | Added with the web slice. SvelteKit adapter-node SSR; calls `cy-api` over a local socket as an ordinary API caller ([ADR-0014](docs/adr/0014-surface-runtime.md)) |
+| Caddy | Listens only on the Tailscale interface; `/api/` goes to `cy-api`, everything else to `cy-web`; enforces ADR-0014's Host and forwarding-header rules |
 | Postgres | Local; services connect over its Unix socket with peer authentication, so there is no database password |
-| Timers | `os` CLI backup every 6 hours, weekly sample check and monthly throwaway restore ([ADR-0017](docs/adr/0017-backup-and-recovery.md)) |
+| Timers | `cy` CLI backup every 6 hours, weekly sample check and monthly throwaway restore ([ADR-0017](docs/adr/0017-backup-and-recovery.md)) |
 
-- Durable state is the Postgres data directory and Sync's stored contents under one OS state directory. Everything else is rebuilt from the flake.
+- Durable state is the Postgres data directory and Sync's stored contents under one Cy state directory. Everything else is rebuilt from the flake.
 - Certificates come from NixOS's ACME module, using DNS-01 through a Cloudflare token limited to DNS edits on the zone. Caddy uses those certificates rather than a custom Caddy build.
 - The public DNS record for the chosen domain points at the server's Tailscale address. The Alchemy program sets it. The domain is already on Cloudflare; which name to use is still open.
 
 **Deploys and migrations**
 
 - The owner deploys a git commit from their Linux computer with deploy-rs. It copies the built system over Tailscale and switches, rolling back automatically if the server becomes unreachable or activation fails. Brief restart downtime is accepted. The Pi is `aarch64-linux`; slice 0 decides whether that build runs on the Pi or under emulation on the Linux computer.
-- Pending migrations run as a one-shot unit before `os-api` starts:
+- Pending migrations run as a one-shot unit before `cy-api` starts:
   1. A fresh backup runs first.
   2. All pending migrations apply in one transaction.
   3. If they fail, nothing changes and the previous release comes back.
   4. If they succeed and the new release then fails, fix forward or restore from that backup. An older release refuses a newer schema ([ADR-0003](docs/adr/0003-tech-stack.md)).
-- `os-api` and `os-web` drain and exit 130 on SIGTERM (Effect's `runMain`, Kit's adapter), so their units set `SuccessExitStatus=130`. systemd runs them with plain Node, never through `vp run`.
+- `cy-api` and `cy-web` drain and exit 130 on SIGTERM (Effect's `runMain`, Kit's adapter), so their units set `SuccessExitStatus=130`. systemd runs them with plain Node, never through `vp run`.
 - The server never updates itself. The weekly dependency review below bumps every pin, nixpkgs included, and the owner deploys.
 - If a bad deploy survives rollback, the last way in is physical: a keyboard and screen on the Pi, or reinstalling and restoring from backup. The console password is in 1Password, and only its hash is in the configuration.
 
@@ -229,7 +231,7 @@ One Google Cloud project serves Calendar and Mail:
   - keep the last 5 NixOS system versions, with weekly garbage collection;
   - cap the system journal at 1 GB;
   - Mail's own 30-day cache and sweep ([ADR-0019](docs/adr/0019-mail-recent-window-cache.md)).
-- The one rule: above 85% disk use, Today warns, `os status` exits non-zero and Mail pauses downloads. Authoritative data is never deleted to make room. The Pi's drive is 2 TB, so this is a guard, not an expected event. The headroom protects Postgres from crashing on a full disk.
+- The one rule: above 85% disk use, Today warns, `cy status` exits non-zero and Mail pauses downloads. Authoritative data is never deleted to make room. The Pi's drive is 2 TB, so this is a guard, not an expected event. The headroom protects Postgres from crashing on a full disk.
 
 **Verification checklist**
 
@@ -237,9 +239,9 @@ The implementation must run these on the real server:
 - **The Pi itself** ([ADR-0023](docs/adr/0023-raspberry-pi-server-and-alchemy.md)), before anything else:
   - NixOS boots and runs from the NVMe drive.
   - `pg_test_fsync` and a pull-the-plug test under write load show the drive honours flushes and that Postgres and the Sync hub recover.
-  - The OS package builds for `aarch64-linux`.
+  - The Cy package builds for `aarch64-linux`.
 - **Access:**
-  - Enrolled desktop and phone open the domain over HTTPS with no OS login.
+  - Enrolled desktop and phone open the domain over HTTPS with no Cy login.
   - An unenrolled device cannot connect, and scans from the home network and of the home's public address find no open port, SSH included.
   - ADR-0014's Host, Origin and request-header checks reject forged requests through the real Caddy ingress.
 - **Certificates:** a forced renewal succeeds.
@@ -298,7 +300,7 @@ Vite Task is the sole task orchestrator. Put task dependencies and cache policy 
 
 Use Vite Task's automatic file tracking, adding explicit inputs/outputs where the command's behavior requires them. Account for transitive source, root configuration, manifests, lockfile and toolchain/release identity. Explicitly configure output-affecting environment inputs outside supported cooperative reporting; automatic file observation is not universal environment tracking. Do not treat passthrough secrets as fingerprinted inputs. Verify source/environment changes invalidate downstream results and cache hits restore promised artifacts; non-emitting checks produce no file artifacts.
 
-Release artifacts, as proven by the [stack probe](https://github.com/chenxin-yan/os/issues/32):
+Release artifacts, as proven by the [stack probe](https://github.com/chenxin-yan/cy/issues/32):
 
 | Application | Build | Output | Release copy |
 | --- | --- | --- | --- |
@@ -312,7 +314,7 @@ Keep dev/watch tasks persistent and uncached. Migration generation/application, 
 
 ## Build order
 
-Decided in [Build order: first slice and Module sequence](https://github.com/chenxin-yan/os/issues/39). Each slice goes through `/to-spec`, `/to-tickets` and `/implement`. One slice at a time: a slice is finished when its checks pass, it is deployed to the server and the owner has used it. Only then does the next one start.
+Decided in [Build order: first slice and Module sequence](https://github.com/chenxin-yan/cy/issues/39). Each slice goes through `/to-spec`, `/to-tickets` and `/implement`. One slice at a time: a slice is finished when its checks pass, it is deployed to the server and the owner has used it. Only then does the next one start.
 
 | # | Slice | Finished when |
 | --- | --- | --- |
@@ -327,7 +329,7 @@ Decided in [Build order: first slice and Module sequence](https://github.com/che
 - Every Module's API and CLI come before any web screen. The owner chose this over starting the web after Calendar; nothing is usable on a phone until slice 6, and the web framework decision stays open until then.
 - Tasks and Calendar come before Sync: the easiest Module proves the whole stack first.
 - Each Module announces its changes from its first slice (ADR-0024).
-- [Prototype: Mail rendering and rich-text draft fidelity](https://github.com/chenxin-yan/os/issues/30) must close before the Mail screens in slice 6.
+- [Prototype: Mail rendering and rich-text draft fidelity](https://github.com/chenxin-yan/cy/issues/30) must close before the Mail screens in slice 6.
 - Slice 0 needs the owner's Cloudflare and Tailscale accounts and the domain name; slice 2 needs the Google Cloud project.
 - Migration of existing data, phone share-sheet capture and configuration schemas are outside this sequence.
 
@@ -335,13 +337,13 @@ Decided in [Build order: first slice and Module sequence](https://github.com/che
 
 This remains a planning contract, not a production scaffold. [ADR-0012](docs/adr/0012-runtime-and-development-tooling.md) records the owner-approved tooling reconsideration. The [earlier Bun baseline](docs/research/stack-compatibility.md) preserves valid historical evidence, not a compatible catalog for this Node/pnpm/Vite+ selection. Production packages, Nix derivations and deployment/service lifecycles remain unimplemented. [Current tooling research](docs/research/runtime-tooling-reconsideration.md) records technical and community evidence; [earlier tooling research](docs/research/monorepo-tooling.md) is historical.
 
-- [Verify the Node and Vite+ stack](https://github.com/chenxin-yan/os/issues/32) is complete. The [probe](https://github.com/chenxin-yan/os/tree/probe/node-vite-nub/prototypes/node-vite-nub) holds the authoritative catalog (`pnpm-workspace.yaml`) and lockfile, and its `verify.sh` passes every gate from a fresh clone. Accepted upstream limits:
+- [Verify the Node and Vite+ stack](https://github.com/chenxin-yan/cy/issues/32) is complete. The [probe](https://github.com/chenxin-yan/cy/tree/probe/node-vite-nub/prototypes/node-vite-nub) holds the authoritative catalog (`pnpm-workspace.yaml`) and lockfile, and its `verify.sh` passes every gate from a fresh clone. Accepted upstream limits:
   - two svelte-check `--tsgo` false negatives ([#3142](https://github.com/sveltejs/language-tools/issues/3142), [#3187](https://github.com/sveltejs/language-tools/issues/3187)), with tripwires that fail when they are fixed;
   - Kit tasks fingerprinting the whole environment ([vite-task#505](https://github.com/voidzero-dev/vite-task/issues/505)), which keeps the cache local-only.
 
   A non-gating trial shows `--tsgo-experimental-api` catches both gaps; selecting that experimental mode is a later owner decision.
-- [Deployment contract](https://github.com/chenxin-yan/os/issues/22) is settled in [Hosted deployment](#hosted-deployment). Its verification checklist runs during implementation, not planning.
-- [Desktop distribution and Sync lifecycle](https://github.com/chenxin-yan/os/issues/29) settles the Nix/Home Manager-only desktop contract above. [Verify Nix desktop packaging and supervised Sync lifecycle](https://github.com/chenxin-yan/os/issues/35) supplied the build and real-supervisor evidence recorded under Desktop verification boundary.
+- [Deployment contract](https://github.com/chenxin-yan/cy/issues/22) is settled in [Hosted deployment](#hosted-deployment). Its verification checklist runs during implementation, not planning.
+- [Desktop distribution and Sync lifecycle](https://github.com/chenxin-yan/cy/issues/29) settles the Nix/Home Manager-only desktop contract above. [Verify Nix desktop packaging and supervised Sync lifecycle](https://github.com/chenxin-yan/cy/issues/35) supplied the build and real-supervisor evidence recorded under Desktop verification boundary.
 - Declarative configuration schemas remain with the architecture map and are deferred until Modules exist to configure. The build sequence is [Build order](#build-order) above.
 
-Decisions: [Monorepo layout and per-package contract](https://github.com/chenxin-yan/os/issues/16), recorded in [ADR-0008](docs/adr/0008-monorepo-contract.md), with runtime/tooling superseded by [Reconsider runtime and development tooling](https://github.com/chenxin-yan/os/issues/31) and [ADR-0012](docs/adr/0012-runtime-and-development-tooling.md).
+Decisions: [Monorepo layout and per-package contract](https://github.com/chenxin-yan/cy/issues/16), recorded in [ADR-0008](docs/adr/0008-monorepo-contract.md), with runtime/tooling superseded by [Reconsider runtime and development tooling](https://github.com/chenxin-yan/cy/issues/31) and [ADR-0012](docs/adr/0012-runtime-and-development-tooling.md).

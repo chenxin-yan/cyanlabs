@@ -4,12 +4,12 @@ status: accepted
 
 # Agents use the ordinary CLI
 
-Existing agents on enrolled hosts use the same Crust CLI as the owner, through the shared HttpApi contract. “AI-native” means a usable machine interface, not an OS-hosted assistant or a separate agent protocol. The owner chose the small shared interface over an agent runtime and permission system.
+Existing agents on enrolled hosts use the same Crust CLI as the owner, through the shared HttpApi contract. “AI-native” means a usable machine interface, not a Cy-hosted assistant or a separate agent protocol. The owner chose the small shared interface over an agent runtime and permission system.
 
 ## Boundary
 
-- No embedded chat, agent loop, MCP server, custom agent-tool registry, or agent-specific permissions/approval service in v1. No OS model integration or model-provider/local-model selection is needed; existing agent tools own that configuration.
-- Agent skills and prompts are later owner configuration. The operating draft's ask-before-delete rule remains guidance, not an API guarantee that a human approved. Generated skills cannot enforce it. Do not claim unattended agents are sandboxed by the OS.
+- No embedded chat, agent loop, MCP server, custom agent-tool registry, or agent-specific permissions/approval service in v1. No Cy model integration or model-provider/local-model selection is needed; existing agent tools own that configuration.
+- Agent skills and prompts are later owner configuration. The operating draft's ask-before-delete rule remains guidance, not an API guarantee that a human approved. Generated skills cannot enforce it. Do not claim unattended agents are sandboxed by Cy.
 - Domain validation and recoverable deletion apply through the shared API, not just CLI prompts. This does not weaken Sync's accepted deletion guards or the private-access and browser-origin protections in [ADR-0002](0002-hosting-and-access.md).
 
 ## Shared CLI contract
@@ -29,4 +29,4 @@ The [operating draft](../../Productivity%20System%20-%20Working%20Draft.md#8-dai
 
 ## Decision record
 
-[Agent Surface: what AI-native means concretely](https://github.com/chenxin-yan/os/issues/14). Planning only; no CLI, live review Tasks, agent configuration, or runtime behavior was implemented or verified by this decision.
+[Agent Surface: what AI-native means concretely](https://github.com/chenxin-yan/cy/issues/14). Planning only; no CLI, live review Tasks, agent configuration, or runtime behavior was implemented or verified by this decision.

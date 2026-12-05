@@ -4,17 +4,17 @@ status: accepted
 
 # Independent restic backups to Cloudflare R2 with a manual, re-enrolling restore
 
-The owner selected OS-orchestrated backups using restic as the storage engine, sent to Cloudflare R2 in an account independent of the hosting provider. Sync replicas and revision history are not backups ([ADR-0002](0002-hosting-and-access.md)); this provides the independent copy behind the accepted targets of at most 24 hours of lost changes and restoration within 24 hours. Decided in [Backup & recovery: self-built independent copies and portable restore](https://github.com/chenxin-yan/os/issues/21). These are design requirements, not verified guarantees.
+The owner selected Cy-orchestrated backups using restic as the storage engine, sent to Cloudflare R2 in an account independent of the hosting provider. Sync replicas and revision history are not backups ([ADR-0002](0002-hosting-and-access.md)); this provides the independent copy behind the accepted targets of at most 24 hours of lost changes and restoration within 24 hours. Decided in [Backup & recovery: self-built independent copies and portable restore](https://github.com/chenxin-yan/cy/issues/21). These are design requirements, not verified guarantees.
 
 ## Engine and destination
 
-- The OS owns what is captured and when, as well as verification, restore drills and status reporting. restic owns encryption, deduplication, snapshots, pruning and integrity checks in its open repository format. No custom backup format.
+- Cy owns what is captured and when, as well as verification, restore drills and status reporting. restic owns encryption, deduplication, snapshots, pruning and integrity checks in its open repository format. No custom backup format.
 - Back up to Cloudflare R2. Desktop Atlas replicas are an incidental extra copy, not a counted backup.
-- Backups run as a scheduled CLI command on the server that runs the OS, next to its database and stored file contents. Desktops do not pull backups. Scheduling mechanics belong to deployment.
+- Backups run as a scheduled CLI command on the server that runs Cy, next to its database and stored file contents. Desktops do not pull backups. Scheduling mechanics belong to deployment.
 
 ## Protection
 
-- The credential the OS backs up with cannot permanently delete or overwrite existing backup data for a 30-day protection window. Use R2 bucket lock rules on the repository's data. restic's lock files stay outside the protected prefix because restic must delete them. Pruning uses a separate owner-held credential. The exact rule layout belongs to implementation and must be tested.
+- The credential Cy backs up with cannot permanently delete or overwrite existing backup data for a 30-day protection window. Use R2 bucket lock rules on the repository's data. restic's lock files stay outside the protected prefix because restic must delete them. Pruning uses a separate owner-held credential. The exact rule layout belongs to implementation and must be tested.
 - Repository passwords and a restore-only R2 key live in 1Password plus one offline copy, together with a written list of every secret a restore must re-issue.
 
 ## What is included
@@ -36,7 +36,7 @@ The owner selected OS-orchestrated backups using restic as the storage engine, s
 
 ## Monitoring and testing
 
-- Today and Sync status show "last good backup: N hours ago" for the server and the designated computer, and warn after 24 hours. A CLI status command exits non-zero when backups are stale. No external monitoring service: a down server is noticed as an unreachable OS, and Today covers silent failure.
+- Today and Sync status show "last good backup: N hours ago" for the server and the designated computer, and warn after 24 hours. A CLI status command exits non-zero when backups are stale. No external monitoring service: a down server is noticed as an unreachable Cy, and Today covers silent failure.
 - Weekly: an automated integrity check reading a sample of backup data. Monthly: an automated restore into a throwaway database that verifies every referenced stored file exists.
 - A full manual drill onto a host other than the production host, timed against the 24-hour target, before go-live and then every 6 months.
 

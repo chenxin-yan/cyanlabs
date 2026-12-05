@@ -46,7 +46,7 @@ The document stays at its current location while we finish the design. Its event
 
 ### What Owns what
 
-- **Calendar** provides views and actions over appointments, meetings, and reserved time in Google Calendar, which remains their authority. The OS owns account connections and calendar selection, not a second event Store.
+- **Calendar** provides views and actions over appointments, meetings, and reserved time in Google Calendar, which remains their authority. Cy owns account connections and calendar selection, not a second event Store.
 - **Tasks** owns independent actions, their completion, planned dates, and real deadlines.
 - **Atlas** owns notes, project support, knowledge, personal records, and ordinary documents.
 - **Project notes** own detailed execution checklists and work progress that do not need independent task-manager attention.
@@ -143,7 +143,7 @@ Use a Project folder for a finite outcome needing a place for research or materi
 
 Project ideas are tasks in Later. When an idea needs a folder, create one, transfer useful content, then explicitly remove the placeholder Task. These are separate manual actions, not a promotion Workflow.
 
-Review the folders in `01 projects/` during the weekly review; Later is reviewed at month rollover. Project navigation is ordinary folder browsing. The OS recognizes a folder as a Project only while it is an immediate child of `01 projects/`; moving it elsewhere leaves ordinary Atlas content, not an archived Project record.
+Review the folders in `01 projects/` during the weekly review; Later is reviewed at month rollover. Project navigation is ordinary folder browsing. Cy recognizes a folder as a Project only while it is an immediate child of `01 projects/`; moving it elsewhere leaves ordinary Atlas content, not an archived Project record.
 
 ### Inside a Project or Area
 
@@ -159,13 +159,13 @@ During weekly planning:
 
 1. Review project folders and available capacity.
 2. Select the projects to work on this week.
-3. Reserve time in Blocks using `Focus: <Project or activity>`. Open the relevant project note separately; Calendar has no structured OS Refs at v1.
+3. Reserve time in Blocks using `Focus: <Project or activity>`. Open the relevant project note separately; Calendar has no structured Cy Refs at v1.
 
 At the reserved time, open the note and work from its checklist. Record progress there. Do not create an uncompletable project pointer, a task for every session, or a task merely to check off a calendar reservation.
 
 A project without a block remains visible in the project overview but does not automatically appear in Tasks. Reconsider it during review. If a block is missed, deliberately reschedule or drop the reservation; its underlying work and deadlines still exist.
 
-When setting work aside or finishing it, manually remove unnecessary future reservations and resolve independent commitments. The OS does not track this as a Project status. Moving a folder never changes Tasks or Calendar events.
+When setting work aside or finishing it, manually remove unnecessary future reservations and resolve independent commitments. Cy does not track this as a Project status. Moving a folder never changes Tasks or Calendar events.
 
 ### Completion and Context Lifecycle
 
@@ -180,7 +180,7 @@ For example:
 
 Add institution or term directories only when they help distinguish courses. The paths above are examples, not required areas.
 
-Folder moves change paths. The OS should automatically repair affected internal document links, without overwriting concurrent edits or hiding incomplete repairs; the safe procedure remains to be demonstrated under [ADR-0013](docs/adr/0013-notes-semantics.md). External moves require established identity rather than guessed renames. Copied OS URLs, Todoist/calendar links and scripts are not maintained links; local Git history still needs preservation. Notes have path-based addresses, not frontmatter IDs or permanent URLs.
+Folder moves change paths. Cy should automatically repair affected internal document links, without overwriting concurrent edits or hiding incomplete repairs; the safe procedure remains to be demonstrated under [ADR-0013](docs/adr/0013-notes-semantics.md). External moves require established identity rather than guessed renames. Copied Cy URLs, Todoist/calendar links and scripts are not maintained links; local Git history still needs preservation. Notes have path-based addresses, not frontmatter IDs or permanent URLs.
 
 ### Ordinary Reference Collections
 
@@ -387,7 +387,7 @@ Email remains the correspondence record. Tasks owns the action or waiting follow
 
 [ADR-0010](docs/adr/0010-google-mail-client.md) governs the everyday Gmail client: a combined inbox with account filters, separate account conversations, basic rich-text composition and attachments, Gmail search, existing labels, stars and Spam/Trash recovery. Saved compositions are Gmail drafts with explicit Save Draft and Send; unsaved text is recoverable on the same device. Edit sequentially across clients, not simultaneously. Use Gmail for advanced operations and notifications.
 
-Gmail owns messages and mailbox state. The OS backfills ordinary mail and attachments into a Mail mirror, not an independent archive; confirmed permanent Gmail deletions remove local copies. Access failures retain visibly stale downloaded mail, but explicit account removal deletes local mail data and credentials without deleting anything in Gmail. This does not promise an offline phone mailbox or school/work account access.
+Gmail owns messages and mailbox state. Cy backfills ordinary mail and attachments into a Mail mirror, not an independent archive; confirmed permanent Gmail deletions remove local copies. Access failures retain visibly stale downloaded mail, but explicit account removal deletes local mail data and credentials without deleting anything in Gmail. This does not promise an offline phone mailbox or school/work account access.
 
 ## 6. Tasks
 
@@ -499,9 +499,9 @@ Keep one ordinary Task identifying the response being awaited. Its planned date 
 
 ## 7. Calendar and time Blocks
 
-Google Calendar owns events and reserved time; the OS Calendar Module provides their views and actions under [ADR-0009](docs/adr/0009-google-calendar-client.md). Connect any Google account through the same flow and select calendars already available to it. Use one account connection per selected calendar; do not assume school/work access is permitted or add account-specific fallback adapters.
+Google Calendar owns events and reserved time; the Cy Calendar Module provides their views and actions under [ADR-0009](docs/adr/0009-google-calendar-client.md). Connect any Google account through the same flow and select calendars already available to it. Use one account connection per selected calendar; do not assume school/work access is permitted or add account-specific fallback adapters.
 
-Tasks owns actions and their completion; displaying them together does not create a second owner. Calendar has no structured OS Refs at v1. Calendar-to-Project/Task/note associations, automatic linking and backlink queries are excluded.
+Tasks owns actions and their completion; displaying them together does not create a second owner. Calendar has no structured Cy Refs at v1. Calendar-to-Project/Task/note associations, automatic linking and backlink queries are excluded.
 
 ### Blocks and Routine
 
@@ -509,13 +509,13 @@ Keep planned work blocks in **Blocks**, including work-related focus time. These
 
 The personal account also has a separate **routine** calendar for scheduled personal routines such as gym sessions. These events may recur. The routine calendar reserves time; the Tasks Routines list tracks actions and completion. Neither needs a matching entry for everything in the other.
 
-Blocks and routine are existing Google calendars, not OS-created calendar types. The OS does not infer behavior from their names, account, event titles, or a Block flag. A Block is ordinary planning vocabulary; it need not identify a particular Task or Project.
+Blocks and routine are existing Google calendars, not Cy-created calendar types. Cy does not infer behavior from their names, account, event titles, or a Block flag. A Block is ordinary planning vocabulary; it need not identify a particular Task or Project.
 
 ### Planning Blocks
 
 Use `Focus`, `Admin`, `Chores`, and `Errands` as plain-text block titles. These are not Tasks execution labels attached to Calendar events.
 
-- Use `Focus: <Project or activity>` to identify selected work, opening its note separately. Ordinary text or URLs in Google descriptions remain ordinary content, not OS-managed Refs.
+- Use `Focus: <Project or activity>` to identify selected work, opening its note separately. Ordinary text or URLs in Google descriptions remain ordinary content, not Cy-managed Refs.
 - Use bare category names for batches or deliberately flexible selection.
 - Reserve time for all relevant work categories, not just projects.
 - Keep appointments, classes, social events, and routines under meaningful event titles.
@@ -533,11 +533,11 @@ Use a quiet default:
 - Choose routine-calendar reminders by activity.
 - Task notifications are excluded from v1; see section 6. This does not remove Calendar reminders.
 
-There is no universal reminder interval. These are owner-chosen reminder conventions, not inferred OS rules. The OS can use a calendar's Google defaults or edit per-event overrides; calendar-wide defaults remain managed in Google. Google delivers notifications, not a separate OS scheduler.
+There is no universal reminder interval. These are owner-chosen reminder conventions, not inferred Cy rules. Cy can use a calendar's Google defaults or edit per-event overrides; calendar-wide defaults remain managed in Google. Google delivers notifications, not a separate Cy scheduler.
 
 ### Calendar Actions and Availability
 
-Use the OS for ordinary event creation/editing/deletion, one-instance or whole-series recurrence edits, attendee management, RSVP and per-event reminders, where Google permits them. Guest-affecting changes notify guests. Use Google for calendar moves, “this and following” changes, specialist event editing and calendar administration; unsupported fields must survive ordinary OS edits.
+Use Cy for ordinary event creation/editing/deletion, one-instance or whole-series recurrence edits, attendee management, RSVP and per-event reminders, where Google permits them. Guest-affecting changes notify guests. Use Google for calendar moves, “this and following” changes, specialist event editing and calendar administration; unsupported fields must survive ordinary Cy edits.
 
 Fetch and cache requested date ranges, with Google expanding recurrence. Refresh active ranges approximately every minute under healthy conditions, with explicit refresh available. This is not a full event mirror, archive, offline dataset or guaranteed provider latency. Earlier/later dates are fetched when requested. Temporary failures retain visibly stale results, never a falsely empty calendar; explicit disconnect removes credentials and cached provider data. Google deletions disappear from current views after refresh.
 
@@ -551,7 +551,7 @@ A Surface can show dated Tasks and Calendar events together without copying eith
 
 ## 8. Daily, Weekly, and Month-rollover Workflows
 
-These are owner-directed procedures, not executable OS Workflows. Agents use the ordinary CLI; custom skills/prompts are later owner configuration, not a v1 review engine. The agent boundary is recorded in [ADR-0006](docs/adr/0006-agents-use-the-cli.md).
+These are owner-directed procedures, not executable Cy Workflows. Agents use the ordinary CLI; custom skills/prompts are later owner configuration, not a v1 review engine. The agent boundary is recorded in [ADR-0006](docs/adr/0006-agents-use-the-cli.md).
 
 ### Daily
 
@@ -634,7 +634,7 @@ The transfer/retrieval procedure, locator format, drive path, and restore checks
 
 The selected long-term transport is the self-built, hub-authoritative Sync Module, not Obsidian Sync. [ADR-0004](docs/adr/0004-sync-semantics.md) owns the detailed conflict, rename, deletion, retention, inclusion and acknowledgement rules. The design is accepted; the protocol and its safety checks are not implemented or verified.
 
-macOS/Linux computers keep full local Atlas replicas for ordinary offline editing; the iPhone accesses Atlas through the OS web Surface. Conflicts are surfaced for manual review outside the live note tree, not silently overwritten or resolved by AI. File history has a configurable 90-day default; it does not replace independent backup. Operational settings are configurable, while preservation and authority rules remain safety guarantees.
+macOS/Linux computers keep full local Atlas replicas for ordinary offline editing; the iPhone accesses Atlas through the Cy web Surface. Conflicts are surfaced for manual review outside the live note tree, not silently overwritten or resolved by AI. File history has a configurable 90-day default; it does not replace independent backup. Operational settings are configurable, while preservation and authority rules remain safety guarantees.
 
 Ordinary hidden files and application configuration are included. Git metadata, OS junk and Sync internals are the narrow baseline exclusions; exclusions never authorize local deletion. The transport preserves document bytes, paths and file modification times, not a complete filesystem image. Unsupported symlinks and special files must be reported rather than followed or silently considered synced.
 
@@ -693,7 +693,7 @@ The structural and operating decisions above are settled. The following items ar
 
 - The exact interim editing, sync, backup, and mobile-access arrangement before the custom engine is ready.
 - Backup destinations, encryption, retention, independent restore tests, SSD transfer/retrieval, and return-to-active procedures.
-- Implement the [accepted Notes link profile](docs/adr/0013-notes-semantics.md#selected-link-compatibility-profile), informed by the [bounded Obsidian observations](https://github.com/chenxin-yan/os/issues/33). [Safe Notes move and link repair](https://github.com/chenxin-yan/os/issues/34) still must establish cross-device, case-only and concurrent-edit safety; copied external URLs and unsupported block references are not maintained. No production Notes resolver or repair guarantee has been verified.
+- Implement the [accepted Notes link profile](docs/adr/0013-notes-semantics.md#selected-link-compatibility-profile), informed by the [bounded Obsidian observations](https://github.com/chenxin-yan/cy/issues/33). [Safe Notes move and link repair](https://github.com/chenxin-yan/cy/issues/34) still must establish cross-device, case-only and concurrent-edit safety; copied external URLs and unsupported block references are not maintained. No production Notes resolver or repair guarantee has been verified.
 - How quick capture and temporary daily notes are configured on each device, without adding a new parallel capture system.
 - The actual old-to-new inventory and handling of duplicates and local-only files, applying the selected Sync inclusion policy without losing designated-computer Git history.
 - Obsidian template/property configuration and whether any directory-derived overview is useful. There is no required project board, project entry-note schema, or folder-dragging automation.

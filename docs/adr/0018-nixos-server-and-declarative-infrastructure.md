@@ -6,7 +6,7 @@ status: accepted
 
 **The host and the cloud-resource tool are superseded by [ADR-0023](0023-raspberry-pi-server-and-alchemy.md):** the server is a Raspberry Pi at home and cloud resources are declared with Alchemy. NixOS, sops-nix, Tailscale-only access, deploy-rs and the no-self-update rule below still apply. The droplet and OpenTofu remain the documented fallback.
 
-Run the hosted OS on a single DigitalOcean droplet running NixOS, replacing Railway from [ADR-0002](0002-hosting-and-access.md). Declare the machine with NixOS and every cloud-side resource with OpenTofu written in Nix, replacing Alchemy. Nothing is configured by hand except creating accounts and the first API tokens. Decided in [Hosting: move off Railway — host and deployment tooling](https://github.com/chenxin-yan/os/issues/38).
+Run the hosted Cy on a single DigitalOcean droplet running NixOS, replacing Railway from [ADR-0002](0002-hosting-and-access.md). Declare the machine with NixOS and every cloud-side resource with OpenTofu written in Nix, replacing Alchemy. Nothing is configured by hand except creating accounts and the first API tokens. Decided in [Hosting: move off Railway — host and deployment tooling](https://github.com/chenxin-yan/cy/issues/38).
 
 The owner wanted to leave Railway, keep access independent of home power and internet, prefer a popular, battle-tested provider, and make all infrastructure declarative with minimal lock-in.
 
@@ -18,7 +18,7 @@ The owner wanted to leave Railway, keep access independent of home power and int
 
 ## Declarative configuration
 
-- **The machine:** a NixOS configuration in the repository flake declares Postgres, the OS services, Caddy, Tailscale, the firewall, systemd timers and restic per [ADR-0017](0017-backup-and-recovery.md). Install it once with `nixos-anywhere`; deploy changes with deploy-rs from the owner's Linux computer. No CI pipeline at v1. The [hosted deployment contract](../../README.md#hosted-deployment) has the details.
+- **The machine:** a NixOS configuration in the repository flake declares Postgres, the Cy services, Caddy, Tailscale, the firewall, systemd timers and restic per [ADR-0017](0017-backup-and-recovery.md). Install it once with `nixos-anywhere`; deploy changes with deploy-rs from the owner's Linux computer. No CI pipeline at v1. The [hosted deployment contract](../../README.md#hosted-deployment) has the details.
 - **Cloud resources:** OpenTofu, generated from Nix with terranix and run from the flake, declares:
   - the droplet;
   - the R2 backup bucket, its lock rules and access keys;

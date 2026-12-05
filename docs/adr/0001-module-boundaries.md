@@ -4,12 +4,12 @@ status: accepted
 
 # Module boundaries and authority rules
 
-The OS is split into five Modules (Tasks, Notes, Calendar, Mail, Sync) plus Core. A Module is a cohesive domain responsibility behind a small interface; it does not need its own Store. Capture, Planning/Review, and Config are not Modules: Capture is a Surface action writing into an existing inbox, Planning/Review are owner-directed procedures, Config is decided per Module. Cross-Module software actions are Workflows; [ADR-0006](0006-agents-use-the-cli.md) keeps review checklists outside that abstraction.
+Cy is split into five Modules (Tasks, Notes, Calendar, Mail, Sync) plus Core. A Module is a cohesive domain responsibility behind a small interface; it does not need its own Store. Capture, Planning/Review, and Config are not Modules: Capture is a Surface action writing into an existing inbox, Planning/Review are owner-directed procedures, Config is decided per Module. Cross-Module software actions are Workflows; [ADR-0006](0006-agents-use-the-cli.md) keeps review checklists outside that abstraction.
 
 ## Rules
 
 - **One authority per independently editable fact.** Replicas, derived views, and backups never introduce a second one. A Task's planned date and a Calendar reservation are independently editable facts; displaying them together never creates a second authority. Mail's downloaded copies follow provider state under [ADR-0010](0010-google-mail-client.md), not an independently retained archive.
-- **Modules depend on interfaces, never on another Module's Store.** The dependency graph is a DAG. Where a reactive flow is needed, it uses the producing Module's exposed stream. Calendar uses Google's scheduling without a Mail dependency; [Calendar ↔ Mail coupling: remaining invitation affordances](https://github.com/chenxin-yan/os/issues/20#issuecomment-5804705000) confirms no invitation-specific Mail behavior or Calendar–Mail coupling at v1. No event bus until two consumers want the same stream and the DAG hurts.
+- **Modules depend on interfaces, never on another Module's Store.** The dependency graph is a DAG. Where a reactive flow is needed, it uses the producing Module's exposed stream. Calendar uses Google's scheduling without a Mail dependency; [Calendar ↔ Mail coupling: remaining invitation affordances](https://github.com/chenxin-yan/cy/issues/20#issuecomment-5804705000) confirms no invitation-specific Mail behavior or Calendar–Mail coupling at v1. No event bus until two consumers want the same stream and the DAG hurts.
 - **Cross-Module references use one opaque Ref type** (Core) if introduced, stored by the referrer. Backlinks are queries against the referencing Module, never stored. No Module requires structured Refs at v1. [ADR-0013](0013-notes-semantics.md) selects path-based Notes addresses without frontmatter IDs; document links remain a separate Notes concern.
 - **Cross-Module actions are Workflows**: plain functions composing Module interfaces, stateless, shared by every Surface. No orchestration framework.
 
@@ -29,7 +29,7 @@ Project navigation browses the immediate child directories of `01 projects/` thr
 
 The owner files folders manually when finished. Moving outside that directory removes Project recognition, without changing Tasks or Calendar. There is no promotion/completion Workflow, Task aggregation or dedicated Project lifecycle operation. Tasks has no structured Refs at v1, including to notes; ordinary text/URLs are not maintained associations. [ADR-0013](0013-notes-semantics.md) likewise keeps Notes addresses path-based without IDs; automatic internal document-link repair has a separate safety gate.
 
-[Projects Module: interface and project.md schema](https://github.com/chenxin-yan/os/issues/19) records this simplification and supersedes the earlier Projects Module and Task Ref selections. The operating convention lives in [the working specification, section 3](../../Productivity%20System%20-%20Working%20Draft.md#3-projects-areas-and-reference-collections).
+[Projects Module: interface and project.md schema](https://github.com/chenxin-yan/cy/issues/19) records this simplification and supersedes the earlier Projects Module and Task Ref selections. The operating convention lives in [the working specification, section 3](../../Productivity%20System%20-%20Working%20Draft.md#3-projects-areas-and-reference-collections).
 
 ## Considered and rejected
 
