@@ -1,0 +1,25 @@
+$ git rev-parse HEAD
+56a5dc9ce031ae647c91182428d9021d09451909
+$ nix develop 'path:.' -c ./verify.sh /tmp/cy-41/final/run1
+01 toolchain: exit 0
+02 repo-clean: exit 0
+03 clean: exit 0
+04 install-frozen: exit 0
+05 peers-check: exit 0
+06 identity: exit 0
+07 tasks-ci: exit 0
+08 api-runtime: exit 0
+09 cli-runtime: exit 0
+10 web-browser: exit 0
+11 db-generate-no-change: exit 0
+12 api-runner: exit 0
+13 cli-runner: exit 0
+14 cli-artifact: exit 0
+15 api-artifact: exit 0
+16 web-diagnostics: exit 0
+17 web-diagnostics-trial: exit 0
+18 task-cache: exit 0
+19 sources-restored: exit 0
+20 repo-status-unchanged: exit 0
+ALL_GATES_PASSED
+exit 0 (214 s)

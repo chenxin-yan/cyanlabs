@@ -1,0 +1,2 @@
+$ diff /tmp/cy-41/final/run1/repo-status-before.txt /tmp/cy-41/final/run1/repo-status-after.txt
+exit 0

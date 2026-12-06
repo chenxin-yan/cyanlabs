@@ -5,6 +5,30 @@ created from this catalog and lockfile. Logs: [2026-12-06/](2026-12-06/); each s
 exact command and ends with `exit <status>`. Everything ran inside `nix develop 'path:.'`.
 No new workaround, suppression, patch or alternate tool was needed.
 
+## Final runs (fresh clone)
+
+Source commit `56a5dc9`, cloned with `git clone --branch probe/node-vite-nub <worktree>
+/tmp/cy-41-final-clone` and run there twice in a row; logs copied to
+[2026-12-06/final/](2026-12-06/final/).
+
+| Command (in the clone's probe dir) | Exit | Log / result |
+| `nix develop 'path:.' -c ./verify.sh /tmp/cy-41/final/run1` | 0 | `final/run1.log`: 20 steps, `ALL_GATES_PASSED`, 214 s |
+| same, `run2` | 0 | `final/run2.log`: 20 steps, `ALL_GATES_PASSED`, 216 s |
+
+Both runs, every step exit 0:
+- `repo-clean`: `repo-status-before.txt` is empty, no opt-out.
+- `tasks-ci`: 0/9 cache hits, 9/9 successful. Tests: api-runtime 5, cli-runtime 1, web-browser
+  3, api-runner 10, cli-runner 6, cli-artifact 6, api-artifact 4.
+- `web-diagnostics`: the one remaining gap tripwire holds. `web-diagnostics-trial`: 13 cases,
+  missed 0.
+- `task-cache`: `TASK_CACHE_CHECKS_PASSED`, secret rotation 9/9 hit.
+- `sources-restored` and `repo-status-unchanged`. The two source manifests are identical (73
+  files, lockfile `cf74b240…e983`).
+
+Earlier development runs on the uncommitted tree stopped at five steps before passing, each for
+a reason recorded below: `crust build` without a tsconfig, the CLI exit code, the Drizzle
+snapshots, the fired `--tsgo` tripwire and the Kit fingerprint assertion.
+
 ## Versions, before and after
 
 Registry state: [2026-12-06/registry-survey.log](2026-12-06/registry-survey.log) (taken

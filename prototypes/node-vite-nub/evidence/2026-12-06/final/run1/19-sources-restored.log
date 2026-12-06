@@ -1,0 +1,2 @@
+$ cmp /tmp/cy-41/final/run1/sources-before.sha256 /tmp/cy-41/final/run1/sources-after.sha256
+exit 0

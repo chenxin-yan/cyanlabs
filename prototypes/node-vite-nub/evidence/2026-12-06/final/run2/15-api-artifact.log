@@ -1,0 +1,25 @@
+$ node_modules/.bin/vp run @probe/api#test:artifact
+~/apps/api$ vp pack ◉ cache hit, replaying
+ℹ entry: src/main.ts, src/migrate.ts
+ℹ tsconfig: ../../tsconfig.json
+ℹ Build start
+ℹ dist/main.mjs     2.41 kB │ gzip: 1.05 kB
+ℹ dist/migrate.mjs  1.17 kB │ gzip: 0.63 kB
+ℹ 2 files, total: 3.58 kB
+✔ Build complete in 22ms
+
+~/apps/api$ ../../with-postgres.sh vp test run --project artifact ⊘ cache disabled
+with-postgres: postgres (PostgreSQL) 18.7 on 127.0.0.1:44303 (/tmp/nix-shell.Nbu7BJ/os-probe-pg.mRIb4t)
+
+ RUN  v5.1.2 /tmp/cy-41-final-clone/prototypes/node-vite-nub/apps/api
+
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  20:55:15
+   Duration  2.28s (tests 89%, import 9%, transform 2%)
+
+
+---
+vp run: 1/1 cache hit (100%), 2/2 successful, 222ms saved. (Run `vp run --last-details` for full details)
+exit 0

@@ -1,0 +1,12 @@
+$ PORT=0 vp run @probe/api#dev   (detached: own process group)
+# processes carrying the run marker while ready: 3
+# after SIGINT to the vp PID only (2 s): {"vpRunning":true,"marked":3}
+# then SIGINT to the process group
+~/apps/api$ vpx --watch src/main.ts ⊘ cache disabled
+20:57:33 [vpx] watching for changes
+API_READY http://127.0.0.1:39537
+API_STOPPED
+
+
+# vp exit code 130, signal null; port closed: true; marked processes left: 0
+exit 130

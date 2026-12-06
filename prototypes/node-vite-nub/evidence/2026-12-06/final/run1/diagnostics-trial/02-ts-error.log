@@ -1,0 +1,11 @@
+$ pnpm exec svelte-check --tsgo-experimental-api --tsconfig ./tsconfig.json --fail-on-warnings
+Loading svelte-check in workspace: /tmp/cy-41-final-clone/prototypes/node-vite-nub/apps/web
+Getting Svelte diagnostics...
+
+/tmp/cy-41-final-clone/prototypes/node-vite-nub/apps/web/src/type-error.ts:1:14
+Error: Type 'string' is not assignable to type 'number'. (ts)
+export const mustFail: number = "intentional diagnostic fixture";
+
+====================================
+svelte-check found 1 error and 0 warnings in 1 file
+exit 1

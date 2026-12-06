@@ -1,0 +1,21 @@
+$ pnpm exec svelte-check --tsgo-experimental-api --tsconfig ./tsconfig.json --fail-on-warnings
+Loading svelte-check in workspace: /tmp/cy-41-final-clone/prototypes/node-vite-nub/apps/web
+Getting Svelte diagnostics...
+
+/tmp/cy-41-final-clone/prototypes/node-vite-nub/apps/web/src/DiagnosticProbe.svelte:1:15
+Error: Variable declaration expected. (js)
+<script>const = broken;</script>
+
+/tmp/cy-41-final-clone/prototypes/node-vite-nub/apps/web/src/DiagnosticProbe.svelte:1:15
+Error: Unexpected token
+https://svelte.dev/e/js_parse_error
+
+If you expect this syntax to work, here are some suggestions: 
+If you use typescript with `svelte-preprocess`, did you add `lang="ts"` to your `script` tag? 
+Did you setup a `svelte.config.js` or `vite.config.js`? 
+See https://github.com/sveltejs/language-tools/tree/master/docs#using-with-preprocessors for more info. (svelte)
+<script>const = broken;</script>
+
+====================================
+svelte-check found 2 errors and 0 warnings in 1 file
+exit 1
