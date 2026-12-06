@@ -54,12 +54,12 @@ The interval applies after Cy has ingested a change and made it queryable; Mail/
 
 These are approved production acceptance targets, not measurements. Measure the 95th percentile on recorded desktop and phone reference profiles:
 
-| Operation | Desktop | Phone |
-|---|---:|---:|
-| Useful initial content | ≤2 s | ≤3 s |
+| Operation                    | Desktop |   Phone |
+| ---------------------------- | ------: | ------: |
+| Useful initial content       |    ≤2 s |    ≤3 s |
 | Navigation to useful content | ≤500 ms | ≤800 ms |
-| Local interaction feedback | ≤100 ms | ≤200 ms |
-| Confirmed Cy-local mutation | ≤1 s | ≤1.5 s |
+| Local interaction feedback   | ≤100 ms | ≤200 ms |
+| Confirmed Cy-local mutation  |    ≤1 s |  ≤1.5 s |
 
 Provider completion is separate. [ADR-0014](0014-surface-runtime.md#small-reproducible-acceptance-check) defines representative datasets, network/cache conditions, timing boundaries and sample collection on the owner's actual devices, whose hardware/browser versions are recorded when measuring. Exact stack compatibility belongs to the existing stack verification task; real private ingress and capacity belong to Deployment contract. No benchmark project or verified latency claim is implied.
 

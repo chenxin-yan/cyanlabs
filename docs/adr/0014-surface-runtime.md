@@ -37,13 +37,13 @@ TanStack Query owns reusable server-data state; Svelte owns presentation/drafts.
 - Consume the query AbortSignal through HTTP/Effect cancellation. Navigation/unsubscription cancels unused reads, never an already-submitted mutation as though cancellation implied rollback. Invalidate/cancel pre-mutation reads and fence their publication with a resource/query generation. Returned Module revisions/checkpoints must not regress accepted cache state. Response arrival time, device time and opaque ETag lexical order are not freshness order.
 - Provider work also checks durable connection generations and Module-owned publication generations before committing results. Reads begun before a mutation, refresh supersession, confirmed deletion or removal cannot publish afterward as current. Serialize conflicting write/publication work at the owning Module, including across processes; an in-memory Surface counter is insufficient. Gmail history progress/deletion and Notes checkpoints retain their Module semantics. External-provider concurrency is not made atomic by a Cy generation.
 
-| Operation | Bound and outcome |
-|---|---|
-| Cy-local query, including all read attempts | 5 s total; keep old data stale or report unavailable |
-| Minimum-index-position wait | At most 2 s inside the query deadline; covered result or explicit not-ready/unavailable |
-| Foreground provider read/refresh | 30 s total across pagination; old exact result stays stale on incomplete fetch |
-| Ordinary mutation response wait | 30 s; lost response/timeout is uncertain unless non-execution is established |
-| Upload | 120 s transfer deadline; request-size limits enforced before/while streaming; any submitted commit still follows mutation-outcome rules |
+| Operation                                   | Bound and outcome                                                                                                                       |
+| ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Cy-local query, including all read attempts | 5 s total; keep old data stale or report unavailable                                                                                    |
+| Minimum-index-position wait                 | At most 2 s inside the query deadline; covered result or explicit not-ready/unavailable                                                 |
+| Foreground provider read/refresh            | 30 s total across pagination; old exact result stays stale on incomplete fetch                                                          |
+| Ordinary mutation response wait             | 30 s; lost response/timeout is uncertain unless non-execution is established                                                            |
+| Upload                                      | 120 s transfer deadline; request-size limits enforced before/while streaming; any submitted commit still follows mutation-outcome rules |
 
 Only the query layer retries Surface reads: one retry after 250 ms for transient network/502/503/504 failures, within the original deadline; none during SSR. No retry for validation, access loss, conflict, not-ready or cancellation. Respect provider Retry-After/backoff without sleeping a foreground request beyond its deadline. Provider reads are coalesced and backoff-owned by their Module, not retried independently by each Surface. Do not automatically retry mutations at any layer; library mutation retry/offline replay is disabled. Notes original-operation lookup, Calendar target/ETag reconciliation and Mail draft/Sent inspection remain the recovery paths in their ADRs.
 
@@ -88,11 +88,11 @@ Use production builds on the owner's actual desktop and phone with their intende
 
 Use fixed-seed fixtures, not private data or a benchmark platform:
 
-| Fixture | Initial envelope and required shapes |
-|---|---|
-| Tasks | 10,000 Tasks plus 50,000 resolved Occurrences; 500 recurring Tasks, checklist steps, all horizons and overdue/date-boundary cases |
-| Notes | 10,000 files across 500 directories including empty folders; 2 KiB typical notes, a 1 MiB outlier, malformed metadata, links/moves and stalled/rebuilding index |
-| Mail | Three accounts with 20,000 messages each, multi-message threads and colliding account-local IDs; one incomplete account, missing attachment bytes, hostile MIME and bounded on-demand search pages |
+| Fixture  | Initial envelope and required shapes                                                                                                                                                                          |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tasks    | 10,000 Tasks plus 50,000 resolved Occurrences; 500 recurring Tasks, checklist steps, all horizons and overdue/date-boundary cases                                                                             |
+| Notes    | 10,000 files across 500 directories including empty folders; 2 KiB typical notes, a 1 MiB outlier, malformed metadata, links/moves and stalled/rebuilding index                                               |
+| Mail     | Three accounts with 20,000 messages each, multi-message threads and colliding account-local IDs; one incomplete account, missing attachment bytes, hostile MIME and bounded on-demand search pages            |
 | Calendar | Twelve selected calendars across three connections; 2,000 events/instances in an ordinary year query, 5,001 in a separate limit case; DST/all-day/recurring exceptions, busy-only data and a failing calendar |
 
 Fix generated attachment sizes, note distributions and sort/query seeds in the fixture script; bulk attachment storage capacity is Deployment's gate, not this latency test. External providers use deterministic controlled responses for Cy measurements, with separate slow/failing modes; record their delay. No real Google access, delivery or recovery claim follows from mocks.

@@ -109,13 +109,13 @@ Require Nix and Home Manager on every supported desktop: `x86_64-linux` with sys
 
 Expose these planned flake outputs; consumers pin the Cy source and flake inputs rather than installing a floating release:
 
-| Output | Contract |
-| --- | --- |
-| `packages.<system>.cy` | CLI, matching generated skills and runtime closure for that target |
-| `apps.<system>.cy` | Invoke the packaged CLI, not a development loader |
-| `devShells.<system>.default` | The pinned development toolchain; not a packaging proof |
-| `homeManagerModules.default` | Reusable desktop installation, configuration and Sync service integration |
-| `checks.<system>` | Explicit packaging and Home Manager evaluation fixtures; lifecycle checks also need real supervisors |
+| Output                       | Contract                                                                                             |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `packages.<system>.cy`       | CLI, matching generated skills and runtime closure for that target                                   |
+| `apps.<system>.cy`           | Invoke the packaged CLI, not a development loader                                                    |
+| `devShells.<system>.default` | The pinned development toolchain; not a packaging proof                                              |
+| `homeManagerModules.default` | Reusable desktop installation, configuration and Sync service integration                            |
+| `checks.<system>`            | Explicit packaging and Home Manager evaluation fixtures; lifecycle checks also need real supervisors |
 
 Build with the same workspace catalog, frozen pnpm lockfile and application/skill scripts as other releases. The Nix package includes the pinned Node runtime, required production dependencies/native assets and generated skills under `share/cy/skills`; it runs outside the source checkout and dev shell, without pnpm or network downloads at runtime. Skills are generated with the CLI, not copied from a separate version. Linking skills into an agent's configuration is an explicit Home Manager/owner choice, never an automatic build side effect. Use locked Nixpkgs pnpm helpers, with separately hash-locked dependency fetching and network-isolated builds; establish exact helper options against the selected pins.
 
@@ -156,6 +156,7 @@ Keep previous Nix generations/closures while package rollback is needed; garbage
 [Task: verify Nix desktop packaging and supervised Sync lifecycle](https://github.com/chenxin-yan/cy/issues/35) ran this contract on real supervisors: systemd in NixOS test VMs and launchd in a throwaway macOS VM. Its [probe](https://github.com/chenxin-yan/cy/tree/probe/nix-desktop/prototypes/node-vite-nub) (branch `probe/nix-desktop`) holds the flake outputs, the Home Manager module, a thin `cy sync run` around the Sync prototype, and a requirement-by-requirement table. It is evidence, not production code.
 
 Demonstrated on both platforms:
+
 - the offline-fetched Nix package with matching skills, run outside the checkout, and rebuilt bit-for-bit;
 - Home Manager install, up/down, same and changed generations, disablement, logout and login;
 - API or network absent at start with later recovery and no restart;
@@ -163,6 +164,7 @@ Demonstrated on both platforms:
 - stop and kill with pending work, update, rollback, and refusal of newer state.
 
 Failures and limits the implementation must carry:
+
 - **macOS reboot:** Sync refused to run after reboots because stored identities contain a device number, which macOS may change per boot. ADR-0004 now forbids device numbers in stored identity.
 - **Stop during an upload** waits for the hub until the deadline kill. ADR-0004 now requires abortable submissions.
 - **Stop while the hub is unreachable** needed an explicit process exit after cleanup, because Node's `fetch` keeps an aborted connection alive for 10 s ([undici#4405](https://github.com/nodejs/undici/issues/4405)). With it, a stop takes about 0.2 s.
@@ -177,13 +179,13 @@ Failures and limits the implementation must carry:
 
 **Server layout**
 
-| Unit | Role |
-| --- | --- |
-| `cy-api` | Node API; also hosts the Sync hub and Mail/Calendar polling as scoped background work. No separate worker application |
+| Unit     | Role                                                                                                                                                              |
+| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `cy-api` | Node API; also hosts the Sync hub and Mail/Calendar polling as scoped background work. No separate worker application                                             |
 | `cy-web` | Added with the web slice. SvelteKit adapter-node SSR; calls `cy-api` over a local socket as an ordinary API caller ([ADR-0014](docs/adr/0014-surface-runtime.md)) |
-| Caddy | Listens only on the Tailscale interface; `/api/` goes to `cy-api`, everything else to `cy-web`; enforces ADR-0014's Host and forwarding-header rules |
-| Postgres | Local; services connect over its Unix socket with peer authentication, so there is no database password |
-| Timers | Backup every 6 hours, weekly sample check and monthly throwaway restore ([ADR-0017](docs/adr/0017-backup-and-recovery.md)) |
+| Caddy    | Listens only on the Tailscale interface; `/api/` goes to `cy-api`, everything else to `cy-web`; enforces ADR-0014's Host and forwarding-header rules              |
+| Postgres | Local; services connect over its Unix socket with peer authentication, so there is no database password                                                           |
+| Timers   | Backup every 6 hours, weekly sample check and monthly throwaway restore ([ADR-0017](docs/adr/0017-backup-and-recovery.md))                                        |
 
 - Durable state is the Postgres data directory and Sync's stored contents under one Cy state directory. Everything else is rebuilt from the flake.
 - Migrate, backup and restore are commands of the server release, not of the desktop `cy` CLI: they must run when the API is stopped or absent. `cy status` reports their results through the API.
@@ -209,6 +211,7 @@ Failures and limits the implementation must carry:
   - the DNS record.
 
   There is no cloud server, and the Tailscale policy stays with the owner's fleet. Its state is a local folder on the owner's Linux computer, covered by that computer's backups. Plan and apply are explicit uncached actions.
+
 - Manual bootstrap, kept as a checklist:
   1. Create the Cloudflare and Google Cloud accounts.
   2. Mint the first API token Alchemy runs with.
@@ -220,6 +223,7 @@ Failures and limits the implementation must carry:
 **Google sign-in**
 
 One Google Cloud project serves Calendar and Mail:
+
 - External audience, published **In production** without verification under Google's personal-use exception (fewer than 100 users). The owner clicks through the "unverified app" warning. Testing mode is not used, because its refresh tokens expire after seven days.
 - Scopes are exactly those in [ADR-0009](docs/adr/0009-google-calendar-client.md) and [ADR-0010](docs/adr/0010-google-mail-client.md).
 - The callback is `https://<domain>/api/oauth/google/callback`. It works privately because the redirect happens in the owner's enrolled browser.
@@ -236,6 +240,7 @@ One Google Cloud project serves Calendar and Mail:
 **Verification checklist**
 
 The implementation must run these on the real server:
+
 - **The Pi itself** ([ADR-0023](docs/adr/0023-raspberry-pi-server-and-alchemy.md)), before anything else:
   - `pg_test_fsync` and a pull-the-plug test under write load show the drive honours flushes and that Postgres recovers. Repeat with the Sync hub when it exists.
   - The Cy package builds for `aarch64-linux`.
@@ -283,8 +288,8 @@ TS7 remains the checker; TS6 is retained solely for compiler APIs still required
 | `lint`                    | Oxlint plus the repository dependency gate; no second general JS/TS linter                                                                                                                                |
 | `typecheck`               | Strict TypeScript checks; SvelteKit generation and `svelte-check` for web. Fail actionable compiler/type/accessibility diagnostics rather than hiding them                                                |
 | `test`                    | Matching Effect v4/Vitest helper for portable Module/Workflow behavior; test through interfaces, not private Store details                                                                                |
-| `test:runtime`            | Node-hosted Vitest integration checks for filesystem behavior, resources/cancellation and disposable Postgres where relevant                                                                                |
-| `test:web`                | Playwright against the production-built web/API running on Node; SSR/hydration and meaningful browser behavior                                                                                             |
+| `test:runtime`            | Node-hosted Vitest integration checks for filesystem behavior, resources/cancellation and disposable Postgres where relevant                                                                              |
+| `test:web`                | Playwright against the production-built web/API running on Node; SSR/hydration and meaningful browser behavior                                                                                            |
 | `build`                   | Release artifacts for applications and CLI skills; no artificial internal-package build                                                                                                                   |
 
 Use Vite+'s bundled Oxc/Vitest commands for these responsibilities, not parallel standalone tool installations. Its integrated check command does not replace explicit TS7/Svelte diagnostics or the repository architecture gate.
@@ -301,11 +306,11 @@ Use Vite Task's automatic file tracking, adding explicit inputs/outputs where th
 
 Release artifacts, as proven by the [stack probe](https://github.com/chenxin-yan/cy/issues/32):
 
-| Application | Build | Output | Release copy |
-| --- | --- | --- | --- |
-| API | `vp pack` (bundled tsdown); workspace packages inlined, npm dependencies external | `apps/api/dist/` | `pnpm deploy --prod` into a directory outside the repo; plain `node dist/main.mjs` |
-| Web | `vp build` with Kit's adapter-node | `apps/web/build/` and `.svelte-kit/output/` | plain `node build` |
-| CLI | `crust build` (`runtime: node`, `artifact: package`), using the Bun embedded in `@crustjs/crust` | `apps/cli/.crust/`; the release package is `.crust/root`, including generated `skills/` | run with plain Node outside the dependency tree |
+| Application | Build                                                                                            | Output                                                                                  | Release copy                                                                       |
+| ----------- | ------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| API         | `vp pack` (bundled tsdown); workspace packages inlined, npm dependencies external                | `apps/api/dist/`                                                                        | `pnpm deploy --prod` into a directory outside the repo; plain `node dist/main.mjs` |
+| Web         | `vp build` with Kit's adapter-node                                                               | `apps/web/build/` and `.svelte-kit/output/`                                             | plain `node build`                                                                 |
+| CLI         | `crust build` (`runtime: node`, `artifact: package`), using the Bun embedded in `@crustjs/crust` | `apps/cli/.crust/`; the release package is `.crust/root`, including generated `skills/` | run with plain Node outside the dependency tree                                    |
 
 No Bun is in the toolchain; Nix derivations must patch Crust's embedded Bun and call `vp build`/`vp pack` directly, because `vp run` provisions pnpm over the network. Command metadata, authored skill additions and release version are generation inputs; generated skills are not committed. Installing/linking skills is a separate side effect, never a cached build action.
 
@@ -315,15 +320,15 @@ Keep dev/watch tasks persistent and uncached. Migration generation/application, 
 
 Decided in [Build order: first slice and Module sequence](https://github.com/chenxin-yan/cy/issues/39). Each slice goes through `/to-spec`, `/to-tickets` and `/implement`. One slice at a time: a slice is finished when its checks pass, it is deployed to the server and the owner has used it. Only then does the next one start.
 
-| # | Slice | Finished when |
-| --- | --- | --- |
-| 0 | **Foundation.** Refresh every pinned version and rerun the stack checks, removing exceptions that no longer apply. Repository, gates, Core, API host, CLI, the Pi's three checks, NixOS on the Pi, deploys, cloud resources, backups and one restore drill | The API answers over Tailscale and a restore works |
-| 1 | **Tasks**, API and CLI | The owner and agents manage tasks from the terminal |
-| 2 | **Calendar**, API and CLI, with Google sign-in | Events are read and edited from the terminal |
-| 3 | **Sync**: hub, desktop replica, Home Manager module, conflicts | A test folder syncs between machines; the real Atlas only after ADR-0004's enrollment and reset tests pass |
-| 4 | **Notes**, API and CLI | Notes are read, searched, edited and moved from the terminal |
-| 5 | **Mail**, API and CLI | Mail is read and sent from the terminal |
-| 6 | **Web.** Re-check the web framework first ([ADR-0021](docs/adr/0021-one-web-app-with-module-slices.md)), then the shell, Today, the live stream ([ADR-0024](docs/adr/0024-live-views-through-change-hints.md)) and each Module's screens | Daily use on desktop and phone |
+| #   | Slice                                                                                                                                                                                                                                                      | Finished when                                                                                              |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| 0   | **Foundation.** Refresh every pinned version and rerun the stack checks, removing exceptions that no longer apply. Repository, gates, Core, API host, CLI, the Pi's three checks, NixOS on the Pi, deploys, cloud resources, backups and one restore drill | The API answers over Tailscale and a restore works                                                         |
+| 1   | **Tasks**, API and CLI                                                                                                                                                                                                                                     | The owner and agents manage tasks from the terminal                                                        |
+| 2   | **Calendar**, API and CLI, with Google sign-in                                                                                                                                                                                                             | Events are read and edited from the terminal                                                               |
+| 3   | **Sync**: hub, desktop replica, Home Manager module, conflicts                                                                                                                                                                                             | A test folder syncs between machines; the real Atlas only after ADR-0004's enrollment and reset tests pass |
+| 4   | **Notes**, API and CLI                                                                                                                                                                                                                                     | Notes are read, searched, edited and moved from the terminal                                               |
+| 5   | **Mail**, API and CLI                                                                                                                                                                                                                                      | Mail is read and sent from the terminal                                                                    |
+| 6   | **Web.** Re-check the web framework first ([ADR-0021](docs/adr/0021-one-web-app-with-module-slices.md)), then the shell, Today, the live stream ([ADR-0024](docs/adr/0024-live-views-through-change-hints.md)) and each Module's screens                   | Daily use on desktop and phone                                                                             |
 
 - Every Module's API and CLI come before any web screen. The owner chose this over starting the web after Calendar; nothing is usable on a phone until slice 6, and the web framework decision stays open until then.
 - Tasks and Calendar come before Sync: the easiest Module proves the whole stack first.

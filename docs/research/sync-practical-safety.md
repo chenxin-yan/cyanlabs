@@ -21,16 +21,16 @@ Borrow staging, verification, scanning, rechecks and conservative conflict handl
 
 ## Where to stay strict
 
-| Boundary | Recommendation |
-| --- | --- |
-| Hub acknowledgement | Acknowledged bytes, revision and retry outcome survive the promised crash model. Never acknowledge incomplete publication/recovery as complete. |
-| Concurrent proposals | Check original expected revisions; stale writes/resolutions conflict. No last-writer-wins by clock. |
-| Captured local work | Once candidate bytes and their operation record are durably staged, retain them until accepted or explicitly resolved. A watcher event alone is not capture. |
-| Known local divergence | Do not knowingly install over dirty, pending or conflicted work; defer or preserve and surface the conflict. |
-| Deletion and identity | Root-health/full-scan checks, reviewed subtree preconditions, bulk-delete protection and no guessed rename identity remain. |
-| Local excluded contents | `.git` stays local and preserved. Do not recursively remove live directories on the strength of an earlier scan. Stop unsupported folder operations. |
-| Storage and history | Keep the existing history and pinned-candidate rules. Capacity errors stop affected work rather than silently deleting protected content. |
-| Recovery | Interrupted operations are journalled/recoverable; lost baseline state is review-only. Independently back up and test restores. |
+| Boundary                | Recommendation                                                                                                                                               |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Hub acknowledgement     | Acknowledged bytes, revision and retry outcome survive the promised crash model. Never acknowledge incomplete publication/recovery as complete.              |
+| Concurrent proposals    | Check original expected revisions; stale writes/resolutions conflict. No last-writer-wins by clock.                                                          |
+| Captured local work     | Once candidate bytes and their operation record are durably staged, retain them until accepted or explicitly resolved. A watcher event alone is not capture. |
+| Known local divergence  | Do not knowingly install over dirty, pending or conflicted work; defer or preserve and surface the conflict.                                                 |
+| Deletion and identity   | Root-health/full-scan checks, reviewed subtree preconditions, bulk-delete protection and no guessed rename identity remain.                                  |
+| Local excluded contents | `.git` stays local and preserved. Do not recursively remove live directories on the strength of an earlier scan. Stop unsupported folder operations.         |
+| Storage and history     | Keep the existing history and pinned-candidate rules. Capacity errors stop affected work rather than silently deleting protected content.                    |
+| Recovery                | Interrupted operations are journalled/recoverable; lost baseline state is review-only. Independently back up and test restores.                              |
 
 ## Accepted relaxation
 

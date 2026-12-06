@@ -23,6 +23,7 @@ The owner preferred not to download whole mailboxes. ADR-0010 already sends sear
 Older mail, and list pages past the window, need Gmail to be reachable. During a Gmail outage only cached mail opens; anything else shows that it needs Gmail. In return, storage stays roughly flat, connecting an account takes minutes rather than hours, and the 80 GB server disk is no longer a budget risk.
 
 Fetching headers first was rejected:
+
 - Gmail charges 20 quota units for headers and 60 for a whole message, so a headers pass followed by whole messages costs more ([usage limits](https://developers.google.com/workspace/gmail/api/reference/quota)).
 - It adds a third "headers only" state with its own sync and cleanup.
 - Its usual benefits (slow links, whole-mailbox scope, tight storage) don't apply to a server caching a 30-day window.

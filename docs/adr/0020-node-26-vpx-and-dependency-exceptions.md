@@ -30,6 +30,7 @@ Refresh the [ADR-0012](0012-runtime-and-development-tooling.md) toolchain agains
 Vite+'s core has an optional TypeScript peer. While `apps/web` keeps the TS6 companion for Svelte tooling, pnpm installs one core and one Vitest per TypeScript context. `apps/web` therefore declares `vite-plus` itself, so Vite+, Kit and the Svelte plugin load the same core in web processes.
 
 The identity gate requires:
+
 - one Effect copy on disk;
 - exactly one Effect, Vitest and core copy in every process.
 

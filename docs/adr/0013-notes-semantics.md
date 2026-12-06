@@ -44,20 +44,20 @@ The bounded probe used **Obsidian 1.13.7, Linux x86_64/ext4, Electron 43.6.0**, 
 
 Concrete acceptance fixtures (expected **Notes** outcomes, including deliberate divergences):
 
-| Files / source | Authored link or action | Expected outcome |
-| --- | --- | --- |
-| `Target.md`, `A/Target.md`; source `A/Source.md` | `[[Target]]` versus `[[./Target]]` | Root target versus A target. |
-| Only `A/Target.md`; source `B/Source.md` | `[[./Target]]` | Missing, not fallback to A. |
-| `A/Unique.md`, `B/Unique.md`; source `B/Source.md` | `[[Unique]]` | B target; adding B can change the previous A result. Generated link to A is `[[A/Unique]]`. |
-| `Beta/Tie.md`, `Zeta/Tie.md`; source `B/Source.md` or `RootSource.md` | `[[Tie]]`, before/after restart | Ambiguous in both cases; B is not Beta. |
-| `Deep/One/Leaf.md`, `Deep/Two/Leaf.md` | Select One's Leaf; handwrite `[[One/Leaf]]` | Generate `[[Deep/One/Leaf]]`; handwritten unique suffix resolves. |
-| `A/MixedCase.md`, `A/Café.md`; source `A/Source.md` | Case variants; decomposed `Café` | Resolve by normalized comparison on every supported platform, not native filesystem case rules. |
-| `A/Space Note.md` | `[label](Space%20Note.md)` versus `[[Space%20Note]]` | Decoded Markdown target resolves; literal wikilink target is missing. |
-| `A/Unique.md` has alias `AliasOnly`; `B/Collision.md` exists and Collision is also an alias | `[[AliasOnly]]`, `[[Collision]]` | Missing alias-only target; actual Collision file resolves. |
-| Heading `Hello, World!` | `#Hello World`, `#hello-world` | First resolves; second is unresolved. Markdown percent encoding is decoded before heading lookup. |
-| Repeated Repeat headings; Parent/Child and Other/Child sections | `#Repeat`, `#Repeat-1`, `#Other#Child` | First Repeat; unresolved; Child under Other. |
-| Any note containing `^block-id` | `[[Note#^block-id]]`, corresponding embed or Markdown link | Unsupported block syntax, preserved; no block navigation, transclusion or repair. |
-| Missing `Topics/Future Topic.md` | Write link, then explicitly create target | No file on write; unresolved target remains discoverable; creation allows re-resolution. |
+| Files / source                                                                              | Authored link or action                                    | Expected outcome                                                                                  |
+| ------------------------------------------------------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `Target.md`, `A/Target.md`; source `A/Source.md`                                            | `[[Target]]` versus `[[./Target]]`                         | Root target versus A target.                                                                      |
+| Only `A/Target.md`; source `B/Source.md`                                                    | `[[./Target]]`                                             | Missing, not fallback to A.                                                                       |
+| `A/Unique.md`, `B/Unique.md`; source `B/Source.md`                                          | `[[Unique]]`                                               | B target; adding B can change the previous A result. Generated link to A is `[[A/Unique]]`.       |
+| `Beta/Tie.md`, `Zeta/Tie.md`; source `B/Source.md` or `RootSource.md`                       | `[[Tie]]`, before/after restart                            | Ambiguous in both cases; B is not Beta.                                                           |
+| `Deep/One/Leaf.md`, `Deep/Two/Leaf.md`                                                      | Select One's Leaf; handwrite `[[One/Leaf]]`                | Generate `[[Deep/One/Leaf]]`; handwritten unique suffix resolves.                                 |
+| `A/MixedCase.md`, `A/Café.md`; source `A/Source.md`                                         | Case variants; decomposed `Café`                           | Resolve by normalized comparison on every supported platform, not native filesystem case rules.   |
+| `A/Space Note.md`                                                                           | `[label](Space%20Note.md)` versus `[[Space%20Note]]`       | Decoded Markdown target resolves; literal wikilink target is missing.                             |
+| `A/Unique.md` has alias `AliasOnly`; `B/Collision.md` exists and Collision is also an alias | `[[AliasOnly]]`, `[[Collision]]`                           | Missing alias-only target; actual Collision file resolves.                                        |
+| Heading `Hello, World!`                                                                     | `#Hello World`, `#hello-world`                             | First resolves; second is unresolved. Markdown percent encoding is decoded before heading lookup. |
+| Repeated Repeat headings; Parent/Child and Other/Child sections                             | `#Repeat`, `#Repeat-1`, `#Other#Child`                     | First Repeat; unresolved; Child under Other.                                                      |
+| Any note containing `^block-id`                                                             | `[[Note#^block-id]]`, corresponding embed or Markdown link | Unsupported block syntax, preserved; no block navigation, transclusion or repair.                 |
+| Missing `Topics/Future Topic.md`                                                            | Write link, then explicitly create target                  | No file on write; unresolved target remains discoverable; creation allows re-resolution.          |
 
 CommonMark syntax does not guarantee identical navigation in ordinary Markdown tools. File-relative `.md` links remain the portable form; vault-wide basename lookup, root-path interpretation, wikilinks, chained headings and note embeds require extensions. CommonMark itself defines no heading-anchor algorithm. No additional export conversion or renderer is selected.
 

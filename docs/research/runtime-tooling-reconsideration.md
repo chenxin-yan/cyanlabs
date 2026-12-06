@@ -63,13 +63,13 @@ Research completed on 2026-09-24 after a successful same-protocol retry of a tra
 
 Both provide dependency ordering, caching, restored artifacts, explicit environment inputs and opt-outs for side effects. The important distinction is ownership and configuration, not modern versus obsolete.
 
-| Concern | Turbo with separate tools | Vite+ with Vite Task |
-| --- | --- | --- |
-| Upgrade ownership | Independently pin/check each tool | Coordinate Vite+/core alias and bundled test/check tools |
+| Concern                   | Turbo with separate tools                                                                 | Vite+ with Vite Task                                                                                        |
+| ------------------------- | ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Upgrade ownership         | Independently pin/check each tool                                                         | Coordinate Vite+/core alias and bundled test/check tools                                                    |
 | File cache inputs/outputs | Declare the graph and artifact outputs; existing probe tested source-transit invalidation | Automatically observes file reads/writes, missing-file probes and directories; explicit overrides available |
-| Environment inputs | Explicit fingerprint/passthrough policy | Explicit outside cooperative reporting; only `vp build` currently reports extra metadata automatically |
-| Development flow | Multiple underlying tool commands, unified by scripts/Turbo | Integrated `vp` command family and task definitions |
-| Evidence for OS | Earlier Bun probe tested Turbo behavior; new Node/pnpm bundle still unverified | No OS integration/cache probe yet |
+| Environment inputs        | Explicit fingerprint/passthrough policy                                                   | Explicit outside cooperative reporting; only `vp build` currently reports extra metadata automatically      |
+| Development flow          | Multiple underlying tool commands, unified by scripts/Turbo                               | Integrated `vp` command family and task definitions                                                         |
+| Evidence for OS           | Earlier Bun probe tested Turbo behavior; new Node/pnpm bundle still unverified            | No OS integration/cache probe yet                                                                           |
 
 Sources: [Turbo caching](https://turborepo.dev/docs/crafting-your-repository/caching), [Vite Task tracking](https://viteplus.dev/guide/automatic-data-tracking), [cache policy](https://viteplus.dev/guide/cache), [task configuration](https://viteplus.dev/config/run).
 

@@ -30,13 +30,13 @@ Operational settings are declarative and validated: retention (including forever
 
 All mutations carry the relevant expected revision or expected absence. Writes with a stale base must not silently overwrite newer content. Byte-identical outcomes can be reconciled without inventing a content conflict; differing concurrent content is not automatically merged at v1.
 
-| Concurrent operations | Result |
-| --- | --- |
-| Edit / edit | Keep the accepted hub version current; preserve the incoming candidate for manual review. |
-| Delete / edit | Keep the accepted hub state, even if it is deleted; preserve the competing edit and deletion intent for review. Do not automatically resurrect or discard the edit. |
-| Rename / edit | Combine at the new path only when identity is established and the operations do not otherwise conflict. Otherwise use the guarded creation/removal fallback below; competing edits must not be discarded. |
-| Rename / rename, or occupied destination | Never overwrite another entry. Preserve the proposals and ask for review. |
-| Folder deletion / descendant edit or creation | Do not silently discard the descendant. Validate the affected subtree and surface a conflict. |
+| Concurrent operations                         | Result                                                                                                                                                                                                    |
+| --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Edit / edit                                   | Keep the accepted hub version current; preserve the incoming candidate for manual review.                                                                                                                 |
+| Delete / edit                                 | Keep the accepted hub state, even if it is deleted; preserve the competing edit and deletion intent for review. Do not automatically resurrect or discard the edit.                                       |
+| Rename / edit                                 | Combine at the new path only when identity is established and the operations do not otherwise conflict. Otherwise use the guarded creation/removal fallback below; competing edits must not be discarded. |
+| Rename / rename, or occupied destination      | Never overwrite another entry. Preserve the proposals and ask for review.                                                                                                                                 |
+| Folder deletion / descendant edit or creation | Do not silently discard the descendant. Validate the affected subtree and surface a conflict.                                                                                                             |
 
 Sync's internal entry identity is distinct from a public note address or Core's cross-Module Ref. [ADR-0013](0013-notes-semantics.md) selects path-based Notes addresses without frontmatter IDs. Rename tracking cannot require files to contain frontmatter. Explicit Cy moves can carry known identity; filesystem observations must not treat matching names or content alone as proof of identity. File-manager and shell moves are a normal usage path, not an exceptional recovery case. The protocol must demonstrate automatic reconciliation of ordinary external moves; requiring Cy-issued moves or routine manual pairing is not an acceptable substitute. When move identity cannot be established, a healthy baseline-backed scan may automatically reconcile the resulting files as conditional creations/removals without claiming a rename. Old history stays with the old entry; the new entry starts its own history. Durably preserve candidate content and validate original preconditions before accepting the fallback; competing hub edits, occupied destinations, unhealthy or missing baselines, exclusions and bulk-deletion guards still prevent unsafe application. Identity uncertainty alone need not interrupt routine sync, but conflicting changes still require review. Bounded prototype evidence supports this fallback; it is part of the selected protocol below. Case-only renames are supported, and no reconciliation may discard pending work.
 
@@ -127,6 +127,7 @@ The production Sync specification must carry these as acceptance tests. Failing 
   - a stored binding between root and state that refuses aliases, overlapping roots, an unenrolled root and lost state.
 
   The prototype itself selected no strategy; this design comes from the probe.
+
 - **No device numbers in stored identity.** On macOS the APFS device number changed on every boot in the probe, so the prototype's own `dev:ino` records and the probe's binding refused to run after a reboot. Linux device numbers are not guaranteed stable either. Design an identity that survives reboots and test it across reboots on both platforms.
 - **A stop never waits for the hub.** The prototype's submission is synchronous: a stop during an in-flight submission waited until the supervisor killed it at the deadline. Recovery was safe, but production submissions must be abortable.
 - **Batches for Notes moves** ([ADR-0022](0022-notes-move-and-link-repair.md)): one batch may mix a known-identity move with conditional content edits, and may be conditional on the Atlas position, refusing without a receipt when the position changed instead of re-evaluating. An opaque caller note is stored with the receipt and returned on lookup. Conflict listings must name entries from batch receipts as well as single edits.

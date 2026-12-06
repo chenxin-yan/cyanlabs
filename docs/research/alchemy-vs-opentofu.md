@@ -8,21 +8,21 @@ Keep OpenTofu generated with terranix. Alchemy is now an Effect-native tool, but
 
 ## Comparison
 
-| | Alchemy 2 (`alchemy` + `@alchemy.run/*`) | OpenTofu + terranix (current plan) |
-|---|---|---|
-| Stability | Beta. README: "v2 is in beta. Expect breaking changes." 14 betas in 15 weeks, most listing breaking changes | OpenTofu 1.13.11 (30 Nov 2026), 1.12.x still patched. Providers are 0.x or 5.x but long-lived |
-| Licence | Apache-2.0 | OpenTofu MPL-2.0. Providers: Cloudflare Apache-2.0, DigitalOcean MPL-2.0, Tailscale MIT. terranix GPL-3.0 (generator only) |
-| DigitalOcean droplet | Supported (`@alchemy.run/digitalocean` beta.88). Size change replaces the droplet | Official provider v2.109.0 (20 Nov 2026). Size change resizes in place (`resize_disk`) |
-| R2 bucket + lock rules | Supported (`locks` on `Cloudflare.R2.Bucket`) | Official `cloudflare_r2_bucket_lock` (provider v5.30.0, 5 Dec 2026) |
-| R2 access keys | Supported as `AccountApiToken`; the S3 secret (SHA-256 of token value) is derived by us | Same: `cloudflare_account_token`, same derivation |
-| Cloudflare DNS | Supported (`Cloudflare.DNS.Record`) | Supported (`cloudflare_dns_record`) |
-| Tailscale policy, tags, auth keys | No first-party provider. One community prototype, unpublished | Official `tailscale/tailscale` v0.30.0 (13 Nov 2026), MIT |
-| State encryption | Secrets only. Needs a KMS or passphrase layer. Everything else stays readable | Whole state and plan encrypted (AES-GCM, passphrase or KMS/OpenBao) |
-| Drift | `alchemy drift`, exit code 2 on drift | `tofu plan` refreshes by default; `-refresh-only`; `-detailed-exitcode` |
-| Import | `--adopt`; recovery of tagged resources is automatic | `import` blocks, preview in plan |
-| Destroy safety | `RemovalPolicy.retain()` / `protect()` | `lifecycle { prevent_destroy }` (not re-fetched; page 404'd) |
-| Runs on pinned Nix toolchain | Node 24.11.1+ and an npm tree (7.5 MB package, `rolldown`); no Nix story documented | `terranix.flakeModule` gives `nix run .#x`, `.plan`, `.destroy` |
-| If abandoned | Fork the code; state format is Alchemy-specific | Generated `config.tf.json` is plain OpenTofu input |
+|                                   | Alchemy 2 (`alchemy` + `@alchemy.run/*`)                                                                    | OpenTofu + terranix (current plan)                                                                                         |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Stability                         | Beta. README: "v2 is in beta. Expect breaking changes." 14 betas in 15 weeks, most listing breaking changes | OpenTofu 1.13.11 (30 Nov 2026), 1.12.x still patched. Providers are 0.x or 5.x but long-lived                              |
+| Licence                           | Apache-2.0                                                                                                  | OpenTofu MPL-2.0. Providers: Cloudflare Apache-2.0, DigitalOcean MPL-2.0, Tailscale MIT. terranix GPL-3.0 (generator only) |
+| DigitalOcean droplet              | Supported (`@alchemy.run/digitalocean` beta.88). Size change replaces the droplet                           | Official provider v2.109.0 (20 Nov 2026). Size change resizes in place (`resize_disk`)                                     |
+| R2 bucket + lock rules            | Supported (`locks` on `Cloudflare.R2.Bucket`)                                                               | Official `cloudflare_r2_bucket_lock` (provider v5.30.0, 5 Dec 2026)                                                        |
+| R2 access keys                    | Supported as `AccountApiToken`; the S3 secret (SHA-256 of token value) is derived by us                     | Same: `cloudflare_account_token`, same derivation                                                                          |
+| Cloudflare DNS                    | Supported (`Cloudflare.DNS.Record`)                                                                         | Supported (`cloudflare_dns_record`)                                                                                        |
+| Tailscale policy, tags, auth keys | No first-party provider. One community prototype, unpublished                                               | Official `tailscale/tailscale` v0.30.0 (13 Nov 2026), MIT                                                                  |
+| State encryption                  | Secrets only. Needs a KMS or passphrase layer. Everything else stays readable                               | Whole state and plan encrypted (AES-GCM, passphrase or KMS/OpenBao)                                                        |
+| Drift                             | `alchemy drift`, exit code 2 on drift                                                                       | `tofu plan` refreshes by default; `-refresh-only`; `-detailed-exitcode`                                                    |
+| Import                            | `--adopt`; recovery of tagged resources is automatic                                                        | `import` blocks, preview in plan                                                                                           |
+| Destroy safety                    | `RemovalPolicy.retain()` / `protect()`                                                                      | `lifecycle { prevent_destroy }` (not re-fetched; page 404'd)                                                               |
+| Runs on pinned Nix toolchain      | Node 24.11.1+ and an npm tree (7.5 MB package, `rolldown`); no Nix story documented                         | `terranix.flakeModule` gives `nix run .#x`, `.plan`, `.destroy`                                                            |
+| If abandoned                      | Fork the code; state format is Alchemy-specific                                                             | Generated `config.tf.json` is plain OpenTofu input                                                                         |
 
 ## Evidence
 
@@ -39,13 +39,13 @@ Keep OpenTofu generated with terranix. Alchemy is now an Effect-native tool, but
 
 ### 2. Provider coverage
 
-| Need | Alchemy | Source |
-|---|---|---|
-| Droplet | Supported. `name`, `tags`, `ipv6` update in place; "a change to any other property replaces the droplet" (new one created before old deleted, unless it holds volumes) | [Droplets reference](https://alchemy.run/providers/digitalocean/reference/droplets) |
-| R2 bucket + locks | Supported (`Age`, `Indefinite`, `Date` conditions) | [Bucket reference](https://alchemy.run/providers/cloudflare/r2/bucket) |
-| R2 keys | Supported via `AccountApiToken` (`token.value`). R2 S3 keys are the token id plus SHA-256 of the value ([Cloudflare docs](https://developers.cloudflare.com/r2/api/tokens/)). I did not confirm Alchemy exposes the token id | [ApiToken reference](https://alchemy.run/providers/cloudflare/apitoken) |
-| DNS records | Supported, adopt-by-exact-match | [DNS reference](https://alchemy.run/providers/cloudflare/dns) |
-| Tailscale | Community only: `joelhooks/alchemy-tailscale`, MIT, created 25 Oct 2026, 28 stars, not on npm. It calls itself "an unpublished provider prototype"; tests use synthetic fixtures only; DNS is read-only; the auth-key secret must go to a sink you write | [repo](https://github.com/joelhooks/alchemy-tailscale) |
+| Need              | Alchemy                                                                                                                                                                                                                                                  | Source                                                                              |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Droplet           | Supported. `name`, `tags`, `ipv6` update in place; "a change to any other property replaces the droplet" (new one created before old deleted, unless it holds volumes)                                                                                   | [Droplets reference](https://alchemy.run/providers/digitalocean/reference/droplets) |
+| R2 bucket + locks | Supported (`Age`, `Indefinite`, `Date` conditions)                                                                                                                                                                                                       | [Bucket reference](https://alchemy.run/providers/cloudflare/r2/bucket)              |
+| R2 keys           | Supported via `AccountApiToken` (`token.value`). R2 S3 keys are the token id plus SHA-256 of the value ([Cloudflare docs](https://developers.cloudflare.com/r2/api/tokens/)). I did not confirm Alchemy exposes the token id                             | [ApiToken reference](https://alchemy.run/providers/cloudflare/apitoken)             |
+| DNS records       | Supported, adopt-by-exact-match                                                                                                                                                                                                                          | [DNS reference](https://alchemy.run/providers/cloudflare/dns)                       |
+| Tailscale         | Community only: `joelhooks/alchemy-tailscale`, MIT, created 25 Oct 2026, 28 stars, not on npm. It calls itself "an unpublished provider prototype"; tests use synthetic fixtures only; DNS is read-only; the auth-key secret must go to a sink you write | [repo](https://github.com/joelhooks/alchemy-tailscale)                              |
 
 The prototype's README says Alchemy beta.84's state encoder "would write their plaintext to state" for `Redacted` values. Later betas added a `StateEncryption` layer, so this may be fixed. I did not test it.
 
@@ -78,10 +78,10 @@ Four resource kinds, rarely changed, one operator.
 
 ### 6. The three ADR-0018 reasons
 
-| Reason | Still true? |
-|---|---|
-| Still beta | **Yes.** `2.0.0-beta.88`, breaking changes in recent releases, RC SDKs underneath |
-| No Tailscale provider | **Mostly yes.** No first-party package. A community prototype exists but is unpublished, 6 weeks old, fixture-tested only |
+| Reason                                   | Still true?                                                                                                                                                                                                                                                                                                          |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Still beta                               | **Yes.** `2.0.0-beta.88`, breaking changes in recent releases, RC SDKs underneath                                                                                                                                                                                                                                    |
+| No Tailscale provider                    | **Mostly yes.** No first-party package. A community prototype exists but is unpublished, 6 weeks old, fixture-tested only                                                                                                                                                                                            |
 | Couples infra to runtime code (ADR-0008) | **Weaker than written.** Alchemy can declare Droplet, R2, DNS and tokens with no Worker or runtime. The coupling is optional. The real cost is a JS infra workspace and a hard `effect ~4.2.0` peer range. That would bring a second prerelease (README allows only Drizzle RC), so ADR-0020 would need an exception |
 
 ## What each option forces us to change
@@ -89,6 +89,7 @@ Four resource kinds, rarely changed, one operator.
 **Stay (OpenTofu + terranix):** nothing in the documents. Optional: add an evidence note to ADR-0018 with this date's versions.
 
 **Switch to Alchemy:**
+
 - ADR-0018: rewrite "Cloud resources" and "Secrets"; remove the Alchemy rejection.
 - README layout and "Hosted deployment": add an infra workspace; reverse "There is no JavaScript infrastructure workspace"; replace `nix run` plan/apply and "State is encrypted (OpenTofu state encryption) in R2".
 - ADR-0008: the closing sentence about OpenTofu living "outside application packages".
@@ -101,6 +102,7 @@ Four resource kinds, rarely changed, one operator.
 Stay with OpenTofu + terranix. It wins on stability, coverage (every resource has an official provider), whole-state encryption, in-place droplet resize, Nix integration and exit cost. Alchemy wins only on elegance.
 
 **What would have to be true for Alchemy to win:**
+
 1. Alchemy v2 reaches a stable release, or its Droplet, R2, DNS and token providers go several months without breaking changes.
 2. A maintained Tailscale provider (ACL, tags, auth keys) is published and tested against a real tailnet.
 3. Droplets can resize in place, or the project accepts `protect()` and no resizing.

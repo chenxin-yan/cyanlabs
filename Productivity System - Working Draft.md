@@ -233,8 +233,8 @@ For example:
 
 ```yaml
 references:
-  - "[[03 resources/zettel/artifacts/a research paper.pdf]]"
-  - "https://example.org/original-paper"
+  - '[[03 resources/zettel/artifacts/a research paper.pdf]]'
+  - 'https://example.org/original-paper'
 ```
 
 This is illustrative, not a real citation. Preserve both a local copy's location and its origin when known. Put explanatory edition details, contributor roles, or retrieval context in the body when useful.
@@ -315,8 +315,8 @@ While writing an Idea, add relevant Topic links to `topics`, including prospecti
 
 ```yaml
 topics:
-  - "[[03 resources/zettel/topics/javascript]]"
-  - "[[03 resources/zettel/topics/programming]]"
+  - '[[03 resources/zettel/topics/javascript]]'
+  - '[[03 resources/zettel/topics/programming]]'
 ```
 
 An unresolved link is a retrieval hint, not an assignment to create an empty Topic. Search can find referring notes. Once the Topic exists, backlinks can expose those references, while its body supplies a useful explanation, organization, or reading order.

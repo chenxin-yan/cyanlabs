@@ -8,25 +8,27 @@ Keep ADR-0018 as written: one NixOS droplet, Postgres on its Unix socket, restic
 
 ## Comparison
 
-| | A. Droplet (current) | B. Pi at home | C. Cloudflare | D. PlanetScale DB (with A or B for compute) |
-|---|---|---|---|---|
-| Tailscale-only, nothing public | Yes | Yes | No, unless every device runs Cloudflare's client, which replaces Tailscale | DB endpoint is public TLS unless AWS/GCP PrivateLink |
-| Sync hub on a real fsync disk | Yes | Yes if NVMe/SSD that honours flushes; risky on SD | No (Workers: in-memory fs; Containers: disk wiped on sleep) | Not affected; hub still needs local disk |
-| Postgres as ADR-0003 | Yes, socket, no password | Yes | D1 and DO are SQLite; Postgres only via Hyperdrive to an outside database | Yes, but over the network with a password |
-| Monthly cost | ~$24 | ~$1–2 power (inference) + hardware | ≥ ~$32 for one always-on 4 GiB container (my arithmetic), plus a database | +$5 to +$28 on top of compute |
-| Independent of home power/internet | Yes | No | Yes | Yes |
-| Redesign needed | None | aarch64-linux build and boot path | Sync hub, background jobs, ingress, database | Credentials, latency, backups |
-| Lock-in | Low | Lowest | High | Low (plain Postgres dumps) |
+|                                    | A. Droplet (current)     | B. Pi at home                                     | C. Cloudflare                                                              | D. PlanetScale DB (with A or B for compute)          |
+| ---------------------------------- | ------------------------ | ------------------------------------------------- | -------------------------------------------------------------------------- | ---------------------------------------------------- |
+| Tailscale-only, nothing public     | Yes                      | Yes                                               | No, unless every device runs Cloudflare's client, which replaces Tailscale | DB endpoint is public TLS unless AWS/GCP PrivateLink |
+| Sync hub on a real fsync disk      | Yes                      | Yes if NVMe/SSD that honours flushes; risky on SD | No (Workers: in-memory fs; Containers: disk wiped on sleep)                | Not affected; hub still needs local disk             |
+| Postgres as ADR-0003               | Yes, socket, no password | Yes                                               | D1 and DO are SQLite; Postgres only via Hyperdrive to an outside database  | Yes, but over the network with a password            |
+| Monthly cost                       | ~$24                     | ~$1–2 power (inference) + hardware                | ≥ ~$32 for one always-on 4 GiB container (my arithmetic), plus a database  | +$5 to +$28 on top of compute                        |
+| Independent of home power/internet | Yes                      | No                                                | Yes                                                                        | Yes                                                  |
+| Redesign needed                    | None                     | aarch64-linux build and boot path                 | Sync hub, background jobs, ingress, database                               | Credentials, latency, backups                        |
+| Lock-in                            | Low                      | Lowest                                            | High                                                                       | Low (plain Postgres dumps)                           |
 
 ## Evidence
 
 ### A. Current plan
+
 1. The 2 vCPU / 4 GiB / 80 GiB Basic droplet is **$24.00/month** ($0.03571/hour, 4,000 GiB transfer). The smallest droplet is $4 (512 MiB). Source: [DigitalOcean droplet pricing](https://www.digitalocean.com/pricing/droplets), read 5 Dec 2026. Direct. High confidence.
 2. R2 is $0.015/GB-month with 10 GB-month free and free egress, and it supports prefix-based bucket locks, including indefinite ones. Sources: [R2 pricing](https://developers.cloudflare.com/r2/pricing/), [bucket locks](https://developers.cloudflare.com/r2/buckets/bucket-locks/) (page dated 2026-10-28). Direct. High.
 3. Tailscale's free Personal plan covers up to 6 users, unlimited user devices and 50 tagged resources. Source: [Tailscale pricing](https://tailscale.com/pricing). Direct. High.
 4. Total is about $24, leaving about $1 of the $25 budget. Inference.
 
 ### B. Raspberry Pi
+
 5. **NixOS support.** Pi 4 boots the generic aarch64 SD image. Pi 5 needs a `nixos-unstable` image because the 26.05 images lack the Pi 5 boot files. Released U-Boot 2026.07 cannot boot a Pi 5 from NVMe, so the usual layout is microSD for boot and NVMe for the root. The community flake [nvmd/nixos-raspberrypi](https://github.com/nvmd/nixos-raspberrypi) adds a vendor kernel and works with nixos-anywhere, but not with its kexec mode. Sources: [NixOS wiki Pi family](https://wiki.nixos.org/wiki/NixOS_on_ARM/Raspberry_Pi), [Pi 5](https://wiki.nixos.org/wiki/NixOS_on_ARM/Raspberry_Pi_5). Direct. High. Inference: Pi 4 is the smoother NixOS path today; Pi 5 works but sits closer to the edge.
 6. **Storage and fsync.** PostgreSQL's own manual warns that many SSDs "do not honor cache flush commands by default" and that the administrator must verify it, for example with `pg_test_fsync` or `diskchecker.pl`. Source: [PostgreSQL 18, Reliability](https://www.postgresql.org/docs/18/wal-reliability.html). Direct. ADR-0004's ordering depends on exactly this. microSD is widely reported as the fragile part of Pis under power loss ([LinuxBlog.io](https://linuxblog.io/raspberry-pi-storage-reliability/), secondary, opinion). Pi 5 has a PCIe 2.0 x1 port for an M.2 HAT, a power button and an RTC with external battery ([Raspberry Pi product page](https://www.raspberrypi.com/products/raspberry-pi-5/)). Inference: use NVMe (Pi 5) or a tested USB SSD (Pi 4), never the SD card for data, and run the fsync test before trusting it. No UPS means an outage is a crash-recovery event for Postgres and Sync.
 7. **Tailscale and public IPs.** Tailscale connects through NAT, including carrier-grade NAT, and falls back to relay servers (DERP) when a direct path fails ([Tailscale, How NAT traversal works](https://tailscale.com/blog/how-nat-traversal-works), older engineering post). So no public IP or port forward is needed. Inference: phone on cellular to a Pi on a relayed path will be slower than a direct path; not measured.
@@ -36,6 +38,7 @@ Keep ADR-0018 as written: one NixOS droplet, Postgres on its Unix socket, restic
 11. **Hybrids.** (a) Pi primary plus R2: restore drills can use a temporary droplet billed per second ($0.03571/hour for the $24 size), so a drill costs cents. (b) Droplet primary plus Pi as a second restore target: restic can copy to the Pi over Tailscale; `rest-server --append-only` blocks deletion and overwrite, which is the same safety idea as R2 bucket locks ([restic/rest-server](https://github.com/restic/rest-server)). Inference: (b) gives a real second-provider exit path that ADR-0002's portability check wants, but it needs the aarch64 build from point 8.
 
 ### C. Cloudflare
+
 12. **Workers.** Node compatibility is broad (`nodejs_compat` is on by default from compatibility date 2026-08-04), but `node:fs` is a memory-based virtual filesystem; `/tmp` is "unique to each request" and not persistent. Source: [Node.js compat](https://developers.cloudflare.com/workers/runtime-apis/nodejs/), [fs](https://developers.cloudflare.com/workers/runtime-apis/nodejs/fs/). Direct. High. A Worker cannot host the hub.
 13. **Containers.** "All disk is ephemeral by default"; a sleeping instance restarts from a fresh image disk. Snapshots exist but are in public beta with pricing unannounced; FUSE-to-R2 is possible but "not SSD-like". Source: [Lifecycle of a Container](https://developers.cloudflare.com/containers/platform-details/architecture/) (the page the docs list as "Lifecycle"), [pricing](https://developers.cloudflare.com/containers/pricing/) (updated 2026-11-13). Direct. High. Postgres or the fsync hub on that disk would contradict ADR-0004.
 14. **Price.** Workers Paid is $5 minimum. A 4 GiB `standard-1` container held on 24/7 is about $25.70 of memory plus about $1.40 of disk after included usage, plus the $5 plan, so about $32 before CPU or any database. This is my arithmetic from the pricing page rates ($0.0000025 per GiB-second, $0.00000007 per GB-second).
@@ -44,6 +47,7 @@ Keep ADR-0018 as written: one NixOS droplet, Postgres on its Unix socket, restic
 17. **What a Cloudflare build would redesign:** the hub's file store (object store plus metadata), the Mail/Calendar polling jobs (alarms/queues, not a long process), the ingress rules ADR-0014 gives Caddy, the Drizzle driver, Nix deploys, and the OpenTofu resources. Lock-in is high. Inference.
 
 ### D. Database
+
 18. **PlanetScale Postgres.** Cheapest real tier is **PS-5 single node, $5/month**: 1/16 vCPU, 512 MiB, 10 GB disk included, 10 GB egress included, no HA. A 4 GiB single node (PS-40 arm64) is **$28**. HA starts at $15 (PS-5, three nodes). Backups every 12 hours, point-in-time recovery to within 5 minutes, stored in the same cloud and region; branch restores do not restore extensions and reset role passwords. Sources: [pricing](https://planetscale.com/pricing) (generated 2026-12-05), [Postgres pricing](https://planetscale.com/docs/postgres/pricing), [single node](https://planetscale.com/docs/postgres/cluster-configuration/single-node), [backups](https://planetscale.com/docs/postgres/backups). Direct. High. Extra-storage price per GB not read (endpoint not fetched).
 19. **Private connectivity.** Connections are TLS over the public internet by default; private paths are AWS PrivateLink or GCP Private Service Connect only (flat $0.01/GB) ([PrivateLink doc](https://planetscale.com/docs/postgres/connecting/private-connections)). There is no Tailscale or DigitalOcean path. Direct. Inference: using it means the app runs inside an AWS/GCP VPC, a different architecture.
 20. **Neon** (now "Lakebase Postgres"): usage-based Launch plan, "typical spend $15/mo", $0.106/CU-hour, $0.35/GB-month; scale-to-zero after 5 minutes (can be disabled); "private network" is listed under Scale only ([Neon pricing](https://neon.com/pricing)). **Supabase:** Pro $25 with 8 GB disk, daily backups for 7 days, point-in-time recovery a $100/month add-on, PrivateLink only on Team from $599 ([Supabase pricing](https://supabase.com/pricing)). Direct.
@@ -51,27 +55,28 @@ Keep ADR-0018 as written: one NixOS droplet, Postgres on its Unix socket, restic
 22. **Operator opinion.** Secondary sources agree that for one small database on a server you already pay for, self-hosting is usually much cheaper and the real cost is your hours ([SSD Nodes guide](https://www.ssdnodes.com/learn/managed-postgres-vs-self-hosted-vps), vendor-authored, treat as opinion). I found no neutral authority; low confidence.
 
 ### E. Object storage
+
 23. **What the plan uses R2 for** (ADR-0017, ADR-0018, README):
 
-| Use | A droplet | B Pi | C Cloudflare | Needs a bucket? |
-|---|---|---|---|---|
-| Restic repo of Postgres + Sync contents, 30-day lock | Yes | Yes | Yes | No: restic also speaks SFTP and rest-server |
-| Designated computer's own restic repo, same bucket | Yes | Yes | Yes | No, same reason |
-| Restore-only key and scoped keys | Yes | Yes | Yes | Tied to the choice above |
-| Encrypted OpenTofu state | Yes | Yes (if OpenTofu is kept) | Yes | No |
-| Restore drill source | Yes | Yes | Yes | Any restic target |
+| Use                                                  | A droplet | B Pi                      | C Cloudflare | Needs a bucket?                             |
+| ---------------------------------------------------- | --------- | ------------------------- | ------------ | ------------------------------------------- |
+| Restic repo of Postgres + Sync contents, 30-day lock | Yes       | Yes                       | Yes          | No: restic also speaks SFTP and rest-server |
+| Designated computer's own restic repo, same bucket   | Yes       | Yes                       | Yes          | No, same reason                             |
+| Restore-only key and scoped keys                     | Yes       | Yes                       | Yes          | Tied to the choice above                    |
+| Encrypted OpenTofu state                             | Yes       | Yes (if OpenTofu is kept) | Yes          | No                                          |
+| Restore drill source                                 | Yes       | Yes                       | Yes          | Any restic target                           |
 
 24. **Is there a credible no-bucket design?** Yes: restic to a rest-server in append-only mode on the Pi, or SFTP to a storage-box host, with OpenTofu state in a git-committed encrypted file. Inference: it saves under $1/month (R2 stays inside its free tier at the current Atlas size, per ADR-0017), drops bucket-lock rules that OpenTofu declares today, and puts the independent copy in a home or a second paid account. B2 is the credible cheaper bucket at $6.95/TB-month ([Backblaze](https://www.backblaze.com/cloud-storage/pricing)) but R2 is already chosen and free at this size. Observation: ADR-0018 has OpenTofu create the R2 bucket that also holds its own state, a bootstrap loop the checklist does not mention.
 
 ## Cost and risk of complete combinations
 
-| Combination | Monthly | Main risk | Rules broken |
-|---|---|---|---|
-| 1. Droplet + local Postgres + R2 (current) | ~$24 | One node; up to 6 h of data loss; $1 of headroom | None |
-| 2. Same, plus Pi as second restore target | ~$24 + ~$1 power | Extra aarch64 build work | None |
-| 3. Pi (NVMe) + local Postgres + R2, drills on a temp droplet | ~$1–2 + hardware | Home power/internet outage stops everything; unproven drive flush; ADR-0002 reversed | ADR-0002 availability |
-| 4. Droplet + PlanetScale PS-5 / PS-40 | ~$29 / ~$52 | Public DB endpoint, over budget, latency | Budget, "nothing public" |
-| 5. Cloudflare Container + Hyperdrive + external Postgres | ≥ ~$32 + database | Hub redesign, high lock-in | Tailscale-only, ADR-0003/0004 as written |
+| Combination                                                  | Monthly           | Main risk                                                                            | Rules broken                             |
+| ------------------------------------------------------------ | ----------------- | ------------------------------------------------------------------------------------ | ---------------------------------------- |
+| 1. Droplet + local Postgres + R2 (current)                   | ~$24              | One node; up to 6 h of data loss; $1 of headroom                                     | None                                     |
+| 2. Same, plus Pi as second restore target                    | ~$24 + ~$1 power  | Extra aarch64 build work                                                             | None                                     |
+| 3. Pi (NVMe) + local Postgres + R2, drills on a temp droplet | ~$1–2 + hardware  | Home power/internet outage stops everything; unproven drive flush; ADR-0002 reversed | ADR-0002 availability                    |
+| 4. Droplet + PlanetScale PS-5 / PS-40                        | ~$29 / ~$52       | Public DB endpoint, over budget, latency                                             | Budget, "nothing public"                 |
+| 5. Cloudflare Container + Hyperdrive + external Postgres     | ≥ ~$32 + database | Hub redesign, high lock-in                                                           | Tailscale-only, ADR-0003/0004 as written |
 
 ## What each option forces us to change in the documents
 

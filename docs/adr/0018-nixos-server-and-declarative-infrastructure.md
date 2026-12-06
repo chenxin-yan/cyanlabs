@@ -26,6 +26,7 @@ The owner wanted to leave Railway, keep access independent of home power and int
   - the Tailscale access policy, tags and auth keys.
 
   Its state is stored encrypted (OpenTofu state encryption) in R2. Alchemy was rejected: it is still beta, has no Tailscale provider, and couples infrastructure and runtime code against [ADR-0008](0008-monorepo-contract.md).
+
 - **Secrets:** sops-nix keeps server secrets encrypted in the repository; only the owner and the server's own key can decrypt them. Recovery copies stay in 1Password per ADR-0017. Secrets never enter the Nix store, logs or build caches.
 - **Bootstrap:** creating the Cloudflare, Tailscale and DigitalOcean accounts, buying the domain and minting the first API tokens are the only manual steps, kept as a short checklist.
 
@@ -38,6 +39,7 @@ The owner wanted to leave Railway, keep access independent of home power and int
 ## Trade-offs and lock-in
 
 Self-managing one server costs some operations work. In return:
+
 - private ingress becomes standard Tailscale/Caddy configuration, instead of the unverified custom-domain route on Railway;
 - costs are flat;
 - the server uses the same Nix toolchain as the desktops.
@@ -45,6 +47,7 @@ Self-managing one server costs some operations work. In return:
 Managed platforms only saved OS patching, which automatic NixOS upgrades cover. Cheaper hosts, such as Netcup ARM at about half the price, were set aside because they are less mainstream and offer no declarative provisioning. Hetzner's US pricing no longer fits the budget.
 
 Lock-in is low:
+
 - The NixOS configuration runs on any VPS or hardware.
 - Postgres and restic are open formats.
 - R2 is S3-compatible, so `restic copy` moves backups elsewhere.
