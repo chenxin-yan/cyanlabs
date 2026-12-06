@@ -1,0 +1,26 @@
+packages:
+  - apps/*
+  - packages/*
+strictPeerDependencies: true
+minimumReleaseAge: 1440
+minimumReleaseAgeStrict: true
+# Fail instead of downloading a pnpm that differs from the Nix-provided one.
+pmOnFail: error
+catalog:
+  '@crustjs/config': 0.1.0
+  '@crustjs/core': 0.7.0
+  '@crustjs/crust': 0.7.0
+  '@crustjs/effect': 0.4.0
+  '@crustjs/extensions': 0.7.0
+  '@crustjs/skills': 0.7.0
+  '@effect/platform-node': 4.2.0
+  '@types/node': 26.6.11
+  effect: 4.2.0
+  typescript: 7.0.2
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.0
+  vite-plus: 1.9.0
+  vitest: 5.1.2
+# Official Vite+ integration alignment, not peer-compatibility suppression.
+overrides:
+  'vite@*': 'catalog:'
+  'vitest@*': 'catalog:'

@@ -1,0 +1,13 @@
+{
+  "name": "@cy/api-client",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./contract": "./src/contract.ts"
+  },
+  "dependencies": {
+    "@cy/core": "workspace:*",
+    "effect": "catalog:"
+  }
+}

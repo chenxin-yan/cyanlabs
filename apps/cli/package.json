@@ -1,0 +1,28 @@
+{
+  "name": "@cy/cli",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "cy": "src/cli.ts"
+  },
+  "crust": {
+    "runtime": "node",
+    "artifact": "package"
+  },
+  "dependencies": {
+    "@crustjs/config": "catalog:",
+    "@crustjs/core": "catalog:",
+    "@crustjs/effect": "catalog:",
+    "@crustjs/extensions": "catalog:",
+    "@crustjs/skills": "catalog:",
+    "@cy/api-client": "workspace:*",
+    "@cy/core": "workspace:*",
+    "effect": "catalog:"
+  },
+  "devDependencies": {
+    "@crustjs/crust": "catalog:",
+    "@types/node": "catalog:",
+    "vite-plus": "catalog:"
+  }
+}

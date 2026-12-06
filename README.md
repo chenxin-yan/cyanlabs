@@ -1,6 +1,6 @@
 # Cy
 
-Cy is a single-user personal operating system built from composable Modules and Surfaces. This repository currently contains its architecture specification, not an implemented application.
+Cy is a single-user personal operating system built from composable Modules and Surfaces. This repository holds its architecture specification and the first part of the implementation; the [build order](#build-order) says what exists.
 
 Cy was called OS until December 2026. Prototype branches, research briefs and closed issues keep the old name; `os`, `@os/*` and `X-OS-Request` there mean `cy`, `@cy/*` and `X-Cy-Request`.
 
@@ -8,6 +8,20 @@ Cy was called OS until December 2026. Prototype branches, research briefs and cl
 - [Domain glossary](CONTEXT.md): canonical language.
 - [Architecture decisions](docs/adr/): accepted constraints and trade-offs.
 - [Operating model](Productivity%20System%20-%20Working%20Draft.md): owner workflows, revised as decisions simplify them.
+
+## Working in the repository
+
+Built so far, from [slice 0](https://github.com/chenxin-yan/cy/issues/40): Core, the API with its status endpoint, the API client and `cy status`.
+
+```sh
+nix develop      # Node, pnpm and nixfmt at the pinned versions
+pnpm install
+pnpm verify      # every check
+```
+
+`pnpm verify` runs formatting, lint with the dependency gate, type checking, the tooling tests, and each workspace's runtime tests against freshly built applications. Nothing else counts as "the checks pass". The dependency gate reports itself as incomplete until the web slice adds the fixtures that need a web app.
+
+`PUBLIC_CY_RELEASE` names the release when the applications are built, and without it the release is `dev`. The name carries the `PUBLIC_` prefix because Crust embeds only such variables in the CLI.
 
 ## Planned repository layout
 
@@ -98,6 +112,14 @@ The executable name is `cy`; these command meanings are agreed, not implemented:
 | `cy sync up`     | Start the already configured local service                                     |
 | `cy sync down`   | Stop that service without deleting files or changing persistent enablement     |
 | `cy sync status` | Expose service/connection state and pending/conflicted work, not merely a PID  |
+
+Every command follows the conventions `cy status` set:
+
+- Text for a person on standard output by default. With `--json`, standard output carries the result as one line of JSON and nothing else.
+- A failure prints one line on standard error: `Error: …`, or with `--json` a JSON object whose `code` tells failures apart, such as `UNREACHABLE`.
+- Exit status 0 on success, 1 on failure and 2 for a usage or configuration mistake.
+- No command prompts. Missing input is a failure.
+- A setting comes from its flag, then its environment variable, then `config.json` in `~/.config/cy` (or `$XDG_CONFIG_HOME/cy`). The server address is `--server`, `CY_SERVER` or `"server"`.
 
 `up/down` means lifecycle, not upload/download: the replica reconciles both directions under hub authority. Only the local Sync runtime entry loads `@cy/sync/replica`; command parsing/presentation does not implement reconciliation. Local lifecycle commands are the explicit exception to the ordinary CLI's remote-only rule. CLI help and skill generation must not start a replica. Replica bookkeeping works offline and never requires direct access to hosted Postgres.
 
