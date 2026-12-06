@@ -5,7 +5,7 @@ created from this catalog and lockfile. Logs: [2026-12-06/](2026-12-06/); each c
 starts with the exact command and ends with `exit <status>` (`registry-survey.log` is the
 output of `registry-survey.py`, kept beside it). Gate commands ran inside
 `nix develop 'path:.'`. No new workaround, suppression, patch or alternate tool was adopted.
-One behaviour change is returned to the owner for confirmation: a Crust 0.7 CLI dies by the
+One behaviour change went to the owner, who accepted it (Q97): a Crust 0.7 CLI dies by the
 signal instead of exiting 130 (below).
 
 ## Final runs (fresh clone)
@@ -120,7 +120,7 @@ both present before).
   `--no-typecheck`, was not used.
 - Crust 0.7: an interrupted CLI runs its finalizers and then dies by the signal it received,
   where 0.5 exited with code 130. The three CLI tests now expect `code: null` and the signal.
-  **Returned to the owner for confirmation** as a behaviour change. Anything that counts on exit code 130 from a Crust CLI (the desktop Sync unit's settings in
+  **Accepted by the owner (Q97)** as the behaviour Cy builds on. Anything that counts on exit code 130 from a Crust CLI (the desktop Sync unit's settings in
   the README) must be re-checked against this when it is built; systemd treats death by
   SIGTERM as a clean stop by default.
 - Drizzle rc.6: `drizzle-kit generate` refused the two migration snapshots until
