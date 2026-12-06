@@ -1,0 +1,26 @@
+$ ../../node_modules/.bin/vp run -w --no-cache web:check
+~/apps/web$ vpx svelte-kit sync ⊘ cache disabled
+
+~/apps/web$ vpx svelte-check --tsgo --incremental --tsconfig ./tsconfig.json --fail-on-warnings ⊘ cache disabled
+Loading svelte-check in workspace: /tmp/cy-41-final-clone/prototypes/node-vite-nub/apps/web
+Getting Svelte diagnostics...
+
+svelte-check found 0 errors and 0 warnings
+
+---
+vp run: 2/2 successful. (Run `vp run --last-details` for full details)
+exit 0
+# comparison only, not a gate checker:
+$ pnpm exec svelte-check --tsconfig ./tsconfig.json --fail-on-warnings
+Loading svelte-check in workspace: /tmp/cy-41-final-clone/prototypes/node-vite-nub/apps/web
+Getting Svelte diagnostics...
+
+/tmp/cy-41-final-clone/prototypes/node-vite-nub/apps/web/src/routes/other/+page.svelte:2:21
+Error: Cannot find module '../../lib/Badge.svelte' or its corresponding type declarations. (ts)
+<script lang="ts">
+  import Badge from '../../lib/Badge.svelte';
+</script>
+
+====================================
+svelte-check found 1 error and 0 warnings in 1 file
+exit 1

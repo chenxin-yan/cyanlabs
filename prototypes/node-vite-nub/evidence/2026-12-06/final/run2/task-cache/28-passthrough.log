@@ -1,0 +1,8 @@
+$ vp run passthrough
+# secrets: PROBE_CACHE_TOKEN and PROBE_CACHE_SECRET set to synthetic values (not shown)
+$ node -e "process.exit(process.env.PROBE_CACHE_TOKEN && !process.env.PROBE_CACHE_SECRET ? 0 : 1)"
+
+
+# per-task cache status (last-summary.json):
+passthrough: miss "NotFound"
+exit 0

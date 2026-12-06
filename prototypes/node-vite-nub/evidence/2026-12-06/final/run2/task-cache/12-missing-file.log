@@ -1,0 +1,155 @@
+$ vp run ci
+# secrets: PROBE_CACHE_TOKEN and PROBE_CACHE_SECRET set to synthetic values (not shown)
+$ tsc --noEmit -p tsconfig.json ◉ cache hit, replaying
+
+$ vp check ○ cache miss: '+page.svelte' removed from 'apps/web/src/routes/other', executing
+pass: All 62 files are correctly formatted (260ms, 16 threads)
+pass: Found no warnings or lint errors in 47 files (192ms, 16 threads)
+
+$ vp test run ◉ cache hit, replaying
+
+ RUN  v5.1.2 /tmp/cy-41-final-clone/prototypes/node-vite-nub
+
+stdout | tooling/architecture.test.ts > architecture gate parses and rejects each prohibited edge, including Svelte and types
+{"allowedFilesParsed":9,"forbiddenFixturesRejected":12}
+
+ ✓ tooling/architecture.test.ts (1 test) 71ms
+stdout | tooling/format-lint.test.ts > vp fmt formats enabled Svelte red to green; vp lint rejects TS and Svelte script errors only
+VP_FMT_SVELTE_RED_GREEN_VP_LINT_SCRIPT_REJECTION_TEMPLATE_NOT_LINTED
+
+ ✓ tooling/format-lint.test.ts (1 test) 2244ms
+   ✓ vp fmt formats enabled Svelte red to green; vp lint rejects TS and Svelte script errors only 2243ms
+
+ Test Files  2 passed (2)
+      Tests  2 passed (2)
+   Start at  21:10:10
+   Duration  2.36s (tests 92%, import 7%, transform 1%)
+
+
+~/apps/api$ vp test run --project portable ◉ cache hit, replaying
+
+ RUN  v5.1.2 /tmp/cy-41-final-clone/prototypes/node-vite-nub/apps/api
+
+ ✓  portable  test/portable/clock.test.ts (1 test) 9ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  21:10:12
+   Duration  290ms (import 90%, tests 5%, transform 4%, worker 2%)
+
+
+~/apps/web$ vpx svelte-kit sync ○ cache miss: '+page.svelte' removed from 'apps/web/src/routes/other', executing
+
+~/apps/web$ vpx svelte-check --tsgo --incremental --tsconfig ./tsconfig.json --fail-on-warnings ○ cache miss: 'apps/web/node_modules/$app/types/index.d.ts' modified, executing
+Loading svelte-check in workspace: /tmp/cy-41-final-clone/prototypes/node-vite-nub/apps/web
+Getting Svelte diagnostics...
+
+svelte-check found 0 errors and 0 warnings
+
+~/apps/web$ vpx vp build ○ cache miss: 'apps/web/node_modules/$app/types/index.d.ts' modified, executing
+transforming...
+✓ 217 modules transformed.
+rendering chunks...
+computing gzip size...
+.svelte-kit/output/server/.vite/manifest.json                     8.07 kB │ gzip:  1.00 kB
+.svelte-kit/output/server/handler.js                              0.05 kB │ gzip:  0.07 kB
+.svelte-kit/output/server/adapter-env.js                          0.06 kB │ gzip:  0.08 kB
+.svelte-kit/output/server/env.js                                  0.13 kB │ gzip:  0.12 kB
+.svelte-kit/output/server/chunks/server.js                        0.21 kB │ gzip:  0.14 kB │ map:   0.71 kB
+.svelte-kit/output/server/chunks/config.js                        0.32 kB │ gzip:  0.20 kB │ map:   0.58 kB
+.svelte-kit/output/server/entries/endpoints/slow/_server.ts.js    0.40 kB │ gzip:  0.26 kB │ map:   0.81 kB
+.svelte-kit/output/server/chunks/index-server.js                  0.42 kB │ gzip:  0.26 kB │ map:   1.65 kB
+.svelte-kit/output/server/entries/endpoints/echo/_server.ts.js    0.48 kB │ gzip:  0.33 kB │ map:   0.89 kB
+.svelte-kit/output/server/entries/pages/_page.server.ts.js        0.56 kB │ gzip:  0.34 kB │ map:   1.02 kB
+.svelte-kit/output/server/entries/hooks.server.js                 0.61 kB │ gzip:  0.41 kB │ map:   1.22 kB
+.svelte-kit/output/server/chunks/functions.js                     0.76 kB │ gzip:  0.45 kB │ map:   1.13 kB
+.svelte-kit/output/server/entries/pages/_layout.svelte.js         1.08 kB │ gzip:  0.45 kB │ map:   1.38 kB
+.svelte-kit/output/server/entries/fallbacks/error.svelte.js       1.31 kB │ gzip:  0.51 kB │ map:   2.87 kB
+.svelte-kit/output/server/chunks/context.js                       2.09 kB │ gzip:  0.86 kB │ map:   2.87 kB
+.svelte-kit/output/server/adapter-node-env.js                     2.24 kB │ gzip:  1.02 kB │ map:   3.68 kB
+.svelte-kit/output/server/index.js                                2.46 kB │ gzip:  1.00 kB │ map:   3.47 kB
+.svelte-kit/output/server/adapter-index.js                        3.19 kB │ gzip:  1.23 kB │ map:   5.86 kB
+.svelte-kit/output/server/chunks/counter.js                      11.51 kB │ gzip:  3.66 kB │ map:  17.43 kB
+.svelte-kit/output/server/chunks/exports.js                      20.80 kB │ gzip:  5.37 kB │ map:  49.85 kB
+.svelte-kit/output/server/chunks/uneval.js                       22.35 kB │ gzip:  6.67 kB │ map:  45.35 kB
+.svelte-kit/output/server/adapter-node-handler.js                23.48 kB │ gzip:  7.93 kB │ map:  42.78 kB
+.svelte-kit/output/server/chunks/server-errors.js                23.85 kB │ gzip:  4.88 kB │ map:  37.77 kB
+.svelte-kit/output/server/entries/pages/_page.svelte.js          38.69 kB │ gzip: 10.30 kB │ map:  73.14 kB
+.svelte-kit/output/server/chunks/server2.js                      42.44 kB │ gzip: 11.69 kB │ map: 126.90 kB
+.svelte-kit/output/server/chunks/queryClient.js                  45.29 kB │ gzip: 10.30 kB │ map:  59.14 kB
+.svelte-kit/output/server/remote-entry.js                        55.86 kB │ gzip: 12.12 kB │ map:  92.54 kB
+.svelte-kit/output/server/chunks/mutation.js                     72.56 kB │ gzip: 18.96 kB │ map: 109.58 kB
+.svelte-kit/output/server/chunks/internal.js                    105.85 kB │ gzip: 28.53 kB │ map: 229.01 kB
+.svelte-kit/output/server/chunks/instance.js                    130.52 kB │ gzip: 34.53 kB │ map: 260.48 kB
+
+✓ built in 160ms
+Analysing routes
+Building app
+transforming...
+✓ 563 modules transformed.
+rendering chunks...
+computing gzip size...
+.svelte-kit/output/client/_app/version.json                           0.01 kB │ gzip:  0.03 kB
+.svelte-kit/output/client/.vite/manifest.json                         5.15 kB │ gzip:  0.71 kB
+.svelte-kit/output/client/probe-browser-modules.json                 33.45 kB │ gzip:  2.65 kB
+.svelte-kit/output/client/_app/immutable/entry/payload.DSmR2FwN.js    0.06 kB │ gzip:  0.07 kB
+.svelte-kit/output/client/_app/immutable/chunks/DYrviY11.js           0.08 kB │ gzip:  0.09 kB
+.svelte-kit/output/client/_app/immutable/nodes/1.BtsM6GG1.js          0.32 kB │ gzip:  0.24 kB
+.svelte-kit/output/client/_app/immutable/entry/start.O2B1kPCR.js      0.54 kB │ gzip:  0.31 kB
+.svelte-kit/output/client/_app/immutable/entry/app.B_l6RJV4.js        1.12 kB │ gzip:  0.56 kB
+.svelte-kit/output/client/_app/immutable/chunks/Beqi9dRN.js           1.32 kB │ gzip:  0.65 kB
+.svelte-kit/output/client/_app/immutable/chunks/DUTjbZNf.js           1.73 kB │ gzip:  0.88 kB
+.svelte-kit/output/client/_app/immutable/chunks/RI3fbZL5.js           4.51 kB │ gzip:  2.01 kB
+.svelte-kit/output/client/_app/immutable/nodes/0.Dov6bRUw.js          7.37 kB │ gzip:  2.36 kB
+.svelte-kit/output/client/_app/immutable/chunks/BrjxI6s0.js          18.57 kB │ gzip:  5.91 kB
+.svelte-kit/output/client/_app/immutable/chunks/BGyF1OVT.js          38.57 kB │ gzip: 15.09 kB
+.svelte-kit/output/client/_app/immutable/chunks/b24Hayxo.js          40.14 kB │ gzip: 14.97 kB
+.svelte-kit/output/client/_app/immutable/nodes/2.A1wa5IDk.js        207.67 kB │ gzip: 69.45 kB
+
+✓ built in 256ms
+
+Run npm run preview to preview your production build locally.
+
+> Using @sveltejs/adapter-node
+Copying assets
+Compressing and hashing assets
+✔ done
+
+~/apps/cli$ crust build ◉ cache hit, replaying
+Runtime: node (from package.json)
+Artifact: package
+Type check: typescript 7.0.2 (tsc --noEmit)
+Preparing Command Snapshot for stack-probe...
+  crust:skills  9 files  skills/stack-probe/SKILL.md, skills/stack-probe/commands/stack-probe.md, skills/stack-probe/commands/get.md, +6 more
+Staging a root-only npm package in /tmp/cy-41-final-clone/prototypes/node-vite-nub/apps/cli/.crust...
+  → root: /tmp/cy-41-final-clone/prototypes/node-vite-nub/apps/cli/.crust/root/bin/stack-probe.js
+
+✓ Staged 1 npm package(s) successfully:
+  /tmp/cy-41-final-clone/prototypes/node-vite-nub/apps/cli/.crust/root
+
+Manifest: /tmp/cy-41-final-clone/prototypes/node-vite-nub/apps/cli/.crust/manifest.json
+
+~/apps/api$ vp pack ◉ cache hit, replaying
+ℹ entry: src/main.ts, src/migrate.ts
+ℹ tsconfig: ../../tsconfig.json
+ℹ Build start
+ℹ Cleaning 9 files
+ℹ dist/main.mjs     2.41 kB │ gzip: 1.05 kB
+ℹ dist/migrate.mjs  1.17 kB │ gzip: 0.63 kB
+ℹ 2 files, total: 3.58 kB
+✔ Build complete in 23ms
+
+---
+vp run: 5/9 cache hit (55%), 9/9 successful, 4.56s saved. (Run `vp run --last-details` for full details)
+
+# per-task cache status (last-summary.json):
+typecheck: hit
+static: miss {"Changed":{"changes":[{"File":{"kind":"Removed","path":"apps/web/src/routes/other/+page.svelte"}}],"changes_partial":true}}
+test: hit
+@probe/api#test: hit
+web:sync: miss {"Changed":{"changes":[{"File":{"kind":"Removed","path":"apps/web/src/routes/other/+page.svelte"}}],"changes_partial":true}}
+web:check: miss {"Changed":{"changes":[{"File":{"kind":"ContentModified","path":"apps/web/node_modules/$app/types/index.d.ts"}}],"changes_partial":true}}
+web:build: miss {"Changed":{"changes":[{"File":{"kind":"ContentModified","path":"apps/web/node_modules/$app/types/index.d.ts"}}],"changes_partial":true}}
+@probe/cli#build: hit
+@probe/api#build: hit
+exit 0

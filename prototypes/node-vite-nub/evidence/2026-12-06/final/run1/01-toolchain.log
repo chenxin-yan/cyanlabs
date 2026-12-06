@@ -1,0 +1,6 @@
+$ toolchain
+v26.14.0
+12.9.0
+/nix/store/033czn1118y9p607y3fhvpmzyp0w0rm4-nodejs-26.14.0/bin/node
+/nix/store/dy2qj9kwqd3p28izbl6iz72ilcycy8pr-pnpm-12.9.0/bin/pnpm
+exit 0

@@ -1,0 +1,12 @@
+$ ../../node_modules/.bin/vp run -w --no-cache web:check
+~/apps/web$ vpx svelte-kit sync ⊘ cache disabled
+
+~/apps/web$ vpx svelte-check --tsgo --incremental --tsconfig ./tsconfig.json --fail-on-warnings ⊘ cache disabled
+Loading svelte-check in workspace: /tmp/cy-41-final-clone/prototypes/node-vite-nub/apps/web
+Getting Svelte diagnostics...
+
+svelte-check found 0 errors and 0 warnings
+
+---
+vp run: 2/2 successful. (Run `vp run --last-details` for full details)
+exit 0

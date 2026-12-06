@@ -196,8 +196,8 @@ runtime, framework or orchestrator. No verification pointer update before proof.
 
 ## Final gate table
 
-From `nix develop 'path:.' -c ./verify.sh <log-dir>`, run twice in a fresh clone of the refresh
-commit on 2026-12-06 (empty git status, so `repo-clean` passed without `VERIFY_ALLOW_DIRTY`;
+From `nix develop 'path:.' -c ./verify.sh <log-dir>`, run twice in a fresh clone of `db44332`
+on 2026-12-06 (empty git status, so `repo-clean` passed without `VERIFY_ALLOW_DIRTY`;
 clean build state; host state not reset): `evidence/2026-12-06/final/run1.log` and `run2.log`,
 each `exit 0`, 20 steps. The commit and details are in
 [RESULTS](evidence/RESULTS.md#version-refresh--2026-12-06). The 2026-11-08 runs of the earlier

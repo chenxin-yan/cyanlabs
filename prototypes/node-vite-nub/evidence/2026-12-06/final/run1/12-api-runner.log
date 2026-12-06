@@ -1,0 +1,13 @@
+$ node_modules/.bin/vp run @probe/api#test:runner
+~/apps/api$ vp test run --project runner ⊘ cache disabled
+
+ RUN  v5.1.2 /tmp/cy-41-final-clone/prototypes/node-vite-nub/apps/api
+
+
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+   Start at  21:05:25
+   Duration  13.16s (tests 98%, import 1%)
+
+
+exit 0

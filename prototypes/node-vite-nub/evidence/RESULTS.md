@@ -8,6 +8,33 @@ output of `registry-survey.py`, kept beside it). Gate commands ran inside
 One behaviour change is returned to the owner for confirmation: a Crust 0.7 CLI dies by the
 signal instead of exiting 130 (below).
 
+## Final runs (fresh clone)
+
+Source commit `db44332`, cloned with `git clone --branch probe/node-vite-nub <worktree>
+/tmp/cy-41-final-clone` and run there twice in a row; logs copied to
+[2026-12-06/final/](2026-12-06/final/). (An earlier pair on `56a5dc9`, before the review fixes,
+also passed; its logs are in commit `ed85410`.)
+
+| Command (in the clone's probe dir) | Exit | Log / result |
+| --- | --- | --- |
+| `nix develop 'path:.' -c ./verify.sh /tmp/cy-41/final/run1` | 0 | `final/run1.log`: 20 steps, `ALL_GATES_PASSED`, 217 s |
+| same, `run2` | 0 | `final/run2.log`: 20 steps, `ALL_GATES_PASSED`, 215 s |
+
+Both runs, every step exit 0:
+- `repo-clean`: `repo-status-before.txt` is empty, no opt-out.
+- `tasks-ci`: 0/9 cache hits, 9/9 successful. Tests: api-runtime 5, cli-runtime 1, web-browser
+  3, api-runner 10, cli-runner 6, cli-artifact 6, api-artifact 4.
+- `web-diagnostics`: the one remaining gap tripwire holds. `web-diagnostics-trial`: 13 cases,
+  missed 0.
+- `task-cache`: `TASK_CACHE_CHECKS_PASSED`; secret rotation 9/9 hit; the passthrough fixture
+  sees its declared secret and hits after rotation.
+- `sources-restored` and `repo-status-unchanged`. The two source manifests are identical (73
+  files, lockfile `cf74b240…e983`).
+
+Development runs on the uncommitted tree stopped at five steps before the first pass, each for
+a reason recorded below: `crust build` without a tsconfig, the CLI exit code, the Drizzle
+snapshots, the fired `--tsgo` tripwire and the Kit fingerprint assertion.
+
 ## Versions, before and after
 
 Registry state: [2026-12-06/registry-survey.log](2026-12-06/registry-survey.log) (taken

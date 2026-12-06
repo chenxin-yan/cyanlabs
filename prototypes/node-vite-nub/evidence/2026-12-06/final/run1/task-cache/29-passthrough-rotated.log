@@ -1,0 +1,10 @@
+$ vp run passthrough
+# secrets: PROBE_CACHE_TOKEN and PROBE_CACHE_SECRET set to synthetic values (not shown)
+$ node -e "process.exit(process.env.PROBE_CACHE_TOKEN && !process.env.PROBE_CACHE_SECRET ? 0 : 1)" ◉ cache hit, replaying
+
+---
+vp run: cache hit, 39ms saved.
+
+# per-task cache status (last-summary.json):
+passthrough: hit
+exit 0
