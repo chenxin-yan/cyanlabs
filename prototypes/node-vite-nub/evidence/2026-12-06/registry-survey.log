@@ -1,3 +1,4 @@
+# Output of: python3 registry-survey.py (2026-12-06 04:32 UTC). Columns: package, pinned before, npm latest (publish date, age), other dist-tags.
 @crustjs/core                    0.5.6        -> 0.7.0        (2026-12-04,     52h old) {}
 @crustjs/crust                   0.5.6        -> 0.7.0        (2026-12-04,     52h old) {}
 @crustjs/effect                  0.2.3        -> 0.4.0        (2026-12-04,     52h old) {'next': '0.1.2'}

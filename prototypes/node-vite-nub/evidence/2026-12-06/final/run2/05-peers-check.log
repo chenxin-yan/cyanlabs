@@ -1,4 +1,0 @@
-$ bash -c pnpm peers check && pnpm -r peers check
-No peer dependency issues found
-No peer dependency issues found
-exit 0

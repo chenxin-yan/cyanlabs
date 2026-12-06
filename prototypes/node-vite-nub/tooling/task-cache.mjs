@@ -57,8 +57,8 @@ const artifacts = [
   'apps/cli/.crust/root/skills/stack-probe/commands/set.md',
   'apps/cli/.crust/artifacts/skills/stack-probe/SKILL.md',
 ];
-// Synthetic secrets: `*_TOKEN` is in Vite Task's default untracked passthrough list; the
-// other name is not passed to cached tasks at all. Every value used is checked below.
+// Synthetic secrets: only the root `passthrough` task declares PROBE_CACHE_TOKEN (untracked);
+// no task declares the other name, so it reaches none. Every value used is checked below.
 const secretValues = [];
 const secretEnv = () => {
   const env = { PROBE_CACHE_TOKEN: `tok-${randomUUID()}`, PROBE_CACHE_SECRET: `sec-${randomUUID()}` };
@@ -132,13 +132,14 @@ const report = [];
 
 try {
   // Config: apps/api and apps/cli tasks live in their own vite.config.ts; the root keeps its own
-  // checks, the tooling tests, the aggregates, the side-effect fixture and (temporary exception
+  // checks, the tooling tests, the aggregates, the two fixtures and (temporary exception
   // while apps/web keeps the TS6 companion) the apps/web tasks. Uncached work is either a task with
   // `cache: false` or a package script (Vite Task caches scripts only when run.cache enables it).
   const tasks = { root: root.run.tasks, api: api.run.tasks, cli: cli.run.tasks };
   assert.deepEqual(Object.keys(tasks.root).sort(), [
     'build',
     'ci',
+    'passthrough',
     'side-effect',
     'static',
     'test',
@@ -335,6 +336,13 @@ try {
   secrets = secretEnv();
   expect(vp('secret-rotated', ['ci']), cached, hit, 'secret rotation');
   report.push(`secret rotation: ${cached.length}/${cached.length} hit`);
+
+  // Declared untracked secret: the task sees it (the fixture fails otherwise) and rotating it
+  // is still a hit.
+  expect(vp('passthrough', ['passthrough']), ['passthrough'], miss(), 'passthrough first run');
+  secrets = secretEnv();
+  expect(vp('passthrough-rotated', ['passthrough']), ['passthrough'], hit, 'passthrough rotation');
+  report.push('passthrough: declared untracked secret present in the task, undeclared one absent; rotation hit');
 
   // No secret value in the task cache (database, summaries, decompressed output archives) or
   // in any build artifact; no credential-shaped content either.

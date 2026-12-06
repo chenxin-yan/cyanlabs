@@ -1,33 +1,12 @@
 # Version refresh — 2026-12-06
 
 Issue #41: every pin brought to its current compatible release before the real repository is
-created from this catalog and lockfile. Logs: [2026-12-06/](2026-12-06/); each starts with the
-exact command and ends with `exit <status>`. Everything ran inside `nix develop 'path:.'`.
-No new workaround, suppression, patch or alternate tool was needed.
-
-## Final runs (fresh clone)
-
-Source commit `56a5dc9`, cloned with `git clone --branch probe/node-vite-nub <worktree>
-/tmp/cy-41-final-clone` and run there twice in a row; logs copied to
-[2026-12-06/final/](2026-12-06/final/).
-
-| Command (in the clone's probe dir) | Exit | Log / result |
-| `nix develop 'path:.' -c ./verify.sh /tmp/cy-41/final/run1` | 0 | `final/run1.log`: 20 steps, `ALL_GATES_PASSED`, 214 s |
-| same, `run2` | 0 | `final/run2.log`: 20 steps, `ALL_GATES_PASSED`, 216 s |
-
-Both runs, every step exit 0:
-- `repo-clean`: `repo-status-before.txt` is empty, no opt-out.
-- `tasks-ci`: 0/9 cache hits, 9/9 successful. Tests: api-runtime 5, cli-runtime 1, web-browser
-  3, api-runner 10, cli-runner 6, cli-artifact 6, api-artifact 4.
-- `web-diagnostics`: the one remaining gap tripwire holds. `web-diagnostics-trial`: 13 cases,
-  missed 0.
-- `task-cache`: `TASK_CACHE_CHECKS_PASSED`, secret rotation 9/9 hit.
-- `sources-restored` and `repo-status-unchanged`. The two source manifests are identical (73
-  files, lockfile `cf74b240…e983`).
-
-Earlier development runs on the uncommitted tree stopped at five steps before passing, each for
-a reason recorded below: `crust build` without a tsconfig, the CLI exit code, the Drizzle
-snapshots, the fired `--tsgo` tripwire and the Kit fingerprint assertion.
+created from this catalog and lockfile. Logs: [2026-12-06/](2026-12-06/); each command log
+starts with the exact command and ends with `exit <status>` (`registry-survey.log` is the
+output of `registry-survey.py`, kept beside it). Gate commands ran inside
+`nix develop 'path:.'`. No new workaround, suppression, patch or alternate tool was adopted.
+One behaviour change is returned to the owner for confirmation: a Crust 0.7 CLI dies by the
+signal instead of exiting 130 (below).
 
 ## Versions, before and after
 
@@ -35,11 +14,12 @@ Registry state: [2026-12-06/registry-survey.log](2026-12-06/registry-survey.log)
 2026-12-06 04:32 UTC). `minimumReleaseAge` stays 24 hours.
 
 | Pin | Before | After | Note |
+| --- | --- | --- | --- |
 | nixpkgs `nixos-unstable` | `f9a75f4` (2026-11-05) | `c555305` (2026-12-01) | `nix-flake-update.log` |
 | Node (`nodejs_26`) | 26.13.0 | 26.14.0 | |
-| pnpm (`pnpm_12`, `packageManager`) | 12.9.0 | 12.9.0 | nixpkgs, `master` included, still ships 12.9.0; npm has 12.26.0 |
+| pnpm (`pnpm_12`, `packageManager`) | 12.9.0 | 12.9.0 | nixpkgs, `master` included, still ships 12.9.0 (`nix-versions.log`); npm has 12.26.0 |
 | Postgres (`postgresql_18`) | 18.6 | 18.7 | |
-| `@playwright/test` | 1.64.1 | 1.64.1 | must equal nixpkgs `playwright-driver`, still 1.64.1; npm has 1.65.2 |
+| `@playwright/test` | 1.64.1 | 1.64.1 | must equal nixpkgs `playwright-driver`, still 1.64.1 (`nix-versions.log`); npm has 1.65.2 |
 | `@crustjs/core`, `crust`, `extensions`, `skills` | 0.5.6 | 0.7.0 | |
 | `@crustjs/effect` | 0.2.3 | 0.4.0 | |
 | `effect`, `@effect/platform-node`, `@effect/sql-pg`, `@effect/vitest` | 4.1.2 | 4.2.0 | |
@@ -54,7 +34,7 @@ Registry state: [2026-12-06/registry-survey.log](2026-12-06/registry-survey.log)
 | `svelte-check` | 4.7.8 | 4.7.9 | |
 | `@tanstack/svelte-query` | 6.4.1 | 6.4.7 | 6.4.8 was 17 hours old, inside the 24-hour release-age hold |
 | `@types/node` | 26.6.6 | 26.6.11 | |
-| `typescript` | 7.0.2 | 7.0.2 | latest stable; 7.1 is a release candidate |
+| `typescript`, `@typescript/native` (alias of `typescript`) | 7.0.2 | 7.0.2 | latest stable; 7.1 is a release candidate |
 | `typescript` (`svelte-api` catalog) | 6.0.3 | 6.0.3 | latest 6.x |
 
 The lockfile was deleted and regenerated, so transitive packages are current too (for example
@@ -96,6 +76,12 @@ both present before).
   `tooling/task-cache.mjs` now expects 9/9 hits on secret rotation. Consequence for the real
   repository: every environment variable the web build reads must be declared on its task,
   as `PROBE_RELEASE` is.
+- **`*_TOKEN` is no longer passed to tasks by default** (Vite+ 1.9 `docs/config/run.md`), so
+  the old check no longer exercised a real passthrough secret (review finding). A new root
+  fixture task `passthrough` declares `PROBE_CACHE_TOKEN` in `cache.untrackedEnv` and succeeds
+  only when that token is present and the undeclared `PROBE_CACHE_SECRET` is absent; the
+  task-cache check requires a first-run miss and a hit after rotating both. By hand
+  (`passthrough-fixture.log`): green as committed; with `untrackedEnv` removed the task exits 1.
 
 ## Source changes the new versions required
 
@@ -107,7 +93,7 @@ both present before).
   `--no-typecheck`, was not used.
 - Crust 0.7: an interrupted CLI runs its finalizers and then dies by the signal it received,
   where 0.5 exited with code 130. The three CLI tests now expect `code: null` and the signal.
-  Anything that counts on exit code 130 from a Crust CLI (the desktop Sync unit's settings in
+  **Returned to the owner for confirmation** as a behaviour change. Anything that counts on exit code 130 from a Crust CLI (the desktop Sync unit's settings in
   the README) must be re-checked against this when it is built; systemd treats death by
   SIGTERM as a clean stop by default.
 - Drizzle rc.6: `drizzle-kit generate` refused the two migration snapshots until

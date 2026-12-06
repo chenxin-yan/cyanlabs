@@ -190,8 +190,8 @@ the frozen reinstall and `pnpm peers check` pass with no rule
    _Passes 2026-11-08 (`evidence/2026-11-08/gate6/`): embedded Bun via nix-ld, no `bun` on PATH;
    skill content and inert generation in `fix/item5/`._
 
-A failure or unreviewed semantics returns to the owner. No peer suppression beyond
-the approved exception, incompatible overrides, dependency patches, alternate
+A failure or unreviewed semantics returns to the owner. No peer suppression,
+incompatible overrides, dependency patches, alternate
 runtime, framework or orchestrator. No verification pointer update before proof.
 
 ## Final gate table
@@ -208,7 +208,7 @@ pins are in `evidence/2026-11-08/fix2/final/`.
 | 2 `vpx` runner, plain Node production | pass | api-runner, cli-runner, api-artifact |
 | 3 Postgres, API, CLI, Kit in Chromium | pass (incl. ADR-0014 query policy: freshness, poll, abort, one retry for 502/503/504 and transport failures, none for 400 or SSR; the hidden/offline poll pause is Query's default and not tested) | tasks-ci (portable), api-runtime, cli-runtime, web-browser, db-generate-no-change |
 | 4 TS7/TS6, diagnostics, Oxc, architecture | pass; one accepted `--tsgo` gap (tripwired); architecture on fixtures only; `--tsgo-experimental-api` trial reported, not gating (Q36) | tasks-ci (typecheck, static, test, web:check), web-diagnostics, web-diagnostics-trial |
-| 5 Vite Task graph and cache | pass; an undeclared secret invalidates no task | task-cache |
+| 5 Vite Task graph and cache | pass; an undeclared secret reaches no task, and a declared untracked one invalidates none | task-cache |
 | 6 CLI artifact outside the repo | pass | tasks-ci (@probe/cli#build), cli-artifact |
 | – | sources and repository status unchanged by the checks | sources-restored, repo-status-unchanged |
 

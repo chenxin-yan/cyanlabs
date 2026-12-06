@@ -105,6 +105,12 @@ export default defineConfig({
       build: ['vp run web:build', 'vp run @probe/cli#build', 'vp run @probe/api#build'],
       ci: ['vp run typecheck', 'vp run static', 'vp run test', 'vp run @probe/api#test', 'vp run build'],
       'side-effect': { command: 'node tooling/side-effect.mjs', cache: false },
+      // Fixture for tooling/task-cache.mjs: succeeds only when the declared untracked secret
+      // reaches the task and the undeclared one does not.
+      passthrough: {
+        command: 'node -e "process.exit(process.env.PROBE_CACHE_TOKEN && !process.env.PROBE_CACHE_SECRET ? 0 : 1)"',
+        cache: { untrackedEnv: ['PROBE_CACHE_TOKEN'], input: [] },
+      },
     },
   },
 });

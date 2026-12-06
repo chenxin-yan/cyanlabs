@@ -1,0 +1,17 @@
+# passthrough fixture, by hand. Green: as committed.
+$ PROBE_CACHE_TOKEN=<synthetic> PROBE_CACHE_SECRET=<synthetic> vp run passthrough
+$ node -e "process.exit(process.env.PROBE_CACHE_TOKEN && !process.env.PROBE_CACHE_SECRET ? 0 : 1)"
+
+exit 0
+# Token unset: still a cache hit, because an untracked variable never invalidates.
+$ PROBE_CACHE_SECRET=<synthetic> vp run passthrough
+$ node -e "process.exit(process.env.PROBE_CACHE_TOKEN && !process.env.PROBE_CACHE_SECRET ? 0 : 1)" ◉ cache hit, replaying
+
+---
+vp run: cache hit, 39ms saved.
+exit 0
+# Red: untrackedEnv removed from the task (temporary edit, restored): the token must not reach it.
+$ PROBE_CACHE_TOKEN=<synthetic> PROBE_CACHE_SECRET=<synthetic> vp run passthrough
+$ node -e "process.exit(process.env.PROBE_CACHE_TOKEN && !process.env.PROBE_CACHE_SECRET ? 0 : 1)" ○ cache miss: untracked env config changed, executing
+
+exit 1

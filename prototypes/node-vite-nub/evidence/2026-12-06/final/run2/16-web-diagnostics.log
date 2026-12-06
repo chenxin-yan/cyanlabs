@@ -1,4 +1,0 @@
-$ apps/web/check-diagnostics.sh /tmp/cy-41/final/run2/diagnostics
-GAP 10-component-renamed-importer-gap.log: --tsgo check exit 0, TS6 standard engine exit 1
-diagnostic sequence passed; logs in /tmp/cy-41/final/run2/diagnostics
-exit 0

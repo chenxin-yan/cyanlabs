@@ -1,3 +1,0 @@
-$ clean
-removed node_modules (root, apps, packages), apps/web/{build,.svelte-kit,test-results}, apps/cli/.crust, apps/api/dist
-exit 0

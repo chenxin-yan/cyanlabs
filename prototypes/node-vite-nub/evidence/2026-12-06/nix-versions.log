@@ -1,0 +1,24 @@
+$ nix eval --raw github:NixOS/nixpkgs/c555305170f8bdcc9d420912c04cdf3d6d61d08c#nodejs_26.version   # pinned
+26.14.0
+exit 0
+$ nix eval --raw github:NixOS/nixpkgs/c555305170f8bdcc9d420912c04cdf3d6d61d08c#pnpm_12.version   # pinned
+12.9.0
+exit 0
+$ nix eval --raw github:NixOS/nixpkgs/c555305170f8bdcc9d420912c04cdf3d6d61d08c#playwright-driver.version   # pinned
+1.64.1
+exit 0
+$ nix eval --raw github:NixOS/nixpkgs/c555305170f8bdcc9d420912c04cdf3d6d61d08c#postgresql_18.version   # pinned
+18.7
+exit 0
+$ nix eval --raw github:NixOS/nixpkgs/1a2907d8ca13949c1bfc8e29ac415487c7e5cd78#nodejs_26.version   # master
+26.14.0
+exit 0
+$ nix eval --raw github:NixOS/nixpkgs/1a2907d8ca13949c1bfc8e29ac415487c7e5cd78#pnpm_12.version   # master
+12.9.0
+exit 0
+$ nix eval --raw github:NixOS/nixpkgs/1a2907d8ca13949c1bfc8e29ac415487c7e5cd78#playwright-driver.version   # master
+1.64.1
+exit 0
+$ nix eval --raw github:NixOS/nixpkgs/1a2907d8ca13949c1bfc8e29ac415487c7e5cd78#postgresql_18.version   # master
+18.7
+exit 0

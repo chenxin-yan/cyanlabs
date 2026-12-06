@@ -1,6 +1,0 @@
-$ migrations
-~/packages/db/../..$ drizzle-kit generate --config=packages/db/drizzle.config.ts ⊘ cache disabled
-Reading config file '/tmp/cy-41-final-clone/prototypes/node-vite-nub/packages/db/drizzle.config.ts'
-No schema changes, nothing to migrate 😴
-migrations unchanged
-exit 0
