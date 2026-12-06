@@ -1,4 +1,5 @@
 import { defineConfig } from 'vite-plus';
+import { toolchain } from '../../tooling/task-inputs.ts';
 
 export default defineConfig({
   test: { include: ['test/runtime/**/*.test.ts'], testTimeout: 20_000 },
@@ -11,9 +12,7 @@ export default defineConfig({
         cache: {
           env: ['PUBLIC_CY_RELEASE'],
           input: [
-            { auto: true },
-            { pattern: 'flake.lock', base: 'workspace' },
-            { pattern: 'pnpm-lock.yaml', base: 'workspace' },
+            ...toolchain,
             'src/**',
             { pattern: 'packages/*/src/**', base: 'workspace' },
             { pattern: 'packages/*/package.json', base: 'workspace' },

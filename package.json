@@ -8,7 +8,7 @@
     "pnpm": "12.9.0"
   },
   "scripts": {
-    "verify": "vp run format:check && vp run lint && vp run typecheck && vp run test && vp run -r test:runtime",
+    "verify": "vp run format:check && vp run lint && vp run typecheck && vp run -r test && vp run -r test:runtime",
     "format": "vp fmt && nixfmt flake.nix"
   },
   "devDependencies": {

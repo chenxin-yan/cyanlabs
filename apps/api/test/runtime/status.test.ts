@@ -1,11 +1,13 @@
-import { afterAll, expect, it } from 'vite-plus/test';
+import { beforeAll, expect, it } from 'vite-plus/test';
 import { Effect } from 'effect';
 import { makeClient } from '@cy/api-client';
 import { startHost } from '../../../../tooling/testing.ts';
 
 // The release artifact (`vp run build`), driven over HTTP through the shared client.
-const api = await startHost('dist/main.mjs');
-afterAll(() => api.child.kill('SIGKILL'));
+let api: Awaited<ReturnType<typeof startHost>>;
+beforeAll(async () => {
+  api = await startHost('dist/main.mjs');
+});
 
 it('status reports the release the API was built as', async () => {
   const status = await Effect.runPromise(Effect.flatMap(makeClient(api.url), client => client.status.get()));

@@ -1,4 +1,5 @@
 import { defineConfig } from 'vite-plus';
+import { toolchain } from '../../tooling/task-inputs.ts';
 
 export default defineConfig({
   // Release artifact for plain Node. Workspace packages are devDependencies and get inlined; npm
@@ -16,13 +17,7 @@ export default defineConfig({
         command: 'vp pack',
         cache: {
           env: ['PUBLIC_CY_RELEASE'],
-          // The toolchain and dependency identity are in the Nix store, where tracking cannot see.
-          input: [
-            { auto: true },
-            { pattern: 'flake.lock', base: 'workspace' },
-            { pattern: 'pnpm-lock.yaml', base: 'workspace' },
-            '!dist/**',
-          ],
+          input: [...toolchain, '!dist/**'],
           output: ['dist/**'],
         },
       },

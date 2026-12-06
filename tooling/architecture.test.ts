@@ -1,6 +1,6 @@
 import { expect, it } from 'vite-plus/test';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { checkArchitecture } from './architecture.ts';
@@ -18,7 +18,7 @@ it('the dependency gate accepts the allowed edges and rejects one fixture per ru
       ['apps/api', 'api', undefined],
       ['apps/cli', 'cli', undefined],
       ['packages/core', 'core', { '.': './src/index.ts', './server': './src/server.ts' }],
-      ['packages/tasks', 'tasks', { '.': './src/index.ts', './server': './src/server.ts' }],
+      ['packages/tasks', 'tasks', { '.': './src/index.ts', './http': './src/http.ts', './server': './src/server.ts' }],
       ['packages/api-client', 'api-client', { '.': './src/index.ts' }],
       ['packages/bare', 'bare', undefined],
     ] as const) {
@@ -76,6 +76,18 @@ it('the dependency gate accepts the allowed edges and rejects one fixture per ru
       ['CommonJS require', 'apps/cli/src/bad.ts', 'const tasks = require("@cy/tasks");', /CommonJS/],
       ['CommonJS createRequire', 'apps/cli/src/bad.ts', 'import { createRequire } from "node:module";', /CommonJS/],
       [
+        'CommonJS createRequire through a namespace',
+        'apps/cli/src/bad.ts',
+        'import * as m from "node:module"; m.createRequire(import.meta.url);',
+        /CommonJS/,
+      ],
+      [
+        'server entry behind a portable entry of its own package',
+        'packages/tasks/src/http.ts',
+        'export * from "./server.ts";',
+        /server entry reachable/,
+      ],
+      [
         'file the gate cannot parse yet',
         'apps/cli/src/Bad.svelte',
         '<script>import "@cy/tasks/server";</script>',
@@ -108,4 +120,9 @@ it('lint rejects a type-only cycle between files of one workspace', () => {
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+// README "Versions and runtime": two installed copies would be two runtimes with separate services.
+it('exactly one copy of Effect is installed', () => {
+  expect(readdirSync('node_modules/.pnpm').filter(name => name.startsWith('effect@'))).toHaveLength(1);
 });

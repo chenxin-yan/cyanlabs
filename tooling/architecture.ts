@@ -7,8 +7,9 @@ import { parseSync } from 'vite/rolldown/utils';
 
 // The dependency gate (README "Automated dependency gates"): every import in a workspace's `src`
 // that reaches another workspace must use its package name and an exported entry, never an
-// application, and a `/server` entry only from the API. No computed imports, no CommonJS, no
-// cycle between workspaces, type-only edges included.
+// application, and a `/server` entry only from the API. Inside a workspace, no other entry may
+// reach its `/server` entry. No computed imports, no CommonJS, no cycle between workspaces,
+// type-only edges included.
 export function checkArchitecture(root: string) {
   const resolver = new ResolverFactory({
     // Explicit root tsconfig, so `paths` aliases resolve and are then rejected as non-canonical.
@@ -26,6 +27,7 @@ export function checkArchitecture(root: string) {
   const graph = new Map<string, Set<string>>(workspaces.map(workspace => [workspace.name, new Set()]));
   let files = 0;
   for (const workspace of workspaces) {
+    const local = new Map<string, string[]>();
     for (const path of globSync('src/**/*', { cwd: workspace.dir, withFileTypes: true })) {
       if (!path.isFile()) continue;
       const file = resolve(path.parentPath, path.name);
@@ -44,6 +46,7 @@ export function checkArchitecture(root: string) {
         if (!target) return fail(`unresolved import: ${specifier}`);
         const real = realpathSync(target);
         const destination = workspaces.find(candidate => real.startsWith(`${candidate.dir}/`));
+        if (destination === workspace) local.set(file, [...(local.get(file) ?? []), real]);
         if (!destination || destination === workspace) return;
         if (specifier !== destination.name && !specifier.startsWith(`${destination.name}/`))
           fail('non-canonical workspace import');
@@ -63,11 +66,23 @@ export function checkArchitecture(root: string) {
         if (node.type === 'ImportExpression') edge(node.source?.value);
         if (node.type === 'TSImportType') edge(node.source?.value ?? node.argument?.literal?.value);
         if (node.type === 'TSImportEqualsDeclaration') fail('CommonJS import');
-        if (node.type === 'CallExpression' && ['require', 'createRequire'].includes(node.callee?.name))
-          fail('CommonJS escape');
-        if (node.type === 'ImportSpecifier' && node.imported?.name === 'createRequire') fail('CommonJS escape');
+        if (node.type === 'CallExpression' && node.callee?.name === 'require') fail('CommonJS escape');
+        // Any mention: a named import, or a member of the `node:module` namespace.
+        if (node.type === 'Identifier' && node.name === 'createRequire') fail('CommonJS escape');
         for (const child of Object.values(node)) visit(child);
       })(result.program);
+    }
+    // A root barrel that re-exports the server entry would hand it to every caller.
+    const { './server': server, ...portable } = workspace.exports as Record<string, string>;
+    for (const [entry, target] of server ? Object.entries(portable) : []) {
+      const seen = new Set<string>();
+      (function reach(file: string) {
+        if (file === resolve(workspace.dir, server!))
+          throw new Error(`${workspace.name}: server entry reachable from its "${entry}" entry`);
+        if (seen.has(file)) return;
+        seen.add(file);
+        local.get(file)?.forEach(reach);
+      })(resolve(workspace.dir, target));
     }
   }
   if (!files) throw new Error('no source files found');

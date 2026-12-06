@@ -2,12 +2,14 @@ import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 
 // Starts a server entry as a real process on plain Node (no loader, no inherited NODE_OPTIONS)
-// on a free local port, and resolves once it logs its address.
+// on a free local port, and resolves once it logs its address. The process never outlives the test
+// worker, whatever the test does.
 export async function startHost(file: string, env: Record<string, string> = {}) {
   const child = spawn(process.execPath, [file], {
     env: { PATH: process.env.PATH, PORT: '0', ...env },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
+  process.once('exit', () => child.kill('SIGKILL'));
   let output = '';
   for (const stream of [child.stdout, child.stderr]) stream.on('data', chunk => (output += chunk));
   const exited = once(child, 'exit').then(([code, signal]) => ({ code, signal, output }));

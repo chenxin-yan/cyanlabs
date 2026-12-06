@@ -1,95 +1,121 @@
 import { afterAll, beforeAll, expect, it } from 'vite-plus/test';
-import { spawn, spawnSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { startHost } from '../../../../tooling/testing.ts';
 
 // The packaged `cy` (`.crust/root` from `vp run build`), copied outside the repository and run as
 // a real program on plain Node against the built API. HOME and the configuration directory are
-// scratch, so no real configuration or agent setup is read.
+// scratch, so no real configuration or agent setup is read or written.
 const scratch = mkdtempSync(join(tmpdir(), 'cy-cli-'));
+const bin = join(scratch, 'cy/bin/cy.js');
+const env = { PATH: process.env.PATH, HOME: join(scratch, 'home'), XDG_CONFIG_HOME: join(scratch, 'config') };
 const release = process.env.PUBLIC_CY_RELEASE ?? 'dev';
 let api: Awaited<ReturnType<typeof startHost>>;
 
-function cy(args: string[], env: Record<string, string> = {}) {
-  return spawnSync(process.execPath, [join(scratch, 'cy/bin/cy.js'), ...args], {
-    cwd: scratch,
-    env: { PATH: process.env.PATH, HOME: join(scratch, 'home'), XDG_CONFIG_HOME: join(scratch, 'config'), ...env },
-    encoding: 'utf8',
-    timeout: 10_000,
-  });
+// Standard input stays open and nothing answers it, so a command that asked for input would hang
+// until the test's timeout.
+async function cy(args: string[], extra: Record<string, string> = {}) {
+  const child = spawn(process.execPath, [bin, ...args], { cwd: scratch, env: { ...env, ...extra } });
+  process.once('exit', () => child.kill('SIGKILL'));
+  let stdout = '';
+  let stderr = '';
+  child.stdout.on('data', chunk => (stdout += chunk));
+  child.stderr.on('data', chunk => (stderr += chunk));
+  const [status] = await once(child, 'close');
+  return { status, stdout, stderr };
+}
+// A local address where something answers `body` to every request or, without one, nothing listens.
+async function listen(body?: string) {
+  const server = createServer((_, response) => response.setHeader('content-type', 'application/json').end(body));
+  await once(server.listen(0, '127.0.0.1'), 'listening');
+  const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  if (body === undefined) server.close();
+  return { url, close: () => server.close() };
 }
 
 beforeAll(async () => {
   cpSync('.crust/root', join(scratch, 'cy'), { recursive: true });
   api = await startHost('../api/dist/main.mjs');
 });
-afterAll(() => {
-  api?.child.kill('SIGKILL');
-  rmSync(scratch, { recursive: true, force: true });
-});
+afterAll(() => rmSync(scratch, { recursive: true, force: true }));
 
-it('status --json prints the answer as JSON on standard output and nothing else', () => {
-  const result = cy(['status', '--json'], { CY_SERVER: api.url });
-  expect({ status: result.status, stderr: result.stderr }).toEqual({ status: 0, stderr: '' });
-  expect(JSON.parse(result.stdout)).toEqual({ release });
-});
-
-it('status prints the running release for a person', () => {
-  const result = cy(['status'], { CY_SERVER: api.url });
-  expect(result).toMatchObject({ status: 0, stdout: `release  ${release}\n`, stderr: '' });
-});
-
-it('an unreachable server fails with a typed error and no result', () => {
-  // Nothing listens on port 1.
-  const env = { CY_SERVER: 'http://127.0.0.1:1' };
-  const machine = cy(['status', '--json'], env);
-  expect({ status: machine.status, stdout: machine.stdout }).toEqual({ status: 1, stdout: '' });
-  expect(JSON.parse(machine.stderr)).toEqual({
-    code: 'UNREACHABLE',
-    message: 'Cannot reach the Cy server at http://127.0.0.1:1.',
+it('status --json prints the answer as one line of JSON on standard output and nothing else', async () => {
+  expect(await cy(['status', '--json'], { CY_SERVER: api.url })).toEqual({
+    status: 0,
+    stdout: `${JSON.stringify({ release })}\n`,
+    stderr: '',
   });
-  const person = cy(['status'], env);
-  expect(person).toMatchObject({
+});
+
+it('status prints the running release for a person', async () => {
+  expect(await cy(['status'], { CY_SERVER: api.url })).toEqual({
+    status: 0,
+    stdout: `release  ${release}\n`,
+    stderr: '',
+  });
+});
+
+it('the release shown is the one the server reports, not the one the CLI was built as', async () => {
+  const server = await listen(JSON.stringify({ release: 'another-release' }));
+  try {
+    expect((await cy(['status'], { CY_SERVER: server.url })).stdout).toBe('release  another-release\n');
+  } finally {
+    server.close();
+  }
+});
+
+it('an unreachable server fails with a typed error and no result', async () => {
+  const { url } = await listen();
+  const message = `Cannot reach the Cy server at ${url}.`;
+  expect(await cy(['status', '--json'], { CY_SERVER: url })).toEqual({
     status: 1,
     stdout: '',
-    stderr: 'Error: Cannot reach the Cy server at http://127.0.0.1:1.\n',
+    stderr: `${JSON.stringify({ code: 'UNREACHABLE', message })}\n`,
   });
+  expect(await cy(['status'], { CY_SERVER: url })).toEqual({ status: 1, stdout: '', stderr: `Error: ${message}\n` });
 });
 
-it('the server address comes from the configuration file, and CY_SERVER overrides it', () => {
+it('the server address comes from the configuration file, and CY_SERVER overrides it', async () => {
+  const { url } = await listen();
   mkdirSync(join(scratch, 'config/cy'), { recursive: true });
   writeFileSync(join(scratch, 'config/cy/config.json'), JSON.stringify({ server: api.url }));
   try {
-    expect(cy(['status'])).toMatchObject({ status: 0, stdout: `release  ${release}\n` });
-    expect(cy(['status'], { CY_SERVER: 'http://127.0.0.1:1' }).stderr).toContain('http://127.0.0.1:1');
+    expect(await cy(['status'])).toMatchObject({ status: 0, stdout: `release  ${release}\n` });
+    expect((await cy(['status'], { CY_SERVER: url })).stderr).toContain(url);
   } finally {
     rmSync(join(scratch, 'config'), { recursive: true });
   }
 });
 
-it('with no server configured it fails at once instead of asking, even with standard input held open', async () => {
-  const child = spawn(process.execPath, [join(scratch, 'cy/bin/cy.js'), 'status', '--json'], {
-    cwd: scratch,
-    env: { PATH: process.env.PATH, HOME: join(scratch, 'home'), XDG_CONFIG_HOME: join(scratch, 'config') },
-    stdio: ['pipe', 'pipe', 'pipe'],
+it('a missing or malformed server address is a configuration mistake, never a question', async () => {
+  const missing = await cy(['status', '--json']);
+  expect(missing).toMatchObject({ status: 2, stdout: '' });
+  expect(JSON.parse(missing.stderr)).toMatchObject({
+    code: 'VALIDATION',
+    message: expect.stringContaining('--server'),
   });
-  let stderr = '';
-  child.stderr.on('data', chunk => (stderr += chunk));
-  // The test's own timeout is the failure signal for a command that waits.
-  const [status] = await once(child, 'exit');
-  child.stdin.end();
-  expect(status).toBe(2);
-  expect(JSON.parse(stderr)).toMatchObject({ code: 'VALIDATION', message: expect.stringContaining('--server') });
+  const malformed = await cy(['status', '--json'], { CY_SERVER: 'cy.example.com' });
+  expect(malformed).toMatchObject({ status: 2, stdout: '' });
+  expect(JSON.parse(malformed.stderr)).toMatchObject({
+    code: 'PARSE',
+    message: expect.stringContaining('https://cy.example.com'),
+  });
 });
 
-it('the package runs outside any dependency tree and carries the skills generated for its release', () => {
+it('the one command that could ask a person, `skills`, ends without asking', async () => {
+  expect((await cy(['skills'])).status).toBe(0);
+});
+
+it('the package runs outside any dependency tree and carries the skills generated for its release', async () => {
   for (let dir = scratch; dir !== dirname(dir); dir = dirname(dir)) {
     expect(existsSync(join(dir, 'node_modules')), dir).toBe(false);
   }
-  expect(cy(['--version']).stdout).toBe(`cy v${release}\n`);
+  expect((await cy(['--version'])).stdout).toBe(`cy v${release}\n`);
   const skill = (file: string) => readFileSync(join(scratch, 'cy/skills/cy', file), 'utf8');
   expect(skill('SKILL.md')).toContain(`version: "${release}"`);
   expect(skill('SKILL.md')).toContain('| `cy status` | runnable |');

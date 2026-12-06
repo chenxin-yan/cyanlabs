@@ -16,6 +16,10 @@ const config = defineConfig({
       description: 'Address of the Cy server, such as https://cy.example.com',
       env: 'CY_SERVER',
       required: true,
+      parse: address => {
+        if (/^https?:\/\//.test(address) && URL.canParse(address)) return address;
+        throw new Error('Expected a server address such as https://cy.example.com.');
+      },
     },
   },
 });
@@ -26,7 +30,7 @@ class Unreachable extends Data.TaggedError('Unreachable')<{ readonly message: st
 }
 
 export const app = new Crust('cy', { description: 'Cy from the terminal', version: release })
-  .extend(help(), version(), json(), skills({}), config.extension)
+  .extend(help(), version(), json(), skills({ autoUpdate: false, defaultScope: 'global' }), config.extension)
   .command('status', { description: 'Report whether Cy is healthy and which release is running' }, command =>
     command
       .flags({ server: config.flag('server') })

@@ -1,8 +1,8 @@
 import { defineConfig } from 'vite-plus';
+import { toolchain } from './tooling/task-inputs.ts';
 
-// Inputs of every cached root task: automatic tracking, plus the toolchain (Nix Node/pnpm) and
-// dependency identity, which tracking cannot see in the Nix store, minus application build output.
-const inputs = [{ auto: true }, 'flake.lock', 'pnpm-lock.yaml', '!apps/api/dist/**', '!apps/cli/.crust/**'];
+// The root checks read the whole repository, but never application build output.
+const inputs = [...toolchain, '!apps/api/dist/**', '!apps/cli/.crust/**'];
 const check = (command: string) => ({ command, cache: { input: inputs, output: [] } });
 
 export default defineConfig({
