@@ -6,6 +6,8 @@ status: accepted
 
 Refresh the [ADR-0012](0012-runtime-and-development-tooling.md) toolchain against the November 2026 releases (Vite+ 1.5, Vitest 5.1, Effect 4.1, SvelteKit 3.1, Crust 0.5). Decided while upgrading the [Node and Vite+ stack probe](https://github.com/chenxin-yan/cy/issues/32). The [repository contract](../../README.md#development-and-release-contract) remains the single detailed specification.
 
+> **Update, 6 Dec 2026:** the [pin refresh](https://github.com/chenxin-yan/cy/issues/41) moved to Vite+ 1.9, Vitest 5.1.2, Effect 4.2, SvelteKit 3.5 and Crust 0.7. The Vite peer exception below is **removed**: Vite+ now versions its core after Vite's major (8.4.0), so strict peer checks pass with no rule. The other decisions stand.
+
 ## Decisions
 
 - **Node 26.** It became Active LTS on 28 Oct 2026, and Node 24 is now in maintenance. Every selected package accepts it. Nix supplies `nodejs_26` and, explicitly, `pnpm_12`.
@@ -13,7 +15,7 @@ Refresh the [ADR-0012](0012-runtime-and-development-tooling.md) toolchain agains
   - Probe observations: it source-maps stack traces without extra flags and runs as a single process, so stop signals reach the app.
   - `nubr` did not forward SIGTERM and left an orphaned child.
   - Since Vite+ 1.5, `node --import vite-plus/register` runs the same loader for tools that start Node themselves, which was Nub's remaining advantage.
-- **Vite peer checks: a narrow, temporary exception.**
+- **Vite peer checks: a narrow, temporary exception.** (Removed 6 Dec 2026, see the update above.)
   - Vite+ requires the `vite` name to alias `@voidzero-dev/vite-plus-core`. That package is versioned like Vite+ (1.x), not like the Vite it bundles (8.x), so pnpm's strict peer check rejects every consumer of Vite 8.
   - Upstream's [migrator](https://github.com/voidzero-dev/vite-plus/blob/v1.4.0/docs/guide/migrate-rules.md) disables Vite/Vitest peer checking entirely with `allowAny`.
   - We instead allow the exact core version only for each named consumer that fails solely because of the alias. A consumer that needs a different Vite major still fails.
@@ -44,4 +46,4 @@ Effect 4's `http`, `http-api` and `sql` modules are still marked unstable and ma
 - TypeScript 7 remains the checker, together with the temporary TS6 companion. svelte-check and `svelte-kit sync` still need the TS6 compiler API ([language-tools#3063](https://github.com/sveltejs/language-tools/issues/3063) is open).
 - One Effect copy, exact pins, frozen installs and the weekly grouped review all stay.
 
-The [stack probe](https://github.com/chenxin-yan/cy/tree/probe/node-vite-nub/prototypes/node-vite-nub) (branch `probe/node-vite-nub`, evidence `2026-11-08/`) passes gate 1 with these settings: strict fresh install, frozen reinstall, peer check, the negative peer test and per-process identity. Gates 2–6 (runner behavior, fixtures, diagnostics, task caching, artifacts) remain with [the stack verification task](https://github.com/chenxin-yan/cy/issues/32).
+The [stack probe](https://github.com/chenxin-yan/cy/tree/probe/node-vite-nub/prototypes/node-vite-nub) (branch `probe/node-vite-nub`, evidence `2026-11-08/`) passes gate 1 with these settings: strict fresh install, frozen reinstall, peer check, the negative peer test and per-process identity. Gates 2–6 (runner behavior, fixtures, diagnostics, task caching, artifacts) remain with [the stack verification task](https://github.com/chenxin-yan/cy/issues/32). The refreshed pins pass all six gates (evidence `2026-12-06/`).
