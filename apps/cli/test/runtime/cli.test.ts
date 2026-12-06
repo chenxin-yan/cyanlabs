@@ -15,13 +15,13 @@ const scratch = mkdtempSync(join(tmpdir(), 'cy-cli-'));
 const bin = join(scratch, 'cy/bin/cy.js');
 const env = { PATH: process.env.PATH, HOME: join(scratch, 'home'), XDG_CONFIG_HOME: join(scratch, 'config') };
 const release = process.env.PUBLIC_CY_RELEASE ?? 'dev';
-let api: Awaited<ReturnType<typeof startHost>>;
+let api: ReturnType<typeof startHost> | undefined;
+let apiUrl = '';
 
 // Standard input stays open and nothing answers it, so a command that asked for input would hang
-// until the test's timeout.
+// until it is killed.
 async function cy(args: string[], extra: Record<string, string> = {}) {
-  const child = spawn(process.execPath, [bin, ...args], { cwd: scratch, env: { ...env, ...extra } });
-  process.once('exit', () => child.kill('SIGKILL'));
+  const child = spawn(process.execPath, [bin, ...args], { cwd: scratch, env: { ...env, ...extra }, timeout: 10_000 });
   let stdout = '';
   let stderr = '';
   child.stdout.on('data', chunk => (stdout += chunk));
@@ -40,12 +40,16 @@ async function listen(body?: string) {
 
 beforeAll(async () => {
   cpSync('.crust/root', join(scratch, 'cy'), { recursive: true });
-  api = await startHost('../api/dist/main.mjs');
+  api = startHost('../api/dist/main.mjs');
+  apiUrl = await api.url;
 });
-afterAll(() => rmSync(scratch, { recursive: true, force: true }));
+afterAll(() => {
+  api?.stop();
+  rmSync(scratch, { recursive: true, force: true });
+});
 
 it('status --json prints the answer as one line of JSON on standard output and nothing else', async () => {
-  expect(await cy(['status', '--json'], { CY_SERVER: api.url })).toEqual({
+  expect(await cy(['status', '--json'], { CY_SERVER: apiUrl })).toEqual({
     status: 0,
     stdout: `${JSON.stringify({ release })}\n`,
     stderr: '',
@@ -53,7 +57,7 @@ it('status --json prints the answer as one line of JSON on standard output and n
 });
 
 it('status prints the running release for a person', async () => {
-  expect(await cy(['status'], { CY_SERVER: api.url })).toEqual({
+  expect(await cy(['status'], { CY_SERVER: apiUrl })).toEqual({
     status: 0,
     stdout: `release  ${release}\n`,
     stderr: '',
@@ -83,7 +87,7 @@ it('an unreachable server fails with a typed error and no result', async () => {
 it('the server address comes from the configuration file, and CY_SERVER overrides it', async () => {
   const { url } = await listen();
   mkdirSync(join(scratch, 'config/cy'), { recursive: true });
-  writeFileSync(join(scratch, 'config/cy/config.json'), JSON.stringify({ server: api.url }));
+  writeFileSync(join(scratch, 'config/cy/config.json'), JSON.stringify({ server: apiUrl }));
   try {
     expect(await cy(['status'])).toMatchObject({ status: 0, stdout: `release  ${release}\n` });
     expect((await cy(['status'], { CY_SERVER: url })).stderr).toContain(url);
