@@ -17,8 +17,8 @@ rm -rf "$logs"
 mkdir -p "$logs"
 n=0
 
-# Not `name`/`log`: nix develop exports derivation attributes such as `name`, a `local` copy
-# stays exported, and Kit tasks fingerprint the whole environment.
+# Not `name`/`log`: nix develop exports derivation attributes such as `name`, and a `local` copy
+# stays exported.
 step() {
   local step_name=$1 step_status=0 step_log
   shift

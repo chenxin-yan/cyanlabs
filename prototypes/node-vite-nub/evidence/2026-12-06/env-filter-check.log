@@ -1,0 +1,19 @@
+# One-off check (temporary root task, not committed): which env vars reach a cached task, and which invalidate it.
+# task: env-probe = node -p "[PROBE_UNDECLARED ?? 'absent', PROBE_DECLARED ?? 'absent'].join()", cache: { env: ['PROBE_DECLARED'], input: [] }
+$ PROBE_UNDECLARED=u1 PROBE_DECLARED=d1 vp run env-probe
+$ node -p "[process.env.PROBE_UNDECLARED ?? 'absent', process.env.PROBE_DECLARED ?? 'absent'].join()"
+absent,d1
+
+exit 0
+$ PROBE_UNDECLARED=u2 PROBE_DECLARED=d1 vp run env-probe
+$ node -p "[process.env.PROBE_UNDECLARED ?? 'absent', process.env.PROBE_DECLARED ?? 'absent'].join()" ◉ cache hit, replaying
+absent,d1
+
+---
+vp run: cache hit, 53ms saved.
+exit 0
+$ PROBE_UNDECLARED=u2 PROBE_DECLARED=d2 vp run env-probe
+$ node -p "[process.env.PROBE_UNDECLARED ?? 'absent', process.env.PROBE_DECLARED ?? 'absent'].join()" ○ cache miss: env 'PROBE_DECLARED' changed, executing
+absent,d2
+
+exit 0

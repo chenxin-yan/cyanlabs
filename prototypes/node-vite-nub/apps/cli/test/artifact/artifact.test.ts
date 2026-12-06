@@ -119,8 +119,9 @@ for (const signal of ['SIGINT', 'SIGTERM'] as const) {
     await waiting.waitFor('stderr', 'READY_FOR_SIGINT');
     waiting.child.kill(signal);
     const result = await waiting.exited;
-    expect({ code: result.code, resources: readFileSync(marker, 'utf8') }).toEqual({
-      code: 130,
+    expect({ code: result.code, signal: result.signal, resources: readFileSync(marker, 'utf8') }).toEqual({
+      code: null,
+      signal,
       resources: 'acquired\nreleased\n',
     });
   });

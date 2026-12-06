@@ -330,16 +330,11 @@ try {
   assert.equal(release(), 'dev');
   report.push('PROBE_RELEASE=r2: web:build miss, version.json r2; same value hits; unset rebuilds dev');
 
-  // Undeclared passthrough secret: rotating it must not invalidate non-Kit tasks. Kit tasks
-  // do miss (whole-environment query; owner-accepted for the local cache, never shared), asserted
-  // so a change shows up.
+  // Undeclared secret: Vite Task does not pass it to tasks, so rotating it invalidates nothing,
+  // Kit tasks included (Kit's whole-environment loadEnv query is not fingerprinted).
   secrets = secretEnv();
-  const rotated = vp('secret-rotated', ['ci']);
-  expect(rotated, nonKit, hit, 'secret rotation');
-  expect(rotated, kit, miss('PROBE_CACHE_'), 'secret rotation (accepted Kit fingerprint)');
-  report.push(
-    `secret rotation: ${nonKit.length} non-Kit tasks hit; ${kit.length} Kit tasks miss on env PROBE_CACHE_* (accepted, local cache only)`,
-  );
+  expect(vp('secret-rotated', ['ci']), cached, hit, 'secret rotation');
+  report.push(`secret rotation: ${cached.length}/${cached.length} hit`);
 
   // No secret value in the task cache (database, summaries, decompressed output archives) or
   // in any build artifact; no credential-shaped content either.

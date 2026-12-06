@@ -1,3 +1,109 @@
+# Version refresh — 2026-12-06
+
+Issue #41: every pin brought to its current compatible release before the real repository is
+created from this catalog and lockfile. Logs: [2026-12-06/](2026-12-06/); each starts with the
+exact command and ends with `exit <status>`. Everything ran inside `nix develop 'path:.'`.
+No new workaround, suppression, patch or alternate tool was needed.
+
+## Versions, before and after
+
+Registry state: [2026-12-06/registry-survey.log](2026-12-06/registry-survey.log) (taken
+2026-12-06 04:32 UTC). `minimumReleaseAge` stays 24 hours.
+
+| Pin | Before | After | Note |
+| nixpkgs `nixos-unstable` | `f9a75f4` (2026-11-05) | `c555305` (2026-12-01) | `nix-flake-update.log` |
+| Node (`nodejs_26`) | 26.13.0 | 26.14.0 | |
+| pnpm (`pnpm_12`, `packageManager`) | 12.9.0 | 12.9.0 | nixpkgs, `master` included, still ships 12.9.0; npm has 12.26.0 |
+| Postgres (`postgresql_18`) | 18.6 | 18.7 | |
+| `@playwright/test` | 1.64.1 | 1.64.1 | must equal nixpkgs `playwright-driver`, still 1.64.1; npm has 1.65.2 |
+| `@crustjs/core`, `crust`, `extensions`, `skills` | 0.5.6 | 0.7.0 | |
+| `@crustjs/effect` | 0.2.3 | 0.4.0 | |
+| `effect`, `@effect/platform-node`, `@effect/sql-pg`, `@effect/vitest` | 4.1.2 | 4.2.0 | |
+| `drizzle-orm`, `drizzle-kit` | 1.0.0-rc.5 | 1.0.0-rc.6 | the `rc` dist-tag; still the only prerelease in application code |
+| `vite-plus` | 1.5.0 | 1.9.0 | |
+| `vite` (alias of `@voidzero-dev/vite-plus-core`) | 1.5.0 | 8.4.0 | the core is now versioned after Vite's major |
+| `vitest` | 5.1.0 | 5.1.2 | the version Vite+ 1.9.0 bundles |
+| `@sveltejs/kit` | 3.1.1 | 3.5.0 | |
+| `@sveltejs/adapter-node` | 6.0.1 | 6.0.6 | |
+| `@sveltejs/vite-plugin-svelte` | 7.3.1 | 7.3.3 | |
+| `svelte` | 5.57.3 | 5.60.2 | |
+| `svelte-check` | 4.7.8 | 4.7.9 | |
+| `@tanstack/svelte-query` | 6.4.1 | 6.4.7 | 6.4.8 was 17 hours old, inside the 24-hour release-age hold |
+| `@types/node` | 26.6.6 | 26.6.11 | |
+| `typescript` | 7.0.2 | 7.0.2 | latest stable; 7.1 is a release candidate |
+| `typescript` (`svelte-api` catalog) | 6.0.3 | 6.0.3 | latest 6.x |
+
+The lockfile was deleted and regenerated, so transitive packages are current too (for example
+`vitefu` 1.1.3 → 1.1.4): `install-fresh.log`, `install-frozen.log` (lockfile byte-identical
+after a frozen reinstall), `peers-check.log`, `identity.log`.
+
+Prereleases in the lockfile: `drizzle-orm` and `drizzle-kit` 1.0.0-rc.6 (application code, as
+before); `tsrs@7.1.0-beta.tsrs7`, a new direct dependency of `vite-plus` 1.9.0 (toolchain
+only); `get-tsconfig@5.0.0-beta.6` and `@polka/url@1.0.0-next.29` (transitive, toolchain only,
+both present before).
+
+## Exceptions removed
+
+- **Vite peer exception (vite-plus#2806, closed 2026-11-14): removed.** With no
+  `peerDependencyRules` at all, a strict fresh install passes
+  (`install-fresh-no-exception.log`, exit 0; the same command failed on 2026-11-08,
+  `../2026-11-08/install-fresh-no-exception.log`) and so do `pnpm peers check` and
+  `pnpm -r peers check` (`peers-check-no-exception.log`). The core alias version 8.4.0 is
+  inside every consumer's Vite range.
+- **CLI SIGTERM wiring (crust#625, closed 2026-11-09): removed.** `apps/cli/src/cli.ts` now
+  ends with `await app.execute()`. With no wiring of its own, SIGINT and SIGTERM each release
+  the resource under plain Node, the `vpx` dev script and the `crust build` package (verify
+  steps cli-runtime, cli-runner, cli-artifact).
+
+## Upstream fixes that changed a check
+
+- **One `--tsgo` gap is fixed (language-tools#3142, closed 2026-12-05).** The tripwire for
+  `#lib` component props fired: `--tsgo` now reports the wrong prop
+  (`tripwire-fired/16-web-diagnostics.log`, `12-lib-import-prop-error-gap.log`). The case is
+  now an ordinary must-fail check in `apps/web/check-diagnostics.sh`. The other gap, a missing
+  `.svelte` import (language-tools#3187, open), still holds and stays tripwired
+  (`tripwire-fired/gaps.txt`, first line).
+- **The Kit whole-environment fingerprint is gone (vite-task#505, closed 2026-11-10).** The
+  task-cache check asserted that rotating an undeclared secret made the three Kit tasks miss
+  (owner-accepted limit Q32); they now hit (`kit-fingerprint-gone/`). Vite Task ignores a
+  tool's request for every variable and passes a task only its declared ones. Checked with a
+  temporary task (`env-filter-check.log`): an undeclared variable is absent inside the task
+  and changing it is a cache hit; a `cache.env` variable is present and changing it is a miss.
+  `tooling/task-cache.mjs` now expects 9/9 hits on secret rotation. Consequence for the real
+  repository: every environment variable the web build reads must be declared on its task,
+  as `PROBE_RELEASE` is.
+
+## Source changes the new versions required
+
+- Crust 0.7: `skill()` is `skills()`; a command reads a Context its parent provides only after
+  declaring it with `.use()`, so the three commands add `.use(resource)`.
+- Crust 0.7: `crust build` type-checks the project first with the project's own
+  `tsc --noEmit` and stops without a `tsconfig.json` beside the CLI. Added
+  `apps/cli/tsconfig.json` (extends the root config, includes `src`). The alternative,
+  `--no-typecheck`, was not used.
+- Crust 0.7: an interrupted CLI runs its finalizers and then dies by the signal it received,
+  where 0.5 exited with code 130. The three CLI tests now expect `code: null` and the signal.
+  Anything that counts on exit code 130 from a Crust CLI (the desktop Sync unit's settings in
+  the README) must be re-checked against this when it is built; systemd treats death by
+  SIGTERM as a clean stop by default.
+- Drizzle rc.6: `drizzle-kit generate` refused the two migration snapshots until
+  `drizzle-kit up` rewrote them (`drizzle-kit-up.log`). Only `"version": "9"` became `"10"` in
+  each `snapshot.json`; no SQL changed and `generate` reports no schema changes.
+
+## Not changed, and why
+
+- pnpm and Playwright stay at the versions nixpkgs ships (table above). Taking newer ones
+  would need an override of the Nix packages, which is a workaround and was not done.
+- The TS6 companion in apps/web stays: `svelte-check` 4.7.9 still peers on TypeScript 5 or 6.
+  Kit 3.5.0 newly accepts TypeScript `^7.1.0`, which is not released yet.
+- Still open upstream, so their handling stays: language-tools#3187, vite-task#777 (declared
+  inputs for `crust build`), vite-plus#2414, vite-plus#3090.
+
+## Not checked
+
+- `preflight.py` (registry metadata and source capture for the pinned versions) was not re-run.
+- Nothing ran on macOS or on `aarch64-linux`.
+
 # Final cleanup pass (fix2) — 2026-11-08
 
 Closes the fix-pass review's leftovers (its findings 1, 2, 4, 5, 6 and 10 and its overclaims) and

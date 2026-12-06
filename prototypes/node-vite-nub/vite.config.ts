@@ -65,8 +65,8 @@ export default defineConfig({
       // apps/web/vite.config.ts when the companion goes. Tasks of the root package set `cwd`, so
       // globs are relative to the probe root; `vp run` puts the root node_modules/.bin first, so
       // app-local bins go through `vpx` (the root `vp` would load the TS7-context core in Kit's build).
-      // Kit tasks fingerprint the whole environment: Kit calls loadEnv(mode, dir, '') and the
-      // Vite+ core reports that as a tracked query (accepted for the local cache only, RESULTS).
+      // Tasks receive only declared env vars (`cache.env`, `cache.untrackedEnv`, Vite Task's
+      // defaults), so each one a Kit build reads must be declared, as PROBE_RELEASE is below.
       // Kit generation before checks; the check before the build so they never write .svelte-kit together.
       'web:sync': {
         command: 'vpx svelte-kit sync',

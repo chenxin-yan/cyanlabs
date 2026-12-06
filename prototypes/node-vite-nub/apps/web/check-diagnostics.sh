@@ -130,10 +130,11 @@ mv "$badge" "$moved"
 gap 10-component-renamed-importer-gap.log "Cannot find module '../../lib/Badge.svelte'"
 sed -i 's#lib/Badge.svelte#lib/BadgeRenamed.svelte#' "$page"
 check 11-component-importer-updated.log pass
-# Known gap, language-tools#3142: through Kit 3 #lib/* the component's props are not checked.
+# Through Kit 3 #lib/* the component's props are checked too (language-tools#3142).
 sed -i -e "s#'../../lib/BadgeRenamed.svelte'#'\#lib/BadgeRenamed.svelte'#" -e 's/count={1}/count="one"/' "$page"
 grep -qF "#lib/BadgeRenamed.svelte" "$page"
-gap 12-lib-import-prop-error-gap.log "Type 'string' is not assignable to type 'number'"
+check 12-lib-import-prop-error.log fail
+expect "Type 'string' is not assignable to type 'number'" 12-lib-import-prop-error.log
 rm "$moved"
 cp "$logs/.page.orig" "$page"
 

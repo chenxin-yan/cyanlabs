@@ -1,0 +1,6 @@
+$ nix flake update
+warning: updating lock file "/home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/flake.lock":
+• Updated input 'nixpkgs':
+    'github:NixOS/nixpkgs/f9a75f41be3a74eab55d3a7679d34ad6cc0da977?narHash=sha256-Wojg9lIH/hDH91iDVH2/EPw8oDSpxjxhXONbU1yf4Zg%3D' (2026-11-05)
+  → 'github:NixOS/nixpkgs/c555305170f8bdcc9d420912c04cdf3d6d61d08c?narHash=sha256-P2MPChVGraSc3Lt8RCUpTwu07reSinLxqmVV/rzq2io%3D' (2026-12-01)
+exit 0

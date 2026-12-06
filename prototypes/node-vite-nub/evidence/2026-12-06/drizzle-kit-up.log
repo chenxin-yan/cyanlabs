@@ -1,0 +1,14 @@
+$ vp run @probe/db#up
+~/packages/db/../..$ drizzle-kit up --config=packages/db/drizzle.config.ts ⊘ cache disabled
+Reading config file '/home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/packages/db/drizzle.config.ts'
+[✓] packages/db/migrations/20260924014410_brief_devos/snapshot.json
+[✓] packages/db/migrations/20261108065341_probe_records/snapshot.json
+Everything's fine 🐶🔥
+
+exit 0
+$ vp run @probe/db#generate
+~/packages/db/../..$ drizzle-kit generate --config=packages/db/drizzle.config.ts ⊘ cache disabled
+Reading config file '/home/cyan/dev/github.com/chenxin-yan/os-prototypes/node-vite-nub/prototypes/node-vite-nub/packages/db/drizzle.config.ts'
+No schema changes, nothing to migrate 😴
+
+exit 0

@@ -116,8 +116,8 @@ for (const [name, runner] of [
       const result = await waiting.exited;
       const resources = readFileSync(marker, 'utf8');
       expect({ code: result.code, signal: result.signal, resources }, result.stderr).toEqual({
-        code: 130,
-        signal: null,
+        code: null,
+        signal,
         resources: 'acquired\nreleased\n',
       });
       expect(result.stdout).toBe('');

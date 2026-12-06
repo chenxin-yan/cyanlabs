@@ -3,7 +3,7 @@ import { appendFileSync } from 'node:fs';
 import { Crust } from '@crustjs/core';
 import { handler, layer } from '@crustjs/effect';
 import { help } from '@crustjs/extensions';
-import { skill } from '@crustjs/skills';
+import { skills } from '@crustjs/skills';
 import { Context, Effect, Layer } from 'effect';
 import { makeClient } from '@probe/api-client';
 
@@ -29,10 +29,10 @@ const client = Effect.suspend(() => {
 
 export const app = new Crust('stack-probe', { description: 'Disposable stack check', version: '0.0.0' })
   .extend(help())
-  .extend(skill({}))
+  .extend(skills({}))
   .provide(resource())
   .command('get', c =>
-    c.action(
+    c.use(resource).action(
       handler(({ stdout }) =>
         Effect.gen(function* () {
           yield* Resource;
@@ -43,18 +43,21 @@ export const app = new Crust('stack-probe', { description: 'Disposable stack che
     ),
   )
   .command('set', c =>
-    c.args({ name: 'value', type: 'number', required: true }).action(
-      handler(({ args, stdout }) =>
-        Effect.gen(function* () {
-          yield* Resource;
-          const api = yield* client;
-          stdout(JSON.stringify(yield* api.counter.set({ payload: { value: args.value } })));
-        }),
+    c
+      .use(resource)
+      .args({ name: 'value', type: 'number', required: true })
+      .action(
+        handler(({ args, stdout }) =>
+          Effect.gen(function* () {
+            yield* Resource;
+            const api = yield* client;
+            stdout(JSON.stringify(yield* api.counter.set({ payload: { value: args.value } })));
+          }),
+        ),
       ),
-    ),
   )
   .command('wait', c =>
-    c.action(
+    c.use(resource).action(
       handler(({ stderr }) =>
         Effect.gen(function* () {
           yield* Resource;
@@ -66,9 +69,6 @@ export const app = new Crust('stack-probe', { description: 'Disposable stack che
     ),
   );
 
-if (import.meta.main) {
-  // Crust 0.5.6 handles only SIGINT; a supervisor's SIGTERM must cancel through the caller signal.
-  const stop = new AbortController();
-  process.once('SIGTERM', () => stop.abort());
-  process.exitCode = await app.execute({ signal: stop.signal });
-}
+// Crust sets the exit code and handles SIGINT and SIGTERM: finalizers run, then the process dies by
+// that signal.
+if (import.meta.main) await app.execute();

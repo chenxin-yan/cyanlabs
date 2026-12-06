@@ -1,0 +1,29 @@
+$ pnpm install --no-frozen-lockfile --ignore-scripts   # catalog refreshed, no peerDependencyRules
+Scope: all 8 workspace projects
+? Verifying lockfile against supply-chain policies (277 entries)...
+Downloading effect@4.2.0: 0.00 B/15.50 MB
+Downloading @voidzero-dev/vite-plus-linux-x64-gnu@1.9.0: 0.00 B/16.01 MB
+Downloading @oxlint/binding-linux-x64-gnu@1.96.0: 0.00 B/6.95 MB
+Downloading @tsrs/linux-x64-gnu@7.1.0-beta.tsrs7: 0.00 B/15.86 MB
+Packages are hard linked from the content-addressable store to the virtual store.
+  Content-addressable store is at: /home/cyan/.local/share/pnpm/store/v11
+  Virtual store is at:             node_modules/.pnpm
+✓ Lockfile passes supply-chain policies (277 entries in 1s)
+Downloading @crustjs/crust-linux-x64@0.7.0: 0.00 B/53.82 MB
+Progress: resolved 0, reused 114, downloaded 50, added 0
+Packages: +173
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 173, reused 114, downloaded 51, added 173, done
+
+devDependencies:
++ @effect/vitest 4.2.0
++ @types/node 26.6.11
++ effect 4.2.0
++ svelte 5.60.2
++ typescript 7.0.2
++ vite <- @voidzero-dev/vite-plus-core 8.4.0
++ vite-plus 1.9.0
++ vitest 5.1.2
+
+Done in 2.7s using pnpm v12.9.0
+exit 0

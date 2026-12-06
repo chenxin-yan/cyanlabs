@@ -1,0 +1,5 @@
+$ apps/web/check-diagnostics.sh /tmp/cy-41/dev4/diagnostics
+GAP 10-component-renamed-importer-gap.log: --tsgo check exit 0, TS6 standard engine exit 1
+GAP 12-lib-import-prop-error-gap.log: --tsgo check exit 1, TS6 standard engine exit 1
+12-lib-import-prop-error-gap.log: known --tsgo gap changed (expected check exit 0, TS6 engine non-zero); update the sequence
+exit 1

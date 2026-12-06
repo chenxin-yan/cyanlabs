@@ -17,7 +17,12 @@ function start(file: string, args: string[], env: NodeJS.ProcessEnv = process.en
   child.stderr.on('data', chunk => {
     stderr += chunk;
   });
-  const exited = once(child, 'exit').then(([code]) => ({ code: code as number | null, stdout, stderr }));
+  const exited = once(child, 'exit').then(([code, signal]) => ({
+    code: code as number | null,
+    signal,
+    stdout,
+    stderr,
+  }));
   const waitFor = async (stream: 'stdout' | 'stderr', text: string) => {
     while (!(stream === 'stdout' ? stdout : stderr).includes(text)) {
       if (child.exitCode !== null) throw new Error(`exited before ${text}: ${stdout}${stderr}`);
@@ -69,7 +74,7 @@ it('typed CLI over the shared HttpApi: invalid input, inert help, streams and SI
     await waiting.waitFor('stderr', 'READY_FOR_SIGINT');
     waiting.child.kill('SIGINT');
     const interrupted = await waiting.exited;
-    expect(interrupted.code).toBe(130);
+    expect({ code: interrupted.code, signal: interrupted.signal }).toEqual({ code: null, signal: 'SIGINT' });
     expect(interrupted.stdout).toBe('');
     expect(readFileSync(marker, 'utf8')).toBe('acquired\nreleased\n'.repeat(4));
   } finally {
