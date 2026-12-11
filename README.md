@@ -9,7 +9,7 @@ The repository is `chenxin-yan/cyanlabs`. It was `chenxin-yan/os` and then, unti
 The naming rule: the full name is Cyanlabs and the short name is Cy. Use the full name where a name must be unique or owned: the repository, the package scope, a published name. Use the short name everywhere else: prose, the `cy` command, `CY_*` variables, the `~/.config/cy` folder, the `X-Cy-Request` header and the `cy-*` services.
 
 - [Architecture map](https://github.com/chenxin-yan/cyanlabs/issues/1): remaining decisions and their dependencies.
-- [Domain glossary](CONTEXT.md): canonical language.
+- [Domain glossary](GLOSSARY.md): canonical language.
 - [Architecture decisions](docs/adr/): accepted constraints and trade-offs.
 - [Operating model](Productivity%20System%20-%20Working%20Draft.md): owner workflows, revised as decisions simplify them.
 
