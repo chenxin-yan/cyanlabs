@@ -8,6 +8,8 @@ Open views update by themselves when any device, the CLI or an agent changes dat
 
 The owner wanted end-to-end reactivity like Convex. Effect 4.2 has no automatic live query, but it has the parts for a small manual one, and every writer in this system is the one `cy-api` process, so in-process announcements see every change.
 
+> **Update, 11 Dec 2026:** the owner looked at Elysia 2 with its author's Iris library and kept this plan ([brief](../research/elysia-iris-live-queries.md)). Iris is unreleased and closed, and using it as designed replaces Effect's HTTP layer. By its author's description it tracks changes in the application like this mechanism, deriving the keys this one names by hand. Look again if Iris is published as open source and works without Elysia; it could then replace only the hand-named keys.
+
 ## The mechanism
 
 - **Announce.** After each durable commit, a Module publishes named change keys through Effect's `Reactivity` service. Keys are declared by the Module, not derived automatically. Announcements fire only after the commit, never on rollback.
