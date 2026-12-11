@@ -7,7 +7,7 @@ A single-user personal operating system: self-written software replacing the sca
 ### Structure
 
 **Cy**:
-The whole system: every Module, Surface, and Store, developed in this monorepo.
+The whole system: every Module, Surface, and Store, developed in this monorepo. Cy is the short name of Cyanlabs; the full name appears only where a name must be unique or owned, such as the repository and the package scope.
 _Avoid_: OS (the earlier name), app, the system, productivity system
 
 **Module**:

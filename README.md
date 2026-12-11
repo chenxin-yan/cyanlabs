@@ -4,7 +4,9 @@ Cy is a single-user personal operating system built from composable Modules and 
 
 Cy was called OS until December 2026. Prototype branches, research briefs and closed issues keep the old name; `os`, `@os/*` and `X-OS-Request` there mean `cy`, `@cyanlabs/*` and `X-Cy-Request`.
 
-The repository is `chenxin-yan/cyanlabs`. It was `chenxin-yan/os` and then, until 11 December 2026, `chenxin-yan/cy`; GitHub redirects links to both. The packages moved from `@cy/*` to `@cyanlabs/*` the same day, because the owner holds that npm scope and not `@cy`. The system is still Cy and its command is still `cy`.
+The repository is `chenxin-yan/cyanlabs`. It was `chenxin-yan/os` and then, until 11 December 2026, `chenxin-yan/cy`; GitHub redirects links to both. The packages moved from `@cy/*` to `@cyanlabs/*` the same day, because the owner holds that npm scope and not `@cy`.
+
+The naming rule: the full name is Cyanlabs and the short name is Cy. Use the full name where a name must be unique or owned: the repository, the package scope, a published name. Use the short name everywhere else: prose, the `cy` command, `CY_*` variables, the `~/.config/cy` folder, the `X-Cy-Request` header and the `cy-*` services.
 
 - [Architecture map](https://github.com/chenxin-yan/cyanlabs/issues/1): remaining decisions and their dependencies.
 - [Domain glossary](CONTEXT.md): canonical language.
