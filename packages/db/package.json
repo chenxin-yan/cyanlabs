@@ -1,0 +1,12 @@
+{
+  "name": "@cyanlabs/db",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "generate": "cd ../.. && drizzle-kit generate --config=packages/db/drizzle.config.ts"
+  },
+  "devDependencies": {
+    "drizzle-kit": "catalog:",
+    "drizzle-orm": "catalog:"
+  }
+}

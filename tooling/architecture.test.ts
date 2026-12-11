@@ -21,6 +21,7 @@ it('the dependency gate accepts the allowed edges and rejects one fixture per ru
       ['packages/tasks', 'tasks', { '.': './src/index.ts', './http': './src/http.ts', './server': './src/server.ts' }],
       ['packages/api-client', 'api-client', { '.': './src/index.ts' }],
       ['packages/bare', 'bare', undefined],
+      ['packages/db', 'db', { '.': './src/index.ts' }],
     ] as const) {
       write(`${dir}/package.json`, JSON.stringify({ name: `@cyanlabs/${name}`, type: 'module', exports }));
       write(`${dir}/src/index.ts`, 'export type Value = number;\n');
@@ -38,9 +39,10 @@ it('the dependency gate accepts the allowed edges and rejects one fixture per ru
     );
     write('apps/cli/src/cli.ts', 'import type { Value } from "@cyanlabs/api-client"; export type Result = Value;');
     const baseline = checkArchitecture(root);
-    expect(baseline).toEqual({ files: 14, workspaces: 6 });
+    expect(baseline).toEqual({ files: 16, workspaces: 7 });
 
     const rejected = [
+      ['migration tooling at runtime', 'apps/api/src/bad.ts', 'import "@cyanlabs/db";', /migration tooling/],
       [
         'cross-package relative import',
         'apps/cli/src/bad.ts',

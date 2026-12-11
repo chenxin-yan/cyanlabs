@@ -14,7 +14,10 @@ catalog:
   '@crustjs/extensions': 0.8.0
   '@crustjs/skills': 0.8.0
   '@effect/platform-node': 4.2.0
+  '@effect/sql-pg': 4.2.0
   '@types/node': 26.6.11
+  drizzle-kit: 1.0.0-rc.6
+  drizzle-orm: 1.0.0-rc.6
   effect: 4.2.0
   typescript: 7.0.2
   vite: npm:@voidzero-dev/vite-plus-core@8.4.0

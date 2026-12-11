@@ -15,15 +15,21 @@ The naming rule: the full name is Cyanlabs and the short name is Cy. Use the ful
 
 ## Working in the repository
 
-Built so far, from [slice 0](https://github.com/chenxin-yan/cyanlabs/issues/40): Core, the API with its status endpoint, the API client and `cy status`.
+Built so far, from [slice 0](https://github.com/chenxin-yan/cyanlabs/issues/40): Core, the API and its migration command, the API client and `cy status`.
 
 ```sh
-nix develop      # Node, pnpm and nixfmt at the pinned versions
+nix develop      # Node, pnpm, nixfmt and Postgres 18
 pnpm install
 pnpm verify      # every check
 ```
 
 `pnpm verify` runs formatting, lint with the dependency gate, type checking, the tooling tests, and each workspace's runtime tests against freshly built applications. Nothing else counts as "the checks pass". The dependency gate reports itself as incomplete until the web slice adds the fixtures that need a web app.
+
+Runtime tests create private Postgres clusters on temporary Unix sockets. No running database or container is needed.
+
+To run the built server, set `CY_POSTGRES_SOCKET` to an absolute socket directory and `CY_STATE_DIR` to the absolute path of the state directory. The database is `cy`, the role is the OS user and authentication is by peer, without a password. Run `node apps/api/dist/migrate.mjs` before `PORT=3000 node apps/api/dist/main.mjs`. The API checks migration names and hashes before listening; it never migrates on startup.
+
+`cy status` reports the release, the schema verified at startup, live database availability and state disk use (rounded up as in `df`). If Postgres stops answering, usage exceeds 85% or disk use cannot be measured, it exits 1. With `--json`, the `UNHEALTHY` error includes the status in `details`.
 
 `CY_RELEASE` names the release when the applications are built, and without it the release is `dev`. Both builds embed it as a constant, so nothing in the environment changes what a built application reports.
 
@@ -102,7 +108,7 @@ Use Oxlint's import restrictions/cycle checks where supported, plus a small repo
 
 `@cyanlabs/db` is a private tooling workspace, not a shared Store. Modules retain their relational declarations inside their private implementations. Its one Drizzle configuration selects those schema files explicitly and writes one history to `packages/db/migrations/`. This schema collection is the narrow tooling exception to cross-package private-source access, not permission for runtime SQL across Modules.
 
-Invoke migration tooling from the repository root with an explicit config path; verify path anchoring against the selected Drizzle version. Commit generated SQL and snapshots after review. Generation writes history and is not a normal application build. Deployment applies that history once as an explicit, uncached release step; neither API nor workers run competing startup migrations. Modules and Surfaces never import `@cyanlabs/db`. Destructive-change and recovery requirements remain [ADR-0003](docs/adr/0003-tech-stack.md).
+Run `pnpm --filter @cyanlabs/db generate` from the repository root. It passes the explicit config path to Drizzle Kit. Commit generated SQL and snapshots after review. Generation writes history and is not a normal application build. Deployment applies that history once as an explicit, uncached release step; neither API nor workers run competing startup migrations. Modules and Surfaces never import `@cyanlabs/db`. Destructive-change and recovery requirements remain [ADR-0003](docs/adr/0003-tech-stack.md).
 
 ## Desktop and infrastructure ownership
 

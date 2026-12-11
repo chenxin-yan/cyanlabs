@@ -50,6 +50,7 @@ export function checkArchitecture(root: string) {
         if (!destination || destination === workspace) return;
         if (specifier !== destination.name && !specifier.startsWith(`${destination.name}/`))
           fail('non-canonical workspace import');
+        if (destination.name === '@cyanlabs/db') fail('migration tooling imported at runtime');
         if (destination.dir.includes('/apps/')) fail('application source import');
         const entry = specifier === destination.name ? '.' : `./${specifier.slice(destination.name.length + 1)}`;
         if (!Object.hasOwn(destination.exports, entry)) fail('private entry of another workspace');

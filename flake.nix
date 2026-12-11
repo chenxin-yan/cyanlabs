@@ -16,6 +16,7 @@
               pkgs.nodejs_26
               pkgs.pnpm_12
               pkgs.nixfmt
+              pkgs.postgresql_18
             ];
           };
         }
