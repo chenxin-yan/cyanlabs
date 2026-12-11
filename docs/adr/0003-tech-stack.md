@@ -6,6 +6,8 @@ status: accepted
 
 Use Node LTS, TypeScript 7 and Effect v4 in one monorepo, with Postgres for structured Stores, Drizzle's native Effect integration for SQL authoring, and Effect HttpApi as the shared domain transport. SvelteKit and Crust are Surfaces over that contract, not alternative implementations of Module logic. These are accepted architecture choices. [ADR-0012](0012-runtime-and-development-tooling.md) supersedes this decision's Bun runtime and earlier tooling selection; domain, SQL and Surface boundaries remain unchanged. The [earlier Bun baseline](../research/stack-compatibility.md) preserves bounded evidence, not verification of the replacement bundle.
 
+> **Update, 11 Dec 2026:** the owner looked at [Reylo](https://github.com/reylosql/reylo) (typed `.sql` imports) as a replacement for Drizzle and kept Drizzle ([brief](../research/reylo-vs-drizzle.md)). Reylo needs a live database to type-check and to bundle, needs TypeScript 7.1 (a release candidate), and commits each migration in its own transaction. Look again when TypeScript 7.1 is stable and Reylo type-checks from a committed or Nix-built artifact. Keeping queries inside each Module's private Store keeps a later switch cheap.
+
 ## Store and schema ownership
 
 - Choose Postgres over SQLite to keep the Store independent of API and worker deployments. The owner values that deployment freedom enough to accept a separate service; no throughput requirement or measured speed advantage drove the choice. This does not require multiple API replicas or separate workers immediately, nor guarantee zero downtime.
