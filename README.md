@@ -108,7 +108,7 @@ Use Oxlint's import restrictions/cycle checks where supported, plus a small repo
 
 `@cyanlabs/db` is a private tooling workspace, not a shared Store. Modules retain their relational declarations inside their private implementations. Its one Drizzle configuration selects those schema files explicitly and writes one history to `packages/db/migrations/`. This schema collection is the narrow tooling exception to cross-package private-source access, not permission for runtime SQL across Modules.
 
-Run `pnpm --filter @cyanlabs/db generate` from the repository root. It passes the explicit config path to Drizzle Kit. Commit generated SQL and snapshots after review. Generation writes history and is not a normal application build. Deployment applies that history once as an explicit, uncached release step; neither API nor workers run competing startup migrations. Modules and Surfaces never import `@cyanlabs/db`. Destructive-change and recovery requirements remain [ADR-0003](docs/adr/0003-tech-stack.md).
+Run `pnpm --filter @cyanlabs/db generate` from the repository root. It passes the explicit config path to Drizzle Kit. `pnpm verify` checks for pending changes with `generate --explain` without writing any files. Commit generated SQL and snapshots after review. Generation writes history and is not a normal application build. Deployment applies that history once as an explicit, uncached release step; neither API nor workers run competing startup migrations. Modules and Surfaces never import `@cyanlabs/db`. Destructive-change and recovery requirements remain [ADR-0003](docs/adr/0003-tech-stack.md).
 
 ## Desktop and infrastructure ownership
 

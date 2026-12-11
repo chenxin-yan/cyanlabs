@@ -2,7 +2,8 @@ import * as fs from 'node:fs/promises';
 import { join } from 'node:path';
 import { mock } from 'node:test';
 
-// Only the API subprocess sees this filesystem. Never fill the machine's real disk.
+// Use Node's test-only module mock in the API subprocess: Vitest mocks don't cross process
+// boundaries, and filling the real disk would put the owner's data at risk.
 mock.module('node:fs/promises', {
   exports: {
     ...fs,

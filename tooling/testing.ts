@@ -1,9 +1,7 @@
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 
-// Starts a server entry as a real process on plain Node (no loader, no inherited NODE_OPTIONS)
-// on a free local port. It returns at once, so the caller can register `stop` before waiting for
-// `url`, which resolves when the process logs its address.
+// Return before the server listens so callers can register teardown even if startup fails.
 export function startHost(file: string, env: Record<string, string> = {}, nodeArgs: string[] = []) {
   const child = spawn(process.execPath, [...nodeArgs, file], {
     env: { PATH: process.env.PATH, PORT: '0', ...env },

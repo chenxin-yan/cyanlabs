@@ -73,20 +73,24 @@ it('status reports health and succeeds at exactly 85% disk use', async () => {
   });
 });
 
-it('fails with a typed warning as soon as disk use exceeds 85%', async () => {
+it.each([
+  { reason: 'exceeds 85%', freeBlocks: '149', used: 86, warning: /disk.*86%.*85%/i },
+  { reason: 'cannot be measured', freeBlocks: null, used: null, warning: /disk.*unknown/i },
+])('fails with a typed warning when disk use $reason', async ({ freeBlocks, used, warning }) => {
   const free = join(pg.env.CY_STATE_DIR, 'free');
-  writeFileSync(free, '149');
+  if (freeBlocks === null) rmSync(free);
+  else writeFileSync(free, freeBlocks);
   try {
     const answer = await cy(['status', '--json'], { CY_SERVER: apiUrl });
     expect(answer).toMatchObject({ status: 1, stdout: '' });
     expect(JSON.parse(answer.stderr)).toMatchObject({
       code: 'UNHEALTHY',
-      details: { ...healthy, diskUsedPercent: 86 },
+      details: { ...healthy, diskUsedPercent: used },
     });
     expect(await cy(['status'], { CY_SERVER: apiUrl })).toMatchObject({
       status: 1,
       stdout: '',
-      stderr: expect.stringMatching(/disk.*86%.*85%/i),
+      stderr: expect.stringMatching(warning),
     });
   } finally {
     writeFileSync(free, '150');
