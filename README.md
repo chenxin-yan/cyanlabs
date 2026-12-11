@@ -18,7 +18,7 @@ The naming rule: the full name is Cyanlabs and the short name is Cy. Use the ful
 Built so far, from [slice 0](https://github.com/chenxin-yan/cyanlabs/issues/40): Core, the API and its migration command, the API client and `cy status`.
 
 ```sh
-nix develop      # Node, pnpm, nixfmt and Postgres 18
+nix develop      # Node, pnpm, nixfmt, Postgres 18 and restic
 pnpm install
 pnpm verify      # every check
 ```
@@ -29,9 +29,22 @@ Runtime tests create private Postgres clusters on temporary Unix sockets. No run
 
 To run the built server, set `CY_POSTGRES_SOCKET` to an absolute socket directory and `CY_STATE_DIR` to the absolute path of the state directory. The database is `cy`, the role is the OS user and authentication is by peer, without a password. Run `node apps/api/dist/migrate.mjs` before `PORT=3000 node apps/api/dist/main.mjs`. The API checks migration names and hashes before listening; it never migrates on startup.
 
-`cy status` reports the release, the schema verified at startup, live database availability and state disk use (rounded up as in `df`). If Postgres stops answering, usage exceeds 85% or disk use cannot be measured, it exits 1. With `--json`, the `UNHEALTHY` error includes the status in `details`.
+`cy status` reports the release, the schema verified at startup, live database availability, state disk use (rounded up as in `df`), the latest run and the age of the last successful backup. It exits 1 if no backup has succeeded, the last success is over 24 hours old, Postgres stops answering, usage exceeds 85% or disk use cannot be measured. With `--json`, the `UNHEALTHY` error includes the status in `details`.
 
 `CY_RELEASE` names the release when the applications are built, and without it the release is `dev`. Both builds embed it as a constant, so nothing in the environment changes what a built application reports.
+
+### Postgres backups
+
+The server commands need Postgres 18 tools and restic on `PATH`, not a running API. Set `CY_POSTGRES_SOCKET` as above, `RESTIC_REPOSITORY` to an initialized local repository (absolute path) or an `s3:` repository, and `RESTIC_PASSWORD_FILE` to the password file. For R2, also set `AWS_SHARED_CREDENTIALS_FILE` to the appropriate AWS-format credentials file (`[default]` profile). Pass only file paths, never keys or passwords. Tests use local repositories only.
+
+Run `node apps/api/dist/backup.mjs` with one action:
+
+- `backup`: stream a consistent `pg_dump` to restic. Before a migration use the release matching the current schema. The snapshot contains history up to the start of this run, not its own result.
+- `weekly`: check repository integrity and read a random 5% of packs.
+- `monthly`: restore into a disposable database and read its history, then drop it. This job needs `CREATEDB` and space for a second database.
+- `restore`: with the API and other writers stopped, use the restore-only credentials and an empty `cy` database. Run the exact release tagged on the latest Cy snapshot. The command downloads to a private temporary directory, loads in one transaction, then runs that release's forward migrations. If migration fails, the loaded database remains; fix forward or retry on a fresh empty target. Run the newer release's migration command separately to upgrade. Manual restore preserves the backed-up history.
+
+The first three actions record success or failure in Postgres. Timers belong to the NixOS module. Only the owner prunes, from a separate machine with the prune credential, never from the server. Review `restic forget --keep-within 2d --keep-daily 30 --keep-monthly 12 --dry-run` before replacing `--dry-run` with `--prune`. This keeps everything for two days, then daily copies for 30 days and monthly copies for 12 months, subject to R2's 30-day lock ([ADR-0017](docs/adr/0017-backup-and-recovery.md)).
 
 ## Planned repository layout
 

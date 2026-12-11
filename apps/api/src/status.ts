@@ -1,14 +1,46 @@
 import { statfs } from 'node:fs/promises';
+import { and, desc, eq } from 'drizzle-orm';
 import type { EffectPgDatabase } from 'drizzle-orm/effect-postgres';
 import { Effect } from 'effect';
 import { HttpApiBuilder } from 'effect/http-api';
 import { Api } from '@cyanlabs/api-client/contract';
 import { release } from '@cyanlabs/core';
 import { diskLimitPercent } from '@cyanlabs/core/contracts';
+import { backupRuns } from './schema.ts';
+
+function history(db: EffectPgDatabase) {
+  return Effect.gen(function* () {
+    const { kind, finishedAt, succeeded, id } = backupRuns;
+    const [latest] = yield* db
+      .select({ kind, finishedAt, succeeded })
+      .from(backupRuns)
+      .orderBy(desc(finishedAt), desc(id))
+      .limit(1);
+    const [good] = yield* db
+      .select({ finishedAt })
+      .from(backupRuns)
+      .where(and(eq(kind, 'backup'), eq(succeeded, true)))
+      .orderBy(desc(finishedAt))
+      .limit(1);
+    return {
+      databaseUp: true,
+      latestRun: latest ? { ...latest, finishedAt: latest.finishedAt.toISOString() } : null,
+      lastGoodBackup: good
+        ? {
+            finishedAt: good.finishedAt.toISOString(),
+            ageSeconds: Math.max(0, Math.ceil((Date.now() - good.finishedAt.getTime()) / 1000)),
+          }
+        : null,
+    };
+  });
+}
 
 export function statusLive(db: EffectPgDatabase, schemaVersion: string, stateDir: string) {
   const health = Effect.all({
-    databaseUp: db.execute('SELECT 1').pipe(Effect.timeout('5 seconds'), Effect.isSuccess),
+    database: history(db).pipe(
+      Effect.timeout('5 seconds'),
+      Effect.orElseSucceed(() => ({ databaseUp: false, latestRun: null, lastGoodBackup: null })),
+    ),
     diskUsedPercent: Effect.tryPromise(async () => {
       const { blocks, bfree, bavail } = await statfs(stateDir);
       // Like df, exclude reserved blocks from the capacity available to the service.
@@ -18,7 +50,13 @@ export function statusLive(db: EffectPgDatabase, schemaVersion: string, stateDir
   });
   return HttpApiBuilder.group(Api, 'status', handlers =>
     handlers.handle('get', () =>
-      Effect.map(health, result => ({ release, schemaVersion, diskLimitPercent, ...result })),
+      Effect.map(health, ({ database, diskUsedPercent }) => ({
+        release,
+        schemaVersion,
+        diskLimitPercent,
+        diskUsedPercent,
+        ...database,
+      })),
     ),
   );
 }

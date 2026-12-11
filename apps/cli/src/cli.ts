@@ -51,13 +51,27 @@ export const app = new Crust('cy', { description: 'Cy from the terminal', versio
               () => new Unreachable({ message: `Cannot reach the Cy server at ${flags.server}.` }),
             ),
           );
-          const { schemaVersion, databaseUp, diskUsedPercent, diskLimitPercent } = status;
+          const { schemaVersion, databaseUp, diskUsedPercent, diskLimitPercent, latestRun, lastGoodBackup } = status;
           const disk = diskUsedPercent === null ? 'unknown' : diskUsedPercent + '%';
           const diskReport = `${disk} (limit ${diskLimitPercent}%)`;
           const database = databaseUp ? 'up' : 'down';
-          if (!databaseUp || diskUsedPercent === null || diskUsedPercent > diskLimitPercent) {
+          const missing = databaseUp ? 'none' : 'unknown';
+          const latest = latestRun
+            ? `${latestRun.kind} ${latestRun.succeeded ? 'succeeded' : 'failed'} at ${latestRun.finishedAt}`
+            : missing;
+          const stale = lastGoodBackup && lastGoodBackup.ageSeconds > 24 * 60 * 60;
+          const backup = lastGoodBackup
+            ? `${lastGoodBackup.finishedAt} (${Math.floor(lastGoodBackup.ageSeconds / 3600)}h ago${stale ? ', stale' : ''})`
+            : missing;
+          if (
+            !databaseUp ||
+            diskUsedPercent === null ||
+            diskUsedPercent > diskLimitPercent ||
+            !lastGoodBackup ||
+            stale
+          ) {
             return yield* new Unhealthy({
-              message: `Cy unhealthy: database ${database}, disk ${diskReport}, release ${status.release}, schema ${schemaVersion}`,
+              message: `Cy unhealthy: database ${database}, disk ${diskReport}, latest run ${latest}, last good backup ${backup}, release ${status.release}, schema ${schemaVersion}`,
               [errorDetails]: status,
             });
           }
@@ -65,6 +79,8 @@ export const app = new Crust('cy', { description: 'Cy from the terminal', versio
           stdout(`schema   ${schemaVersion}`);
           stdout(`database ${database}`);
           stdout(`disk     ${diskReport}`);
+          stdout(`latest run        ${latest}`);
+          stdout(`last good backup  ${backup}`);
           return status;
         }),
       ),

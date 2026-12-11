@@ -5,7 +5,7 @@ export default defineConfig({
   // Release artifact for plain Node. Workspace packages are devDependencies and get inlined; npm
   // dependencies stay external, so a production install needs exactly `dependencies`.
   pack: {
-    entry: ['src/main.ts', 'src/migrate.ts'],
+    entry: ['src/main.ts', 'src/migrate.ts', 'src/backup.ts'],
     copy: '../../packages/db/migrations',
     platform: 'node',
     deps: { onlyImport: ['@effect/platform-node', '@effect/sql-pg', 'drizzle-orm', 'effect'] },

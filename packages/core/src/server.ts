@@ -6,11 +6,15 @@ import { Config, Effect, Layer, Schema } from 'effect';
 
 const absolutePath = Schema.String.check(Schema.isStartingWith('/'));
 export const stateDirectory = Config.schema(absolutePath, 'CY_STATE_DIR');
-export const PostgresLive = Layer.unwrap(
-  Effect.map(Config.schema(absolutePath, 'CY_POSTGRES_SOCKET'), host =>
-    PgClient.layer({ host, username: userInfo().username, database: 'cy', acquireTimeout: '5 seconds' }),
-  ),
-);
+export const postgresSocket = Config.schema(absolutePath, 'CY_POSTGRES_SOCKET');
+export function postgres(database: string) {
+  return Layer.unwrap(
+    Effect.map(postgresSocket, host =>
+      PgClient.layer({ host, username: userInfo().username, database, acquireTimeout: '5 seconds' }),
+    ),
+  );
+}
+export const PostgresLive = postgres('cy');
 
 // The HTTP host: local only, because the reverse proxy is the one way in.
 export const HttpLive = Layer.unwrap(

@@ -1,0 +1,121 @@
+import { execFileSync, spawnSync } from 'node:child_process';
+import { cpSync, mkdirSync, readdirSync, symlinkSync, writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { afterAll, beforeAll, expect, it } from 'vite-plus/test';
+import { initRestic } from '../../../../tooling/restic.ts';
+import { startHost } from '../../../../tooling/testing.ts';
+import { startPostgres } from '../../../../tooling/postgres.ts';
+
+let pg: ReturnType<typeof startPostgres>;
+let password: string;
+let repo: ReturnType<typeof initRestic>['repo'];
+const release = process.env.CY_RELEASE ?? 'dev';
+const schema = readdirSync('dist/migrations').sort().at(-1);
+
+function restic(...args: string[]) {
+  return execFileSync('restic', args, { env: { ...pg.env, ...repo }, encoding: 'utf8' });
+}
+
+beforeAll(() => {
+  pg = startPostgres();
+  pg.migrate();
+  ({ password, repo } = initRestic(pg.env.HOME));
+  // Give the snapshot one real history entry; its own result is only recorded after upload.
+  expect(command('backup', { RESTIC_PASSWORD_FILE: pg.env.HOME + '/missing' }).status).toBe(1);
+  const backup = command('backup');
+  expect(backup.status, backup.stderr).toBe(0);
+}, 30000);
+afterAll(() => pg?.cleanup());
+
+function command(action: string, options = {}, entry = 'dist/backup.mjs') {
+  const result = spawnSync(process.execPath, [entry, action], {
+    encoding: 'utf8',
+    env: { ...pg.env, ...repo, ...options },
+    timeout: 20000,
+  });
+  expect(result.stdout + result.stderr).not.toContain(password);
+  return result;
+}
+
+it('backs up Postgres with the API stopped and tags the snapshot with release and schema', () => {
+  expect(JSON.parse(restic('snapshots', '--json'))).toMatchObject([
+    { paths: ['/cy.dump'], tags: [`release:${release}`, `schema:${schema}`] },
+  ]);
+});
+
+async function status(env = pg.env, entry = 'dist/main.mjs') {
+  const api = startHost(entry, env);
+  try {
+    const response = await fetch((await api.url) + '/api/status');
+    expect(response.status).toBe(200);
+    return await response.json();
+  } finally {
+    api.stop();
+    await api.exited;
+  }
+}
+
+it('keeps the last successful backup visible after a failed attempt', async () => {
+  const before = await status();
+  expect(before).toMatchObject({ latestRun: { kind: 'backup', succeeded: true } });
+  const failed = command('backup', { RESTIC_PASSWORD_FILE: pg.env.HOME + '/missing' });
+  expect(failed.status).toBe(1);
+  expect(await status()).toMatchObject({
+    latestRun: { kind: 'backup', succeeded: false },
+    lastGoodBackup: { finishedAt: before.latestRun.finishedAt, ageSeconds: expect.any(Number) },
+  });
+});
+
+it('refuses a nonempty database, even when it is not a Cy database', () => {
+  const target = startPostgres();
+  try {
+    execFileSync('psql', ['-X', '-h', target.env.HOME, '-d', 'cy', '-c', 'CREATE TABLE unrelated (id int)'], {
+      env: target.env,
+    });
+    expect(command('restore', target.env)).toMatchObject({ status: 1, stderr: expect.stringContaining('not empty') });
+  } finally {
+    target.cleanup();
+  }
+});
+
+it('refuses another release before loading, then restores the original history and migrates forward', async () => {
+  const target = startPostgres();
+  const dir = target.env.HOME;
+  try {
+    restic('tag', '--set', 'release:newer-' + release, '--set', 'schema:' + schema, 'latest');
+    try {
+      const wrong = command('restore', target.env);
+      expect(wrong.status).toBe(1);
+      expect(wrong.stderr).toContain('Release mismatch');
+    } finally {
+      restic('tag', '--set', 'release:' + release, '--set', 'schema:' + schema, 'latest');
+    }
+    cpSync('dist', dir + '/dist', { recursive: true });
+    symlinkSync(resolve('node_modules'), dir + '/node_modules', 'dir');
+    const next = '20990101000000_upgrade';
+    const folder = dir + '/dist/migrations/' + next;
+    mkdirSync(folder);
+    writeFileSync(folder + '/migration.sql', 'CREATE TABLE probe (id int);');
+    const restored = command('restore', target.env, dir + '/dist/backup.mjs');
+    expect(restored.status, restored.stderr).toBe(0);
+    expect(await status(target.env, dir + '/dist/main.mjs')).toMatchObject({
+      schemaVersion: next,
+      latestRun: { kind: 'backup', succeeded: false },
+      lastGoodBackup: null,
+    });
+  } finally {
+    target.cleanup();
+  }
+}, 40000);
+
+it.each(['weekly', 'monthly'])('records the %s check without treating it as a fresh backup', async action => {
+  const before = await status();
+  const checked = command(action);
+  expect(checked.status, checked.stderr).toBe(0);
+  expect(await status()).toMatchObject({
+    latestRun: { kind: action, succeeded: true },
+    lastGoodBackup: { finishedAt: before.lastGoodBackup.finishedAt },
+  });
+  expect(command(action, { RESTIC_PASSWORD_FILE: pg.env.HOME + '/missing' }).status).toBe(1);
+  expect(await status()).toMatchObject({ latestRun: { kind: action, succeeded: false } });
+});

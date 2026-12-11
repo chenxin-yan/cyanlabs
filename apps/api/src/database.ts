@@ -1,6 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import { Effect } from 'effect';
 import type { EffectPgDatabase } from 'drizzle-orm/effect-postgres';
+import { migrate } from 'drizzle-orm/effect-postgres/migrator';
 import { readMigrationFiles } from 'drizzle-orm/migrator';
 
 export const migrationsFolder = fileURLToPath(new URL('./migrations', import.meta.url));
@@ -18,3 +19,8 @@ export const checkSchema = Effect.fn('checkSchema')(function* (db: EffectPgDatab
   }
   return expected.at(-1)!.name;
 });
+
+export function applyMigrations(db: EffectPgDatabase) {
+  // Include Drizzle's initial journal setup in the same transaction as the pending SQL.
+  return db.transaction(() => migrate(db, { migrationsFolder }).pipe(Effect.andThen(checkSchema(db))));
+}

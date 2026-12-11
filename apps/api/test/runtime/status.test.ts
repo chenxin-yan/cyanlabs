@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, expect, it } from 'vite-plus/test';
 import { Effect } from 'effect';
+import { execFileSync } from 'node:child_process';
 import { readdirSync } from 'node:fs';
 import { makeClient } from '@cyanlabs/api-client';
 import { startPostgres } from '../../../../tooling/postgres.ts';
@@ -29,10 +30,22 @@ it('reports the release, verified schema and live database and disk health', asy
   expect(answer).toEqual({
     release: process.env.CY_RELEASE ?? 'dev',
     databaseUp: true,
+    latestRun: null,
+    lastGoodBackup: null,
     schemaVersion: readdirSync('dist/migrations').sort().at(-1),
     diskUsedPercent: expect.any(Number),
     diskLimitPercent: 85,
   });
+});
+
+it('reports a stale backup over HTTP even after a successful integrity check', async () => {
+  const seed = `INSERT INTO backup_runs (kind, finished_at, succeeded, release, schema_version) VALUES
+    ('backup', now() - interval '25 hours', true, 'fixture', 'fixture'),
+    ('weekly', now(), true, 'fixture', 'fixture')`;
+  execFileSync('psql', ['-X', '-h', pg.env.CY_POSTGRES_SOCKET, '-d', 'cy', '-c', seed], { env: pg.env });
+  const answer = await status();
+  expect(answer.latestRun).toMatchObject({ kind: 'weekly', succeeded: true });
+  expect(answer.lastGoodBackup?.ageSeconds).toBeGreaterThanOrEqual(25 * 3600);
 });
 
 it('SIGTERM stops the API with exit status 130', async () => {

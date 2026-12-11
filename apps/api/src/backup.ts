@@ -1,0 +1,127 @@
+import { spawnSync } from 'node:child_process';
+import { mkdtempDisposableSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { type EffectPgDatabase, makeWithDefaults } from 'drizzle-orm/effect-postgres';
+import { readMigrationFiles } from 'drizzle-orm/migrator';
+import { Effect, Exit, Schema } from 'effect';
+import { release } from '@cyanlabs/core';
+import { BackupKind } from '@cyanlabs/core/contracts';
+import { PostgresLive, postgres, postgresSocket } from '@cyanlabs/core/server';
+import { applyMigrations, checkSchema, migrationsFolder } from './database.ts';
+import { backupRuns } from './schema.ts';
+
+// Pass file paths, not secret values. Never forward tool diagnostics or inherited credential overrides.
+function restic(...args: string[]) {
+  const { PATH, RESTIC_REPOSITORY, RESTIC_PASSWORD_FILE, AWS_SHARED_CREDENTIALS_FILE } = process.env;
+  if (
+    !RESTIC_PASSWORD_FILE ||
+    !RESTIC_REPOSITORY ||
+    !(RESTIC_REPOSITORY.startsWith('/') || (RESTIC_REPOSITORY.startsWith('s3:') && AWS_SHARED_CREDENTIALS_FILE))
+  ) {
+    throw new Error('Expected a local repository or S3 with a credentials file, and a restic password file');
+  }
+  return run('restic', ['--no-cache', ...args], {
+    PATH,
+    RESTIC_REPOSITORY,
+    RESTIC_PASSWORD_FILE,
+    AWS_SHARED_CREDENTIALS_FILE,
+  });
+}
+
+function run(tool: string, args: string[], env: NodeJS.ProcessEnv = { PATH: process.env.PATH }) {
+  const result = spawnSync(tool, args, {
+    env,
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'ignore'],
+  });
+  if (result.status !== 0) throw new Error(`${tool} failed (exit ${result.status})`);
+  return result.stdout;
+}
+
+function loadSnapshot(socket: string, database: string) {
+  using scratch = mkdtempDisposableSync(join(tmpdir(), 'cy-restore-'));
+  // A schema-only archive lists every dumpable object, not just Cy's tables. Large objects are data.
+  const schema = join(scratch.path, 'schema');
+  run('pg_dump', ['-h', socket, '-w', '-Fc', '--schema-only', '-f', schema, database]);
+  const objects = run('pg_restore', ['--list', schema]);
+  if (/^[0-9]+;/m.test(objects)) throw new Error('Restore target is not empty');
+  // Resolve latest once. A concurrent backup must not change which archive we load after validation.
+  const snapshots: unknown = JSON.parse(
+    restic('snapshots', '--no-lock', '--json', '--host', 'cy', '--path', '/cy.dump', '--latest', '1'),
+  );
+  const snapshot = Schema.Struct({
+    id: Schema.String.check(Schema.isPattern(/^[0-9a-f]{64}$/)),
+    tags: Schema.Array(Schema.String),
+  });
+  if (!Schema.is(Schema.Array(snapshot))(snapshots) || snapshots.length !== 1)
+    throw new Error('Expected one latest Cy snapshot');
+  const [{ id, tags }] = snapshots;
+  if (tags.length !== 2 || !tags.includes('release:' + release))
+    throw new Error('Release mismatch: use the backup’s release');
+  if (!readMigrationFiles({ migrationsFolder }).some(m => tags.includes('schema:' + m.name)))
+    throw new Error('Unknown backup schema');
+
+  const archive = join(scratch.path, 'cy.dump');
+  restic('dump', '--no-lock', '--target', archive, id, '/cy.dump');
+  run('pg_restore', ['-h', socket, '-w', '-d', database, '--single-transaction', '--no-owner', '--no-acl', archive]);
+}
+
+const restore = Effect.fn('restore')(function* (db: EffectPgDatabase, socket: string, database: string) {
+  const blobs = yield* db.execute('SELECT 1 FROM pg_catalog.pg_largeobject_metadata LIMIT 1', 'objects');
+  if (blobs.length) throw new Error('Restore target is not empty');
+  loadSnapshot(socket, database);
+  yield* applyMigrations(db);
+  yield* db.select().from(backupRuns).limit(1);
+});
+
+const kind = process.argv[2];
+await Effect.runPromise(
+  Effect.gen(function* () {
+    const db = yield* makeWithDefaults();
+    const socket = yield* postgresSocket;
+    if (kind === 'restore') return yield* restore(db, socket, 'cy');
+    if (!Schema.is(BackupKind)(kind)) throw new Error('Expected backup, restore, weekly or monthly');
+    const schemaVersion = yield* checkSchema(db);
+    const result = yield* Effect.exit(
+      Effect.gen(function* () {
+        if (kind === 'backup') {
+          // Keep a single restic history when restoring to a machine with a different hostname.
+          restic(
+            'backup',
+            '--host',
+            'cy',
+            '--tag',
+            'release:' + release,
+            '--tag',
+            'schema:' + schemaVersion,
+            '--stdin-filename',
+            'cy.dump',
+            '--stdin-from-command',
+            '--',
+            'pg_dump',
+            '-h',
+            socket,
+            '-Fc',
+            '-w',
+            'cy',
+          );
+        } else if (kind === 'weekly') {
+          restic('check', '--read-data-subset=5%');
+        } else {
+          const name = 'cy_check_' + crypto.randomUUID();
+          run('createdb', ['-h', socket, '-w', '-T', 'template0', name]);
+          yield* makeWithDefaults().pipe(
+            Effect.flatMap(target => restore(target, socket, name)),
+            Effect.provide(postgres(name)),
+            Effect.ensuring(Effect.sync(() => run('dropdb', ['-h', socket, '-w', name]))),
+          );
+        }
+      }),
+    );
+    yield* db
+      .insert(backupRuns)
+      .values({ kind, release, schemaVersion, finishedAt: new Date(), succeeded: Exit.isSuccess(result) });
+    if (Exit.isFailure(result)) return yield* Effect.failCause(result.cause);
+  }).pipe(Effect.provide(PostgresLive)),
+);
