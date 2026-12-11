@@ -1,4 +1,13 @@
 node_modules/
 .crust/
+.crust.lock/
 dist/
 result
+coverage/
+*.log
+*.tsbuildinfo
+.DS_Store
+.env
+.env.*
+!.env.example
+*.pem

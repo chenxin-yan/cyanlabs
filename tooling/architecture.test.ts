@@ -1,8 +1,10 @@
-import { expect, it } from 'vite-plus/test';
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
+
+import { expect, it } from 'vite-plus/test';
+
 import { checkArchitecture } from './architecture.ts';
 
 // A synthetic repository shaped like this one: two applications, a Module with a server entry, a
@@ -97,14 +99,6 @@ it('the dependency gate accepts the allowed edges and rejects one fixture per ru
         'apps/cli/src/bad.ts',
         'const name = "@cyanlabs/tasks"; void import(name);',
         /computed import/,
-      ],
-      ['CommonJS require', 'apps/cli/src/bad.ts', 'const tasks = require("@cyanlabs/tasks");', /CommonJS/],
-      ['CommonJS createRequire', 'apps/cli/src/bad.ts', 'import { createRequire } from "node:module";', /CommonJS/],
-      [
-        'CommonJS createRequire through a namespace',
-        'apps/cli/src/bad.ts',
-        'import * as m from "node:module"; m.createRequire(import.meta.url);',
-        /CommonJS/,
       ],
       [
         'server entry behind a portable entry of its own package',

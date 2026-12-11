@@ -1,4 +1,5 @@
 import { expect, it } from 'vite-plus/test';
+
 import { startHost } from '../../../../tooling/testing.ts';
 
 it('the host listens locally, finishes an in-flight request on SIGTERM, then exits 130', async () => {

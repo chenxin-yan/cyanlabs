@@ -1,4 +1,5 @@
 import { defineConfig } from 'vite-plus';
+
 import { toolchain } from './tooling/task-inputs.ts';
 
 // The root checks read the whole repository, but never application build output.
@@ -10,16 +11,25 @@ export default defineConfig({
     singleQuote: true,
     printWidth: 120,
     arrowParens: 'avoid',
+    sortImports: true,
     sortPackageJson: false,
     // Written by an installer, not here.
     ignorePatterns: ['.github/**'],
   },
   lint: {
+    options: { typeAware: true, typeCheck: true, reportUnusedDisableDirectives: 'error' },
     // Listing plugins replaces Oxlint's defaults, so keep them next to import.
     plugins: ['import', 'typescript', 'unicorn', 'oxc'],
+    jsPlugins: ['./lint/index.ts'],
+    overrides: [{ files: ['apps/*/src/**', 'packages/*/src/**'], rules: { 'cy/no-commonjs': 'error' } }],
     // Oxlint's default severity for correctness is a warning, which exits 0.
     categories: { correctness: 'error' },
-    rules: { 'import/no-cycle': ['error', { ignoreTypes: false }] },
+    rules: {
+      'import/no-cycle': ['error', { ignoreTypes: false }],
+      'typescript/consistent-type-exports': 'error',
+      'typescript/no-deprecated': 'error',
+      'typescript/prefer-optional-chain': 'error',
+    },
   },
   // The tooling tests; each workspace owns its own.
   test: { include: ['tooling/**/*.test.ts'], testTimeout: 30_000 },

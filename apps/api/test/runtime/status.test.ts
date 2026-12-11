@@ -1,8 +1,10 @@
-import { afterAll, beforeAll, expect, it } from 'vite-plus/test';
-import { Effect } from 'effect';
 import { execFileSync } from 'node:child_process';
 import { readdirSync } from 'node:fs';
+
 import { makeClient } from '@cyanlabs/api-client';
+import { Effect } from 'effect';
+import { afterAll, beforeAll, expect, it } from 'vite-plus/test';
+
 import { startPostgres } from '../../../../tooling/postgres.ts';
 import { startHost } from '../../../../tooling/testing.ts';
 
@@ -11,7 +13,8 @@ let api: ReturnType<typeof startHost>;
 let pg: ReturnType<typeof startPostgres>;
 beforeAll(async () => {
   pg = startPostgres();
-  pg.migrate();
+  // The source runner and the packaged server must see the same migration history.
+  execFileSync('node_modules/.bin/vpx', ['src/migrate.ts'], { env: pg.env, timeout: 10000 });
   api = startHost('dist/main.mjs', pg.env);
   await api.url;
 });

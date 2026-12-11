@@ -1,10 +1,11 @@
-import { NodeRuntime } from '@effect/platform-node';
-import { Effect, Layer } from 'effect';
-import { makeWithDefaults } from 'drizzle-orm/effect-postgres';
-import { HttpRouter } from 'effect/http';
-import { HttpApiBuilder } from 'effect/http-api';
 import { Api } from '@cyanlabs/api-client/contract';
 import { HttpLive, PostgresLive, stateDirectory } from '@cyanlabs/core/server';
+import { NodeRuntime } from '@effect/platform-node';
+import { makeWithDefaults } from 'drizzle-orm/effect-postgres';
+import { Effect, Layer } from 'effect';
+import { HttpRouter } from 'effect/http';
+import { HttpApiBuilder } from 'effect/http-api';
+
 import { checkSchema } from './database.ts';
 import { statusLive } from './status.ts';
 

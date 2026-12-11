@@ -1,10 +1,14 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import { cpSync, mkdirSync, readdirSync, symlinkSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+
+import { Status } from '@cyanlabs/core/contracts';
+import { Schema } from 'effect';
 import { afterAll, beforeAll, expect, it } from 'vite-plus/test';
+
+import { startPostgres } from '../../../../tooling/postgres.ts';
 import { initRestic } from '../../../../tooling/restic.ts';
 import { startHost } from '../../../../tooling/testing.ts';
-import { startPostgres } from '../../../../tooling/postgres.ts';
 
 let pg: ReturnType<typeof startPostgres>;
 let password: string;
@@ -48,7 +52,7 @@ async function status(env = pg.env, entry = 'dist/main.mjs') {
   try {
     const response = await fetch((await api.url) + '/api/status');
     expect(response.status).toBe(200);
-    return await response.json();
+    return Schema.decodeUnknownSync(Status)(await response.json());
   } finally {
     api.stop();
     await api.exited;
@@ -63,7 +67,7 @@ it('keeps the last successful backup visible after a failed attempt', async () =
   expect(failed.stderr).toContain('restic backup failed');
   expect(await status()).toMatchObject({
     latestRun: { kind: 'backup', succeeded: false },
-    lastGoodBackup: { finishedAt: before.latestRun.finishedAt, ageSeconds: expect.any(Number) },
+    lastGoodBackup: { finishedAt: before.latestRun?.finishedAt, ageSeconds: expect.any(Number) },
   });
 });
 
@@ -120,7 +124,7 @@ it.each(['weekly', 'monthly'])('records the %s check without treating it as a fr
   expect(checked.status, checked.stderr).toBe(0);
   expect(await status()).toMatchObject({
     latestRun: { kind: action, succeeded: true },
-    lastGoodBackup: { finishedAt: before.lastGoodBackup.finishedAt },
+    lastGoodBackup: { finishedAt: before.lastGoodBackup?.finishedAt },
   });
   expect(command(action, { RESTIC_PASSWORD_FILE: pg.env.HOME + '/missing' }).status).toBe(1);
   expect(await status()).toMatchObject({ latestRun: { kind: action, succeeded: false } });

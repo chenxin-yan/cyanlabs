@@ -3,10 +3,10 @@ import { Crust, errorDetails } from '@crustjs/core';
 import { handler, standardSchema } from '@crustjs/effect';
 import { help, json, version } from '@crustjs/extensions';
 import { skillFiles } from '@crustjs/skills';
-import { Data, Effect } from 'effect';
 import { makeClient } from '@cyanlabs/api-client';
 import { release } from '@cyanlabs/core';
 import { Status } from '@cyanlabs/core/contracts';
+import { Data, Effect } from 'effect';
 
 const config = defineConfig({
   name: 'cy',

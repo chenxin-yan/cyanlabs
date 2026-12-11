@@ -29,6 +29,8 @@ Runtime tests create private Postgres clusters on temporary Unix sockets. No run
 
 To run the built server, set `CY_POSTGRES_SOCKET` to an absolute socket directory and `CY_STATE_DIR` to the absolute path of the state directory. The database is `cy`, the role is the OS user and authentication is by peer, without a password. Run `node apps/api/dist/migrate.mjs` before `PORT=3000 node apps/api/dist/main.mjs`. The API checks migration names and hashes before listening; it never migrates on startup.
 
+For development, use the same settings with a disposable database. Run `pnpm --filter @cyanlabs/api exec vpx src/migrate.ts`, then `PORT=3000 pnpm --filter @cyanlabs/api dev`. In another terminal run `pnpm --filter @cyanlabs/cli dev status --server http://127.0.0.1:3000`. Source runs use the committed migration directory directly.
+
 `cy status` reports the release, the schema verified at startup, live database availability, state disk use (rounded up as in `df`), the latest run and the age of the last successful backup. It exits 1 if no backup has succeeded, the last success is over 24 hours old, Postgres stops answering, usage exceeds 85% or disk use cannot be measured. With `--json`, the `UNHEALTHY` error includes the status in `details`.
 
 `CY_RELEASE` names the release when the applications are built, and without it the release is `dev`. Both builds embed it as a constant, so nothing in the environment changes what a built application reports.
@@ -80,7 +82,7 @@ pnpm-lock.yaml
 vite.config.ts          # shared tooling and Vite Task configuration
 ```
 
-pnpm workspaces cover `apps/*` and `packages/*`. Workspaces are private and ship under one Cy release identity, not independent package versions. CLI/API matching remains [ADR-0006](docs/adr/0006-agents-use-the-cli.md). Applications may not import another application's source; shared behavior belongs in the owning Module, Workflow or Core.
+pnpm workspaces cover `apps/*`, `packages/*` and the private `lint/` plugin. Workspaces are private and ship under one Cy release identity, not independent package versions. CLI/API matching remains [ADR-0006](docs/adr/0006-agents-use-the-cli.md). Applications may not import another application's source; shared behavior belongs in the owning Module, Workflow or Core.
 
 Internal packages export TypeScript source through explicit package exports. They do not invent a build script or declaration distribution solely to look like published libraries. Application builds consume those sources and produce release artifacts. The compatibility gate must prove that every selected consumer handles those exports; do not silently add a second source/compiled resolution model.
 
@@ -116,6 +118,8 @@ Keep the Module and workspace dependency graphs acyclic, including type-only edg
 Cross-workspace imports use canonical package names and allowed exported subpaths. Ban cross-package relative paths, aliases reaching another workspace's source, computed imports and CommonJS escape hatches. Literal lazy imports must obey the same entry-point rules as static imports and re-exports. Ordinary within-package relative imports remain fine.
 
 Inside `apps/web`, each Module's screens are one slice ([ADR-0021](docs/adr/0021-one-web-app-with-module-slices.md)). A slice imports its own Module's contract, the shared shell and shared components, never another slice; cross-Module views such as Today sit outside the slices. The architecture check must reject a slice-to-slice import.
+
+Local Oxlint rules live beside their tests in `lint/rules/`. Register them in `lint/index.ts` and enable them in the root `vite.config.ts`. The CommonJS ban runs here; the architecture check resolves imports across workspaces. Share compiler options through `tsconfig.base.json`, keeping project inputs in each `tsconfig.json`.
 
 Use Oxlint's import restrictions/cycle checks where supported, plus a small repository architecture check for workspace edges and prohibited access paths not covered by those rules. Rules must cover Svelte script imports as well as TypeScript. Package exports and tree-shaking alone are not a browser-safety proof. Acceptance fixtures must reject a web Store import, cross-Module implementation access, alias/relative-path bypasses and a type-only cycle; a production browser build must exclude server-only runtime dependencies. Do not label the gate complete if a selected tool silently skips a fixture.
 

@@ -1,4 +1,5 @@
 import { defineConfig } from 'vite-plus';
+
 import { toolchain } from '../../tooling/task-inputs.ts';
 
 export default defineConfig({

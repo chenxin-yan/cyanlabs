@@ -2,12 +2,14 @@ import { spawnSync } from 'node:child_process';
 import { mkdtempDisposableSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { type EffectPgDatabase, makeWithDefaults } from 'drizzle-orm/effect-postgres';
-import { readMigrationFiles } from 'drizzle-orm/migrator';
-import { Effect, Exit, Schema } from 'effect';
+
 import { release } from '@cyanlabs/core';
 import { BackupKind } from '@cyanlabs/core/contracts';
 import { PostgresLive, postgres, postgresSocket } from '@cyanlabs/core/server';
+import { type EffectPgDatabase, makeWithDefaults } from 'drizzle-orm/effect-postgres';
+import { readMigrationFiles } from 'drizzle-orm/migrator';
+import { Effect, Exit, Schema } from 'effect';
+
 import { applyMigrations, checkSchema, migrationsFolder } from './database.ts';
 import { backupRuns } from './schema.ts';
 
@@ -58,8 +60,7 @@ function loadSnapshot(socket: string, database: string) {
     id: Schema.String.check(Schema.isPattern(/^[0-9a-f]{64}$/)),
     tags: Schema.Array(Schema.String),
   });
-  if (!Schema.is(Schema.Array(snapshot))(snapshots) || snapshots.length !== 1)
-    throw new Error('Expected one latest Cy snapshot');
+  if (!Schema.is(Schema.Tuple([snapshot]))(snapshots)) throw new Error('Expected one latest Cy snapshot');
   const [{ id, tags }] = snapshots;
   if (tags.length !== 2 || !tags.includes('release:' + release))
     throw new Error('Release mismatch: use the backup’s release');

@@ -1,6 +1,7 @@
 import { globSync, readFileSync, realpathSync } from 'node:fs';
 import { isBuiltin } from 'node:module';
 import { dirname, relative, resolve } from 'node:path';
+
 // Oxc parser and resolver as shipped inside the Vite+ core (the `vite` alias); no extra dependency.
 import { ResolverFactory } from 'vite/rolldown/experimental';
 import { parseSync } from 'vite/rolldown/utils';
@@ -8,7 +9,7 @@ import { parseSync } from 'vite/rolldown/utils';
 // The dependency gate (README "Automated dependency gates"): every import in a workspace's `src`
 // that reaches another workspace must use its package name and an exported entry, never an
 // application, and a `/server` entry only from the API. Inside a workspace, no other entry may
-// reach its `/server` entry. No computed imports, no CommonJS, no cycle between workspaces,
+// reach its `/server` entry. No computed imports, no cycle between workspaces,
 // type-only edges included.
 export function checkArchitecture(root: string) {
   const resolver = new ResolverFactory({
@@ -17,7 +18,9 @@ export function checkArchitecture(root: string) {
     conditionNames: ['import', 'default'],
     extensions: ['.ts', '.js', '.mjs'],
   });
-  const workspaces = globSync(['apps/*/package.json', 'packages/*/package.json'], { cwd: root }).map(file => ({
+  const workspaces = globSync(['apps/*/package.json', 'packages/*/package.json', 'lint/package.json'], {
+    cwd: root,
+  }).map(file => ({
     name: '',
     exports: {},
     ...JSON.parse(readFileSync(resolve(root, file), 'utf8')),
@@ -66,10 +69,6 @@ export function checkArchitecture(root: string) {
           edge(node.source.value);
         if (node.type === 'ImportExpression') edge(node.source?.value);
         if (node.type === 'TSImportType') edge(node.source?.value ?? node.argument?.literal?.value);
-        if (node.type === 'TSImportEqualsDeclaration') fail('CommonJS import');
-        if (node.type === 'CallExpression' && node.callee?.name === 'require') fail('CommonJS escape');
-        // Any mention: a named import, or a member of the `node:module` namespace.
-        if (node.type === 'Identifier' && node.name === 'createRequire') fail('CommonJS escape');
         for (const child of Object.values(node)) visit(child);
       })(result.program);
     }

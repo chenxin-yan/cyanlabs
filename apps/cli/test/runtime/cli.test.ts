@@ -1,4 +1,3 @@
-import { afterAll, beforeAll, expect, it } from 'vite-plus/test';
 import { execFileSync, spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -6,6 +5,9 @@ import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
+
+import { afterAll, beforeAll, expect, it } from 'vite-plus/test';
+
 import { startPostgres } from '../../../../tooling/postgres.ts';
 import { initRestic } from '../../../../tooling/restic.ts';
 import { startHost } from '../../../../tooling/testing.ts';

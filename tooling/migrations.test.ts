@@ -1,4 +1,5 @@
 import { spawnSync } from 'node:child_process';
+
 import { expect, it } from 'vite-plus/test';
 
 it('the committed migration history matches the declared schema', () => {

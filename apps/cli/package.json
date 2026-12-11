@@ -10,6 +10,9 @@
     "runtime": "node",
     "artifact": "package"
   },
+  "scripts": {
+    "dev": "vpx src/cli.ts"
+  },
   "dependencies": {
     "@crustjs/config": "catalog:",
     "@crustjs/core": "catalog:",

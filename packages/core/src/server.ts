@@ -1,6 +1,7 @@
 import { createServer } from 'node:http';
-import { NodeHttpServer } from '@effect/platform-node';
 import { userInfo } from 'node:os';
+
+import { NodeHttpServer } from '@effect/platform-node';
 import * as PgClient from '@effect/sql-pg/PgClient';
 import { Config, Effect, Layer, Schema } from 'effect';
 

@@ -1,0 +1,11 @@
+{
+  "name": "@cyanlabs/lint",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "vp test run"
+  },
+  "devDependencies": {
+    "vite-plus": "catalog:"
+  }
+}

@@ -1,7 +1,9 @@
-import { afterEach, beforeEach, expect, it } from 'vite-plus/test';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { cpSync, mkdirSync, symlinkSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+
+import { afterEach, beforeEach, expect, it } from 'vite-plus/test';
+
 import { startPostgres } from '../../../../tooling/postgres.ts';
 
 let pg: ReturnType<typeof startPostgres>;
