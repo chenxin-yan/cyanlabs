@@ -165,23 +165,23 @@ settings:
 catalogs:
   default:
     '@crustjs/config':
-      specifier: 0.1.0
-      version: 0.1.0
+      specifier: 0.2.0
+      version: 0.2.0
     '@crustjs/core':
-      specifier: 0.7.0
-      version: 0.7.0
+      specifier: 0.8.0
+      version: 0.8.0
     '@crustjs/crust':
-      specifier: 0.7.0
-      version: 0.7.0
+      specifier: 0.8.0
+      version: 0.8.0
     '@crustjs/effect':
-      specifier: 0.4.0
-      version: 0.4.0
+      specifier: 0.5.0
+      version: 0.5.0
     '@crustjs/extensions':
-      specifier: 0.7.0
-      version: 0.7.0
+      specifier: 0.8.0
+      version: 0.8.0
     '@crustjs/skills':
-      specifier: 0.7.0
-      version: 0.7.0
+      specifier: 0.8.0
+      version: 0.8.0
     '@effect/platform-node':
       specifier: 4.2.0
       version: 4.2.0
@@ -254,19 +254,19 @@ importers:
     dependencies:
       '@crustjs/config':
         specifier: 'catalog:'
-        version: 0.1.0(@crustjs/core@0.7.0(typescript@7.0.2))(typescript@7.0.2)
+        version: 0.2.0(@crustjs/core@0.8.0(typescript@7.0.2))(typescript@7.0.2)
       '@crustjs/core':
         specifier: 'catalog:'
-        version: 0.7.0(typescript@7.0.2)
+        version: 0.8.0(typescript@7.0.2)
       '@crustjs/effect':
         specifier: 'catalog:'
-        version: 0.4.0(@crustjs/core@0.7.0(typescript@7.0.2))(effect@4.2.0)(typescript@7.0.2)
+        version: 0.5.0(@crustjs/core@0.8.0(typescript@7.0.2))(effect@4.2.0)(typescript@7.0.2)
       '@crustjs/extensions':
         specifier: 'catalog:'
-        version: 0.7.0(@crustjs/core@0.7.0(typescript@7.0.2))(typescript@7.0.2)
+        version: 0.8.0(@crustjs/core@0.8.0(typescript@7.0.2))(typescript@7.0.2)
       '@crustjs/skills':
         specifier: 'catalog:'
-        version: 0.7.0(@crustjs/core@0.7.0(typescript@7.0.2))(typescript@7.0.2)
+        version: 0.8.0(@crustjs/core@0.8.0(typescript@7.0.2))(typescript@7.0.2)
       '@cy/api-client':
         specifier: workspace:*
         version: link:../../packages/api-client
@@ -279,7 +279,7 @@ importers:
     devDependencies:
       '@crustjs/crust':
         specifier: 'catalog:'
-        version: 0.7.0(@crustjs/core@0.7.0(typescript@7.0.2))(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2)
+        version: 0.8.0(@crustjs/core@0.8.0(typescript@7.0.2))(typescript@7.0.2)
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.11
@@ -329,18 +329,18 @@ packages:
   '@blazediff/core@1.10.0':
     resolution: {integrity: sha512-AOQff0zgR7cGsZL+4E7hVkmujoPUpm0J9xzWGWZj5wCjd3gmxESXAPfKyuzs93VdpQNFhHlBhfOjrcZ+XTERtQ==}
 
-  '@crustjs/config@0.1.0':
-    resolution: {integrity: sha512-UMduyg+9WssQNbBQu1YUB4hil9iIidDiP1E9PJ8d2LGj9S8G0JUguDsRQz/JVrQQQ4dkFbLdfYxvlJOxq+dfMA==}
+  '@crustjs/config@0.2.0':
+    resolution: {integrity: sha512-TnYCRIJtgbmbywz15xrNToYbWu+lmnMRfgaC2vSJDvLWas2u1adip4RdvsnKhQOetS1h9ilyK3SVcgPCQy+d5w==}
     engines: {bun: '>=1.4.0', node: '>=24'}
     peerDependencies:
-      '@crustjs/core': ^0.7.0
+      '@crustjs/core': ^0.8.0
       typescript: '>=5.9.0'
     peerDependenciesMeta:
       typescript:
         optional: true
 
-  '@crustjs/core@0.7.0':
-    resolution: {integrity: sha512-KhBAMI9DAPou0YMUN4MjALaQ/7DEIL8ULM+wmGMud3gMjsQCSLeHYxneOdtFvgibqKXzTq3v36MjM9uLwXBATg==}
+  '@crustjs/core@0.8.0':
+    resolution: {integrity: sha512-7j0VLoSEdGbdMfDgUezKs64kh+ifxt8KZnpuOHRXEHf/ceanorX2CzZEWnmru4rOZk2UT8oXU/agB5X4T6BHtQ==}
     engines: {bun: '>=1.4.0', node: '>=24'}
     peerDependencies:
       typescript: '>=5.9.0'
@@ -348,120 +348,81 @@ packages:
       typescript:
         optional: true
 
-  '@crustjs/crust-darwin-arm64@0.7.0':
-    resolution: {integrity: sha512-LGGvXxSr3NB3DqishGoIv2injew93CyA4dHYIs6gVIxVxgCi8XkvNzaZmxEJQMHvuAFd0xbDFesJWmEjiOxTnA==}
-    engines: {bun: '>=1.4.0'}
+  '@crustjs/crust-darwin-arm64@0.8.0':
+    resolution: {integrity: sha512-BTyYzcHq986gINkIfSeOokYQh1TfP0Rr7Kg0OHEFo2DS4bxI/2hfWu4XO3QqIgVR7Pq4AgrOvBXLF27v5Zbrcw==}
     cpu: [arm64]
     os: [darwin]
 
-  '@crustjs/crust-darwin-x64@0.7.0':
-    resolution: {integrity: sha512-sZIqLSBzn15bm7KB+cgJ3qq7L7V5t7wkjJ36ZFKhdXmLFrQrGVXMyzx7AwJWDDheHosN27BzSCywXOxsYrV3hg==}
-    engines: {bun: '>=1.4.0'}
+  '@crustjs/crust-darwin-x64@0.8.0':
+    resolution: {integrity: sha512-e+9Ass1Hds03NZrFFnLs/w1LUbf/t7q6vIx67TfU7JVQgESqwcrexe8QVXaooepTLnnmj1AChVi7J7hSkSzTCw==}
     cpu: [x64]
     os: [darwin]
 
-  '@crustjs/crust-linux-arm64-musl@0.7.0':
-    resolution: {integrity: sha512-fbPjgkOEmNlgjnokgJokE7nfVgG2GUEHvoMlReOBTbZq16SNA1Y6/3rj3n/4+XgB7N+w/sEHfmHmuSzltss3Wg==}
-    engines: {bun: '>=1.4.0'}
+  '@crustjs/crust-linux-arm64-musl@0.8.0':
+    resolution: {integrity: sha512-ejQkFqFji/L6ajDylrspMU7ug5EY7e6KUvvbC0/PUV9JKh+En+TyGy+IfIa0M9B6TX2fXCjeFW3tWHURXjIKXQ==}
     cpu: [arm64]
     os: [linux]
     libc: [musl]
 
-  '@crustjs/crust-linux-arm64@0.7.0':
-    resolution: {integrity: sha512-wwymiWNSabxU9hE+dvfrXQ2B7opTDO21TfoH/bdN7oK0uojoiA0QhOrQ/OYGkfAswSeeEDNK3bX7WAYq8LPu1g==}
-    engines: {bun: '>=1.4.0'}
+  '@crustjs/crust-linux-arm64@0.8.0':
+    resolution: {integrity: sha512-JVefxQY5wLRNFpmIqwEXvzQrvWhl2z7xMHGmAci5FVm1z6gtrkPEU+BqHRzIst+N1COqevIq3IcuWL8nr2ZTIg==}
     cpu: [arm64]
     os: [linux]
     libc: [glibc]
 
-  '@crustjs/crust-linux-x64-musl@0.7.0':
-    resolution: {integrity: sha512-M+ZSFvLBXiiYwFe7jLNb9QxJAFq6p9Ppera5ZW1Lj6LWFcsCLbBbAB1JO8f5ZSO7wuGU3G8BziK+atSaNBUkVw==}
-    engines: {bun: '>=1.4.0'}
+  '@crustjs/crust-linux-x64-musl@0.8.0':
+    resolution: {integrity: sha512-fE7YhPoLl8skRI8WQTzC6ju+033PkLcDL49+H5Aq6+u+sptdDdbRhn5DZ5QUNaSbdluDUa7eCvdUsmagbC8wdg==}
     cpu: [x64]
     os: [linux]
     libc: [musl]
 
-  '@crustjs/crust-linux-x64@0.7.0':
-    resolution: {integrity: sha512-A2O+B4DreNZrCaAOiev02kDljCUnlCluuC+JHalvn41j5mml0hPftrP2lzfPvnBBX7kjQj6Y8ZksTeB1LL4nog==}
-    engines: {bun: '>=1.4.0'}
+  '@crustjs/crust-linux-x64@0.8.0':
+    resolution: {integrity: sha512-rV0d9ZV184Fy/Sq9o5gdYeNLIq00iE1vATS/8HjE0/CsBo2RN8kfx0pn521AUIFoCuhOYHBKdXeQZA1gXW9IPQ==}
     cpu: [x64]
     os: [linux]
     libc: [glibc]
 
-  '@crustjs/crust-windows-arm64@0.7.0':
-    resolution: {integrity: sha512-hH4umVJgncAKrLsfoDiVPZNB9/OetzrNabx7MRU0kOvYDVgaoOQDBN36otmZ5woKQ9ugeOpFh2tZWjDo029lAw==}
-    engines: {bun: '>=1.4.0'}
+  '@crustjs/crust-windows-arm64@0.8.0':
+    resolution: {integrity: sha512-kF1phN6i9H5f2PEdjborxSQqr8FeIscEecWqIPjN/OV0BWErQFygSJlhKwpViBMSPcQfoKWP0qwEkIGCBKwLzw==}
     cpu: [arm64]
     os: [win32]
 
-  '@crustjs/crust-windows-x64@0.7.0':
-    resolution: {integrity: sha512-2KTBjVSECI9qzMQxxUlfgXzpoPK4Cg6JdQi/NgtjK9U2VR15emIzdEnkGjrc9c4f66pkqW0I9PPooixoIadPOg==}
-    engines: {bun: '>=1.4.0'}
+  '@crustjs/crust-windows-x64@0.8.0':
+    resolution: {integrity: sha512-gYVWn8YX2FRYbeHw6LtAO95vqX4M1qy4Y1r07IRq6mNixwhBYE29C1FqkqPonv0QQGw5t0dMmnKDz2phJ0xT6g==}
     cpu: [x64]
     os: [win32]
 
-  '@crustjs/crust@0.7.0':
-    resolution: {integrity: sha512-zDB0nKkvmxfYwjT52e0nCKmYXLx3p5vHT1FiW1QPO4ken3Ur/u8GwZvfFlpchwaiSZIxNeDgtiRj6xG69RI5mw==}
-    engines: {bun: '>=1.4.0'}
+  '@crustjs/crust@0.8.0':
+    resolution: {integrity: sha512-drqfcb9bcQI0n7XTPDKNLcJgQf0Z1Bfz1RuqK4k6oBeH8no9+VEahaMTAoago+m9N/IUCS99v+m8vA+cP7UcZg==}
+    engines: {bun: '>=1.4.0', node: '>=24'}
     hasBin: true
     peerDependencies:
-      '@crustjs/core': ^0.7.0
+      '@crustjs/core': ^0.8.0
       typescript: '>=5.9.0'
 
-  '@crustjs/effect@0.4.0':
-    resolution: {integrity: sha512-lEjxAZYZ2D4gQRFXdZk3C5BlZCbdqkKyypdfanPnJUOLkJiHerQvKskdNiuYY9LxUKl4Ow/sqv1hWo8fG65pVg==}
+  '@crustjs/effect@0.5.0':
+    resolution: {integrity: sha512-rDtfBdVGdxs0dyKNWsu/8Zkc0dA5qcE3S82fxq03LUBzzvj0Hga03FSIXyeKwxhk9JqfK1fzlNG7hiRU61S2NA==}
     engines: {bun: '>=1.4.0', node: '>=24'}
     peerDependencies:
-      '@crustjs/core': ^0.7.0
-      effect: ^4.0.0
+      '@crustjs/core': ^0.8.0
+      effect: ^4.0.6
       typescript: '>=5.9.0'
     peerDependenciesMeta:
       typescript:
         optional: true
 
-  '@crustjs/extensions@0.7.0':
-    resolution: {integrity: sha512-BWBCeny69KYDYMTlWTeVtPrzl4QZuadnc5BIb/wVsWq/jpPagi60Jg4QJhODxorJgkk8rWjHOVnYxL90sfb1pQ==}
+  '@crustjs/extensions@0.8.0':
+    resolution: {integrity: sha512-8mCE/Aca+3VhVnASQWB8Exh6Pw8VK2xZxx7eLKsrlL/204KQCq5TexMqpKIF8CTTdDhtANOVTNTEb7kyKf6puw==}
     engines: {bun: '>=1.4.0', node: '>=24'}
     peerDependencies:
-      '@crustjs/core': ^0.7.0
+      '@crustjs/core': ^0.8.0
       typescript: '>=5.9.0'
     peerDependenciesMeta:
       typescript:
         optional: true
 
-  '@crustjs/progress@0.3.0':
-    resolution: {integrity: sha512-1EQqNmPBX7oFx0ezHaUk2+RHk5zDd3mdabMKJpxjDx5WEQ8M0YyI7o1o6Sz7K/aZUS7erxHJWpNOLzRg4xdBmw==}
-    engines: {bun: '>=1.4.0', node: '>=24'}
-    peerDependencies:
-      typescript: '>=5.9.0'
-    peerDependenciesMeta:
-      typescript:
-        optional: true
-
-  '@crustjs/prompts@0.4.0':
-    resolution: {integrity: sha512-B5JbvsuttKS/Mw8kNiKPVtgF7APEhmgxwSbnbZzg46VYF8Os71tIFEsu70pGH3BofrGVLWPNbJwmx62Rg2wP3A==}
-    engines: {bun: '>=1.4.0', node: '>=24'}
-    peerDependencies:
-      '@crustjs/core': ^0.7.0
-      typescript: '>=5.9.0'
-    peerDependenciesMeta:
-      '@crustjs/core':
-        optional: true
-      typescript:
-        optional: true
-
-  '@crustjs/skills@0.7.0':
-    resolution: {integrity: sha512-zhtewx4coQnxo9JEocY5j8zo3YFxwn6XRb+ALNieDuAMnVkBX3tcc6o0YARvmgDONNO98nsZKko6ampSiAOgdg==}
-    engines: {bun: '>=1.4.0', node: '>=24'}
-    peerDependencies:
-      '@crustjs/core': ^0.7.0
-      typescript: '>=5.9.0'
-    peerDependenciesMeta:
-      typescript:
-        optional: true
-
-  '@crustjs/store@0.6.0':
-    resolution: {integrity: sha512-oIBR1g0cXOMXzfZTe1u/JoGO5+EgZ5k2k1XRwzat8Qotb7j4ErHZnqCooQi7JN3QGRG+ZIA77FXZgPXmhYqTgw==}
+  '@crustjs/progress@0.4.0':
+    resolution: {integrity: sha512-CBZXHI2SSjngr7HO1Paq31kpT3ypVuyCVH4aasoa6+orHu4B9PYH5HkDDZVKx9utT1/4RnD/9qH0ZqtDuMgcLw==}
     engines: {bun: '>=1.4.0', node: '>=24'}
     peerDependencies:
       typescript: '>=5.9.0'
@@ -469,8 +430,8 @@ packages:
       typescript:
         optional: true
 
-  '@crustjs/style@0.5.0':
-    resolution: {integrity: sha512-+45rMOqynlezAq1GP5AYW2fC45zlnUd1d5Pli95b4UnXAOj9IQ5b1wNs/d8VusdMSqjp+0uMkUyQzWDrHuF5ag==}
+  '@crustjs/prompts@0.5.0':
+    resolution: {integrity: sha512-ZfqbL4mHUnAP1gkh9/ezjehnFMZWKBTQreXS5A8ptYxPMamyyONy4fLjrxr6hIvtvUmtCPYs9ElJi/yxznq+BA==}
     engines: {bun: '>=1.4.0', node: '>=24'}
     peerDependencies:
       typescript: '>=5.9.0'
@@ -478,8 +439,36 @@ packages:
       typescript:
         optional: true
 
-  '@crustjs/utils@0.4.0':
-    resolution: {integrity: sha512-FGxTC7zLCdjXrGHn7E/H8ffkTYSjyHgeSD0S/X5YrcF54dtJC/f+R+govQlzKIUbjAwaPjM+EPD4De6lajYWdw==}
+  '@crustjs/skills@0.8.0':
+    resolution: {integrity: sha512-UWeOMqjUPwDuw/pcLG3T5mexjksKlfftlUyQisQCmWdz31yrm5mltR0s7OQGpg0ScOdFpVjlaky7NnMEhdC57w==}
+    engines: {bun: '>=1.4.0', node: '>=24'}
+    peerDependencies:
+      '@crustjs/core': ^0.8.0
+      typescript: '>=5.9.0'
+    peerDependenciesMeta:
+      typescript:
+        optional: true
+
+  '@crustjs/store@0.7.0':
+    resolution: {integrity: sha512-ARDbrReQzMeeTlr5wblJxIcd4+cZHEob4FjCsLsWK0zl3w9+6du9ld4nQ28M04yOiOlREUidQK9gfrWa0jVl7A==}
+    engines: {bun: '>=1.4.0', node: '>=24'}
+    peerDependencies:
+      typescript: '>=5.9.0'
+    peerDependenciesMeta:
+      typescript:
+        optional: true
+
+  '@crustjs/style@0.6.0':
+    resolution: {integrity: sha512-pFAnjw0qlLURgNIwn+WyZzUMcqReEVdj++f7qclqjrh6KYG3EwB0m3l6dO8d0MQmypioP1XZ42/vP9ej3yEYfg==}
+    engines: {bun: '>=1.4.0', node: '>=24'}
+    peerDependencies:
+      typescript: '>=5.9.0'
+    peerDependenciesMeta:
+      typescript:
+        optional: true
+
+  '@crustjs/utils@0.5.0':
+    resolution: {integrity: sha512-M6z1V1q5WfblyYYt7xd8ad2335KuS2XrQBaVylgGTeRg5mPITFzrcss5zlWsTyjHcg1izm4kmfQ5Zl8HOrHAMw==}
     engines: {bun: '>=1.4.0', node: '>=24'}
 
   '@effect/platform-node-shared@4.2.0':
@@ -508,9 +497,6 @@ packages:
   '@oxc-project/runtime@0.161.0':
     resolution: {integrity: sha512-bK3QkFDrW8g9RW7AMzBdAMG9XIRDFEbyiH517AqIOEYcztlxuL3TdTPYb+wURmYn1EAmCGWRuqKAV8ZkrIM8VQ==}
     engines: {node: ^20.19.0 || >=22.12.0}
-
-  '@oxc-project/types@0.160.0':
-    resolution: {integrity: sha512-gw4k9syEmnckbOgw2A2FU1TBDdX9hfwV9jEn/uio65pguPzwWiXQS3OIJDMEhv9m06tj9XiEe6RoD0YA+LgreA==}
 
   '@oxc-project/types@0.161.0':
     resolution: {integrity: sha512-9vJdwWhmlmA/bqykS4fdREI7aDvCjoYucXAB8ARsIZWFLx/1NeNXhTPgQab6ZuDp99exJXBlY1mY/oJf7rXYqg==}
@@ -766,9 +752,6 @@ packages:
   '@polka/url@1.0.0-next.29':
     resolution: {integrity: sha512-wwQAWhWSuHaag8c4q/KN/vCoeOJYshAIvMQwD4GpSb3OiZklFfvAgmj0VCBBImRpuF/aFgIRzllXlVX93Jevww==}
 
-  '@quansync/fs@1.1.0':
-    resolution: {integrity: sha512-qAPG/t3HqML1TlN7sY/pTbEjzFVAKsMjNNMGheyDosro+kT4iw2KCUoHcVdmliwWjorm4elZbgNQyU2eD97eDg==}
-
   '@redis/bloom@6.4.0':
     resolution: {integrity: sha512-haBv1OKeJoKxoAxwKEHPDKdoZaLIuWAKNr4VFRF2C3Rjjn7Ese5fijEW6295rMBIyddZfuIOcvH1aZ/yKzy8vQ==}
     engines: {node: '>= 20.0.0'}
@@ -805,110 +788,6 @@ packages:
     peerDependencies:
       '@redis/client': ^6.4.0
 
-  '@rolldown/binding-android-arm-eabi@1.3.4':
-    resolution: {integrity: sha512-xCW8CkL/ualx/SbYqeG9iK87lJCZGDQ0soE+kaORJ0Bd+pHALyE4qK7BStmEAyYWLEzZ3/biSIpA6/7GDFvzIg==}
-    engines: {node: ^20.19.0 || >=22.12.0}
-    cpu: [arm]
-    os: [android]
-
-  '@rolldown/binding-android-arm64@1.3.4':
-    resolution: {integrity: sha512-5lifIO+b/prcM9sx/bkPN4w6UEToEfQ3gjhx0+0neuL+dkYskI792CfAq03T51jc8JFcaYXs2hi3l8RjiH/VWQ==}
-    engines: {node: ^20.19.0 || >=22.12.0}
-    cpu: [arm64]
-    os: [android]
-
-  '@rolldown/binding-darwin-arm64@1.3.4':
-    resolution: {integrity: sha512-RCgxTI4AJQxhVF//BI3ImQOsXTHrF4Eg+f99jBy8WoETA2kSEGFxpnrVmW0leQq/2aBR4R5AC6csmy3rc66e3Q==}
-    engines: {node: ^20.19.0 || >=22.12.0}
-    cpu: [arm64]
-    os: [darwin]
-
-  '@rolldown/binding-darwin-x64@1.3.4':
-    resolution: {integrity: sha512-zNPJVVPUaDEj+L0lImoK3rFv2b+Z5gNijI6DWu/fcD3/1TfmRXKb9ZyxbSN+2AhlctqjbNzUvCsMa+EBhnEM4Q==}
-    engines: {node: ^20.19.0 || >=22.12.0}
-    cpu: [x64]
-    os: [darwin]
-
-  '@rolldown/binding-freebsd-x64@1.3.4':
-    resolution: {integrity: sha512-upP6g7ZIRy5by1RDQ/EphHIdJ5xK0eUD7sUgfZFWJ49s4XdbYsIvIlAPtrFpayR70Hhf9J22lb4Pm8/9FhrZmg==}
-    engines: {node: ^20.19.0 || >=22.12.0}
-    cpu: [x64]
-    os: [freebsd]
-
-  '@rolldown/binding-linux-arm-gnueabihf@1.3.4':
-    resolution: {integrity: sha512-SAX5C5+poMLCxu8dkPF6h5yst40rkzs+9Y3cbPn2OFSydmHjAEprrGi64zGgnYyPIVZfdGUFqJ2fJbfbnHI+mA==}
-    engines: {node: ^20.19.0 || >=22.12.0}
-    cpu: [arm]
-    os: [linux]
-
-  '@rolldown/binding-linux-arm64-gnu@1.3.4':
-    resolution: {integrity: sha512-nwHqdlRZS6GWBef3dG5/pMY6RNTBBUjj7s0Da+m6xsFpe7jx6IC46SLZcCu8f46JOfCovZmwnrz51EzGE+7Fyw==}
-    engines: {node: ^20.19.0 || >=22.12.0}
-    cpu: [arm64]
-    os: [linux]
-    libc: [glibc]
-
-  '@rolldown/binding-linux-arm64-musl@1.3.4':
-    resolution: {integrity: sha512-Gr78X2ur/AgLCkmZgHffk/FerIX8S5zb/eII4bCcvJo0ANzeXhTShahdNbpnY6bpiszIAgIfiuKS9ziziWsamw==}
-    engines: {node: ^20.19.0 || >=22.12.0}
-    cpu: [arm64]
-    os: [linux]
-    libc: [musl]
-
-  '@rolldown/binding-linux-ppc64-gnu@1.3.4':
-    resolution: {integrity: sha512-o9Wcn8nWrsQasaBRYM4d//FwhlBsTJYWkPVlhlt6FwzpwEoovY4IopRZjk5Fq3+ntRuSDORJjF/nA8sFeF2q6w==}
-    engines: {node: ^20.19.0 || >=22.12.0}
-    cpu: [ppc64]
-    os: [linux]
-    libc: [glibc]
-
-  '@rolldown/binding-linux-s390x-gnu@1.3.4':
-    resolution: {integrity: sha512-UDWu4jkVcx2kiBKm3Ec//4lVCbeTWj8gmJ9SyLWCdLWtTlyq7fQVeVV/14nXvRtSLErvJ2+yA/Ux5taS31Y17Q==}
-    engines: {node: ^20.19.0 || >=22.12.0}
-    cpu: [s390x]
-    os: [linux]
-    libc: [glibc]
-
-  '@rolldown/binding-linux-x64-gnu@1.3.4':
-    resolution: {integrity: sha512-W9mGtTa0w4fWh8RLMNPyaEhhcuqUfO07Q4I1bBc4PDMNg7gQSw0yPQNQ3D0qwbkXwxbyL4YrIzc8n6k1vuFExQ==}
-    engines: {node: ^20.19.0 || >=22.12.0}
-    cpu: [x64]
-    os: [linux]
-    libc: [glibc]
-
-  '@rolldown/binding-linux-x64-musl@1.3.4':
-    resolution: {integrity: sha512-8B+ofyQZ7/aCmkqnyMonPr5zKLqMVNczhRGFNtdIuItiwNn8iQWJawMq2E58r7bxD1XEbtRRsULY/eCWwZQ01Q==}
-    engines: {node: ^20.19.0 || >=22.12.0}
-    cpu: [x64]
-    os: [linux]
-    libc: [musl]
-
-  '@rolldown/binding-openharmony-arm64@1.3.4':
-    resolution: {integrity: sha512-TlD0FSZaC7o2B4NCe9V5N11ugTnhzTM9ksj4sgRLvrKosDzjEkvlsTX3ehkw4ZlPv8AADimZZTvJGEa16pfXug==}
-    engines: {node: ^20.19.0 || >=22.12.0}
-    cpu: [arm64]
-    os: [openharmony]
-
-  '@rolldown/binding-wasm32-wasi@1.3.4':
-    resolution: {integrity: sha512-jwO8P3o53ygo7b5061B7BeaJ1BGv3BKZ6jroFdw/01qWry7Z+qNBlDvulzbTle5s/A0Fc1FRgsTxrke9DvsSbA==}
-    engines: {node: ^20.19.0 || ^22.13.0 || >=23.5.0}
-    cpu: [wasm32]
-
-  '@rolldown/binding-win32-arm64-msvc@1.3.4':
-    resolution: {integrity: sha512-8adGMrNtrdzi2WD1ozhYapER59gD8Q/DV6SCKJlyG2HqULPdeQUBvMa33lTsiEYwIqTZUaIU2MmvPp5f1wbtXA==}
-    engines: {node: ^20.19.0 || >=22.12.0}
-    cpu: [arm64]
-    os: [win32]
-
-  '@rolldown/binding-win32-x64-msvc@1.3.4':
-    resolution: {integrity: sha512-rIMjtESdXJCIoOiUTroQ1Y1rjVDZkuUVRUxs3APX2vNv175D7TDWvzdELiIhzGq9cUNUFat+co+PTmPHPqSREg==}
-    engines: {node: ^20.19.0 || >=22.12.0}
-    cpu: [x64]
-    os: [win32]
-
-  '@rolldown/pluginutils@1.1.1':
-    resolution: {integrity: sha512-glFIJDvLNDtJhT9qrMFWLPbvS+skxgt4L0K8Ei2YtnhPysAJnsI7nyxSJxKj4ADeKX0OLjC4ntRkwpLOoS3rwA==}
-
   '@testing-library/dom@10.4.2':
     resolution: {integrity: sha512-yzr2S9HyAIdhz2/6qHgbs665Q7PKVcDF05vsOlHPxG1mo36gKVesdYVeDLnXgfjJ03CrKRk08knc6+E/9m8v2Q==}
     engines: {node: '>=18'}
@@ -918,12 +797,6 @@ packages:
     engines: {node: '>=12', npm: '>=6'}
     peerDependencies:
       '@testing-library/dom': '>=7.21.4'
-
-  '@tsdown/exe@0.23.7':
-    resolution: {integrity: sha512-+7b6OQrVsZIRGd4Dp/4hiwlln4cRvbany5kRQjEzswh9F0a5HBFvsCpZ3HIlvoR7mys34xch/FmF5/r/ZrlMZQ==}
-    engines: {node: ^22.18.0 || ^24.11.0 || >=26.0.0}
-    peerDependencies:
-      tsdown: 0.23.7
 
   '@tsrs/darwin-arm64@7.1.0-beta.tsrs7':
     resolution: {integrity: sha512-ReFWTefHpdpfeTr788cd8eQNZiwOingJhhFWRzdy2564NUz100F0hGUUFrJZr0dpGJ6ASML+YbGE6pU0KxyDrw==}
@@ -1279,18 +1152,8 @@ packages:
     cpu: [arm64]
     os: [darwin]
 
-  '@yuku-toolchain/darwin-arm64@0.30.0':
-    resolution: {integrity: sha512-JTS4zLO21uiVRmGIsCyZsD/w63CvCtnVTCvgdThnN/ZZzO0JjLGbpUMkx7yyJY0W2tJi9n/wl0ZPkP26qcoyZg==}
-    cpu: [arm64]
-    os: [darwin]
-
   '@yuku-toolchain/darwin-x64@0.29.0':
     resolution: {integrity: sha512-ef8gyT3QZdberECzKyzRTdo9oGQZvkBmRvGajvYW/NOoGWz4eSzQvrgtspwp81+6Kol1mpa9FK50Rv9Kthdwqw==}
-    cpu: [x64]
-    os: [darwin]
-
-  '@yuku-toolchain/darwin-x64@0.30.0':
-    resolution: {integrity: sha512-0Uz0y/5mylULTp7bGUv0nerFwjcZ1vMkysxe25+CfBIjURCdApZN7Df5lZRDCu1NDVGW41eroOWBvIp0uOapdw==}
     cpu: [x64]
     os: [darwin]
 
@@ -1299,18 +1162,8 @@ packages:
     cpu: [arm64]
     os: [linux]
 
-  '@yuku-toolchain/linux-arm64@0.30.0':
-    resolution: {integrity: sha512-pbkuJ4EJGvkJlN7hqNVgl1f8k339/9DaZ3yNHQYpikUmRIz3Op9dkvQr3vAW6o4KrZdVuIb7boKxkKNgPh8PIw==}
-    cpu: [arm64]
-    os: [linux]
-
   '@yuku-toolchain/linux-x64@0.29.0':
     resolution: {integrity: sha512-GCXOrCtaFVirxrQUlQ0ztXIRBMpzgZv0alg74Enh7wqo7u7T2NONNTXdZeCuYgZMigqBbNtZM/uPPhB0khzaVA==}
-    cpu: [x64]
-    os: [linux]
-
-  '@yuku-toolchain/linux-x64@0.30.0':
-    resolution: {integrity: sha512-RqjURUyCVOBQpz1TGCrzc6jTQAkKW8ZvF9pMA1X6Nv2IzAw3ROvDjEg8q8UVNYYvmsXBRjYpE/i4PPAuPbytsQ==}
     cpu: [x64]
     os: [linux]
 
@@ -1319,18 +1172,8 @@ packages:
     cpu: [arm64]
     os: [win32]
 
-  '@yuku-toolchain/win32-arm64@0.30.0':
-    resolution: {integrity: sha512-VO3Cmfzisj0yoKohszmVTg5sDlD+1wDNfxk/wifWpsNAE38vbpW6hioF8bMBAEI/I3rha0gdO5cbgkm1yokElg==}
-    cpu: [arm64]
-    os: [win32]
-
   '@yuku-toolchain/win32-x64@0.29.0':
     resolution: {integrity: sha512-bayruvtdS6lNqXCpOTAUZbt8c7U3ZiJfKUvw6Yu5sMFNu5Frgz8QHoqESPfXlFfspJTKQUlZTj46u4ESegivmQ==}
-    cpu: [x64]
-    os: [win32]
-
-  '@yuku-toolchain/win32-x64@0.30.0':
-    resolution: {integrity: sha512-ANT/PI4HfRYk6P9fJRTkfdBJwuW4xi2QCuSN+gwGpKJQuVMdgGfgN7A1kpB8HbYDUlPhHBUojjTUep1Japu3KA==}
     cpu: [x64]
     os: [win32]
 
@@ -1349,19 +1192,12 @@ packages:
     resolution: {integrity: sha512-Izi8RQcffqCeNVgFigKli1ssklIbpHnCYc6AknXGYoB6grJqyeby7jv12JUQgmTAnIDnbck1uxksT4dzN3PWBA==}
     engines: {node: '>=12'}
 
-  cac@7.1.1:
-    resolution: {integrity: sha512-8zc+h51HxpodKsA7L4PpBNd+9qlrfuUcyUDE5a793BJfN4NZgwk7v9NmrY3ptZ+Sk0+ToigxSzkb47AsEgyizw==}
-    engines: {node: '>=20.19.0'}
-
   chai@6.3.0:
     resolution: {integrity: sha512-XWAtwJ6OHO+tj0EKCs0Y2UamnyOxseZWltU4x2U2wh8g4AigdjwvtUjvLP2tqkA/avxHEtzxNaqGq/YGNwckKg==}
     engines: {node: '>=18'}
 
   convert-source-map@2.0.0:
     resolution: {integrity: sha512-Kvp459HrV2FEJ1CAsi1Ku+MY3kasH19TFykTz2xWmMeq6bk2NU3XXvfJ+Q61m0xktWwt+1HSYf3JZsTms3aRJg==}
-
-  defu@6.1.7:
-    resolution: {integrity: sha512-7z22QmUWiQ/2d0KkdYmANbRUVABpZ9SNYyH5vx6PZ+nE5bcC0l7uFvEfHlyld/HcGBFTL536ClDt3DEcSlEJAQ==}
 
   dequal@2.0.3:
     resolution: {integrity: sha512-0je+qPKHEMohvfRTCEo3CrPG6cAzAYgmzKyxRiYSSDkS6eGJdyVJm7WaYA5ECaAD9wLB2T4EEeymA5aFVcYXCA==}
@@ -1374,21 +1210,8 @@ packages:
   dom-accessibility-api@0.5.16:
     resolution: {integrity: sha512-X7BJ2yElsnOJ30pZF4uIIDfBEVgF4XEBxL9Bxhy6dnrm5hkzqmsWHGTiHqRiITNhMyFLyAiWndIJP7Z1NTteDg==}
 
-  dts-resolver@3.0.0:
-    resolution: {integrity: sha512-1T1f+z+4tl9XD+m+0HBgWoL/nm0bOIffyWaUuUSBlFg/86IWvfx+wjNaO/ybU0AJzG9/Mi5hBUgGV6zCmWEN7Q==}
-    engines: {node: ^22.18.0 || >=24.0.0}
-    peerDependencies:
-      oxc-resolver: '>=11.0.0'
-    peerDependenciesMeta:
-      oxc-resolver:
-        optional: true
-
   effect@4.2.0:
     resolution: {integrity: sha512-F5lnrhVrAME4UWzeguo4Wi7PEKzWB9hLWa23FU1ZN5j3mY0EgJkLw0Oi+7Xu06IS+ek6Lyhop1lT3mN0+f6yvQ==}
-
-  empathic@2.1.0:
-    resolution: {integrity: sha512-AnfC1ATldl49/cvZdLPDjBfrRNwbDO05aibiOtzQu3qtlbJtomNLhF30HEtn/7iBz50dlMECqATo3fG0LrdEgw==}
-    engines: {node: '>=14'}
 
   es-module-lexer@2.3.2:
     resolution: {integrity: sha512-poHGpORABojJJucnV9KbOavETW8lBVnphkW77ER5/BQ5Fz7oXSoCNek7IH3vR5nRjdsEz926ibFYX8KtLQmdyw==}
@@ -1419,17 +1242,6 @@ packages:
     resolution: {integrity: sha512-5xoDfX+fL7faATnagmWPpbFtwh/R77WmMMqqHGS65C3vvB0YHrgF+B1YmZ3441tMj5n63k0212XNoJwzlhffQw==}
     engines: {node: ^8.16.0 || ^10.6.0 || >=11.0.0}
     os: [darwin]
-
-  get-tsconfig@5.0.0-beta.6:
-    resolution: {integrity: sha512-X6fBC0pmImC70gvX2zm56go9hx0MyoGVdG0tUCkg/D+Xnh5TJsOZ7iDbOdI3PvmtrDxnu1YdDufpK2QJX1Meqw==}
-    engines: {node: '>=20.20.0'}
-
-  hookable@6.1.2:
-    resolution: {integrity: sha512-+abwxtiEA52GCVIsQqut3S/uKTbUwYIp4Pe/vv+6py5XiXBCqMZHg6pA6Y5qhgLSEys0/cYuPbO0z1QFj5ZCmg==}
-
-  import-without-cache@0.4.1:
-    resolution: {integrity: sha512-vXoV9PjKHEednCUu01e98TkImxy67e3BJXbTIOmIq4Hyzw3IAwYRcuPkfeTzJzwyyts4kjuA73x+pWJLc4f86A==}
-    engines: {node: ^22.18.0 || >=24.0.0}
 
   js-tokens@4.0.0:
     resolution: {integrity: sha512-RdJUflcE3cUzKiMqQgsCu06FPu9UdIJO0beYbPhHN4k6apgJtifcoCtT9bcxOpYBtpD2kCM6Sbzg4CausW/PKQ==}
@@ -1585,45 +1397,12 @@ packages:
     resolution: {integrity: sha512-Qb1gy5OrP5+zDf2Bvnzdl3jsTf1qXVMazbvCoKhtKqVs4/YK4ozX4gKQJJVyNe+cajNPn0KoC0MC3FUmaHWEmQ==}
     engines: {node: ^10.13.0 || ^12.13.0 || ^14.15.0 || >=15.0.0}
 
-  quansync@1.0.0:
-    resolution: {integrity: sha512-5xZacEEufv3HSTPQuchrvV6soaiACMFnq1H8wkVioctoH3TRha9Sz66lOxRwPK/qZj7HPiSveih9yAyh98gvqA==}
-
   react-is@17.0.2:
     resolution: {integrity: sha512-w2GsyukL62IJnlaff/nRegPQR94C/XXamvMWmSHRJ4y7Ts/4ocGRmTHvOs8PSE6pB3dWOrD/nueuU5sduBsQ4w==}
 
   redis@6.4.0:
     resolution: {integrity: sha512-8Xk9zRovBNDzIO3xRi036QFgijIZKeIPjQJ5VhgxV8nxkxDP5GlE5se71G1I4TnUTojbCtmfKzXpioxlDhHJvg==}
     engines: {node: '>= 20.0.0'}
-
-  resolve-pkg-maps@1.0.0:
-    resolution: {integrity: sha512-seS2Tj26TBVOC2NIc2rOe2y2ZO7efxITtLZcGSOnHHNOQ7CkiUBfw0Iw2ck6xkIhPwLhKNLS8BO+hEpngQlqzw==}
-
-  rolldown-plugin-dts@0.30.4:
-    resolution: {integrity: sha512-JCZj34O8DiDeudF/S+XQsXYW0/02CFR7FpEu12i6tezDZY/6/Nog6XiZp8zKWl+Ux7Z6CtR0Aw6bBAUoTRYURw==}
-    engines: {node: ^22.18.0 || ^24.11.0 || >=26.0.0}
-    peerDependencies:
-      '@volar/typescript': ~2.4.0
-      '@vue/language-core': ~3.2.0 || ~3.3.0
-      rolldown: ^1.2.0
-      tsrs: '*'
-      typescript: ^5.0.0 || ^6.0.0 || ~7.0.0 || ~7.1.0-0
-      vue-tsc: ~3.2.0 || ~3.3.0
-    peerDependenciesMeta:
-      '@volar/typescript':
-        optional: true
-      '@vue/language-core':
-        optional: true
-      tsrs:
-        optional: true
-      typescript:
-        optional: true
-      vue-tsc:
-        optional: true
-
-  rolldown@1.3.4:
-    resolution: {integrity: sha512-p2rq4bfBmF0M6yaR8+A89fbkBQynZI2fxUW4G07eq9kpctAkpo7q5BZ4X4Mo4XZ7HHROu33cX9PeopUFN6u+2Q==}
-    engines: {node: ^20.19.0 || >=22.12.0}
-    hasBin: true
 
   sirv@3.0.2:
     resolution: {integrity: sha512-2wcC/oGxHis/BoHkkPwldgiPSYcpZK3JU28WoMVv55yHJgcZ8rlXvuG9iZggz+sU1d4bRgIGASwyWqjxu3FM0g==}
@@ -1652,9 +1431,6 @@ packages:
     resolution: {integrity: sha512-jBrmx4lYmaC9k/mgPbylxs7kBUxHtD8256up+HjLaDFfXScKJQyil+SWXSvhAtT7XHo+yTVlpB81PGmHP8oLSQ==}
     engines: {node: ^20.0.0 || >=22.0.0}
 
-  tinyps@0.5.2:
-    resolution: {integrity: sha512-sYhvdbpuo2rGE7u/jPUMiZz4H2LCaOodUtRD9ot4DLNFQbr884g9zozoJnxLI+1r4hXqWkmdHUl8Yig2Rllxxw==}
-
   tinyrainbow@3.2.0:
     resolution: {integrity: sha512-LgO3D9yZJjApUiuUfl9iFAwrtaX4+lok3wJIqttGoKCHlWUqHqbQpnxCf82L8FjgKsh4iGo78hqJwgL8F6To2A==}
     engines: {node: '>=14.0.0'}
@@ -1662,40 +1438,6 @@ packages:
   totalist@3.0.1:
     resolution: {integrity: sha512-sf4i37nQ2LBx4m3wB74y+ubopq6W/dIzXg0FDGjsYnZHVa1Da8FH853wlL2gtUhg+xJXjfk3kUZS3BRoQeoQBQ==}
     engines: {node: '>=6'}
-
-  tsdown@0.23.7:
-    resolution: {integrity: sha512-w9nmWyEimfqQ7/HpVeKTldAeBvWGXiaWyNP7xaxSrr0GhKxsngEyTWqk1nOruRqvqRSkdpMMkpV2BcoWfLB4Uw==}
-    engines: {node: ^22.18.0 || ^24.11.0 || >=26.0.0}
-    hasBin: true
-    peerDependencies:
-      '@arethetypeswrong/core': ^0.18.1
-      '@tsdown/css': 0.23.7
-      '@tsdown/exe': 0.23.7
-      '@vitejs/devtools': '*'
-      publint: ^0.3.8
-      tsx: '*'
-      typescript: ^5.0.0 || ^6.0.0 || ^7.0.0
-      unplugin-unused: '>=0.5.0'
-      unrun: '*'
-    peerDependenciesMeta:
-      '@arethetypeswrong/core':
-        optional: true
-      '@tsdown/css':
-        optional: true
-      '@tsdown/exe':
-        optional: true
-      '@vitejs/devtools':
-        optional: true
-      publint:
-        optional: true
-      tsx:
-        optional: true
-      typescript:
-        optional: true
-      unplugin-unused:
-        optional: true
-      unrun:
-        optional: true
 
   tsrs@7.1.0-beta.tsrs7:
     resolution: {integrity: sha512-4icnd4E6UlDHfvKo/TgbdrIHl9ey3n0HlcIGKpy0WGLiud2/erKJs+QCJjZrEwNkeEPWPeR3Pu8oBo9yP71qoQ==}
@@ -1707,19 +1449,12 @@ packages:
     engines: {node: '>=16.20.0'}
     hasBin: true
 
-  unconfig-core@7.5.0:
-    resolution: {integrity: sha512-Su3FauozOGP44ZmKdHy2oE6LPjk51M/TRRjHv2HNCWiDvfvCoxC2lno6jevMA91MYAdCdwP05QnWdWpSbncX/w==}
-
   undici-types@8.9.0:
     resolution: {integrity: sha512-KTDyRTYX8sWmKXAikPHHSyc63CRPETMctyjKFupcC6OBLXT3xsN0e9aF7m+mIXutFWpUXuedtowG7iLOzp0kQg==}
 
   undici@8.14.1:
     resolution: {integrity: sha512-mZ8eZekRw1Cv94xAigmXNwZJqvLz8VSt4w61TYkf61twqjTMog818vNzOIbnnuUeyWE5VrKQHG3607WVwRHEGQ==}
     engines: {node: '>=22.19.0'}
-
-  verkit@0.5.0:
-    resolution: {integrity: sha512-u4J1hr6Y+C/hit34GwL3eIcUf3wngT8TlYUjK7tk0jxydKLAq3sYvifjdTDA6U3KCKRcQCQDGf/srjxfZF3l7g==}
-    engines: {node: '>=18.12.0'}
 
   vite-plus@1.9.0:
     resolution: {integrity: sha512-HgGvgE2G2HjnkaFkWPnUSCsBgDkXu0GiD9vKzACG64Wiu9Xoh6P5D34dIepPpTr6XJwnB0inYzz1WNnejUdfpQ==}
@@ -1804,15 +1539,6 @@ packages:
       '@yuku-toolchain/wasm':
         optional: true
 
-  yuku@0.30.0:
-    resolution: {integrity: sha512-Ju0YO76JwjXPLh2/EQVjnavs3cAzJk2MkB71D+KPw51yRuqLJioczIAW9cnrjjq8Th7BEGgNeF4hATI5j0m4+w==}
-    engines: {node: '>=16.4.0'}
-    peerDependencies:
-      '@yuku-toolchain/wasm': 0.30.0
-    peerDependenciesMeta:
-      '@yuku-toolchain/wasm':
-        optional: true
-
 snapshots:
 
   '@babel/code-frame@7.29.17':
@@ -1827,271 +1553,110 @@ snapshots:
 
   '@blazediff/core@1.10.0': {}
 
-  '@crustjs/config@0.1.0(@crustjs/core@0.7.0(typescript@7.0.2))(typescript@7.0.2)':
+  '@crustjs/config@0.2.0(@crustjs/core@0.8.0(typescript@7.0.2))(typescript@7.0.2)':
     dependencies:
-      '@crustjs/core': 0.7.0(typescript@7.0.2)
-      '@crustjs/store': 0.6.0(typescript@7.0.2)
-      '@crustjs/utils': 0.4.0
+      '@crustjs/core': 0.8.0(typescript@7.0.2)
+      '@crustjs/store': 0.7.0(typescript@7.0.2)
+      '@crustjs/utils': 0.5.0
     optionalDependencies:
       typescript: 7.0.2
 
-  '@crustjs/core@0.7.0(typescript@7.0.2)':
+  '@crustjs/core@0.8.0(typescript@7.0.2)':
     dependencies:
-      '@crustjs/utils': 0.4.0
+      '@crustjs/utils': 0.5.0
     optionalDependencies:
       typescript: 7.0.2
 
-  '@crustjs/crust-darwin-arm64@0.7.0(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2)':
-    optionalDependencies:
-      '@tsdown/exe': 0.23.7(tsdown@0.23.7)
-      tsdown: 0.23.7(@tsdown/exe@0.23.7)(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2)
-    transitivePeerDependencies:
-      - '@arethetypeswrong/core'
-      - '@tsdown/css'
-      - '@vitejs/devtools'
-      - '@volar/typescript'
-      - '@vue/language-core'
-      - '@yuku-toolchain/wasm'
-      - oxc-resolver
-      - publint
-      - tsrs
-      - tsx
-      - typescript
-      - unplugin-unused
-      - unrun
-      - vue-tsc
+  '@crustjs/crust-darwin-arm64@0.8.0':
     optional: true
 
-  '@crustjs/crust-darwin-x64@0.7.0(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2)':
-    optionalDependencies:
-      '@tsdown/exe': 0.23.7(tsdown@0.23.7)
-      tsdown: 0.23.7(@tsdown/exe@0.23.7)(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2)
-    transitivePeerDependencies:
-      - '@arethetypeswrong/core'
-      - '@tsdown/css'
-      - '@vitejs/devtools'
-      - '@volar/typescript'
-      - '@vue/language-core'
-      - '@yuku-toolchain/wasm'
-      - oxc-resolver
-      - publint
-      - tsrs
-      - tsx
-      - typescript
-      - unplugin-unused
-      - unrun
-      - vue-tsc
+  '@crustjs/crust-darwin-x64@0.8.0':
     optional: true
 
-  '@crustjs/crust-linux-arm64-musl@0.7.0(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2)':
-    optionalDependencies:
-      '@tsdown/exe': 0.23.7(tsdown@0.23.7)
-      tsdown: 0.23.7(@tsdown/exe@0.23.7)(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2)
-    transitivePeerDependencies:
-      - '@arethetypeswrong/core'
-      - '@tsdown/css'
-      - '@vitejs/devtools'
-      - '@volar/typescript'
-      - '@vue/language-core'
-      - '@yuku-toolchain/wasm'
-      - oxc-resolver
-      - publint
-      - tsrs
-      - tsx
-      - typescript
-      - unplugin-unused
-      - unrun
-      - vue-tsc
+  '@crustjs/crust-linux-arm64-musl@0.8.0':
     optional: true
 
-  '@crustjs/crust-linux-arm64@0.7.0(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2)':
-    optionalDependencies:
-      '@tsdown/exe': 0.23.7(tsdown@0.23.7)
-      tsdown: 0.23.7(@tsdown/exe@0.23.7)(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2)
-    transitivePeerDependencies:
-      - '@arethetypeswrong/core'
-      - '@tsdown/css'
-      - '@vitejs/devtools'
-      - '@volar/typescript'
-      - '@vue/language-core'
-      - '@yuku-toolchain/wasm'
-      - oxc-resolver
-      - publint
-      - tsrs
-      - tsx
-      - typescript
-      - unplugin-unused
-      - unrun
-      - vue-tsc
+  '@crustjs/crust-linux-arm64@0.8.0':
     optional: true
 
-  '@crustjs/crust-linux-x64-musl@0.7.0(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2)':
-    optionalDependencies:
-      '@tsdown/exe': 0.23.7(tsdown@0.23.7)
-      tsdown: 0.23.7(@tsdown/exe@0.23.7)(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2)
-    transitivePeerDependencies:
-      - '@arethetypeswrong/core'
-      - '@tsdown/css'
-      - '@vitejs/devtools'
-      - '@volar/typescript'
-      - '@vue/language-core'
-      - '@yuku-toolchain/wasm'
-      - oxc-resolver
-      - publint
-      - tsrs
-      - tsx
-      - typescript
-      - unplugin-unused
-      - unrun
-      - vue-tsc
+  '@crustjs/crust-linux-x64-musl@0.8.0':
     optional: true
 
-  '@crustjs/crust-linux-x64@0.7.0(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2)':
-    optionalDependencies:
-      '@tsdown/exe': 0.23.7(tsdown@0.23.7)
-      tsdown: 0.23.7(@tsdown/exe@0.23.7)(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2)
-    transitivePeerDependencies:
-      - '@arethetypeswrong/core'
-      - '@tsdown/css'
-      - '@vitejs/devtools'
-      - '@volar/typescript'
-      - '@vue/language-core'
-      - '@yuku-toolchain/wasm'
-      - oxc-resolver
-      - publint
-      - tsrs
-      - tsx
-      - typescript
-      - unplugin-unused
-      - unrun
-      - vue-tsc
+  '@crustjs/crust-linux-x64@0.8.0':
     optional: true
 
-  '@crustjs/crust-windows-arm64@0.7.0(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2)':
-    optionalDependencies:
-      '@tsdown/exe': 0.23.7(tsdown@0.23.7)
-      tsdown: 0.23.7(@tsdown/exe@0.23.7)(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2)
-    transitivePeerDependencies:
-      - '@arethetypeswrong/core'
-      - '@tsdown/css'
-      - '@vitejs/devtools'
-      - '@volar/typescript'
-      - '@vue/language-core'
-      - '@yuku-toolchain/wasm'
-      - oxc-resolver
-      - publint
-      - tsrs
-      - tsx
-      - typescript
-      - unplugin-unused
-      - unrun
-      - vue-tsc
+  '@crustjs/crust-windows-arm64@0.8.0':
     optional: true
 
-  '@crustjs/crust-windows-x64@0.7.0(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2)':
-    optionalDependencies:
-      '@tsdown/exe': 0.23.7(tsdown@0.23.7)
-      tsdown: 0.23.7(@tsdown/exe@0.23.7)(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2)
-    transitivePeerDependencies:
-      - '@arethetypeswrong/core'
-      - '@tsdown/css'
-      - '@vitejs/devtools'
-      - '@volar/typescript'
-      - '@vue/language-core'
-      - '@yuku-toolchain/wasm'
-      - oxc-resolver
-      - publint
-      - tsrs
-      - tsx
-      - typescript
-      - unplugin-unused
-      - unrun
-      - vue-tsc
+  '@crustjs/crust-windows-x64@0.8.0':
     optional: true
 
-  '@crustjs/crust@0.7.0(@crustjs/core@0.7.0(typescript@7.0.2))(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2)':
+  '@crustjs/crust@0.8.0(@crustjs/core@0.8.0(typescript@7.0.2))(typescript@7.0.2)':
     dependencies:
-      '@crustjs/core': 0.7.0(typescript@7.0.2)
+      '@crustjs/core': 0.8.0(typescript@7.0.2)
       typescript: 7.0.2
     optionalDependencies:
-      '@crustjs/crust-darwin-arm64': 0.7.0(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2)
-      '@crustjs/crust-darwin-x64': 0.7.0(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2)
-      '@crustjs/crust-linux-arm64': 0.7.0(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2)
-      '@crustjs/crust-linux-arm64-musl': 0.7.0(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2)
-      '@crustjs/crust-linux-x64': 0.7.0(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2)
-      '@crustjs/crust-linux-x64-musl': 0.7.0(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2)
-      '@crustjs/crust-windows-arm64': 0.7.0(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2)
-      '@crustjs/crust-windows-x64': 0.7.0(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2)
-      '@tsdown/exe': 0.23.7(tsdown@0.23.7)
-      tsdown: 0.23.7(@tsdown/exe@0.23.7)(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2)
-    transitivePeerDependencies:
-      - '@arethetypeswrong/core'
-      - '@tsdown/css'
-      - '@vitejs/devtools'
-      - '@volar/typescript'
-      - '@vue/language-core'
-      - '@yuku-toolchain/wasm'
-      - oxc-resolver
-      - publint
-      - tsrs
-      - tsx
-      - unplugin-unused
-      - unrun
-      - vue-tsc
+      '@crustjs/crust-darwin-arm64': 0.8.0
+      '@crustjs/crust-darwin-x64': 0.8.0
+      '@crustjs/crust-linux-arm64': 0.8.0
+      '@crustjs/crust-linux-arm64-musl': 0.8.0
+      '@crustjs/crust-linux-x64': 0.8.0
+      '@crustjs/crust-linux-x64-musl': 0.8.0
+      '@crustjs/crust-windows-arm64': 0.8.0
+      '@crustjs/crust-windows-x64': 0.8.0
 
-  '@crustjs/effect@0.4.0(@crustjs/core@0.7.0(typescript@7.0.2))(effect@4.2.0)(typescript@7.0.2)':
+  '@crustjs/effect@0.5.0(@crustjs/core@0.8.0(typescript@7.0.2))(effect@4.2.0)(typescript@7.0.2)':
     dependencies:
-      '@crustjs/core': 0.7.0(typescript@7.0.2)
+      '@crustjs/core': 0.8.0(typescript@7.0.2)
       effect: 4.2.0
     optionalDependencies:
       typescript: 7.0.2
 
-  '@crustjs/extensions@0.7.0(@crustjs/core@0.7.0(typescript@7.0.2))(typescript@7.0.2)':
+  '@crustjs/extensions@0.8.0(@crustjs/core@0.8.0(typescript@7.0.2))(typescript@7.0.2)':
     dependencies:
-      '@crustjs/core': 0.7.0(typescript@7.0.2)
-      '@crustjs/prompts': 0.4.0(@crustjs/core@0.7.0(typescript@7.0.2))(typescript@7.0.2)
-      '@crustjs/store': 0.6.0(typescript@7.0.2)
-      '@crustjs/style': 0.5.0(typescript@7.0.2)
-      '@crustjs/utils': 0.4.0
+      '@crustjs/core': 0.8.0(typescript@7.0.2)
+      '@crustjs/prompts': 0.5.0(typescript@7.0.2)
+      '@crustjs/store': 0.7.0(typescript@7.0.2)
+      '@crustjs/style': 0.6.0(typescript@7.0.2)
+      '@crustjs/utils': 0.5.0
     optionalDependencies:
       typescript: 7.0.2
 
-  '@crustjs/progress@0.3.0(typescript@7.0.2)':
+  '@crustjs/progress@0.4.0(typescript@7.0.2)':
     dependencies:
-      '@crustjs/style': 0.5.0(typescript@7.0.2)
-      '@crustjs/utils': 0.4.0
+      '@crustjs/style': 0.6.0(typescript@7.0.2)
+      '@crustjs/utils': 0.5.0
     optionalDependencies:
       typescript: 7.0.2
 
-  '@crustjs/prompts@0.4.0(@crustjs/core@0.7.0(typescript@7.0.2))(typescript@7.0.2)':
+  '@crustjs/prompts@0.5.0(typescript@7.0.2)':
     dependencies:
-      '@crustjs/style': 0.5.0(typescript@7.0.2)
-      '@crustjs/utils': 0.4.0
+      '@crustjs/style': 0.6.0(typescript@7.0.2)
+      '@crustjs/utils': 0.5.0
     optionalDependencies:
-      '@crustjs/core': 0.7.0(typescript@7.0.2)
       typescript: 7.0.2
 
-  '@crustjs/skills@0.7.0(@crustjs/core@0.7.0(typescript@7.0.2))(typescript@7.0.2)':
+  '@crustjs/skills@0.8.0(@crustjs/core@0.8.0(typescript@7.0.2))(typescript@7.0.2)':
     dependencies:
-      '@crustjs/core': 0.7.0(typescript@7.0.2)
-      '@crustjs/progress': 0.3.0(typescript@7.0.2)
-      '@crustjs/prompts': 0.4.0(@crustjs/core@0.7.0(typescript@7.0.2))(typescript@7.0.2)
-      '@crustjs/style': 0.5.0(typescript@7.0.2)
-      '@crustjs/utils': 0.4.0
+      '@crustjs/core': 0.8.0(typescript@7.0.2)
+      '@crustjs/progress': 0.4.0(typescript@7.0.2)
+      '@crustjs/prompts': 0.5.0(typescript@7.0.2)
+      '@crustjs/style': 0.6.0(typescript@7.0.2)
+      '@crustjs/utils': 0.5.0
     optionalDependencies:
       typescript: 7.0.2
 
-  '@crustjs/store@0.6.0(typescript@7.0.2)':
+  '@crustjs/store@0.7.0(typescript@7.0.2)':
     dependencies:
-      '@crustjs/utils': 0.4.0
+      '@crustjs/utils': 0.5.0
     optionalDependencies:
       typescript: 7.0.2
 
-  '@crustjs/style@0.5.0(typescript@7.0.2)':
+  '@crustjs/style@0.6.0(typescript@7.0.2)':
     optionalDependencies:
       typescript: 7.0.2
 
-  '@crustjs/utils@0.4.0': {}
+  '@crustjs/utils@0.5.0': {}
 
   '@effect/platform-node-shared@4.2.0(effect@4.2.0)':
     dependencies:
@@ -2122,9 +1687,6 @@ snapshots:
       '@jridgewell/sourcemap-codec': 1.6.0
 
   '@oxc-project/runtime@0.161.0': {}
-
-  '@oxc-project/types@0.160.0':
-    optional: true
 
   '@oxc-project/types@0.161.0': {}
 
@@ -2246,11 +1808,6 @@ snapshots:
 
   '@polka/url@1.0.0-next.29': {}
 
-  '@quansync/fs@1.1.0':
-    dependencies:
-      quansync: 1.0.0
-    optional: true
-
   '@redis/bloom@6.4.0(@redis/client@6.4.0)':
     dependencies:
       '@redis/client': 6.4.0
@@ -2269,59 +1826,6 @@ snapshots:
     dependencies:
       '@redis/client': 6.4.0
 
-  '@rolldown/binding-android-arm-eabi@1.3.4':
-    optional: true
-
-  '@rolldown/binding-android-arm64@1.3.4':
-    optional: true
-
-  '@rolldown/binding-darwin-arm64@1.3.4':
-    optional: true
-
-  '@rolldown/binding-darwin-x64@1.3.4':
-    optional: true
-
-  '@rolldown/binding-freebsd-x64@1.3.4':
-    optional: true
-
-  '@rolldown/binding-linux-arm-gnueabihf@1.3.4':
-    optional: true
-
-  '@rolldown/binding-linux-arm64-gnu@1.3.4':
-    optional: true
-
-  '@rolldown/binding-linux-arm64-musl@1.3.4':
-    optional: true
-
-  '@rolldown/binding-linux-ppc64-gnu@1.3.4':
-    optional: true
-
-  '@rolldown/binding-linux-s390x-gnu@1.3.4':
-    optional: true
-
-  '@rolldown/binding-linux-x64-gnu@1.3.4':
-    optional: true
-
-  '@rolldown/binding-linux-x64-musl@1.3.4':
-    optional: true
-
-  '@rolldown/binding-openharmony-arm64@1.3.4':
-    optional: true
-
-  '@rolldown/binding-wasm32-wasi@1.3.4':
-    dependencies:
-      '@oxc-project/types': 0.160.0
-    optional: true
-
-  '@rolldown/binding-win32-arm64-msvc@1.3.4':
-    optional: true
-
-  '@rolldown/binding-win32-x64-msvc@1.3.4':
-    optional: true
-
-  '@rolldown/pluginutils@1.1.1':
-    optional: true
-
   '@testing-library/dom@10.4.2':
     dependencies:
       '@babel/code-frame': 7.29.17
@@ -2336,14 +1840,6 @@ snapshots:
   '@testing-library/user-event@14.6.14(@testing-library/dom@10.4.2)':
     dependencies:
       '@testing-library/dom': 10.4.2
-
-  '@tsdown/exe@0.23.7(tsdown@0.23.7)':
-    dependencies:
-      obug: 3.0.0
-      tinyexec: 1.4.0
-      tsdown: 0.23.7(@tsdown/exe@0.23.7)(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2)
-      verkit: 0.5.0
-    optional: true
 
   '@tsrs/darwin-arm64@7.1.0-beta.tsrs7':
     optional: true
@@ -2567,37 +2063,19 @@ snapshots:
   '@yuku-toolchain/darwin-arm64@0.29.0':
     optional: true
 
-  '@yuku-toolchain/darwin-arm64@0.30.0':
-    optional: true
-
   '@yuku-toolchain/darwin-x64@0.29.0':
-    optional: true
-
-  '@yuku-toolchain/darwin-x64@0.30.0':
     optional: true
 
   '@yuku-toolchain/linux-arm64@0.29.0':
     optional: true
 
-  '@yuku-toolchain/linux-arm64@0.30.0':
-    optional: true
-
   '@yuku-toolchain/linux-x64@0.29.0':
-    optional: true
-
-  '@yuku-toolchain/linux-x64@0.30.0':
     optional: true
 
   '@yuku-toolchain/win32-arm64@0.29.0':
     optional: true
 
-  '@yuku-toolchain/win32-arm64@0.30.0':
-    optional: true
-
   '@yuku-toolchain/win32-x64@0.29.0':
-    optional: true
-
-  '@yuku-toolchain/win32-x64@0.30.0':
     optional: true
 
   ansi-regex@5.0.1: {}
@@ -2610,15 +2088,9 @@ snapshots:
 
   assertion-error@2.0.1: {}
 
-  cac@7.1.1:
-    optional: true
-
   chai@6.3.0: {}
 
   convert-source-map@2.0.0: {}
-
-  defu@6.1.7:
-    optional: true
 
   dequal@2.0.3: {}
 
@@ -2626,13 +2098,7 @@ snapshots:
 
   dom-accessibility-api@0.5.16: {}
 
-  dts-resolver@3.0.0:
-    optional: true
-
   effect@4.2.0: {}
-
-  empathic@2.1.0:
-    optional: true
 
   es-module-lexer@2.3.2: {}
 
@@ -2651,17 +2117,6 @@ snapshots:
   flatted@3.6.1: {}
 
   fsevents@2.3.3:
-    optional: true
-
-  get-tsconfig@5.0.0-beta.6:
-    dependencies:
-      resolve-pkg-maps: 1.0.0
-    optional: true
-
-  hookable@6.1.2:
-    optional: true
-
-  import-without-cache@0.4.1:
     optional: true
 
   js-tokens@4.0.0: {}
@@ -2798,9 +2253,6 @@ snapshots:
       ansi-styles: 5.2.0
       react-is: 17.0.2
 
-  quansync@1.0.0:
-    optional: true
-
   react-is@17.0.2: {}
 
   redis@6.4.0:
@@ -2813,47 +2265,6 @@ snapshots:
     transitivePeerDependencies:
       - '@node-rs/xxhash'
       - '@opentelemetry/api'
-
-  resolve-pkg-maps@1.0.0:
-    optional: true
-
-  rolldown-plugin-dts@0.30.4(rolldown@1.3.4)(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2):
-    dependencies:
-      dts-resolver: 3.0.0
-      get-tsconfig: 5.0.0-beta.6
-      obug: 3.0.0
-      rolldown: 1.3.4
-      yuku: 0.30.0
-    optionalDependencies:
-      tsrs: 7.1.0-beta.tsrs7
-      typescript: 7.0.2
-    transitivePeerDependencies:
-      - '@yuku-toolchain/wasm'
-      - oxc-resolver
-    optional: true
-
-  rolldown@1.3.4:
-    dependencies:
-      '@oxc-project/types': 0.160.0
-      '@rolldown/pluginutils': 1.1.1
-    optionalDependencies:
-      '@rolldown/binding-android-arm-eabi': 1.3.4
-      '@rolldown/binding-android-arm64': 1.3.4
-      '@rolldown/binding-darwin-arm64': 1.3.4
-      '@rolldown/binding-darwin-x64': 1.3.4
-      '@rolldown/binding-freebsd-x64': 1.3.4
-      '@rolldown/binding-linux-arm-gnueabihf': 1.3.4
-      '@rolldown/binding-linux-arm64-gnu': 1.3.4
-      '@rolldown/binding-linux-arm64-musl': 1.3.4
-      '@rolldown/binding-linux-ppc64-gnu': 1.3.4
-      '@rolldown/binding-linux-s390x-gnu': 1.3.4
-      '@rolldown/binding-linux-x64-gnu': 1.3.4
-      '@rolldown/binding-linux-x64-musl': 1.3.4
-      '@rolldown/binding-openharmony-arm64': 1.3.4
-      '@rolldown/binding-wasm32-wasi': 1.3.4
-      '@rolldown/binding-win32-arm64-msvc': 1.3.4
-      '@rolldown/binding-win32-x64-msvc': 1.3.4
-    optional: true
 
   sirv@3.0.2:
     dependencies:
@@ -2876,40 +2287,9 @@ snapshots:
 
   tinypool@2.2.0: {}
 
-  tinyps@0.5.2:
-    optional: true
-
   tinyrainbow@3.2.0: {}
 
   totalist@3.0.1: {}
-
-  tsdown@0.23.7(@tsdown/exe@0.23.7)(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2):
-    dependencies:
-      cac: 7.1.1
-      defu: 6.1.7
-      empathic: 2.1.0
-      hookable: 6.1.2
-      import-without-cache: 0.4.1
-      obug: 3.0.0
-      picomatch: 4.0.7
-      rolldown: 1.3.4
-      rolldown-plugin-dts: 0.30.4(rolldown@1.3.4)(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2)
-      tinyexec: 1.4.0
-      tinyglobby: 0.2.17
-      tinyps: 0.5.2
-      unconfig-core: 7.5.0
-      verkit: 0.5.0
-    optionalDependencies:
-      '@tsdown/exe': 0.23.7(tsdown@0.23.7)
-      typescript: 7.0.2
-    transitivePeerDependencies:
-      - '@volar/typescript'
-      - '@vue/language-core'
-      - '@yuku-toolchain/wasm'
-      - oxc-resolver
-      - tsrs
-      - vue-tsc
-    optional: true
 
   tsrs@7.1.0-beta.tsrs7:
     optionalDependencies:
@@ -2945,18 +2325,9 @@ snapshots:
       '@typescript/typescript-win32-arm64': 7.0.2
       '@typescript/typescript-win32-x64': 7.0.2
 
-  unconfig-core@7.5.0:
-    dependencies:
-      '@quansync/fs': 1.1.0
-      quansync: 1.0.0
-    optional: true
-
   undici-types@8.9.0: {}
 
   undici@8.14.1: {}
-
-  verkit@0.5.0:
-    optional: true
 
   vite-plus@1.9.0(@types/node@26.6.11)(@vitest/ui@5.1.2)(typescript@7.0.2):
     dependencies:
@@ -3055,13 +2426,3 @@ snapshots:
       '@yuku-toolchain/linux-x64': 0.29.0
       '@yuku-toolchain/win32-arm64': 0.29.0
       '@yuku-toolchain/win32-x64': 0.29.0
-
-  yuku@0.30.0:
-    optionalDependencies:
-      '@yuku-toolchain/darwin-arm64': 0.30.0
-      '@yuku-toolchain/darwin-x64': 0.30.0
-      '@yuku-toolchain/linux-arm64': 0.30.0
-      '@yuku-toolchain/linux-x64': 0.30.0
-      '@yuku-toolchain/win32-arm64': 0.30.0
-      '@yuku-toolchain/win32-x64': 0.30.0
-    optional: true

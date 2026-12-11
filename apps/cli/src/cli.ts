@@ -1,9 +1,9 @@
 import { defineConfig } from '@crustjs/config';
 import { Crust } from '@crustjs/core';
-import { handler } from '@crustjs/effect';
+import { handler, standardSchema } from '@crustjs/effect';
 import { help, json, version } from '@crustjs/extensions';
-import { skills } from '@crustjs/skills';
-import { Data, Effect, Schema } from 'effect';
+import { skillFiles } from '@crustjs/skills';
+import { Data, Effect } from 'effect';
 import { makeClient } from '@cy/api-client';
 import { release } from '@cy/core';
 import { Status } from '@cy/core/contracts';
@@ -30,12 +30,11 @@ class Unreachable extends Data.TaggedError('Unreachable')<{ readonly message: st
 }
 
 export const app = new Crust('cy', { description: 'Cy from the terminal', version: release })
-  .extend(help(), version(), json(), skills({ autoUpdate: false, defaultScope: 'global' }), config.extension)
+  .extend(help(), version(), json(), skillFiles(), config.extension)
   .command('status', { description: 'Report whether Cy is healthy and which release is running' }, command =>
     command
       .flags({ server: config.flag('server') })
-      // Validates the result and puts its JSON Schema in the generated skill.
-      .output(Schema.toStandardJSONSchemaV1(Schema.toStandardSchemaV1(Status)))
+      .output(standardSchema(Status))
       .action(
         handler(function* ({ flags, stdout }) {
           const client = yield* makeClient(flags.server);

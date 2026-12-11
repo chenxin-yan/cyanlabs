@@ -1,3 +1,3 @@
 // The one Cy release identity shared by the API, the CLI and its skills. Each application build
-// embeds PUBLIC_CY_RELEASE (Crust embeds only PUBLIC_* variables); source run without one is `dev`.
-export const release: string = process.env.PUBLIC_CY_RELEASE ?? 'dev';
+// replaces this expression with the release it is given; source run without a build is `dev`.
+export const release: string = process.env.CY_RELEASE ?? 'dev';

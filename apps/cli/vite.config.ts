@@ -6,11 +6,12 @@ export default defineConfig({
   run: {
     tasks: {
       // crust build: the bundle in .crust/root/bin and the generated skills in .crust/root/skills.
-      // Crust's embedded Bun reads files untracked, so the sources it bundles are declared.
+      // The release is part of the command, so the bundle and the skills are built as the same one
+      // and a new release is a new cache entry. Crust's embedded Bun reads files untracked, so the
+      // sources it bundles are declared.
       build: {
-        command: 'crust build',
+        command: `crust build --define process.env.CY_RELEASE=${process.env.CY_RELEASE ?? 'dev'}`,
         cache: {
-          env: ['PUBLIC_CY_RELEASE'],
           input: [
             ...toolchain,
             'src/**',

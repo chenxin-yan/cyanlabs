@@ -7,12 +7,12 @@ minimumReleaseAgeStrict: true
 # Fail instead of downloading a pnpm that differs from the Nix-provided one.
 pmOnFail: error
 catalog:
-  '@crustjs/config': 0.1.0
-  '@crustjs/core': 0.7.0
-  '@crustjs/crust': 0.7.0
-  '@crustjs/effect': 0.4.0
-  '@crustjs/extensions': 0.7.0
-  '@crustjs/skills': 0.7.0
+  '@crustjs/config': 0.2.0
+  '@crustjs/core': 0.8.0
+  '@crustjs/crust': 0.8.0
+  '@crustjs/effect': 0.5.0
+  '@crustjs/extensions': 0.8.0
+  '@crustjs/skills': 0.8.0
   '@effect/platform-node': 4.2.0
   '@types/node': 26.6.11
   effect: 4.2.0

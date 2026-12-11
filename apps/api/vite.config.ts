@@ -8,7 +8,7 @@ export default defineConfig({
     entry: ['src/main.ts'],
     platform: 'node',
     deps: { onlyImport: ['@effect/platform-node', 'effect'] },
-    env: { PUBLIC_CY_RELEASE: process.env.PUBLIC_CY_RELEASE ?? 'dev' },
+    env: { CY_RELEASE: process.env.CY_RELEASE ?? 'dev' },
   },
   test: { include: ['test/runtime/**/*.test.ts'], testTimeout: 20_000 },
   run: {
@@ -16,7 +16,7 @@ export default defineConfig({
       build: {
         command: 'vp pack',
         cache: {
-          env: ['PUBLIC_CY_RELEASE'],
+          env: ['CY_RELEASE'],
           input: [...toolchain, '!dist/**'],
           output: ['dist/**'],
         },

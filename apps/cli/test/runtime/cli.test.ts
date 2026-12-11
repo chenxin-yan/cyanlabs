@@ -14,7 +14,7 @@ import { startHost } from '../../../../tooling/testing.ts';
 const scratch = mkdtempSync(join(tmpdir(), 'cy-cli-'));
 const bin = join(scratch, 'cy/bin/cy.js');
 const env = { PATH: process.env.PATH, HOME: join(scratch, 'home'), XDG_CONFIG_HOME: join(scratch, 'config') };
-const release = process.env.PUBLIC_CY_RELEASE ?? 'dev';
+const release = process.env.CY_RELEASE ?? 'dev';
 let api: ReturnType<typeof startHost> | undefined;
 let apiUrl = '';
 
@@ -111,15 +111,17 @@ it('a missing or malformed server address is a configuration mistake, never a qu
   });
 });
 
-it('the one command that could ask a person, `skills`, ends without asking', async () => {
-  expect((await cy(['skills'])).status).toBe(0);
+it('the package only carries its skills: it has no command that links them and writes nothing at home', async () => {
+  expect((await cy(['skills'])).status).toBe(2);
+  expect(existsSync(env.HOME)).toBe(false);
 });
 
 it('the package runs outside any dependency tree and carries the skills generated for its release', async () => {
   for (let dir = scratch; dir !== dirname(dir); dir = dirname(dir)) {
     expect(existsSync(join(dir, 'node_modules')), dir).toBe(false);
   }
-  expect((await cy(['--version'])).stdout).toBe(`cy v${release}\n`);
+  // The release is a constant of the build, whatever the environment says later.
+  expect((await cy(['--version'], { CY_RELEASE: 'not-this-build' })).stdout).toBe(`cy v${release}\n`);
   const skill = (file: string) => readFileSync(join(scratch, 'cy/skills/cy', file), 'utf8');
   expect(skill('SKILL.md')).toContain(`version: "${release}"`);
   expect(skill('SKILL.md')).toContain('| `cy status` | runnable |');

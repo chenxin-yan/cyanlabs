@@ -13,7 +13,7 @@ afterAll(() => api.stop());
 it('status reports the release the API was built as', async () => {
   const client = makeClient(await api.url);
   const status = await Effect.runPromise(Effect.flatMap(client, client => client.status.get()));
-  expect(status).toEqual({ release: process.env.PUBLIC_CY_RELEASE ?? 'dev' });
+  expect(status).toEqual({ release: process.env.CY_RELEASE ?? 'dev' });
 });
 
 it('SIGTERM stops the API with exit status 130', async () => {
