@@ -4,9 +4,9 @@ import { handler, standardSchema } from '@crustjs/effect';
 import { help, json, version } from '@crustjs/extensions';
 import { skillFiles } from '@crustjs/skills';
 import { Data, Effect } from 'effect';
-import { makeClient } from '@cy/api-client';
-import { release } from '@cy/core';
-import { Status } from '@cy/core/contracts';
+import { makeClient } from '@cyanlabs/api-client';
+import { release } from '@cyanlabs/core';
+import { Status } from '@cyanlabs/core/contracts';
 
 const config = defineConfig({
   name: 'cy',

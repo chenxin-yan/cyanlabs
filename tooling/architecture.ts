@@ -55,7 +55,7 @@ export function checkArchitecture(root: string) {
         if (!Object.hasOwn(destination.exports, entry)) fail('private entry of another workspace');
         // shortcut: only the API composes server entries today; when the first Module arrives,
         // also allow a `/server` entry to import another one from a file only server entries reach.
-        if (entry === './server' && workspace.name !== '@cy/api') fail('server entry imported outside the API');
+        if (entry === './server' && workspace.name !== '@cyanlabs/api') fail('server entry imported outside the API');
         graph.get(workspace.name)!.add(destination.name);
       }
       // The parser's node types are not exported through the `vite` alias, so nodes are untyped.

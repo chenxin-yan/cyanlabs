@@ -2,9 +2,9 @@
 
 Cy is a single-user personal operating system built from composable Modules and Surfaces. This repository holds its architecture specification and the first part of the implementation; the [build order](#build-order) says what exists.
 
-Cy was called OS until December 2026. Prototype branches, research briefs and closed issues keep the old name; `os`, `@os/*` and `X-OS-Request` there mean `cy`, `@cy/*` and `X-Cy-Request`.
+Cy was called OS until December 2026. Prototype branches, research briefs and closed issues keep the old name; `os`, `@os/*` and `X-OS-Request` there mean `cy`, `@cyanlabs/*` and `X-Cy-Request`.
 
-The repository is `chenxin-yan/cyanlabs`. It was `chenxin-yan/os` and then, until 11 December 2026, `chenxin-yan/cy`; GitHub redirects links to both. Only the repository was renamed: the system is still Cy, the command `cy` and the packages `@cy/*`.
+The repository is `chenxin-yan/cyanlabs`. It was `chenxin-yan/os` and then, until 11 December 2026, `chenxin-yan/cy`; GitHub redirects links to both. The packages moved from `@cy/*` to `@cyanlabs/*` the same day, because the owner holds that npm scope and not `@cy`. The system is still Cy and its command is still `cy`.
 
 - [Architecture map](https://github.com/chenxin-yan/cyanlabs/issues/1): remaining decisions and their dependencies.
 - [Domain glossary](CONTEXT.md): canonical language.
@@ -31,22 +31,22 @@ This tree is the agreed skeleton, not a claim that these packages or commands ex
 
 ```text
 apps/
-  api/                  # @cy/api: HTTP host and server composition
-  cli/                  # @cy/cli: remote commands and local Sync lifecycle
-  web/                  # @cy/web: SvelteKit Surface, one slice per Module (ADR-0021)
+  api/                  # @cyanlabs/api: HTTP host and server composition
+  cli/                  # @cyanlabs/cli: remote commands and local Sync lifecycle
+  web/                  # @cyanlabs/web: SvelteKit Surface, one slice per Module (ADR-0021)
 packages/
-  core/                 # @cy/core: domain-free shared mechanics
-  tasks/                # @cy/tasks
-  notes/                # @cy/notes
-  calendar/             # @cy/calendar
-  mail/                 # @cy/mail
-  sync/                 # @cy/sync: hub and desktop replica implementation
-  workflows/            # @cy/workflows: stateless cross-Module functions
-  api-client/           # @cy/api-client: assembled HTTP contract and client
-  db/                   # @cy/db: migration tooling, never a runtime library
+  core/                 # @cyanlabs/core: domain-free shared mechanics
+  tasks/                # @cyanlabs/tasks
+  notes/                # @cyanlabs/notes
+  calendar/             # @cyanlabs/calendar
+  mail/                 # @cyanlabs/mail
+  sync/                 # @cyanlabs/sync: hub and desktop replica implementation
+  workflows/            # @cyanlabs/workflows: stateless cross-Module functions
+  api-client/           # @cyanlabs/api-client: assembled HTTP contract and client
+  db/                   # @cyanlabs/db: migration tooling, never a runtime library
     drizzle.config.ts
     migrations/         # one committed SQL/snapshot history
-infra/                  # @cy/infra: Alchemy cloud resources (ADR-0023); never imported by apps
+infra/                  # @cyanlabs/infra: Alchemy cloud resources (ADR-0023); never imported by apps
 nix/                    # CLI package, development shell, Home Manager module
                         # and the NixOS module the server imports (ADR-0023)
 flake.nix
@@ -65,26 +65,26 @@ Internal packages export TypeScript source through explicit package exports. The
 
 Each Module keeps its interface and implementation together, separated by public entry points. No wildcard exports or root barrel that exposes server implementation.
 
-| Entry                    | Responsibility                                                                             | Allowed callers                                        |
-| ------------------------ | ------------------------------------------------------------------------------------------ | ------------------------------------------------------ |
-| `@cy/<module>`           | Effect service interface; typed operations and required services, no live implementation   | Other Modules, Workflows, server handlers, tests       |
-| `@cy/<module>/contracts` | Effect Schema input/output models and public domain errors                                 | Any caller needing portable domain contracts           |
-| `@cy/<module>/http`      | HttpApi description built from those contracts, no handlers                                | HTTP contract assembly and transport callers           |
-| `@cy/<module>/server`    | Live implementation Layers and HTTP handler wiring; private adapters/Stores stay behind it | Server composition roots and that Module's tests       |
-| `@cy/sync/replica`       | Local filesystem reconciliation and replica runtime                                        | The CLI's local Sync runtime entry and Sync tests only |
+| Entry                          | Responsibility                                                                             | Allowed callers                                        |
+| ------------------------------ | ------------------------------------------------------------------------------------------ | ------------------------------------------------------ |
+| `@cyanlabs/<module>`           | Effect service interface; typed operations and required services, no live implementation   | Other Modules, Workflows, server handlers, tests       |
+| `@cyanlabs/<module>/contracts` | Effect Schema input/output models and public domain errors                                 | Any caller needing portable domain contracts           |
+| `@cyanlabs/<module>/http`      | HttpApi description built from those contracts, no handlers                                | HTTP contract assembly and transport callers           |
+| `@cyanlabs/<module>/server`    | Live implementation Layers and HTTP handler wiring; private adapters/Stores stay behind it | Server composition roots and that Module's tests       |
+| `@cyanlabs/sync/replica`       | Local filesystem reconciliation and replica runtime                                        | The CLI's local Sync runtime entry and Sync tests only |
 
 These are entry-point roles, not a requirement to create an empty file for unused capabilities. Schemas have one definition; HTTP, CLI and tests consume them instead of copying validators. Persistence declarations are not public request/response models. Domain-specific failures belong to their Module; translate SQL/provider errors at its interface, preserving useful distinctions rather than collapsing them into a universal error.
 
-Core's portable root owns genuinely shared non-domain types, including the single Ref type if cross-Module references are introduced. No Module requires structured Refs at v1; Notes uses path-based addresses under [ADR-0013](docs/adr/0013-notes-semantics.md). Server-only hosting, resource and configuration-loading mechanics live behind `@cy/core/server`; Core never imports a Module or the aggregate API contract. Modules own their configuration schemas. Configuration syntax/defaults remain the map's declarative-config decision.
+Core's portable root owns genuinely shared non-domain types, including the single Ref type if cross-Module references are introduced. No Module requires structured Refs at v1; Notes uses path-based addresses under [ADR-0013](docs/adr/0013-notes-semantics.md). Server-only hosting, resource and configuration-loading mechanics live behind `@cyanlabs/core/server`; Core never imports a Module or the aggregate API contract. Modules own their configuration schemas. Configuration syntax/defaults remain the map's declarative-config decision.
 
 An implementation Layer receives its dependencies. Package import must not read credentials, open connections, start watchers or launch jobs. Application entry points assemble Layers, supply configuration and resources, and own startup/shutdown scopes. The API root supplies shared server resources without giving one Module access to another's Store. Physical API/worker process placement remains the deployment decision; do not create speculative worker applications.
 
 ### HTTP and Workflow assembly
 
-- `@cy/api-client/contract` assembles Module and Workflow HTTP descriptions. The package root exports the reusable typed client. Both are browser-safe; neither contains handlers, Stores or global mutable client state. Surfaces supply request-specific transport/configuration where required by SSR.
+- `@cyanlabs/api-client/contract` assembles Module and Workflow HTTP descriptions. The package root exports the reusable typed client. Both are browser-safe; neither contains handlers, Stores or global mutable client state. Surfaces supply request-specific transport/configuration where required by SSR.
 - Workflows are plain stateless functions over Module interfaces, not new domain authorities. Their portable contracts/HTTP descriptions follow the same split; implementations do not import Module `/server` entries.
 - Web and ordinary CLI commands use HTTP, never Module implementation Layers. SvelteKit server loads are still Surface callers. Surface scope remains [ADR-0007](docs/adr/0007-headless-first-surfaces.md); [ADR-0014](docs/adr/0014-surface-runtime.md) specifies request admission, query/draft lifecycle, content isolation and measurement fixtures.
-- The local replica uses Sync's own HTTP description, not `@cy/api-client`. Otherwise the aggregate client depending on Sync contracts would create a package cycle back from Sync to the aggregate client. Modules never depend on aggregate assembly, Workflows or applications.
+- The local replica uses Sync's own HTTP description, not `@cyanlabs/api-client`. Otherwise the aggregate client depending on Sync contracts would create a package cycle back from Sync to the aggregate client. Modules never depend on aggregate assembly, Workflows or applications.
 
 ### Automated dependency gates
 
@@ -98,9 +98,9 @@ Use Oxlint's import restrictions/cycle checks where supported, plus a small repo
 
 ## Migration tooling
 
-`@cy/db` is a private tooling workspace, not a shared Store. Modules retain their relational declarations inside their private implementations. Its one Drizzle configuration selects those schema files explicitly and writes one history to `packages/db/migrations/`. This schema collection is the narrow tooling exception to cross-package private-source access, not permission for runtime SQL across Modules.
+`@cyanlabs/db` is a private tooling workspace, not a shared Store. Modules retain their relational declarations inside their private implementations. Its one Drizzle configuration selects those schema files explicitly and writes one history to `packages/db/migrations/`. This schema collection is the narrow tooling exception to cross-package private-source access, not permission for runtime SQL across Modules.
 
-Invoke migration tooling from the repository root with an explicit config path; verify path anchoring against the selected Drizzle version. Commit generated SQL and snapshots after review. Generation writes history and is not a normal application build. Deployment applies that history once as an explicit, uncached release step; neither API nor workers run competing startup migrations. Modules and Surfaces never import `@cy/db`. Destructive-change and recovery requirements remain [ADR-0003](docs/adr/0003-tech-stack.md).
+Invoke migration tooling from the repository root with an explicit config path; verify path anchoring against the selected Drizzle version. Commit generated SQL and snapshots after review. Generation writes history and is not a normal application build. Deployment applies that history once as an explicit, uncached release step; neither API nor workers run competing startup migrations. Modules and Surfaces never import `@cyanlabs/db`. Destructive-change and recovery requirements remain [ADR-0003](docs/adr/0003-tech-stack.md).
 
 ## Desktop and infrastructure ownership
 
@@ -125,7 +125,7 @@ Every command follows the conventions `cy status` set:
 - No command prompts. Missing input is a failure.
 - A setting comes from its flag, then its environment variable, then `config.json` in `~/.config/cy` (or `$XDG_CONFIG_HOME/cy`). The server address is `--server`, `CY_SERVER` or `"server"`.
 
-`up/down` means lifecycle, not upload/download: the replica reconciles both directions under hub authority. Only the local Sync runtime entry loads `@cy/sync/replica`; command parsing/presentation does not implement reconciliation. Local lifecycle commands are the explicit exception to the ordinary CLI's remote-only rule. CLI help and skill generation must not start a replica. Replica bookkeeping works offline and never requires direct access to hosted Postgres.
+`up/down` means lifecycle, not upload/download: the replica reconciles both directions under hub authority. Only the local Sync runtime entry loads `@cyanlabs/sync/replica`; command parsing/presentation does not implement reconciliation. Local lifecycle commands are the explicit exception to the ordinary CLI's remote-only rule. CLI help and skill generation must not start a replica. Replica bookkeeping works offline and never requires direct access to hosted Postgres.
 
 The desktop contract below is owner-approved in [Desktop distribution and Sync lifecycle](https://github.com/chenxin-yan/cyanlabs/issues/29), with rationale in [ADR-0015](docs/adr/0015-desktop-distribution-and-sync-lifecycle.md). It specifies requirements, not implemented or verified packaging/service behavior.
 

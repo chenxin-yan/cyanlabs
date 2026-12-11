@@ -22,18 +22,21 @@ it('the dependency gate accepts the allowed edges and rejects one fixture per ru
       ['packages/api-client', 'api-client', { '.': './src/index.ts' }],
       ['packages/bare', 'bare', undefined],
     ] as const) {
-      write(`${dir}/package.json`, JSON.stringify({ name: `@cy/${name}`, type: 'module', exports }));
+      write(`${dir}/package.json`, JSON.stringify({ name: `@cyanlabs/${name}`, type: 'module', exports }));
       write(`${dir}/src/index.ts`, 'export type Value = number;\n');
       write(`${dir}/src/server.ts`, 'export const store = 1;\n');
-      mkdirSync(join(root, 'node_modules/@cy'), { recursive: true });
-      symlinkSync(join(root, dir), join(root, 'node_modules/@cy', name), 'dir');
+      mkdirSync(join(root, 'node_modules/@cyanlabs'), { recursive: true });
+      symlinkSync(join(root, dir), join(root, 'node_modules/@cyanlabs', name), 'dir');
     }
     write(
       'tsconfig.json',
       JSON.stringify({ compilerOptions: { paths: { 'shortcut/*': ['./packages/tasks/src/*'] } } }),
     );
-    write('apps/api/src/main.ts', 'import { store } from "@cy/tasks/server"; import "@cy/core/server"; void store;');
-    write('apps/cli/src/cli.ts', 'import type { Value } from "@cy/api-client"; export type Result = Value;');
+    write(
+      'apps/api/src/main.ts',
+      'import { store } from "@cyanlabs/tasks/server"; import "@cyanlabs/core/server"; void store;',
+    );
+    write('apps/cli/src/cli.ts', 'import type { Value } from "@cyanlabs/api-client"; export type Result = Value;');
     const baseline = checkArchitecture(root);
     expect(baseline).toEqual({ files: 14, workspaces: 6 });
 
@@ -48,32 +51,52 @@ it('the dependency gate accepts the allowed edges and rejects one fixture per ru
       [
         'application importing an application',
         'apps/cli/src/bad.ts',
-        'import "@cy/api/src/main.ts";',
+        'import "@cyanlabs/api/src/main.ts";',
         /application source/,
       ],
       [
         'server entry from a browser-safe package',
         'packages/api-client/src/bad.ts',
-        'import "@cy/core/server";',
+        'import "@cyanlabs/core/server";',
         /server entry/,
       ],
       [
         'server entry through a re-export',
         'packages/api-client/src/bad.ts',
-        'export * from "@cy/tasks/server";',
+        'export * from "@cyanlabs/tasks/server";',
         /server entry/,
       ],
-      ['server entry through a lazy import', 'apps/cli/src/bad.ts', 'void import("@cy/tasks/server");', /server entry/],
+      [
+        'server entry through a lazy import',
+        'apps/cli/src/bad.ts',
+        'void import("@cyanlabs/tasks/server");',
+        /server entry/,
+      ],
       [
         'server entry through a type import',
         'apps/cli/src/bad.ts',
-        'type S = import("@cy/tasks/server").store;',
+        'type S = import("@cyanlabs/tasks/server").store;',
         /server entry/,
       ],
-      ['entry that is not exported', 'apps/cli/src/bad.ts', 'import "@cy/api-client/src/index.ts";', /unresolved/],
-      ['entry of a package without exports', 'apps/cli/src/bad.ts', 'import "@cy/bare/src/index.ts";', /private entry/],
-      ['computed import', 'apps/cli/src/bad.ts', 'const name = "@cy/tasks"; void import(name);', /computed import/],
-      ['CommonJS require', 'apps/cli/src/bad.ts', 'const tasks = require("@cy/tasks");', /CommonJS/],
+      [
+        'entry that is not exported',
+        'apps/cli/src/bad.ts',
+        'import "@cyanlabs/api-client/src/index.ts";',
+        /unresolved/,
+      ],
+      [
+        'entry of a package without exports',
+        'apps/cli/src/bad.ts',
+        'import "@cyanlabs/bare/src/index.ts";',
+        /private entry/,
+      ],
+      [
+        'computed import',
+        'apps/cli/src/bad.ts',
+        'const name = "@cyanlabs/tasks"; void import(name);',
+        /computed import/,
+      ],
+      ['CommonJS require', 'apps/cli/src/bad.ts', 'const tasks = require("@cyanlabs/tasks");', /CommonJS/],
       ['CommonJS createRequire', 'apps/cli/src/bad.ts', 'import { createRequire } from "node:module";', /CommonJS/],
       [
         'CommonJS createRequire through a namespace',
@@ -90,7 +113,7 @@ it('the dependency gate accepts the allowed edges and rejects one fixture per ru
       [
         'file the gate cannot parse yet',
         'apps/cli/src/Bad.svelte',
-        '<script>import "@cy/tasks/server";</script>',
+        '<script>import "@cyanlabs/tasks/server";</script>',
         /cannot check/,
       ],
     ] as const;
@@ -101,8 +124,8 @@ it('the dependency gate accepts the allowed edges and rejects one fixture per ru
       expect(checkArchitecture(root), rule).toEqual(baseline);
     }
 
-    write('packages/tasks/src/cycle.ts', 'import type { Value } from "@cy/api-client"; export type A = Value;');
-    write('packages/api-client/src/cycle.ts', 'import type { Value } from "@cy/tasks"; export type B = Value;');
+    write('packages/tasks/src/cycle.ts', 'import type { Value } from "@cyanlabs/api-client"; export type A = Value;');
+    write('packages/api-client/src/cycle.ts', 'import type { Value } from "@cyanlabs/tasks"; export type B = Value;');
     expect(() => checkArchitecture(root), 'type-only cycle between workspaces').toThrow(/workspace cycle/);
   } finally {
     rmSync(root, { recursive: true, force: true });

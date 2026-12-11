@@ -1,5 +1,5 @@
 {
-  "name": "@cy/cli",
+  "name": "@cyanlabs/cli",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -16,8 +16,8 @@
     "@crustjs/effect": "catalog:",
     "@crustjs/extensions": "catalog:",
     "@crustjs/skills": "catalog:",
-    "@cy/api-client": "workspace:*",
-    "@cy/core": "workspace:*",
+    "@cyanlabs/api-client": "workspace:*",
+    "@cyanlabs/core": "workspace:*",
     "effect": "catalog:"
   },
   "devDependencies": {

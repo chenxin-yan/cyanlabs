@@ -1,5 +1,5 @@
 {
-  "name": "@cy/api",
+  "name": "@cyanlabs/api",
   "private": true,
   "type": "module",
   "dependencies": {
@@ -7,8 +7,8 @@
     "effect": "catalog:"
   },
   "devDependencies": {
-    "@cy/api-client": "workspace:*",
-    "@cy/core": "workspace:*",
+    "@cyanlabs/api-client": "workspace:*",
+    "@cyanlabs/core": "workspace:*",
     "@types/node": "catalog:",
     "vite-plus": "catalog:"
   }

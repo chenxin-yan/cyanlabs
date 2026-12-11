@@ -23,7 +23,7 @@ export default defineConfig({
         },
       },
       // Runs the packaged `cy` against the built API as processes, so it is never cached.
-      'test:runtime': { command: 'vp test run', dependsOn: ['build', '@cy/api#build'], cache: false },
+      'test:runtime': { command: 'vp test run', dependsOn: ['build', '@cyanlabs/api#build'], cache: false },
     },
   },
 });

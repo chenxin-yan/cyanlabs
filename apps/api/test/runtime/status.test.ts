@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, expect, it } from 'vite-plus/test';
 import { Effect } from 'effect';
-import { makeClient } from '@cy/api-client';
+import { makeClient } from '@cyanlabs/api-client';
 import { startHost } from '../../../../tooling/testing.ts';
 
 // The release artifact (`vp run build`), driven over HTTP through the shared client.

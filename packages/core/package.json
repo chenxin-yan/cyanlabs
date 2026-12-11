@@ -1,5 +1,5 @@
 {
-  "name": "@cy/core",
+  "name": "@cyanlabs/core",
   "private": true,
   "type": "module",
   "exports": {

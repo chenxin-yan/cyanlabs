@@ -4,7 +4,7 @@ status: accepted
 
 # One web app with a slice per Module
 
-Keep one SvelteKit web app on one origin. Each Module's screens form a self-contained slice inside it: one folder, importing only its own Module's contract through `@cy/api-client` plus the shared shell and components, and never another slice's screens. Kit's per-route code splitting loads a slice only when it is opened. Views that span Modules, such as Today, live outside the slices and compose them.
+Keep one SvelteKit web app on one origin. Each Module's screens form a self-contained slice inside it: one folder, importing only its own Module's contract through `@cyanlabs/api-client` plus the shared shell and components, and never another slice's screens. Kit's per-route code splitting loads a slice only when it is opened. Views that span Modules, such as Today, live outside the slices and compose them.
 
 The owner considered hosting each part as a separately deployable micro frontend and rejected it. Independent deploys and failure isolation solve a multi-team problem this single-owner, single-server system does not have. The cost would be a duplicated or separately versioned shell, full page loads or a runtime-loading layer between parts, no shared query cache, a homeless Today view, several services to deploy, and a reworked one-origin request contract ([ADR-0014](0014-surface-runtime.md)). The slice rule keeps the useful part: a slice that never depends on the others can later be mounted by a second small app if one part ever needs separate hosting.
 

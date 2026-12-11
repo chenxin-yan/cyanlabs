@@ -2,7 +2,7 @@
 import { NodeRuntime } from '@effect/platform-node';
 import { Effect, Layer } from 'effect';
 import { HttpRouter, HttpServerResponse } from 'effect/http';
-import { HttpLive } from '@cy/core/server';
+import { HttpLive } from '@cyanlabs/core/server';
 
 const slow = Effect.log('SLOW_STARTED').pipe(
   Effect.andThen(Effect.sleep('500 millis')),
