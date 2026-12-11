@@ -4,7 +4,7 @@ status: accepted
 
 # Notes moves repair links in one all-or-nothing Sync batch
 
-A file or folder move made through Cy commits the move and every link rewrite as one conditional Sync batch, or nothing happens. A move made outside Cy is never repaired automatically: Notes records which links pointed at the file and offers a confirmed repair. This settles the follow-up left open by [ADR-0013](0013-notes-semantics.md), through [Prototype: safe Notes move and link repair](https://github.com/chenxin-yan/cy/issues/34). The [prototype](https://github.com/chenxin-yan/cy/blob/a29e513/prototypes/notes-move/README.md) is disposable evidence, not production code.
+A file or folder move made through Cy commits the move and every link rewrite as one conditional Sync batch, or nothing happens. A move made outside Cy is never repaired automatically: Notes records which links pointed at the file and offers a confirmed repair. This settles the follow-up left open by [ADR-0013](0013-notes-semantics.md), through [Prototype: safe Notes move and link repair](https://github.com/chenxin-yan/cyanlabs/issues/34). The [prototype](https://github.com/chenxin-yan/cyanlabs/blob/a29e513/prototypes/notes-move/README.md) is disposable evidence, not production code.
 
 ## Moves made through Cy
 
@@ -33,7 +33,7 @@ The prototype README lists eleven smaller supervisor defaults that fill gaps in 
 ## What this requires
 
 - **Sync** gains two capabilities, recorded in ADR-0004: a batch that mixes a known-identity move with conditional edits, and a batch condition on the Atlas position that refuses instead of re-evaluating. An opaque caller note stored with the receipt lets Notes recover its result without a second log.
-- **The production parser** must pass the prototype's [17 acceptance rows](https://github.com/chenxin-yan/cy/blob/a29e513/prototypes/notes-move/parser-acceptance.json) as well as ADR-0013's fixtures. They cover link forms the throwaway parser misses (table-escaped wikilink pipes, reference-style links, nested and escaped forms) and text it wrongly rewrites (indented code, HTML and `%%` comments, maths, YAML comments). Three rows follow the owner's decision and are not defined by CommonMark or observed in Obsidian.
+- **The production parser** must pass the prototype's [17 acceptance rows](https://github.com/chenxin-yan/cyanlabs/blob/a29e513/prototypes/notes-move/parser-acceptance.json) as well as ADR-0013's fixtures. They cover link forms the throwaway parser misses (table-escaped wikilink pipes, reference-style links, nested and escaped forms) and text it wrongly rewrites (indented code, HTML and `%%` comments, maths, YAML comments). Three rows follow the owner's decision and are not defined by CommonMark or observed in Obsidian.
 - **The eight randomised properties** in the prototype become a standing test of the production implementation.
 
 ## Accepted limits

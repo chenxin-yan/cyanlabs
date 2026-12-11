@@ -6,7 +6,7 @@ status: accepted
 
 Notes interprets ordinary Atlas files without requiring them to become uniformly structured records. Use CommonMark as the Markdown foundation with explicit Obsidian-compatible link extensions, field-level metadata diagnostics, path-based addresses and automatic safe link repair for managed moves. This preserves the owner's writing conventions without introducing note IDs or treating malformed metadata as lost content.
 
-The owner confirmed the semantic direction in [Notes Module: metadata schemas and link semantics](https://github.com/chenxin-yan/cy/issues/25) and the heading-only compatibility profile below in [Prototype: Obsidian link resolution compatibility](https://github.com/chenxin-yan/cy/issues/33). The move-repair protocol remains an explicit follow-up decision; neither this specification nor the Obsidian observations establish an implemented Notes resolver. [ADR-0011](0011-notes-consistency.md) continues to own save acknowledgement, accepted-state browsing, index freshness and recovery; [ADR-0004](0004-sync-semantics.md) owns file authority and preservation.
+The owner confirmed the semantic direction in [Notes Module: metadata schemas and link semantics](https://github.com/chenxin-yan/cyanlabs/issues/25) and the heading-only compatibility profile below in [Prototype: Obsidian link resolution compatibility](https://github.com/chenxin-yan/cyanlabs/issues/33). The move-repair protocol remains an explicit follow-up decision; neither this specification nor the Obsidian observations establish an implemented Notes resolver. [ADR-0011](0011-notes-consistency.md) continues to own save acknowledgement, accepted-state browsing, index freshness and recovery; [ADR-0004](0004-sync-semantics.md) owns file authority and preservation.
 
 ## Metadata and discovery
 
@@ -89,7 +89,7 @@ Notes should automatically repair affected internal document links for Cy-manage
 
 Never overwrite concurrent edits or claim every link was repaired when some rewrites failed. External moves permit automatic repair only when identity is established; uncertain observations remain unresolved for review, not guessed from names/content. Handle edits already made by an external editor without duplicating or undoing its repair.
 
-[ADR-0022](0022-notes-move-and-link-repair.md) now selects the concrete affected-set, acknowledgement, crash/retry and partial-failure contract, from [Prototype: safe Notes move and link repair](https://github.com/chenxin-yan/cy/issues/34). The rest of this paragraph is the gate it had to pass. A lagging index is not proof of a complete repair set; a move plus several note rewrites is not implicitly atomic. Automatic repair is accepted intent, not a promise that the existing single-operation contract already implements it. If it cannot preserve work, return to the owner rather than silently weakening safety.
+[ADR-0022](0022-notes-move-and-link-repair.md) now selects the concrete affected-set, acknowledgement, crash/retry and partial-failure contract, from [Prototype: safe Notes move and link repair](https://github.com/chenxin-yan/cyanlabs/issues/34). The rest of this paragraph is the gate it had to pass. A lagging index is not proof of a complete repair set; a move plus several note rewrites is not implicitly atomic. Automatic repair is accepted intent, not a promise that the existing single-operation contract already implements it. If it cannot preserve work, return to the owner rather than silently weakening safety.
 
 ## Trade-offs and verification boundary
 

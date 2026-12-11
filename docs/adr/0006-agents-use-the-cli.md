@@ -29,4 +29,4 @@ The [operating draft](../../Productivity%20System%20-%20Working%20Draft.md#8-dai
 
 ## Decision record
 
-[Agent Surface: what AI-native means concretely](https://github.com/chenxin-yan/cy/issues/14). Planning only; no CLI, live review Tasks, agent configuration, or runtime behavior was implemented or verified by this decision.
+[Agent Surface: what AI-native means concretely](https://github.com/chenxin-yan/cyanlabs/issues/14). Planning only; no CLI, live review Tasks, agent configuration, or runtime behavior was implemented or verified by this decision.

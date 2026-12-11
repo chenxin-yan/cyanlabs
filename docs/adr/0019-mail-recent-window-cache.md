@@ -4,7 +4,7 @@ status: accepted
 
 # Mail caches the last 30 days and fetches older mail on demand
 
-Replace the full ordinary-mail mirror from [ADR-0010](0010-google-mail-client.md) with a bounded cache. Keep whole messages for recent and recently opened mail, and fetch older mail from Gmail when needed. Everything else in ADR-0010 stands: Gmail's authority, history polling, deletion following, account removal, Gmail-backed search, explicit drafts and the untrusted-content boundary. Decided while settling [Deployment contract: NixOS server ingress, capacity and portable exit](https://github.com/chenxin-yan/cy/issues/22).
+Replace the full ordinary-mail mirror from [ADR-0010](0010-google-mail-client.md) with a bounded cache. Keep whole messages for recent and recently opened mail, and fetch older mail from Gmail when needed. Everything else in ADR-0010 stands: Gmail's authority, history polling, deletion following, account removal, Gmail-backed search, explicit drafts and the untrusted-content boundary. Decided while settling [Deployment contract: NixOS server ingress, capacity and portable exit](https://github.com/chenxin-yan/cyanlabs/issues/22).
 
 The owner preferred not to download whole mailboxes. ADR-0010 already sends search to Gmail, so mail outside a recent window rarely needs to be local.
 

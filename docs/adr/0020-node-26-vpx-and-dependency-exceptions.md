@@ -4,9 +4,9 @@ status: accepted
 
 # Node 26, the Vite+ `vpx` runner and a narrow Vite peer exception
 
-Refresh the [ADR-0012](0012-runtime-and-development-tooling.md) toolchain against the November 2026 releases (Vite+ 1.5, Vitest 5.1, Effect 4.1, SvelteKit 3.1, Crust 0.5). Decided while upgrading the [Node and Vite+ stack probe](https://github.com/chenxin-yan/cy/issues/32). The [repository contract](../../README.md#development-and-release-contract) remains the single detailed specification.
+Refresh the [ADR-0012](0012-runtime-and-development-tooling.md) toolchain against the November 2026 releases (Vite+ 1.5, Vitest 5.1, Effect 4.1, SvelteKit 3.1, Crust 0.5). Decided while upgrading the [Node and Vite+ stack probe](https://github.com/chenxin-yan/cyanlabs/issues/32). The [repository contract](../../README.md#development-and-release-contract) remains the single detailed specification.
 
-> **Update, 6 Dec 2026:** the [pin refresh](https://github.com/chenxin-yan/cy/issues/41) moved to Vite+ 1.9, Vitest 5.1.2, Effect 4.2, SvelteKit 3.5 and Crust 0.7. The Vite peer exception below is **removed**: Vite+ now versions its core after Vite's major (8.4.0), so strict peer checks pass with no rule. The other decisions stand.
+> **Update, 6 Dec 2026:** the [pin refresh](https://github.com/chenxin-yan/cyanlabs/issues/41) moved to Vite+ 1.9, Vitest 5.1.2, Effect 4.2, SvelteKit 3.5 and Crust 0.7. The Vite peer exception below is **removed**: Vite+ now versions its core after Vite's major (8.4.0), so strict peer checks pass with no rule. The other decisions stand.
 
 ## Decisions
 
@@ -23,7 +23,7 @@ Refresh the [ADR-0012](0012-runtime-and-development-tooling.md) toolchain agains
 - **Package manager: Vite+'s model.** `vp run` provisions the pnpm named in `packageManager` (pinned with its integrity hash) and puts it first on task PATH. Direct commands use the Nix pnpm of the same version, enforced by `pmOnFail: error`. Offline Nix builds call `vp build`/`vp pack` directly.
 - **CLI build: `crust build` with Crust's embedded Bun.**
   - No Bun is added to the toolchain; the builder ships its own.
-  - That binary is a generic dynamically linked Linux executable. It runs on hosts with nix-ld, and a Nix derivation must patch it (`autoPatchelfHook`), which is owned by [Nix desktop packaging verification](https://github.com/chenxin-yan/cy/issues/35).
+  - That binary is a generic dynamically linked Linux executable. It runs on hosts with nix-ld, and a Nix derivation must patch it (`autoPatchelfHook`), which is owned by [Nix desktop packaging verification](https://github.com/chenxin-yan/cyanlabs/issues/35).
 
 ## One copy per process
 
@@ -47,4 +47,4 @@ Effect 4's `http`, `http-api` and `sql` modules are still marked unstable and ma
 - TypeScript 7 remains the checker, together with the temporary TS6 companion. svelte-check and `svelte-kit sync` still need the TS6 compiler API ([language-tools#3063](https://github.com/sveltejs/language-tools/issues/3063) is open).
 - One Effect copy, exact pins, frozen installs and the weekly grouped review all stay.
 
-The [stack probe](https://github.com/chenxin-yan/cy/tree/probe/node-vite-nub/prototypes/node-vite-nub) (branch `probe/node-vite-nub`, evidence `2026-11-08/`) passes gate 1 with these settings: strict fresh install, frozen reinstall, peer check, the negative peer test and per-process identity. Gates 2–6 (runner behavior, fixtures, diagnostics, task caching, artifacts) remain with [the stack verification task](https://github.com/chenxin-yan/cy/issues/32). The refreshed pins pass all six gates (evidence `2026-12-06/`).
+The [stack probe](https://github.com/chenxin-yan/cyanlabs/tree/probe/node-vite-nub/prototypes/node-vite-nub) (branch `probe/node-vite-nub`, evidence `2026-11-08/`) passes gate 1 with these settings: strict fresh install, frozen reinstall, peer check, the negative peer test and per-process identity. Gates 2–6 (runner behavior, fixtures, diagnostics, task caching, artifacts) remain with [the stack verification task](https://github.com/chenxin-yan/cyanlabs/issues/32). The refreshed pins pass all six gates (evidence `2026-12-06/`).

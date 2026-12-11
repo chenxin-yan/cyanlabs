@@ -4,7 +4,7 @@ status: accepted
 
 # Independent restic backups to Cloudflare R2 with a manual, re-enrolling restore
 
-The owner selected Cy-orchestrated backups using restic as the storage engine, sent to Cloudflare R2 in an account independent of the hosting provider. Sync replicas and revision history are not backups ([ADR-0002](0002-hosting-and-access.md)); this provides the independent copy behind the accepted targets of at most 24 hours of lost changes and restoration within 24 hours. Decided in [Backup & recovery: self-built independent copies and portable restore](https://github.com/chenxin-yan/cy/issues/21). These are design requirements, not verified guarantees.
+The owner selected Cy-orchestrated backups using restic as the storage engine, sent to Cloudflare R2 in an account independent of the hosting provider. Sync replicas and revision history are not backups ([ADR-0002](0002-hosting-and-access.md)); this provides the independent copy behind the accepted targets of at most 24 hours of lost changes and restoration within 24 hours. Decided in [Backup & recovery: self-built independent copies and portable restore](https://github.com/chenxin-yan/cyanlabs/issues/21). These are design requirements, not verified guarantees.
 
 ## Engine and destination
 

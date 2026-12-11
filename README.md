@@ -4,14 +4,16 @@ Cy is a single-user personal operating system built from composable Modules and 
 
 Cy was called OS until December 2026. Prototype branches, research briefs and closed issues keep the old name; `os`, `@os/*` and `X-OS-Request` there mean `cy`, `@cy/*` and `X-Cy-Request`.
 
-- [Architecture map](https://github.com/chenxin-yan/cy/issues/1): remaining decisions and their dependencies.
+The repository is `chenxin-yan/cyanlabs`. It was `chenxin-yan/os` and then, until 11 December 2026, `chenxin-yan/cy`; GitHub redirects links to both. Only the repository was renamed: the system is still Cy, the command `cy` and the packages `@cy/*`.
+
+- [Architecture map](https://github.com/chenxin-yan/cyanlabs/issues/1): remaining decisions and their dependencies.
 - [Domain glossary](CONTEXT.md): canonical language.
 - [Architecture decisions](docs/adr/): accepted constraints and trade-offs.
 - [Operating model](Productivity%20System%20-%20Working%20Draft.md): owner workflows, revised as decisions simplify them.
 
 ## Working in the repository
 
-Built so far, from [slice 0](https://github.com/chenxin-yan/cy/issues/40): Core, the API with its status endpoint, the API client and `cy status`.
+Built so far, from [slice 0](https://github.com/chenxin-yan/cyanlabs/issues/40): Core, the API with its status endpoint, the API client and `cy status`.
 
 ```sh
 nix develop      # Node, pnpm and nixfmt at the pinned versions
@@ -125,7 +127,7 @@ Every command follows the conventions `cy status` set:
 
 `up/down` means lifecycle, not upload/download: the replica reconciles both directions under hub authority. Only the local Sync runtime entry loads `@cy/sync/replica`; command parsing/presentation does not implement reconciliation. Local lifecycle commands are the explicit exception to the ordinary CLI's remote-only rule. CLI help and skill generation must not start a replica. Replica bookkeeping works offline and never requires direct access to hosted Postgres.
 
-The desktop contract below is owner-approved in [Desktop distribution and Sync lifecycle](https://github.com/chenxin-yan/cy/issues/29), with rationale in [ADR-0015](docs/adr/0015-desktop-distribution-and-sync-lifecycle.md). It specifies requirements, not implemented or verified packaging/service behavior.
+The desktop contract below is owner-approved in [Desktop distribution and Sync lifecycle](https://github.com/chenxin-yan/cyanlabs/issues/29), with rationale in [ADR-0015](docs/adr/0015-desktop-distribution-and-sync-lifecycle.md). It specifies requirements, not implemented or verified packaging/service behavior.
 
 ### Desktop distribution and configuration
 
@@ -177,7 +179,7 @@ Keep previous Nix generations/closures while package rollback is needed; garbage
 
 ### Desktop verification boundary
 
-[Task: verify Nix desktop packaging and supervised Sync lifecycle](https://github.com/chenxin-yan/cy/issues/35) ran this contract on real supervisors: systemd in NixOS test VMs and launchd in a throwaway macOS VM. Its [probe](https://github.com/chenxin-yan/cy/tree/probe/nix-desktop/prototypes/node-vite-nub) (branch `probe/nix-desktop`) holds the flake outputs, the Home Manager module, a thin `cy sync run` around the Sync prototype, and a requirement-by-requirement table. It is evidence, not production code.
+[Task: verify Nix desktop packaging and supervised Sync lifecycle](https://github.com/chenxin-yan/cyanlabs/issues/35) ran this contract on real supervisors: systemd in NixOS test VMs and launchd in a throwaway macOS VM. Its [probe](https://github.com/chenxin-yan/cyanlabs/tree/probe/nix-desktop/prototypes/node-vite-nub) (branch `probe/nix-desktop`) holds the flake outputs, the Home Manager module, a thin `cy sync run` around the Sync prototype, and a requirement-by-requirement table. It is evidence, not production code.
 
 Demonstrated on both platforms:
 
@@ -199,7 +201,7 @@ Failures and limits the implementation must carry:
 
 ### Hosted deployment
 
-[ADR-0023](docs/adr/0023-raspberry-pi-server-and-alchemy.md) puts the server on the owner's Raspberry Pi 5 at home. The owner's dotfiles own that machine's NixOS configuration and import the NixOS module this repository exports; cloud resources are declared with Alchemy in the `infra/` workspace. [ADR-0018](docs/adr/0018-nixos-server-and-declarative-infrastructure.md) still governs the rest: NixOS, sops-nix for secrets and Tailscale-only ingress. Application code must not import infrastructure definitions or depend on provider-specific identifiers. This section is the deployment contract settled in [Deployment contract](https://github.com/chenxin-yan/cy/issues/22). Nothing here is provisioned or verified yet.
+[ADR-0023](docs/adr/0023-raspberry-pi-server-and-alchemy.md) puts the server on the owner's Raspberry Pi 5 at home. The owner's dotfiles own that machine's NixOS configuration and import the NixOS module this repository exports; cloud resources are declared with Alchemy in the `infra/` workspace. [ADR-0018](docs/adr/0018-nixos-server-and-declarative-infrastructure.md) still governs the rest: NixOS, sops-nix for secrets and Tailscale-only ingress. Application code must not import infrastructure definitions or depend on provider-specific identifiers. This section is the deployment contract settled in [Deployment contract](https://github.com/chenxin-yan/cyanlabs/issues/22). Nothing here is provisioned or verified yet.
 
 **Server layout**
 
@@ -328,7 +330,7 @@ Vite Task is the sole task orchestrator. Put task dependencies and cache policy 
 
 Use Vite Task's automatic file tracking, adding explicit inputs/outputs where the command's behavior requires them. Account for transitive source, root configuration, manifests, lockfile and toolchain/release identity. Explicitly configure output-affecting environment inputs outside supported cooperative reporting; automatic file observation is not universal environment tracking. Do not treat passthrough secrets as fingerprinted inputs. Verify source/environment changes invalidate downstream results and cache hits restore promised artifacts; non-emitting checks produce no file artifacts.
 
-Release artifacts, as proven by the [stack probe](https://github.com/chenxin-yan/cy/issues/32):
+Release artifacts, as proven by the [stack probe](https://github.com/chenxin-yan/cyanlabs/issues/32):
 
 | Application | Build                                                                                            | Output                                                                                  | Release copy                                                                       |
 | ----------- | ------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
@@ -342,7 +344,7 @@ Keep dev/watch tasks persistent and uncached. Migration generation/application, 
 
 ## Build order
 
-Decided in [Build order: first slice and Module sequence](https://github.com/chenxin-yan/cy/issues/39). Each slice goes through `/to-spec`, `/to-tickets` and `/implement`. One slice at a time: a slice is finished when its checks pass, it is deployed to the server and the owner has used it. Only then does the next one start.
+Decided in [Build order: first slice and Module sequence](https://github.com/chenxin-yan/cyanlabs/issues/39). Each slice goes through `/to-spec`, `/to-tickets` and `/implement`. One slice at a time: a slice is finished when its checks pass, it is deployed to the server and the owner has used it. Only then does the next one start.
 
 | #   | Slice                                                                                                                                                                                                                                                      | Finished when                                                                                              |
 | --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
@@ -357,7 +359,7 @@ Decided in [Build order: first slice and Module sequence](https://github.com/che
 - Every Module's API and CLI come before any web screen. The owner chose this over starting the web after Calendar; nothing is usable on a phone until slice 6, and the web framework decision stays open until then.
 - Tasks and Calendar come before Sync: the easiest Module proves the whole stack first.
 - Each Module announces its changes from its first slice (ADR-0024).
-- [Prototype: Mail rendering and rich-text draft fidelity](https://github.com/chenxin-yan/cy/issues/30) must close before the Mail screens in slice 6.
+- [Prototype: Mail rendering and rich-text draft fidelity](https://github.com/chenxin-yan/cyanlabs/issues/30) must close before the Mail screens in slice 6.
 - Slice 0 needs the owner's Cloudflare and Tailscale accounts and the domain name; slice 2 needs the Google Cloud project.
 - Migration of existing data, phone share-sheet capture and configuration schemas are outside this sequence.
 
@@ -365,13 +367,13 @@ Decided in [Build order: first slice and Module sequence](https://github.com/che
 
 This remains a planning contract, not a production scaffold. [ADR-0012](docs/adr/0012-runtime-and-development-tooling.md) records the owner-approved tooling reconsideration. The [earlier Bun baseline](docs/research/stack-compatibility.md) preserves valid historical evidence, not a compatible catalog for this Node/pnpm/Vite+ selection. Production packages, Nix derivations and deployment/service lifecycles remain unimplemented. [Current tooling research](docs/research/runtime-tooling-reconsideration.md) records technical and community evidence; [earlier tooling research](docs/research/monorepo-tooling.md) is historical.
 
-- [Verify the Node and Vite+ stack](https://github.com/chenxin-yan/cy/issues/32) is complete, and [Refresh pins and rerun the stack checks](https://github.com/chenxin-yan/cy/issues/41) brought every pin up to date on 6 Dec 2026. The [probe](https://github.com/chenxin-yan/cy/tree/probe/node-vite-nub/prototypes/node-vite-nub) holds the authoritative catalog (`pnpm-workspace.yaml`) and lockfile, and its `verify.sh` passes every gate from a fresh clone.
-  - The verified versions are the probe's catalog and `flake.lock`; its [results](https://github.com/chenxin-yan/cy/blob/probe/node-vite-nub/prototypes/node-vite-nub/evidence/RESULTS.md) list each pin before and after the refresh. pnpm and Playwright follow what Nixpkgs ships, not the newest npm release. The repository has since moved the Crust packages to 0.8, which the probe never ran.
+- [Verify the Node and Vite+ stack](https://github.com/chenxin-yan/cyanlabs/issues/32) is complete, and [Refresh pins and rerun the stack checks](https://github.com/chenxin-yan/cyanlabs/issues/41) brought every pin up to date on 6 Dec 2026. The [probe](https://github.com/chenxin-yan/cyanlabs/tree/probe/node-vite-nub/prototypes/node-vite-nub) holds the authoritative catalog (`pnpm-workspace.yaml`) and lockfile, and its `verify.sh` passes every gate from a fresh clone.
+  - The verified versions are the probe's catalog and `flake.lock`; its [results](https://github.com/chenxin-yan/cyanlabs/blob/probe/node-vite-nub/prototypes/node-vite-nub/evidence/RESULTS.md) list each pin before and after the refresh. pnpm and Playwright follow what Nixpkgs ships, not the newest npm release. The repository has since moved the Crust packages to 0.8, which the probe never ran.
   - Accepted upstream limit: one svelte-check `--tsgo` false negative, a missing `.svelte` import ([#3187](https://github.com/sveltejs/language-tools/issues/3187)), with a tripwire that fails when it is fixed. A non-gating trial shows `--tsgo-experimental-api` catches it; selecting that experimental mode is a later owner decision.
   - Fixed upstream since the first verification: the second `--tsgo` false negative ([#3142](https://github.com/sveltejs/language-tools/issues/3142)) and Kit tasks fingerprinting the whole environment ([vite-task#505](https://github.com/voidzero-dev/vite-task/issues/505)). A task receives only the environment variables declared for it.
   - A Crust 0.7 CLI handles SIGINT and SIGTERM itself: it runs its cleanup and then dies by that signal, where Crust 0.5 exited with code 130. Re-check the Sync unit's exit handling against this in slice 3.
-- [Deployment contract](https://github.com/chenxin-yan/cy/issues/22) is settled in [Hosted deployment](#hosted-deployment). Its verification checklist runs during implementation, not planning.
-- [Desktop distribution and Sync lifecycle](https://github.com/chenxin-yan/cy/issues/29) settles the Nix/Home Manager-only desktop contract above. [Verify Nix desktop packaging and supervised Sync lifecycle](https://github.com/chenxin-yan/cy/issues/35) supplied the build and real-supervisor evidence recorded under Desktop verification boundary.
+- [Deployment contract](https://github.com/chenxin-yan/cyanlabs/issues/22) is settled in [Hosted deployment](#hosted-deployment). Its verification checklist runs during implementation, not planning.
+- [Desktop distribution and Sync lifecycle](https://github.com/chenxin-yan/cyanlabs/issues/29) settles the Nix/Home Manager-only desktop contract above. [Verify Nix desktop packaging and supervised Sync lifecycle](https://github.com/chenxin-yan/cyanlabs/issues/35) supplied the build and real-supervisor evidence recorded under Desktop verification boundary.
 - Declarative configuration schemas remain with the architecture map and are deferred until Modules exist to configure. The build sequence is [Build order](#build-order) above.
 
-Decisions: [Monorepo layout and per-package contract](https://github.com/chenxin-yan/cy/issues/16), recorded in [ADR-0008](docs/adr/0008-monorepo-contract.md), with runtime/tooling superseded by [Reconsider runtime and development tooling](https://github.com/chenxin-yan/cy/issues/31) and [ADR-0012](docs/adr/0012-runtime-and-development-tooling.md).
+Decisions: [Monorepo layout and per-package contract](https://github.com/chenxin-yan/cyanlabs/issues/16), recorded in [ADR-0008](docs/adr/0008-monorepo-contract.md), with runtime/tooling superseded by [Reconsider runtime and development tooling](https://github.com/chenxin-yan/cyanlabs/issues/31) and [ADR-0012](docs/adr/0012-runtime-and-development-tooling.md).

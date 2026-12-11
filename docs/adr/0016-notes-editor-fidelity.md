@@ -4,7 +4,7 @@ status: accepted
 
 # Source-backed Notes editing with lossless text and explicit recovery
 
-Use CodeMirror 6 over the original Markdown text for Obsidian-style live preview. Formatting is presentation, not a document model serialized back to Markdown. The owner accepted the disposable editor after a desktop-only trial and chose whole-note source fallback rather than risk changing unsupported content. This resolves [Prototype: rich-text Markdown fidelity and draft-safe autosave](https://github.com/chenxin-yan/cy/issues/27); it does not ship the web Surface.
+Use CodeMirror 6 over the original Markdown text for Obsidian-style live preview. Formatting is presentation, not a document model serialized back to Markdown. The owner accepted the disposable editor after a desktop-only trial and chose whole-note source fallback rather than risk changing unsupported content. This resolves [Prototype: rich-text Markdown fidelity and draft-safe autosave](https://github.com/chenxin-yan/cyanlabs/issues/27); it does not ship the web Surface.
 
 ## Text and preview contract
 

@@ -35,7 +35,7 @@ Railway reduces infrastructure work but introduces deployment and billing constr
 
 ## References
 
-- [Hosting topology: Raspberry Pi vs VPS, domain and access model](https://github.com/chenxin-yan/cy/issues/3)
+- [Hosting topology: Raspberry Pi vs VPS, domain and access model](https://github.com/chenxin-yan/cyanlabs/issues/3)
 - [Railway Tailscale Forwarder](https://docs.railway.com/guides/set-up-a-tailscale-forwarder)
 - [Railway pricing](https://docs.railway.com/pricing/plans) and [persistent volumes](https://docs.railway.com/volumes)
 - [Tailscale HTTPS certificates](https://tailscale.com/docs/how-to/set-up-https-certificates)

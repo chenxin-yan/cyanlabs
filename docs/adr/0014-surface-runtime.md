@@ -6,7 +6,7 @@ status: accepted
 
 Keep the single HttpApi contract and polling architecture from [ADR-0003](0003-tech-stack.md) and [ADR-0007](0007-headless-first-surfaces.md). [ADR-0024](0024-live-views-through-change-hints.md) adds a change-hint stream: while it is connected the five-second polling below drops to a slow safety net, and while it is not, this contract applies unchanged. Make admission explicit rather than relying on network membership or SvelteKit form protection; keep drafts separate from refreshed data, and bound queries instead of building a reactive framework. The owner selected conflict review over automatic field merging, blocked external images, Calendar queries up to one year, and small repeatable performance checks on their actual devices.
 
-This is the concrete contract for [Surface runtime contract: request safety, query lifecycle and benchmark fixtures](https://github.com/chenxin-yan/cy/issues/28). Numeric limits below are initial implementation/test envelopes, not observed library sizes, production capacity or latency guarantees. They are ordinary constants, not a new configuration system.
+This is the concrete contract for [Surface runtime contract: request safety, query lifecycle and benchmark fixtures](https://github.com/chenxin-yan/cyanlabs/issues/28). Numeric limits below are initial implementation/test envelopes, not observed library sizes, production capacity or latency guarantees. They are ordinary constants, not a new configuration system.
 
 ## Private-origin admission
 
@@ -107,7 +107,7 @@ The stack task owns Node SSR/hydration/adapter integration and exact compatible 
 
 ## Evidence and consequences
 
-Inspected candidate sources: [Kit 3.0.0-next.27 CSRF](https://unpkg.com/@sveltejs/kit@3.0.0-next.27/src/runtime/server/csrf.js), [Svelte Query 6.2.4 provider](https://unpkg.com/@tanstack/svelte-query@6.2.4/src/QueryClientProvider.svelte), and its dependency [query-core 5.103.2 retryer](https://unpkg.com/@tanstack/query-core@5.103.2/src/retryer.ts) / [query cancellation](https://unpkg.com/@tanstack/query-core@5.103.2/src/query.ts). Kit's form-CSRF predicate does not protect a separate JSON API; Query defaults require explicit polling/retry/freshness policy. Candidate-source observations do not certify the pending [Node/Vite+ bundle](https://github.com/chenxin-yan/cy/issues/32); rerun relevant checks against its accepted pins.
+Inspected candidate sources: [Kit 3.0.0-next.27 CSRF](https://unpkg.com/@sveltejs/kit@3.0.0-next.27/src/runtime/server/csrf.js), [Svelte Query 6.2.4 provider](https://unpkg.com/@tanstack/svelte-query@6.2.4/src/QueryClientProvider.svelte), and its dependency [query-core 5.103.2 retryer](https://unpkg.com/@tanstack/query-core@5.103.2/src/retryer.ts) / [query cancellation](https://unpkg.com/@tanstack/query-core@5.103.2/src/query.ts). Kit's form-CSRF predicate does not protect a separate JSON API; Query defaults require explicit polling/retry/freshness policy. Candidate-source observations do not certify the pending [Node/Vite+ bundle](https://github.com/chenxin-yan/cyanlabs/issues/32); rerun relevant checks against its accepted pins.
 
 Browser mechanisms: [CORS custom-header preflight](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS), [iframe sandbox and escape caveats](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/iframe), and [CSP](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy). Sanitization, sandbox and resource restrictions are complementary, not interchangeable.
 
