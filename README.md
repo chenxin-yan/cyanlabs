@@ -15,7 +15,7 @@ The naming rule: the full name is Cyanlabs and the short name is Cy. Use the ful
 
 ## Working in the repository
 
-Built so far, from [slice 0](https://github.com/chenxin-yan/cyanlabs/issues/40): Core, the API and its migration command, the API client and `cy status`.
+Built so far, from [slice 0](https://github.com/chenxin-yan/cyanlabs/issues/40): Core, the API and its migration and backup commands, the API client and `cy status`.
 
 ```sh
 nix develop      # Node, pnpm, nixfmt, Postgres 18 and restic
@@ -41,10 +41,12 @@ Run `node apps/api/dist/backup.mjs` with one action:
 
 - `backup`: stream a consistent `pg_dump` to restic. Before a migration use the release matching the current schema. The snapshot contains history up to the start of this run, not its own result.
 - `weekly`: check repository integrity and read a random 5% of packs.
-- `monthly`: restore into a disposable database and read its history, then drop it. This job needs `CREATEDB` and space for a second database.
+- `monthly`: restore into a disposable database and read its history, then drop it. This job needs `CREATEDB` and space for a second database. After a release change, take a new backup first: the monthly check refuses a previous release’s snapshot just like manual restore.
 - `restore`: with the API and other writers stopped, use the restore-only credentials and an empty `cy` database. Run the exact release tagged on the latest Cy snapshot. The command downloads to a private temporary directory, loads in one transaction, then runs that release's forward migrations. If migration fails, the loaded database remains; fix forward or retry on a fresh empty target. Run the newer release's migration command separately to upgrade. Manual restore preserves the backed-up history.
 
-The first three actions record success or failure in Postgres. Timers belong to the NixOS module. Only the owner prunes, from a separate machine with the prune credential, never from the server. Review `restic forget --keep-within 2d --keep-daily 30 --keep-monthly 12 --dry-run` before replacing `--dry-run` with `--prune`. This keeps everything for two days, then daily copies for 30 days and monthly copies for 12 months, subject to R2's 30-day lock ([ADR-0017](docs/adr/0017-backup-and-recovery.md)).
+The first three actions record success or failure in Postgres. If the database is unavailable or its schema does not match, the command refuses to start, reports the error and exits nonzero without writing history. Timers belong to the NixOS module.
+
+Only the owner prunes, from a separate machine with the prune credential, never from the server. Review `restic forget --keep-within 2d --keep-daily 30 --keep-monthly 12 --dry-run` before replacing `--dry-run` with `--prune`. This keeps everything for two days, then daily copies for 30 days and monthly copies for 12 months, subject to R2's 30-day lock ([ADR-0017](docs/adr/0017-backup-and-recovery.md)).
 
 ## Planned repository layout
 

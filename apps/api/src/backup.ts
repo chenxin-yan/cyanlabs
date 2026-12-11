@@ -12,7 +12,7 @@ import { applyMigrations, checkSchema, migrationsFolder } from './database.ts';
 import { backupRuns } from './schema.ts';
 
 // Pass file paths, not secret values. Never forward tool diagnostics or inherited credential overrides.
-function restic(...args: string[]) {
+function restic(action: string, ...args: string[]) {
   const { PATH, RESTIC_REPOSITORY, RESTIC_PASSWORD_FILE, AWS_SHARED_CREDENTIALS_FILE } = process.env;
   if (
     !RESTIC_PASSWORD_FILE ||
@@ -21,7 +21,7 @@ function restic(...args: string[]) {
   ) {
     throw new Error('Expected a local repository or S3 with a credentials file, and a restic password file');
   }
-  return run('restic', ['--no-cache', ...args], {
+  return run('restic', [action, '--no-cache', ...args], {
     PATH,
     RESTIC_REPOSITORY,
     RESTIC_PASSWORD_FILE,
@@ -35,7 +35,11 @@ function run(tool: string, args: string[], env: NodeJS.ProcessEnv = { PATH: proc
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'ignore'],
   });
-  if (result.status !== 0) throw new Error(`${tool} failed (exit ${result.status})`);
+  if (result.status !== 0) {
+    const operation = tool === 'restic' ? 'restic ' + args[0] : tool;
+    const reason = result.signal ?? (result.status === null ? 'could not run' : `exit ${result.status}`);
+    throw new Error(`${operation} failed (${reason})`);
+  }
   return result.stdout;
 }
 

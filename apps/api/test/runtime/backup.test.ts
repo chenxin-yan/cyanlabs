@@ -60,6 +60,7 @@ it('keeps the last successful backup visible after a failed attempt', async () =
   expect(before).toMatchObject({ latestRun: { kind: 'backup', succeeded: true } });
   const failed = command('backup', { RESTIC_PASSWORD_FILE: pg.env.HOME + '/missing' });
   expect(failed.status).toBe(1);
+  expect(failed.stderr).toContain('restic backup failed');
   expect(await status()).toMatchObject({
     latestRun: { kind: 'backup', succeeded: false },
     lastGoodBackup: { finishedAt: before.latestRun.finishedAt, ageSeconds: expect.any(Number) },
@@ -96,6 +97,11 @@ it('refuses another release before loading, then restores the original history a
     const folder = dir + '/dist/migrations/' + next;
     mkdirSync(folder);
     writeFileSync(folder + '/migration.sql', 'CREATE TABLE probe (id int);');
+    const before = await status();
+    const refused = command('backup', {}, dir + '/dist/backup.mjs');
+    expect(refused.status).toBe(1);
+    expect(refused.stderr).toContain('Schema mismatch');
+    expect((await status()).latestRun).toEqual(before.latestRun);
     const restored = command('restore', target.env, dir + '/dist/backup.mjs');
     expect(restored.status, restored.stderr).toBe(0);
     expect(await status(target.env, dir + '/dist/main.mjs')).toMatchObject({

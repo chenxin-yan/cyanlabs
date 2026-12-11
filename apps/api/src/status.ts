@@ -8,7 +8,7 @@ import { release } from '@cyanlabs/core';
 import { diskLimitPercent } from '@cyanlabs/core/contracts';
 import { backupRuns } from './schema.ts';
 
-function history(db: EffectPgDatabase) {
+function databaseHealth(db: EffectPgDatabase) {
   return Effect.gen(function* () {
     const { kind, finishedAt, succeeded, id } = backupRuns;
     const [latest] = yield* db
@@ -37,7 +37,7 @@ function history(db: EffectPgDatabase) {
 
 export function statusLive(db: EffectPgDatabase, schemaVersion: string, stateDir: string) {
   const health = Effect.all({
-    database: history(db).pipe(
+    database: databaseHealth(db).pipe(
       Effect.timeout('5 seconds'),
       Effect.orElseSucceed(() => ({ databaseUp: false, latestRun: null, lastGoodBackup: null })),
     ),
