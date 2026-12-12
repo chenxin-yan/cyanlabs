@@ -9,10 +9,22 @@ import { PostgresLive, postgres, postgresSocket } from '@cyanlabs/core/server';
 import { makeWithDefaults } from 'drizzle-orm/effect-postgres';
 import type { EffectPgDatabase } from 'drizzle-orm/effect-postgres';
 import { readMigrationFiles } from 'drizzle-orm/migrator';
-import { Effect, Exit, Schema } from 'effect';
+import { DateTime, Effect, Exit, Option, Schema } from 'effect';
 
 import { applyMigrations, checkSchema, migrationsFolder } from './database.ts';
 import { backupRuns } from './schema.ts';
+
+class BackupError extends Schema.TaggedError<BackupError, { readonly brand: unique symbol }>()('BackupError', {
+  message: Schema.String,
+}) {}
+
+// Keep expected failures from the synchronous tools in the Effect error channel.
+function backupStep<A>(step: () => A) {
+  return Effect.try({
+    try: step,
+    catch: cause => (cause instanceof BackupError ? cause : new BackupError({ message: 'Backup operation failed' })),
+  });
+}
 
 // Pass file paths, not secret values. Never forward tool diagnostics or inherited credential overrides.
 function restic(action: string, ...args: Array<string>) {
@@ -22,7 +34,9 @@ function restic(action: string, ...args: Array<string>) {
     !RESTIC_REPOSITORY ||
     !(RESTIC_REPOSITORY.startsWith('/') || (RESTIC_REPOSITORY.startsWith('s3:') && AWS_SHARED_CREDENTIALS_FILE))
   ) {
-    throw new Error('Expected a local repository or S3 with a credentials file, and a restic password file');
+    throw new BackupError({
+      message: 'Expected a local repository or S3 with a credentials file, and a restic password file',
+    });
   }
   return run('restic', [action, '--no-cache', ...args], {
     PATH,
@@ -41,7 +55,7 @@ function run(tool: string, args: Array<string>, env: NodeJS.ProcessEnv = { PATH:
   if (result.status !== 0) {
     const operation = tool === 'restic' ? 'restic ' + args[0] : tool;
     const reason = result.signal ?? (result.status === null ? 'could not run' : `exit ${result.status}`);
-    throw new Error(`${operation} failed (${reason})`);
+    throw new BackupError({ message: `${operation} failed (${reason})` });
   }
   return result.stdout;
 }
@@ -53,25 +67,25 @@ function loadSnapshot(socket: string, database: string) {
   run('pg_dump', ['-h', socket, '-w', '-Fc', '--schema-only', '-f', schema, database]);
   const objects = run('pg_restore', ['--list', schema]);
   if (/^[0-9]+;/m.test(objects)) {
-    throw new Error('Restore target is not empty');
+    throw new BackupError({ message: 'Restore target is not empty' });
   }
-  // Resolve latest once. A concurrent backup must not change which archive we load after validation.
-  const snapshots: unknown = JSON.parse(
-    restic('snapshots', '--no-lock', '--json', '--host', 'cy', '--path', '/cy.dump', '--latest', '1'),
-  );
   const snapshot = Schema.Struct({
     id: Schema.String.check(Schema.isPattern(/^[0-9a-f]{64}$/)),
     tags: Schema.Array(Schema.String),
   });
-  if (!Schema.is(Schema.Tuple([snapshot]))(snapshots)) {
-    throw new Error('Expected one latest Cy snapshot');
+  // Resolve latest once. A concurrent backup must not change which archive we load after validation.
+  const snapshots = Schema.decodeOption(Schema.fromJsonString(Schema.Tuple([snapshot])))(
+    restic('snapshots', '--no-lock', '--json', '--host', 'cy', '--path', '/cy.dump', '--latest', '1'),
+  );
+  if (Option.isNone(snapshots)) {
+    throw new BackupError({ message: 'Expected one latest Cy snapshot' });
   }
-  const [{ id, tags }] = snapshots;
+  const [{ id, tags }] = snapshots.value;
   if (tags.length !== 2 || !tags.includes('release:' + release)) {
-    throw new Error('Release mismatch: use the backup’s release');
+    throw new BackupError({ message: 'Release mismatch: use the backup’s release' });
   }
   if (!readMigrationFiles({ migrationsFolder }).some(m => tags.includes('schema:' + m.name))) {
-    throw new Error('Unknown backup schema');
+    throw new BackupError({ message: 'Unknown backup schema' });
   }
 
   const archive = join(scratch.path, 'cy.dump');
@@ -82,9 +96,9 @@ function loadSnapshot(socket: string, database: string) {
 const restore = Effect.fn('restore')(function* (db: EffectPgDatabase, socket: string, database: string) {
   const blobs = yield* db.execute('SELECT 1 FROM pg_catalog.pg_largeobject_metadata LIMIT 1', 'objects');
   if (blobs.length) {
-    throw new Error('Restore target is not empty');
+    return yield* new BackupError({ message: 'Restore target is not empty' });
   }
-  loadSnapshot(socket, database);
+  yield* backupStep(() => loadSnapshot(socket, database));
   yield* applyMigrations(db);
   yield* db.select().from(backupRuns).limit(1);
 });
@@ -98,48 +112,57 @@ await Effect.runPromise(
       return yield* restore(db, socket, 'cy');
     }
     if (!Schema.is(BackupKind)(kind)) {
-      throw new Error('Expected backup, restore, weekly or monthly');
+      return yield* new BackupError({ message: 'Expected backup, restore, weekly or monthly' });
     }
     const schemaVersion = yield* checkSchema(db);
     const result = yield* Effect.exit(
       Effect.gen(function* () {
         if (kind === 'backup') {
           // Keep a single restic history when restoring to a machine with a different hostname.
-          restic(
-            'backup',
-            '--host',
-            'cy',
-            '--tag',
-            'release:' + release,
-            '--tag',
-            'schema:' + schemaVersion,
-            '--stdin-filename',
-            'cy.dump',
-            '--stdin-from-command',
-            '--',
-            'pg_dump',
-            '-h',
-            socket,
-            '-Fc',
-            '-w',
-            'cy',
+          yield* backupStep(() =>
+            restic(
+              'backup',
+              '--host',
+              'cy',
+              '--tag',
+              'release:' + release,
+              '--tag',
+              'schema:' + schemaVersion,
+              '--stdin-filename',
+              'cy.dump',
+              '--stdin-from-command',
+              '--',
+              'pg_dump',
+              '-h',
+              socket,
+              '-Fc',
+              '-w',
+              'cy',
+            ),
           );
         } else if (kind === 'weekly') {
-          restic('check', '--read-data-subset=5%');
+          yield* backupStep(() => restic('check', '--read-data-subset=5%'));
         } else {
           const name = 'cy_check_' + crypto.randomUUID();
-          run('createdb', ['-h', socket, '-w', '-T', 'template0', name]);
-          yield* makeWithDefaults().pipe(
-            Effect.flatMap(target => restore(target, socket, name)),
-            Effect.provide(postgres(name)),
-            Effect.ensuring(Effect.sync(() => run('dropdb', ['-h', socket, '-w', name]))),
+          yield* Effect.acquireUseRelease(
+            backupStep(() => run('createdb', ['-h', socket, '-w', '-T', 'template0', name])),
+            () =>
+              makeWithDefaults().pipe(
+                Effect.flatMap(target => restore(target, socket, name)),
+                Effect.provide(postgres(name)),
+              ),
+            () => backupStep(() => run('dropdb', ['-h', socket, '-w', name])).pipe(Effect.asVoid),
           );
         }
       }),
     );
-    yield* db
-      .insert(backupRuns)
-      .values({ kind, release, schemaVersion, finishedAt: new Date(), succeeded: Exit.isSuccess(result) });
+    yield* db.insert(backupRuns).values({
+      kind,
+      release,
+      schemaVersion,
+      finishedAt: yield* DateTime.nowAsDate,
+      succeeded: Exit.isSuccess(result),
+    });
     if (Exit.isFailure(result)) {
       return yield* Effect.failCause(result.cause);
     }

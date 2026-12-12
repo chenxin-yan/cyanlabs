@@ -335,6 +335,8 @@ TS7 remains the checker; TS6 is retained solely for compiler APIs still required
 
 ### Checks
 
+`pnpm verify` includes standalone Effect diagnostics at error severity. Run `pnpm exec vp run check:effect` for warnings and suggestions too. Use the task rather than bare `effect-tsgo diagnostics`: the task explicitly enables analysis for this project. The stock TypeScript and Oxlint binaries are unchanged. See the [Effect tooling trial](docs/research/effect-developer-guidance.md#diagnostics-trial-and-review).
+
 | Check                     | Contract                                                                                                                                                                                                  |
 | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `format:check` / `format` | Oxfmt for supported application/config/document formats; Svelte support explicitly enabled through its documented npm/Node path. Nix syntax uses a Nix formatter rather than pretending Oxfmt supports it |

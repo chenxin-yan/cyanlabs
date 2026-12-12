@@ -15,5 +15,5 @@ Effect.gen(function* () {
   const schemaVersion = yield* checkSchema(db);
   const status = statusLive(db, schemaVersion, yield* stateDirectory);
   const routes = HttpApiBuilder.layer(Api).pipe(Layer.provide(status));
-  yield* HttpRouter.serve(routes).pipe(Layer.provide(HttpLive), Layer.launch);
+  return yield* HttpRouter.serve(routes).pipe(Layer.provide(HttpLive), Layer.launch);
 }).pipe(Effect.provide(PostgresLive), NodeRuntime.runMain);

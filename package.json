@@ -8,11 +8,12 @@
     "pnpm": "12.9.0"
   },
   "scripts": {
-    "verify": "vp run format:check && vp run lint && vp run typecheck && vp run -r test && vp run -r test:runtime",
+    "verify": "vp run format:check && vp run lint && vp run typecheck && vp run check:effect --severity error && vp run -r test && vp run -r test:runtime",
     "format": "vp fmt && nixfmt flake.nix"
   },
   "devDependencies": {
     "@cloudflare/oxlint-config": "catalog:",
+    "@effect/tsgo": "catalog:",
     "@types/node": "catalog:",
     "effect": "catalog:",
     "typescript": "catalog:",

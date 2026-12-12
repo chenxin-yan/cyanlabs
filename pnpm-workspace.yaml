@@ -17,6 +17,7 @@ catalog:
   '@crustjs/skills': 0.8.0
   '@effect/platform-node': 4.2.0
   '@effect/sql-pg': 4.2.0
+  '@effect/tsgo': 0.76.2
   '@types/node': 26.6.11
   drizzle-kit: 1.0.0-rc.6
   drizzle-orm: 1.0.0-rc.6
