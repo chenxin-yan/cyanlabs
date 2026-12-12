@@ -17,7 +17,9 @@ const config = defineConfig({
       env: 'CY_SERVER',
       required: true,
       parse: address => {
-        if (/^https?:\/\//.test(address) && URL.canParse(address)) return address;
+        if (/^https?:\/\//.test(address) && URL.canParse(address)) {
+          return address;
+        }
         throw new Error('Expected a server address such as https://cy.example.com.');
       },
     },
@@ -86,4 +88,6 @@ export const app = new Crust('cy', { description: 'Cy from the terminal', versio
       ),
   );
 
-if (import.meta.main) await app.execute();
+if (import.meta.main) {
+  await app.execute();
+}

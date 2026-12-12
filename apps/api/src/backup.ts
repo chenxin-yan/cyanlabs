@@ -6,7 +6,8 @@ import { join } from 'node:path';
 import { release } from '@cyanlabs/core';
 import { BackupKind } from '@cyanlabs/core/contracts';
 import { PostgresLive, postgres, postgresSocket } from '@cyanlabs/core/server';
-import { type EffectPgDatabase, makeWithDefaults } from 'drizzle-orm/effect-postgres';
+import { makeWithDefaults } from 'drizzle-orm/effect-postgres';
+import type { EffectPgDatabase } from 'drizzle-orm/effect-postgres';
 import { readMigrationFiles } from 'drizzle-orm/migrator';
 import { Effect, Exit, Schema } from 'effect';
 
@@ -14,7 +15,7 @@ import { applyMigrations, checkSchema, migrationsFolder } from './database.ts';
 import { backupRuns } from './schema.ts';
 
 // Pass file paths, not secret values. Never forward tool diagnostics or inherited credential overrides.
-function restic(action: string, ...args: string[]) {
+function restic(action: string, ...args: Array<string>) {
   const { PATH, RESTIC_REPOSITORY, RESTIC_PASSWORD_FILE, AWS_SHARED_CREDENTIALS_FILE } = process.env;
   if (
     !RESTIC_PASSWORD_FILE ||
@@ -31,7 +32,7 @@ function restic(action: string, ...args: string[]) {
   });
 }
 
-function run(tool: string, args: string[], env: NodeJS.ProcessEnv = { PATH: process.env.PATH }) {
+function run(tool: string, args: Array<string>, env: NodeJS.ProcessEnv = { PATH: process.env.PATH }) {
   const result = spawnSync(tool, args, {
     env,
     encoding: 'utf8',
@@ -51,7 +52,9 @@ function loadSnapshot(socket: string, database: string) {
   const schema = join(scratch.path, 'schema');
   run('pg_dump', ['-h', socket, '-w', '-Fc', '--schema-only', '-f', schema, database]);
   const objects = run('pg_restore', ['--list', schema]);
-  if (/^[0-9]+;/m.test(objects)) throw new Error('Restore target is not empty');
+  if (/^[0-9]+;/m.test(objects)) {
+    throw new Error('Restore target is not empty');
+  }
   // Resolve latest once. A concurrent backup must not change which archive we load after validation.
   const snapshots: unknown = JSON.parse(
     restic('snapshots', '--no-lock', '--json', '--host', 'cy', '--path', '/cy.dump', '--latest', '1'),
@@ -60,12 +63,16 @@ function loadSnapshot(socket: string, database: string) {
     id: Schema.String.check(Schema.isPattern(/^[0-9a-f]{64}$/)),
     tags: Schema.Array(Schema.String),
   });
-  if (!Schema.is(Schema.Tuple([snapshot]))(snapshots)) throw new Error('Expected one latest Cy snapshot');
+  if (!Schema.is(Schema.Tuple([snapshot]))(snapshots)) {
+    throw new Error('Expected one latest Cy snapshot');
+  }
   const [{ id, tags }] = snapshots;
-  if (tags.length !== 2 || !tags.includes('release:' + release))
+  if (tags.length !== 2 || !tags.includes('release:' + release)) {
     throw new Error('Release mismatch: use the backup’s release');
-  if (!readMigrationFiles({ migrationsFolder }).some(m => tags.includes('schema:' + m.name)))
+  }
+  if (!readMigrationFiles({ migrationsFolder }).some(m => tags.includes('schema:' + m.name))) {
     throw new Error('Unknown backup schema');
+  }
 
   const archive = join(scratch.path, 'cy.dump');
   restic('dump', '--no-lock', '--target', archive, id, '/cy.dump');
@@ -74,7 +81,9 @@ function loadSnapshot(socket: string, database: string) {
 
 const restore = Effect.fn('restore')(function* (db: EffectPgDatabase, socket: string, database: string) {
   const blobs = yield* db.execute('SELECT 1 FROM pg_catalog.pg_largeobject_metadata LIMIT 1', 'objects');
-  if (blobs.length) throw new Error('Restore target is not empty');
+  if (blobs.length) {
+    throw new Error('Restore target is not empty');
+  }
   loadSnapshot(socket, database);
   yield* applyMigrations(db);
   yield* db.select().from(backupRuns).limit(1);
@@ -85,8 +94,12 @@ await Effect.runPromise(
   Effect.gen(function* () {
     const db = yield* makeWithDefaults();
     const socket = yield* postgresSocket;
-    if (kind === 'restore') return yield* restore(db, socket, 'cy');
-    if (!Schema.is(BackupKind)(kind)) throw new Error('Expected backup, restore, weekly or monthly');
+    if (kind === 'restore') {
+      return yield* restore(db, socket, 'cy');
+    }
+    if (!Schema.is(BackupKind)(kind)) {
+      throw new Error('Expected backup, restore, weekly or monthly');
+    }
     const schemaVersion = yield* checkSchema(db);
     const result = yield* Effect.exit(
       Effect.gen(function* () {
@@ -127,6 +140,8 @@ await Effect.runPromise(
     yield* db
       .insert(backupRuns)
       .values({ kind, release, schemaVersion, finishedAt: new Date(), succeeded: Exit.isSuccess(result) });
-    if (Exit.isFailure(result)) return yield* Effect.failCause(result.cause);
+    if (Exit.isFailure(result)) {
+      return yield* Effect.failCause(result.cause);
+    }
   }).pipe(Effect.provide(PostgresLive)),
 );

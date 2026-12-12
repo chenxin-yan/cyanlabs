@@ -17,8 +17,12 @@ export const noCommonjs = defineRule({
       },
       Identifier(node) {
         // An import specifier has two identifiers even when the local name isn't aliased.
-        if (node.parent.type === 'ImportSpecifier' && node.parent.local === node) return;
-        if (node.name === 'createRequire') context.report({ node, messageId: 'commonjs' });
+        if (node.parent.type === 'ImportSpecifier' && node.parent.local === node) {
+          return;
+        }
+        if (node.name === 'createRequire') {
+          context.report({ node, messageId: 'commonjs' });
+        }
       },
     };
   },

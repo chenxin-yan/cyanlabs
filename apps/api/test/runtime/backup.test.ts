@@ -11,12 +11,14 @@ import { initRestic } from '../../../../tooling/restic.ts';
 import { startHost } from '../../../../tooling/testing.ts';
 
 let pg: ReturnType<typeof startPostgres>;
+let failedSeed: ReturnType<typeof command>;
+let firstBackup: ReturnType<typeof command>;
 let password: string;
 let repo: ReturnType<typeof initRestic>['repo'];
 const release = process.env.CY_RELEASE ?? 'dev';
 const schema = readdirSync('dist/migrations').sort().at(-1);
 
-function restic(...args: string[]) {
+function restic(...args: Array<string>) {
   return execFileSync('restic', args, { env: { ...pg.env, ...repo }, encoding: 'utf8' });
 }
 
@@ -25,23 +27,24 @@ beforeAll(() => {
   pg.migrate();
   ({ password, repo } = initRestic(pg.env.HOME));
   // Give the snapshot one real history entry; its own result is only recorded after upload.
-  expect(command('backup', { RESTIC_PASSWORD_FILE: pg.env.HOME + '/missing' }).status).toBe(1);
-  const backup = command('backup');
-  expect(backup.status, backup.stderr).toBe(0);
-}, 30000);
+  failedSeed = command('backup', { RESTIC_PASSWORD_FILE: pg.env.HOME + '/missing' });
+  firstBackup = command('backup');
+}, 30_000);
 afterAll(() => pg?.cleanup());
 
 function command(action: string, options = {}, entry = 'dist/backup.mjs') {
   const result = spawnSync(process.execPath, [entry, action], {
     encoding: 'utf8',
     env: { ...pg.env, ...repo, ...options },
-    timeout: 20000,
+    timeout: 20_000,
   });
   expect(result.stdout + result.stderr).not.toContain(password);
   return result;
 }
 
 it('backs up Postgres with the API stopped and tags the snapshot with release and schema', () => {
+  expect(failedSeed.status, failedSeed.stderr).toBe(1);
+  expect(firstBackup.status, firstBackup.stderr).toBe(0);
   expect(JSON.parse(restic('snapshots', '--json'))).toMatchObject([
     { paths: ['/cy.dump'], tags: [`release:${release}`, `schema:${schema}`] },
   ]);
@@ -116,7 +119,7 @@ it('refuses another release before loading, then restores the original history a
   } finally {
     target.cleanup();
   }
-}, 40000);
+}, 40_000);
 
 it.each(['weekly', 'monthly'])('records the %s check without treating it as a fresh backup', async action => {
   const before = await status();

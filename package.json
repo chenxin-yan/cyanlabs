@@ -12,7 +12,9 @@
     "format": "vp fmt && nixfmt flake.nix"
   },
   "devDependencies": {
+    "@cloudflare/oxlint-config": "catalog:",
     "@types/node": "catalog:",
+    "effect": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
     "vite-plus": "catalog:",

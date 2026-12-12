@@ -2,7 +2,7 @@ import { createServer } from 'node:http';
 import { userInfo } from 'node:os';
 
 import { NodeHttpServer } from '@effect/platform-node';
-import * as PgClient from '@effect/sql-pg/PgClient';
+import { layer as postgresLayer } from '@effect/sql-pg/PgClient';
 import { Config, Effect, Layer, Schema } from 'effect';
 
 const absolutePath = Schema.String.check(Schema.isStartingWith('/'));
@@ -11,7 +11,7 @@ export const postgresSocket = Config.schema(absolutePath, 'CY_POSTGRES_SOCKET');
 export function postgres(database: string) {
   return Layer.unwrap(
     Effect.map(postgresSocket, host =>
-      PgClient.layer({ host, username: userInfo().username, database, acquireTimeout: '5 seconds' }),
+      postgresLayer({ host, username: userInfo().username, database, acquireTimeout: '5 seconds' }),
     ),
   );
 }

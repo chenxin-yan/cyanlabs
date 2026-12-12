@@ -14,7 +14,7 @@ let pg: ReturnType<typeof startPostgres>;
 beforeAll(async () => {
   pg = startPostgres();
   // The source runner and the packaged server must see the same migration history.
-  execFileSync('node_modules/.bin/vpx', ['src/migrate.ts'], { env: pg.env, timeout: 10000 });
+  execFileSync('node_modules/.bin/vpx', ['src/migrate.ts'], { env: pg.env, timeout: 10_000 });
   api = startHost('dist/main.mjs', pg.env);
   await api.url;
 });

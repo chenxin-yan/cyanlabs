@@ -1,4 +1,4 @@
-import * as fs from 'node:fs/promises';
+import fs from 'node:fs/promises';
 import { join } from 'node:path';
 import { mock } from 'node:test';
 
@@ -6,6 +6,7 @@ import { mock } from 'node:test';
 // boundaries, and filling the real disk would put the owner's data at risk.
 mock.module('node:fs/promises', {
   exports: {
+    default: fs,
     ...fs,
     async statfs(dir: string) {
       const free = Number(await fs.readFile(join(dir, 'free'), 'utf8'));

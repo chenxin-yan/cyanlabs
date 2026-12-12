@@ -44,6 +44,7 @@ it('the dependency gate accepts the allowed edges and rejects one fixture per ru
     expect(baseline).toEqual({ files: 16, workspaces: 7 });
 
     const rejected = [
+      ['missing workspace name', 'packages/invalid/package.json', '{}', /name/],
       ['migration tooling at runtime', 'apps/api/src/bad.ts', 'import "@cyanlabs/db";', /migration tooling/],
       [
         'cross-package relative import',
@@ -68,6 +69,12 @@ it('the dependency gate accepts the allowed edges and rejects one fixture per ru
         'server entry through a re-export',
         'packages/api-client/src/bad.ts',
         'export * from "@cyanlabs/tasks/server";',
+        /server entry/,
+      ],
+      [
+        'server entry through a named re-export',
+        'packages/api-client/src/bad.ts',
+        'export { store } from "@cyanlabs/tasks/server";',
         /server entry/,
       ],
       [

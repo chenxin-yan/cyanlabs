@@ -1,3 +1,4 @@
+import cloudflare from '@cloudflare/oxlint-config/vite-plus';
 import { defineConfig } from 'vite-plus';
 
 import { toolchain } from './tooling/task-inputs.ts';
@@ -17,6 +18,9 @@ export default defineConfig({
     ignorePatterns: ['.github/**'],
   },
   lint: {
+    extends: [cloudflare],
+    env: cloudflare.env,
+    ignorePatterns: cloudflare.ignorePatterns,
     options: { typeAware: true, typeCheck: true, reportUnusedDisableDirectives: 'error' },
     // Listing plugins replaces Oxlint's defaults, so keep them next to import.
     plugins: ['import', 'typescript', 'unicorn', 'oxc'],
@@ -29,6 +33,8 @@ export default defineConfig({
       'typescript/consistent-type-exports': 'error',
       'typescript/no-deprecated': 'error',
       'typescript/prefer-optional-chain': 'error',
+      // Vitest accepts a failure message as the second argument.
+      'vitest/valid-expect': ['error', { maxArgs: 2 }],
     },
   },
   // The tooling tests; each workspace owns its own.

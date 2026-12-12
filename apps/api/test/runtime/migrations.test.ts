@@ -25,7 +25,9 @@ function addMigration(name: string, sql: string) {
 it.each(['empty', 'migrated'])('rolls back every pending migration on a previously %s database', state => {
   const { env } = pg;
   const dir = env.CY_STATE_DIR;
-  if (state === 'migrated') pg.migrate();
+  if (state === 'migrated') {
+    pg.migrate();
+  }
   addMigration('20990102000000_failure', 'SELECT 1 / 0;');
   const dump = () =>
     execFileSync('pg_dump', ['-h', dir, '-s', '--restrict-key=fixture', 'cy'], { env, encoding: 'utf8' });

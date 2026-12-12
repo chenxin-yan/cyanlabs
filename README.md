@@ -119,7 +119,7 @@ Cross-workspace imports use canonical package names and allowed exported subpath
 
 Inside `apps/web`, each Module's screens are one slice ([ADR-0021](docs/adr/0021-one-web-app-with-module-slices.md)). A slice imports its own Module's contract, the shared shell and shared components, never another slice; cross-Module views such as Today sit outside the slices. The architecture check must reject a slice-to-slice import.
 
-Local Oxlint rules live beside their tests in `lint/rules/`. Register them in `lint/index.ts` and enable them in the root `vite.config.ts`. The CommonJS ban runs here; the architecture check resolves imports across workspaces. Share compiler options through `tsconfig.base.json`, keeping project inputs in each `tsconfig.json`.
+The root Oxlint configuration extends `@cloudflare/oxlint-config/vite-plus`. Local rules live beside their tests in `lint/rules/`. Register them in `lint/index.ts` and enable them in the root `vite.config.ts`. The CommonJS ban runs here; the architecture check resolves imports across workspaces. Share compiler options through `tsconfig.base.json`, keeping project inputs in each `tsconfig.json`.
 
 Use Oxlint's import restrictions/cycle checks where supported, plus a small repository architecture check for workspace edges and prohibited access paths not covered by those rules. Rules must cover Svelte script imports as well as TypeScript. Package exports and tree-shaking alone are not a browser-safety proof. Acceptance fixtures must reject a web Store import, cross-Module implementation access, alias/relative-path bypasses and a type-only cycle; a production browser build must exclude server-only runtime dependencies. Do not label the gate complete if a selected tool silently skips a fixture.
 

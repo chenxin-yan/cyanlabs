@@ -2,7 +2,6 @@ import { execFileSync, spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
-import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
@@ -25,9 +24,13 @@ const healthy = { release, schemaVersion, databaseUp: true, diskUsedPercent: 85,
 let pg: ReturnType<typeof startPostgres>;
 let apiUrl = '';
 
+function skill(file: string) {
+  return readFileSync(join(scratch, 'cy/skills/cy', file), 'utf8');
+}
+
 // Standard input stays open and nothing answers it, so a command that asked for input would hang
 // until it is killed.
-async function cy(args: string[], extra: Record<string, string> = {}) {
+async function cy(args: Array<string>, extra: Record<string, string> = {}) {
   const child = spawn(process.execPath, [bin, ...args], { cwd: scratch, env: { ...env, ...extra }, timeout: 10_000 });
   let stdout = '';
   let stderr = '';
@@ -40,8 +43,15 @@ async function cy(args: string[], extra: Record<string, string> = {}) {
 async function listen(body?: string) {
   const server = createServer((_, response) => response.setHeader('content-type', 'application/json').end(body));
   await once(server.listen(0, '127.0.0.1'), 'listening');
-  const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
-  if (body === undefined) server.close();
+  const address = server.address();
+  if (!address || typeof address === 'string') {
+    server.close();
+    throw new Error('Expected a TCP listener');
+  }
+  const url = `http://127.0.0.1:${address.port}`;
+  if (body === undefined) {
+    server.close();
+  }
   return { url, close: () => server.close() };
 }
 
@@ -57,7 +67,7 @@ beforeAll(async () => {
     '--import=./test/runtime/disk.ts',
   ]);
   apiUrl = await api.url;
-}, 30000);
+}, 30_000);
 afterAll(() => {
   api?.stop();
   pg?.cleanup();
@@ -88,8 +98,11 @@ it.each([
   { reason: 'cannot be measured', freeBlocks: null, used: null, warning: /disk.*unknown/i },
 ])('fails with a typed warning when disk use $reason', async ({ freeBlocks, used, warning }) => {
   const free = join(pg.env.CY_STATE_DIR, 'free');
-  if (freeBlocks === null) rmSync(free);
-  else writeFileSync(free, freeBlocks);
+  if (freeBlocks === null) {
+    rmSync(free);
+  } else {
+    writeFileSync(free, freeBlocks);
+  }
   try {
     const answer = await cy(['status', '--json'], { CY_SERVER: apiUrl });
     expect(answer).toMatchObject({ status: 1, stdout: '' });
@@ -109,8 +122,8 @@ it.each([
 
 it.each([
   { age: null, code: 1 },
-  { age: 86400, code: 0 },
-  { age: 86401, code: 1 },
+  { age: 86_400, code: 0 },
+  { age: 86_401, code: 1 },
 ])('checks the 24-hour backup limit at age $age seconds', async ({ age, code }) => {
   const finishedAt = '2026-12-10T12:00:00.000Z';
   const latestRun = age === null ? null : { kind: 'backup', succeeded: true, finishedAt };
@@ -119,7 +132,8 @@ it.each([
   try {
     const result = await cy(['status', '--json'], { CY_SERVER: server.url });
     expect(result.status).toBe(code);
-    if (code === 1) expect(JSON.parse(result.stderr)).toMatchObject({ code: 'UNHEALTHY', details: { lastGoodBackup } });
+    const expected = code === 0 ? { lastGoodBackup } : { code: 'UNHEALTHY', details: { lastGoodBackup } };
+    expect(JSON.parse(code === 0 ? result.stdout : result.stderr)).toMatchObject(expected);
   } finally {
     server.close();
   }
@@ -190,7 +204,6 @@ it('the package runs outside any dependency tree and carries the skills generate
   }
   // The release is a constant of the build, whatever the environment says later.
   expect((await cy(['--version'], { CY_RELEASE: 'not-this-build' })).stdout).toBe(`cy v${release}\n`);
-  const skill = (file: string) => readFileSync(join(scratch, 'cy/skills/cy', file), 'utf8');
   expect(skill('SKILL.md')).toContain(`version: "${release}"`);
   expect(skill('SKILL.md')).toContain('| `cy status` | runnable |');
   // The skill documents the result an agent gets from --json.

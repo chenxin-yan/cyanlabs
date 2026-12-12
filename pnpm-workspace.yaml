@@ -8,6 +8,7 @@ minimumReleaseAgeStrict: true
 # Fail instead of downloading a pnpm that differs from the Nix-provided one.
 pmOnFail: error
 catalog:
+  '@cloudflare/oxlint-config': 0.2.0
   '@crustjs/config': 0.2.0
   '@crustjs/core': 0.8.0
   '@crustjs/crust': 0.8.0
