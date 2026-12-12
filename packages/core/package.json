@@ -9,7 +9,7 @@
     "./server": "./src/server.ts"
   },
   "scripts": {
-    "test:runtime": "vp test run"
+    "test": "vp run test:task"
   },
   "dependencies": {
     "@effect/platform-node": "catalog:",

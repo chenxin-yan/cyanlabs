@@ -8,11 +8,20 @@
     "pnpm": "12.9.0"
   },
   "scripts": {
-    "verify": "vp run format:check && vp run lint && vp run typecheck && vp run -r test && vp run -r test:runtime",
-    "format": "vp fmt && nixfmt flake.nix"
+    "build": "vp run -r build:task",
+    "lint": "vp run check:architecture && vp lint",
+    "lint:fix": "vp run lint --fix",
+    "format": "nixfmt --check flake.nix && vp fmt --check",
+    "format:fix": "nixfmt flake.nix && vp fmt",
+    "check": "vp run check:task",
+    "check:fix": "nixfmt flake.nix && vp check --fix && vp run check:architecture",
+    "check:types": "vp run check:types:task",
+    "check:effect": "effect-tsgo diagnostics --project tsconfig.json --lspconfig {} --format text",
+    "test": "vp run -r test:task"
   },
   "devDependencies": {
     "@cloudflare/oxlint-config": "catalog:",
+    "@effect/tsgo": "catalog:",
     "@types/node": "catalog:",
     "effect": "catalog:",
     "typescript": "catalog:",

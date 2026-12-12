@@ -121,14 +121,25 @@ it('refuses another release before loading, then restores the original history a
   }
 }, 40_000);
 
+function databases() {
+  return execFileSync(
+    'psql',
+    ['-XAt', '-h', pg.env.CY_POSTGRES_SOCKET, '-d', 'cy', '-c', 'SELECT datname FROM pg_database ORDER BY datname'],
+    { env: pg.env, encoding: 'utf8' },
+  );
+}
+
 it.each(['weekly', 'monthly'])('records the %s check without treating it as a fresh backup', async action => {
+  const originalDatabases = databases();
   const before = await status();
   const checked = command(action);
   expect(checked.status, checked.stderr).toBe(0);
+  expect(databases()).toBe(originalDatabases);
   expect(await status()).toMatchObject({
     latestRun: { kind: action, succeeded: true },
     lastGoodBackup: { finishedAt: before.lastGoodBackup?.finishedAt },
   });
   expect(command(action, { RESTIC_PASSWORD_FILE: pg.env.HOME + '/missing' }).status).toBe(1);
   expect(await status()).toMatchObject({ latestRun: { kind: action, succeeded: false } });
+  expect(databases()).toBe(originalDatabases);
 });

@@ -19,11 +19,12 @@ Built so far, from [slice 0](https://github.com/chenxin-yan/cyanlabs/issues/40):
 
 ```sh
 nix develop      # Node, pnpm, nixfmt, Postgres 18 and restic
-pnpm install
-pnpm verify      # every check
+pnpm install --frozen-lockfile
+pnpm check        # fast static checks
+pnpm test         # builds the applications and runs all tests
 ```
 
-`pnpm verify` runs formatting, lint with the dependency gate, type checking, the tooling tests, and each workspace's runtime tests against freshly built applications. Nothing else counts as "the checks pass". The dependency gate reports itself as incomplete until the web slice adds the fixtures that need a web app.
+Open a pull request against `main`. Everyone, including admins, must wait for [CI passed](#checks) before squash-merging. The dependency gate reports itself as incomplete until the web slice adds the fixtures that need a web app.
 
 Runtime tests create private Postgres clusters on temporary Unix sockets. No running database or container is needed.
 
@@ -79,7 +80,8 @@ flake.lock
 package.json            # private root; scripts and package-manager identity
 pnpm-workspace.yaml     # workspace members and exact-version catalog
 pnpm-lock.yaml
-vite.config.ts          # shared tooling and Vite Task configuration
+vite.config.ts          # root tooling and Vite Task configuration
+vite.shared.ts          # shared test settings and build inputs
 ```
 
 pnpm workspaces cover `apps/*`, `packages/*` and the private `lint/` plugin. Workspaces are private and ship under one Cy release identity, not independent package versions. CLI/API matching remains [ADR-0006](docs/adr/0006-agents-use-the-cli.md). Applications may not import another application's source; shared behavior belongs in the owning Module, Workflow or Core.
@@ -127,7 +129,7 @@ Use Oxlint's import restrictions/cycle checks where supported, plus a small repo
 
 `@cyanlabs/db` is a private tooling workspace, not a shared Store. Modules retain their relational declarations inside their private implementations. Its one Drizzle configuration selects those schema files explicitly and writes one history to `packages/db/migrations/`. This schema collection is the narrow tooling exception to cross-package private-source access, not permission for runtime SQL across Modules.
 
-Run `pnpm --filter @cyanlabs/db generate` from the repository root. It passes the explicit config path to Drizzle Kit. `pnpm verify` checks for pending changes with `generate --explain` without writing any files. Commit generated SQL and snapshots after review. Generation writes history and is not a normal application build. Deployment applies that history once as an explicit, uncached release step; neither API nor workers run competing startup migrations. Modules and Surfaces never import `@cyanlabs/db`. Destructive-change and recovery requirements remain [ADR-0003](docs/adr/0003-tech-stack.md).
+Run `pnpm --filter @cyanlabs/db generate` from the repository root. It passes the explicit config path to Drizzle Kit. `pnpm test` checks for pending changes with `generate --explain` without writing any files. Commit generated SQL and snapshots after review. Generation writes history and is not a normal application build. Deployment applies that history once as an explicit, uncached release step; neither API nor workers run competing startup migrations. Modules and Surfaces never import `@cyanlabs/db`. Destructive-change and recovery requirements remain [ADR-0003](docs/adr/0003-tech-stack.md).
 
 ## Desktop and infrastructure ownership
 
@@ -270,7 +272,7 @@ Failures and limits the implementation must carry:
   2. Mint the first API token Alchemy runs with.
   3. Add the secrets below to the dotfiles' sops file for the Pi, and create the 1Password recovery entries.
   4. Create the Google OAuth client (Google has no declarative API for it).
-  5. Give the Pi read access to this repository, add it as a dotfiles input and enable the module.
+  5. Pin this public repository as a dotfiles input and enable the module on the Pi.
 - The dotfiles' sops-nix holds the Google client secret, the R2 backup key, the restic password and the ACME DNS token. The module receives file paths. Google refresh tokens are runtime data protected per ADR-0009/0010, not deployment secrets.
 
 **Google sign-in**
@@ -327,7 +329,7 @@ The implementation must run these on the real server:
 - Use project-local Vite+ for the coordinated Vite/Rolldown, Vitest, Oxlint/Oxfmt and Vite Task toolchain. Follow its documented core alias and Vitest alignment rules; do not independently upgrade bundled tools into an untested combination. Nix supplies Node and the pnpm for direct commands; do not add Vite+'s global environment manager or a second orchestrator.
 - Vite+'s bundled `vpx` is the API/CLI development source runner ([ADR-0020](docs/adr/0020-node-26-vpx-and-dependency-exceptions.md)), replacing the earlier Nub candidate. The compatibility gate below must still prove source exports, source maps, watch/restart, cancellation and bounded loader propagation. It does not wrap every Vite/test/build command or run production artifacts.
 - Maintain one compatible Effect version and runtime copy across integrations. Verify installed resolution and identity, including the selected test integrations and Vite+/Vitest; catalog equality or deduplication output alone is not proof. Effect needs one installed copy. While the TS6 companion exists, the Vite+ core and Vitest may have one copy per TypeScript context, but every process must load exactly one of each ([ADR-0020](docs/adr/0020-node-26-vpx-and-dependency-exceptions.md)). Do not override incompatible peer requirements to force a green install: no `peerDependencyRules` entry exists, and never use blanket `allowAny`. ADR-0020's narrow Vite alias exception was removed once the Vite+ core was versioned after Vite's major ([vite-plus#2806](https://github.com/voidzero-dev/vite-plus/issues/2806)).
-- Prefer compatible stable releases. The only prerelease exception in application code is Drizzle's 1.0 release-candidate line, which holds the native Effect driver; pin tagged RCs, never snapshots. The `infra/` workspace alone may pin an Alchemy beta ([ADR-0023](docs/adr/0023-raspberry-pi-server-and-alchemy.md)). Effect's `http`, `http-api`, `sql` and `reactivity` modules are marked unstable, as is `ui`, so treat Effect minor upgrades as potentially breaking. Review dependency/toolchain upgrades weekly as a group and run affected gates before adoption. Exact pins and a lockfile are required. The verified bundle is this repository's catalog and lockfile, as checked by `pnpm verify`; it started from the stack probe's (see [Verification and remaining decisions](#verification-and-remaining-decisions)). No floating production upgrades or independently published workspace packages.
+- Prefer compatible stable releases. The only prerelease exception in application code is Drizzle's 1.0 release-candidate line, which holds the native Effect driver; pin tagged RCs, never snapshots. The `infra/` workspace alone may pin an Alchemy beta ([ADR-0023](docs/adr/0023-raspberry-pi-server-and-alchemy.md)). Effect's `http`, `http-api`, `sql` and `reactivity` modules are marked unstable, as is `ui`, so treat Effect minor upgrades as potentially breaking. Review dependency/toolchain upgrades weekly as a group and run affected gates before adoption. Exact pins and a lockfile are required. The verified bundle is this repository's catalog and lockfile, as checked by [CI](.github/workflows/ci.yml); it started from the stack probe's (see [Verification and remaining decisions](#verification-and-remaining-decisions)). No floating production upgrades or independently published workspace packages.
 
 ### Temporary TS6 companion
 
@@ -335,21 +337,38 @@ TS7 remains the checker; TS6 is retained solely for compiler APIs still required
 
 ### Checks
 
-| Check                     | Contract                                                                                                                                                                                                  |
-| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `format:check` / `format` | Oxfmt for supported application/config/document formats; Svelte support explicitly enabled through its documented npm/Node path. Nix syntax uses a Nix formatter rather than pretending Oxfmt supports it |
-| `lint`                    | Oxlint plus the repository dependency gate; no second general JS/TS linter                                                                                                                                |
-| `typecheck`               | Strict TypeScript checks; SvelteKit generation and `svelte-check` for web. Fail actionable compiler/type/accessibility diagnostics rather than hiding them                                                |
-| `test`                    | Matching Effect v4/Vitest helper for portable Module/Workflow behavior; test through interfaces, not private Store details                                                                                |
-| `test:runtime`            | Node-hosted Vitest integration checks for filesystem behavior, resources/cancellation and disposable Postgres where relevant                                                                              |
-| `test:web`                | Playwright against the production-built web/API running on Node; SSR/hydration and meaningful browser behavior                                                                                            |
-| `build`                   | Release artifacts for applications and CLI skills; no artificial internal-package build                                                                                                                   |
+[CI](.github/workflows/ci.yml) runs on pull requests and pushes to `main`. Both Linux jobs use the [pinned Nix shell and frozen install](.github/actions/setup/action.yml). The required `CI passed` check succeeds only if both jobs succeed. To reproduce them locally after setup:
 
-Use Vite+'s bundled Oxc/Vitest commands for these responsibilities, not parallel standalone tool installations. Its integrated check command does not replace explicit TS7/Svelte diagnostics or the repository architecture gate.
+- Static checks: `pnpm peers check`, `pnpm check`, `pnpm check:types` and `pnpm check:effect --severity error`.
+- Tests: `CY_RELEASE=$(git rev-parse HEAD) pnpm test`. CI uses the commit it checks out.
+
+Changes under `.github/` also run [zizmor](.github/workflows/zizmor.yml). Review that result before merging; it is separate because the workflow skips unrelated changes. CI never deploys to the Pi. See [hosted deployment](#hosted-deployment).
+
+Run `pnpm run` to list scripts. Checks are read-only; use `format:fix`, `lint:fix` or `check:fix` to write changes. The stock TypeScript and Oxlint binaries are unchanged. See the [Effect tooling trial](docs/research/effect-developer-guidance.md#diagnostics-trial-and-review).
+
+| Check                   | Contract                                                                                                                                                                                                  |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `format` / `format:fix` | Oxfmt for supported application/config/document formats; Svelte support explicitly enabled through its documented npm/Node path. Nix syntax uses a Nix formatter rather than pretending Oxfmt supports it |
+| `lint`                  | Oxlint plus the repository dependency gate; no second general JS/TS linter                                                                                                                                |
+| `check`                 | Vite+ format, lint and type-aware checks, plus nixfmt and the workspace dependency gate                                                                                                                   |
+| `check:effect`          | Standalone Effect diagnostics, including advisory warnings and suggestions                                                                                                                                |
+| `check:types`           | Strict TypeScript checks; SvelteKit generation and `svelte-check` for web. Fail actionable compiler/type/accessibility diagnostics rather than hiding them                                                |
+| `test`                  | All suites in their own packages. Build the API and CLI before the tests that exercise their artifacts.                                                                                                   |
+| `build`                 | Release artifacts for applications and CLI skills; no artificial internal-package build                                                                                                                   |
+
+Use a package filter to run one suite. Arguments after `test` go to Vitest, not the prerequisite builds:
+
+```sh
+pnpm --filter @cyanlabs/api test status
+pnpm --filter @cyanlabs/cli test -t 'unreachable'
+pnpm --filter @cyanlabs/cli build
+```
+
+`pnpm test` runs every workspace’s `test:task`, including the root tooling suite. Each package with tests exposes `pnpm test` for its own suite. [Vite Task](docs/research/workspace-scripts.md) owns build prerequisites and caching; bare `vp test` skips them. Share defaults in `vite.shared.ts` and declare package-specific dependencies in each `vite.config.ts`.
 
 Oxlint does not provide full Svelte template lint coverage. The owner accepts compiler/type/accessibility diagnostics as the initial complement; no Svelte-specific ESLint pass is selected. These checks are not a substitute for accessible UI design or browser verification. Add component-level Vitest tests when meaningful behavior warrants them; do not duplicate whole suites merely to use both runners.
 
-Packages own their test commands and Vite Task definitions, with portable, runtime and Playwright discovery kept intentional. The one temporary exception: the web app's tasks are defined once in the root `vite.config.ts`, because loading `apps/web`'s config would put its TS6-context Vite+ core into the `vp run` process. They move into `apps/web` when the TS6 companion is removed. Runtime integration checks remain necessary even when portable Effect tests pass on the same host. Do not retain a duplicate Bun suite.
+Keep suites distinct through test discovery. Use the matching Effect v4/Vitest helper for portable Module and Workflow behavior, Node-hosted Vitest for runtime checks with disposable Postgres where needed, and Playwright against the production-built web and API when the web slice arrives. The one temporary exception: the web app's tasks are defined once in the root `vite.config.ts`, because loading `apps/web`'s config would put its TS6-context Vite+ core into the `vp run` process. They move into `apps/web` when the TS6 companion is removed. Runtime integration checks remain necessary even when portable Effect tests pass on the same host. Do not retain a duplicate Bun suite.
 
 ### Vite Task graph and artifacts
 

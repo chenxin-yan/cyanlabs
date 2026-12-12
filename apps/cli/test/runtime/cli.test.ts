@@ -11,7 +11,7 @@ import { startPostgres } from '../../../../tooling/postgres.ts';
 import { initRestic } from '../../../../tooling/restic.ts';
 import { startHost } from '../../../../tooling/testing.ts';
 
-// The packaged `cy` (`.crust/root` from `vp run build`), copied outside the repository and run as
+// The packaged `cy` (`.crust/root` from `pnpm build`), copied outside the repository and run as
 // a real program on plain Node against the built API. HOME and the configuration directory are
 // scratch, so no real configuration or agent setup is read or written.
 const scratch = mkdtempSync(join(tmpdir(), 'cy-cli-'));

@@ -1,5 +1,8 @@
 import { defineConfig } from 'vite-plus';
 
+import { runtimeTests, testTask } from '../../vite.shared.ts';
+
 export default defineConfig({
-  test: { include: ['test/runtime/**/*.test.ts'], testTimeout: 20_000 },
+  test: runtimeTests,
+  run: { tasks: { 'test:task': testTask } },
 });

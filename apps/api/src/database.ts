@@ -3,7 +3,11 @@ import { resolve } from 'node:path';
 import type { EffectPgDatabase } from 'drizzle-orm/effect-postgres';
 import { migrate } from 'drizzle-orm/effect-postgres/migrator';
 import { readMigrationFiles } from 'drizzle-orm/migrator';
-import { Effect } from 'effect';
+import { Effect, Schema } from 'effect';
+
+class SchemaMismatch extends Schema.TaggedError<SchemaMismatch, { readonly brand: unique symbol }>()('SchemaMismatch', {
+  message: Schema.String,
+}) {}
 
 // vpx runs the sources in place. A built release must only use the history shipped beside it.
 export const migrationsFolder = resolve(
@@ -21,7 +25,7 @@ export const checkSchema = Effect.fn('checkSchema')(function* (db: EffectPgDatab
     expected.length !== applied.length ||
     expected.some(({ name, hash }, i) => name !== applied[i]?.name || hash !== applied[i]?.hash)
   ) {
-    return yield* Effect.fail(new Error('Schema mismatch: database history does not match this release'));
+    return yield* new SchemaMismatch({ message: 'Schema mismatch: database history does not match this release' });
   }
   return latest.name;
 });

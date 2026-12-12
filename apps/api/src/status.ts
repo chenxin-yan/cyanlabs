@@ -5,37 +5,36 @@ import { release } from '@cyanlabs/core';
 import { diskLimitPercent } from '@cyanlabs/core/contracts';
 import { and, desc, eq } from 'drizzle-orm';
 import type { EffectPgDatabase } from 'drizzle-orm/effect-postgres';
-import { Effect } from 'effect';
+import { Clock, Effect } from 'effect';
 import { HttpApiBuilder } from 'effect/http-api';
 
 import { backupRuns } from './schema.ts';
 
-function databaseHealth(db: EffectPgDatabase) {
-  return Effect.gen(function* () {
-    const { kind, finishedAt, succeeded, id } = backupRuns;
-    const [latest] = yield* db
-      .select({ kind, finishedAt, succeeded })
-      .from(backupRuns)
-      .orderBy(desc(finishedAt), desc(id))
-      .limit(1);
-    const [good] = yield* db
-      .select({ finishedAt })
-      .from(backupRuns)
-      .where(and(eq(kind, 'backup'), eq(succeeded, true)))
-      .orderBy(desc(finishedAt))
-      .limit(1);
-    return {
-      databaseUp: true,
-      latestRun: latest ? { ...latest, finishedAt: latest.finishedAt.toISOString() } : null,
-      lastGoodBackup: good
-        ? {
-            finishedAt: good.finishedAt.toISOString(),
-            ageSeconds: Math.max(0, Math.ceil((Date.now() - good.finishedAt.getTime()) / 1000)),
-          }
-        : null,
-    };
-  });
-}
+const databaseHealth = Effect.fnUntraced(function* (db: EffectPgDatabase) {
+  const { kind, finishedAt, succeeded, id } = backupRuns;
+  const [latest] = yield* db
+    .select({ kind, finishedAt, succeeded })
+    .from(backupRuns)
+    .orderBy(desc(finishedAt), desc(id))
+    .limit(1);
+  const [good] = yield* db
+    .select({ finishedAt })
+    .from(backupRuns)
+    .where(and(eq(kind, 'backup'), eq(succeeded, true)))
+    .orderBy(desc(finishedAt))
+    .limit(1);
+  const now = yield* Clock.currentTimeMillis;
+  return {
+    databaseUp: true,
+    latestRun: latest ? { ...latest, finishedAt: latest.finishedAt.toISOString() } : null,
+    lastGoodBackup: good
+      ? {
+          finishedAt: good.finishedAt.toISOString(),
+          ageSeconds: Math.max(0, Math.ceil((now - good.finishedAt.getTime()) / 1000)),
+        }
+      : null,
+  };
+});
 
 export function statusLive(db: EffectPgDatabase, schemaVersion: string, stateDir: string) {
   const health = Effect.all({
