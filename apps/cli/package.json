@@ -13,7 +13,7 @@
   "scripts": {
     "build": "vp run build:task",
     "dev": "vpx src/cli.ts",
-    "test": "vp run test:runtime"
+    "test": "vp run test:task"
   },
   "dependencies": {
     "@crustjs/config": "catalog:",

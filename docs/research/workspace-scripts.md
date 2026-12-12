@@ -18,4 +18,4 @@
 
 [Vitest 5.1.2 projects](https://vitest.dev/guide/projects) let one process run multiple configurations. With `test.projects`, include root tooling tests explicitly. Repeat `--project` to select named projects. [Positional filters](https://vitest.dev/guide/filtering) match file paths by substring; `-t` matches full test names by regex.
 
-Prefer package-local runtime tasks for Cy: Vitest projects retain the launch working directory, but Cy’s runtime tests resolve build paths relative to each app.
+Cy uses one `test:task` name across packages. A root `vp run -r test:task` keeps execution package-local, so runtime tests can resolve paths relative to each app. The task name describes the intent; each workspace owns its inputs, prerequisites and cache policy.

@@ -3,8 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "vp run test:unit",
-    "test:unit": "vp test run"
+    "test": "vp run test:task"
   },
   "devDependencies": {
     "vite-plus": "catalog:"

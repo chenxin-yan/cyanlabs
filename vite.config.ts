@@ -1,7 +1,7 @@
 import cloudflare from '@cloudflare/oxlint-config/vite-plus';
 import { defineConfig } from 'vite-plus';
 
-import { toolchain } from './tooling/task-inputs.ts';
+import { testTask, toolchain } from './vite.shared.ts';
 
 // The root checks read the whole repository, but never application build output.
 const inputs = [...toolchain, '!apps/api/dist/**', '!apps/cli/.crust/**'];
@@ -42,10 +42,11 @@ export default defineConfig({
   // Non-emitting checks are fingerprinted, with nothing to restore.
   run: {
     tasks: {
-      'check:task': check('vp check && nixfmt --check flake.nix && node tooling/architecture.ts'),
+      'check:task': check('vp check && nixfmt --check flake.nix && vp run check:architecture'),
+      'check:architecture': check('node tooling/architecture.ts'),
       'check:types:task': check('tsc --noEmit -p tsconfig.json'),
       // The lint fixture test writes and deletes scratch files there.
-      'test:unit': { command: 'vp test run', cache: { input: [...inputs, '!tooling/.lint-fixture-*/**'], output: [] } },
+      'test:task': { ...testTask, cache: { input: [...inputs, '!tooling/.lint-fixture-*/**'], output: [] } },
     },
   },
 });

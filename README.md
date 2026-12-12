@@ -80,7 +80,8 @@ flake.lock
 package.json            # private root; scripts and package-manager identity
 pnpm-workspace.yaml     # workspace members and exact-version catalog
 pnpm-lock.yaml
-vite.config.ts          # shared tooling and Vite Task configuration
+vite.config.ts          # root tooling and Vite Task configuration
+vite.shared.ts          # shared test settings and build inputs
 ```
 
 pnpm workspaces cover `apps/*`, `packages/*` and the private `lint/` plugin. Workspaces are private and ship under one Cy release identity, not independent package versions. CLI/API matching remains [ADR-0006](docs/adr/0006-agents-use-the-cli.md). Applications may not import another application's source; shared behavior belongs in the owning Module, Workflow or Core.
@@ -352,10 +353,7 @@ Run `pnpm run` to list scripts. Checks are read-only; use `format:fix`, `lint:fi
 | `check`                 | Vite+ format, lint and type-aware checks, plus nixfmt and the workspace dependency gate                                                                                                                   |
 | `check:effect`          | Standalone Effect diagnostics, including advisory warnings and suggestions                                                                                                                                |
 | `check:types`           | Strict TypeScript checks; SvelteKit generation and `svelte-check` for web. Fail actionable compiler/type/accessibility diagnostics rather than hiding them                                                |
-| `test`                  | Run all unit and runtime suites in their own packages, building the required artifacts first for runtime tests                                                                                            |
-| `test:unit`             | Tooling and lint rules; use the matching Effect v4/Vitest helper for portable Module/Workflow behavior                                                                                                    |
-| `test:runtime`          | Node-hosted Vitest integration checks for filesystem behavior, resources/cancellation and disposable Postgres where relevant                                                                              |
-| `test:web`              | Playwright against the production-built web/API running on Node; SSR/hydration and meaningful browser behavior                                                                                            |
+| `test`                  | All suites in their own packages. Build the API and CLI before the tests that exercise their artifacts.                                                                                                   |
 | `build`                 | Release artifacts for applications and CLI skills; no artificial internal-package build                                                                                                                   |
 
 Use a package filter to run one suite. Arguments after `test` go to Vitest, not the prerequisite builds:
@@ -366,11 +364,11 @@ pnpm --filter @cyanlabs/cli test -t 'unreachable'
 pnpm --filter @cyanlabs/cli build
 ```
 
-For a whole phase use `pnpm exec vp run -r test:unit` or `pnpm exec vp run -r test:runtime`. Bare `vp test` skips build prerequisites. The `:task` suffix distinguishes a [configured task](docs/research/workspace-scripts.md) from a public script with the same purpose.
+`pnpm test` runs every workspace’s `test:task`, including the root tooling suite. Each package with tests exposes `pnpm test` for its own suite. [Vite Task](docs/research/workspace-scripts.md) owns build prerequisites and caching; bare `vp test` skips them. Share defaults in `vite.shared.ts` and declare package-specific dependencies in each `vite.config.ts`.
 
 Oxlint does not provide full Svelte template lint coverage. The owner accepts compiler/type/accessibility diagnostics as the initial complement; no Svelte-specific ESLint pass is selected. These checks are not a substitute for accessible UI design or browser verification. Add component-level Vitest tests when meaningful behavior warrants them; do not duplicate whole suites merely to use both runners.
 
-Packages own their test commands and Vite Task definitions, with portable, runtime and Playwright discovery kept intentional. The one temporary exception: the web app's tasks are defined once in the root `vite.config.ts`, because loading `apps/web`'s config would put its TS6-context Vite+ core into the `vp run` process. They move into `apps/web` when the TS6 companion is removed. Runtime integration checks remain necessary even when portable Effect tests pass on the same host. Do not retain a duplicate Bun suite.
+Keep suites distinct through test discovery. Use the matching Effect v4/Vitest helper for portable Module and Workflow behavior, Node-hosted Vitest for runtime checks with disposable Postgres where needed, and Playwright against the production-built web and API when the web slice arrives. The one temporary exception: the web app's tasks are defined once in the root `vite.config.ts`, because loading `apps/web`'s config would put its TS6-context Vite+ core into the `vp run` process. They move into `apps/web` when the TS6 companion is removed. Runtime integration checks remain necessary even when portable Effect tests pass on the same host. Do not retain a duplicate Bun suite.
 
 ### Vite Task graph and artifacts
 

@@ -9,15 +9,15 @@
   },
   "scripts": {
     "build": "vp run -r build:task",
-    "lint": "node tooling/architecture.ts && vp lint",
-    "lint:fix": "node tooling/architecture.ts && vp lint --fix",
+    "lint": "vp run check:architecture && vp lint",
+    "lint:fix": "vp run lint --fix",
     "format": "nixfmt --check flake.nix && vp fmt --check",
     "format:fix": "nixfmt flake.nix && vp fmt",
     "check": "vp run check:task",
-    "check:fix": "nixfmt flake.nix && vp check --fix && node tooling/architecture.ts",
+    "check:fix": "nixfmt flake.nix && vp check --fix && vp run check:architecture",
     "check:types": "vp run check:types:task",
     "check:effect": "effect-tsgo diagnostics --project tsconfig.json --lspconfig {} --format text",
-    "test": "vp run -r test:unit && vp run -r test:runtime"
+    "test": "vp run -r test:task"
   },
   "devDependencies": {
     "@cloudflare/oxlint-config": "catalog:",

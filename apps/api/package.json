@@ -5,7 +5,7 @@
   "scripts": {
     "build": "vp run build:task",
     "dev": "vpx --watch src/main.ts",
-    "test": "vp run test:runtime"
+    "test": "vp run test:task"
   },
   "dependencies": {
     "@effect/platform-node": "catalog:",
