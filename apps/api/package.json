@@ -3,7 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vpx --watch src/main.ts"
+    "build": "vp run build:task",
+    "dev": "vpx --watch src/main.ts",
+    "test": "vp run test:runtime"
   },
   "dependencies": {
     "@effect/platform-node": "catalog:",

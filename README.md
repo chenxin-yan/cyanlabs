@@ -23,7 +23,7 @@ pnpm install
 pnpm verify      # every check
 ```
 
-`pnpm verify` runs formatting, lint with the dependency gate, type checking, the tooling tests, and each workspace's runtime tests against freshly built applications. Nothing else counts as "the checks pass". The dependency gate reports itself as incomplete until the web slice adds the fixtures that need a web app.
+Use `pnpm check` for fast static checks and `pnpm test` for all tests. Only `pnpm verify` runs the [full set of checks](#checks). The dependency gate reports itself as incomplete until the web slice adds the fixtures that need a web app.
 
 Runtime tests create private Postgres clusters on temporary Unix sockets. No running database or container is needed.
 
@@ -335,19 +335,30 @@ TS7 remains the checker; TS6 is retained solely for compiler APIs still required
 
 ### Checks
 
-`pnpm verify` includes standalone Effect diagnostics at error severity. Run `pnpm exec vp run check:effect` for warnings and suggestions too. Use the task rather than bare `effect-tsgo diagnostics`: the task explicitly enables analysis for this project. The stock TypeScript and Oxlint binaries are unchanged. See the [Effect tooling trial](docs/research/effect-developer-guidance.md#diagnostics-trial-and-review).
+From the repo root in `nix develop`, run `pnpm run` to list scripts. Checks are read-only; use `format:fix`, `lint:fix` or `check:fix` to write changes. `pnpm verify` runs `check`, `check:types`, `check:effect --severity error` and `test`. The stock TypeScript and Oxlint binaries are unchanged. See the [Effect tooling trial](docs/research/effect-developer-guidance.md#diagnostics-trial-and-review).
 
-| Check                     | Contract                                                                                                                                                                                                  |
-| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `format:check` / `format` | Oxfmt for supported application/config/document formats; Svelte support explicitly enabled through its documented npm/Node path. Nix syntax uses a Nix formatter rather than pretending Oxfmt supports it |
-| `lint`                    | Oxlint plus the repository dependency gate; no second general JS/TS linter                                                                                                                                |
-| `typecheck`               | Strict TypeScript checks; SvelteKit generation and `svelte-check` for web. Fail actionable compiler/type/accessibility diagnostics rather than hiding them                                                |
-| `test`                    | Matching Effect v4/Vitest helper for portable Module/Workflow behavior; test through interfaces, not private Store details                                                                                |
-| `test:runtime`            | Node-hosted Vitest integration checks for filesystem behavior, resources/cancellation and disposable Postgres where relevant                                                                              |
-| `test:web`                | Playwright against the production-built web/API running on Node; SSR/hydration and meaningful browser behavior                                                                                            |
-| `build`                   | Release artifacts for applications and CLI skills; no artificial internal-package build                                                                                                                   |
+| Check                   | Contract                                                                                                                                                                                                  |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `format` / `format:fix` | Oxfmt for supported application/config/document formats; Svelte support explicitly enabled through its documented npm/Node path. Nix syntax uses a Nix formatter rather than pretending Oxfmt supports it |
+| `lint`                  | Oxlint plus the repository dependency gate; no second general JS/TS linter                                                                                                                                |
+| `check`                 | Vite+ format, lint and type-aware checks, plus nixfmt and the workspace dependency gate                                                                                                                   |
+| `check:effect`          | Standalone Effect diagnostics, including advisory warnings and suggestions                                                                                                                                |
+| `check:types`           | Strict TypeScript checks; SvelteKit generation and `svelte-check` for web. Fail actionable compiler/type/accessibility diagnostics rather than hiding them                                                |
+| `test`                  | Run all unit and runtime suites in their own packages, building the required artifacts first for runtime tests                                                                                            |
+| `test:unit`             | Tooling and lint rules; use the matching Effect v4/Vitest helper for portable Module/Workflow behavior                                                                                                    |
+| `test:runtime`          | Node-hosted Vitest integration checks for filesystem behavior, resources/cancellation and disposable Postgres where relevant                                                                              |
+| `test:web`              | Playwright against the production-built web/API running on Node; SSR/hydration and meaningful browser behavior                                                                                            |
+| `build`                 | Release artifacts for applications and CLI skills; no artificial internal-package build                                                                                                                   |
 
-Use Vite+'s bundled Oxc/Vitest commands for these responsibilities, not parallel standalone tool installations. Its integrated check command does not replace explicit TS7/Svelte diagnostics or the repository architecture gate.
+Use a package filter to run one suite. Arguments after `test` go to Vitest, not the prerequisite builds:
+
+```sh
+pnpm --filter @cyanlabs/api test status
+pnpm --filter @cyanlabs/cli test -t 'unreachable'
+pnpm --filter @cyanlabs/cli build
+```
+
+For a whole phase use `pnpm exec vp run -r test:unit` or `pnpm exec vp run -r test:runtime`. Bare `vp test` skips build prerequisites. The `:task` suffix distinguishes a [configured task](docs/research/workspace-scripts.md) from a public script with the same purpose.
 
 Oxlint does not provide full Svelte template lint coverage. The owner accepts compiler/type/accessibility diagnostics as the initial complement; no Svelte-specific ESLint pass is selected. These checks are not a substitute for accessible UI design or browser verification. Add component-level Vitest tests when meaningful behavior warrants them; do not duplicate whole suites merely to use both runners.
 

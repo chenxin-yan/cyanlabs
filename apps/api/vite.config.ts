@@ -15,7 +15,7 @@ export default defineConfig({
   test: { include: ['test/runtime/**/*.test.ts'], testTimeout: 20_000 },
   run: {
     tasks: {
-      build: {
+      'build:task': {
         command: 'vp pack',
         cache: {
           env: ['CY_RELEASE'],
@@ -24,7 +24,7 @@ export default defineConfig({
         },
       },
       // Drives the built API as a process, so it is never cached.
-      'test:runtime': { command: 'vp test run', dependsOn: ['build'], cache: false },
+      'test:runtime': { command: 'vp test run', dependsOn: ['build:task'], cache: false },
     },
   },
 });

@@ -44,16 +44,10 @@ export default defineConfig({
   // nothing to restore.
   run: {
     tasks: {
-      'format:check': check('vp fmt --check && nixfmt --check flake.nix'),
-      lint: check('vp lint && node tooling/architecture.ts'),
-      typecheck: check('tsc --noEmit -p tsconfig.json'),
-      // Without an explicit LSP config, diagnostics skips every file and exits successfully.
-      'check:effect': {
-        command: 'effect-tsgo diagnostics --project tsconfig.json --lspconfig {} --format text',
-        cache: false,
-      },
+      'check:task': check('vp check && nixfmt --check flake.nix && node tooling/architecture.ts'),
+      'check:types:task': check('tsc --noEmit -p tsconfig.json'),
       // The lint fixture test writes and deletes scratch files there.
-      test: { command: 'vp test run', cache: { input: [...inputs, '!tooling/.lint-fixture-*/**'], output: [] } },
+      'test:unit': { command: 'vp test run', cache: { input: [...inputs, '!tooling/.lint-fixture-*/**'], output: [] } },
     },
   },
 });

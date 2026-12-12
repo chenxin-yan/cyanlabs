@@ -10,7 +10,7 @@ export default defineConfig({
       // The release is part of the command, so the bundle and the skills are built as the same one
       // and a new release is a new cache entry. Crust's embedded Bun reads files untracked, so the
       // sources it bundles are declared.
-      build: {
+      'build:task': {
         command: `crust build --define process.env.CY_RELEASE=${process.env.CY_RELEASE ?? 'dev'}`,
         cache: {
           input: [
@@ -24,7 +24,7 @@ export default defineConfig({
         },
       },
       // Runs the packaged `cy` against the built API as processes, so it is never cached.
-      'test:runtime': { command: 'vp test run', dependsOn: ['build', '@cyanlabs/api#build'], cache: false },
+      'test:runtime': { command: 'vp test run', dependsOn: ['build:task', '@cyanlabs/api#build:task'], cache: false },
     },
   },
 });

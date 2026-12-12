@@ -8,8 +8,17 @@
     "pnpm": "12.9.0"
   },
   "scripts": {
-    "verify": "vp run format:check && vp run lint && vp run typecheck && vp run check:effect --severity error && vp run -r test && vp run -r test:runtime",
-    "format": "vp fmt && nixfmt flake.nix"
+    "build": "vp run -r build:task",
+    "lint": "node tooling/architecture.ts && vp lint",
+    "lint:fix": "node tooling/architecture.ts && vp lint --fix",
+    "format": "nixfmt --check flake.nix && vp fmt --check",
+    "format:fix": "nixfmt flake.nix && vp fmt",
+    "check": "vp run check:task",
+    "check:fix": "nixfmt flake.nix && vp check --fix && node tooling/architecture.ts",
+    "check:types": "vp run check:types:task",
+    "check:effect": "effect-tsgo diagnostics --project tsconfig.json --lspconfig {} --format text",
+    "test": "vp run -r test:unit && vp run -r test:runtime",
+    "verify": "vp run check && vp run check:types && vp run check:effect --severity error && vp run test"
   },
   "devDependencies": {
     "@cloudflare/oxlint-config": "catalog:",

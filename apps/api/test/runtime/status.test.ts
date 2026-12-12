@@ -8,7 +8,7 @@ import { afterAll, beforeAll, expect, it } from 'vite-plus/test';
 import { startPostgres } from '../../../../tooling/postgres.ts';
 import { startHost } from '../../../../tooling/testing.ts';
 
-// The release artifact (`vp run build`), driven over HTTP through the shared client.
+// The release artifact (`pnpm build`), driven over HTTP through the shared client.
 let api: ReturnType<typeof startHost>;
 let pg: ReturnType<typeof startPostgres>;
 beforeAll(async () => {

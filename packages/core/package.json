@@ -9,6 +9,7 @@
     "./server": "./src/server.ts"
   },
   "scripts": {
+    "test": "vp run test:runtime",
     "test:runtime": "vp test run"
   },
   "dependencies": {

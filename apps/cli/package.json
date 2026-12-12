@@ -11,7 +11,9 @@
     "artifact": "package"
   },
   "scripts": {
-    "dev": "vpx src/cli.ts"
+    "build": "vp run build:task",
+    "dev": "vpx src/cli.ts",
+    "test": "vp run test:runtime"
   },
   "dependencies": {
     "@crustjs/config": "catalog:",
