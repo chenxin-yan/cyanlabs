@@ -39,9 +39,7 @@ export default defineConfig({
   },
   // The tooling tests; each workspace owns its own.
   test: { include: ['tooling/**/*.test.ts'], testTimeout: 30_000 },
-  // Vite Task graph (README "Checks"). Workspaces own their tasks in their own vite.config.ts;
-  // `pnpm verify` (package.json) runs everything. Non-emitting checks are fingerprinted, with
-  // nothing to restore.
+  // Non-emitting checks are fingerprinted, with nothing to restore.
   run: {
     tasks: {
       'check:task': check('vp check && nixfmt --check flake.nix && node tooling/architecture.ts'),

@@ -19,11 +19,12 @@ Built so far, from [slice 0](https://github.com/chenxin-yan/cyanlabs/issues/40):
 
 ```sh
 nix develop      # Node, pnpm, nixfmt, Postgres 18 and restic
-pnpm install
-pnpm verify      # every check
+pnpm install --frozen-lockfile
+pnpm check        # fast static checks
+pnpm test         # builds the applications and runs all tests
 ```
 
-Use `pnpm check` for fast static checks and `pnpm test` for all tests. Only `pnpm verify` runs the [full set of checks](#checks). The dependency gate reports itself as incomplete until the web slice adds the fixtures that need a web app.
+Open a pull request against `main`. Everyone, including admins, must wait for [CI passed](#checks) before squash-merging. The dependency gate reports itself as incomplete until the web slice adds the fixtures that need a web app.
 
 Runtime tests create private Postgres clusters on temporary Unix sockets. No running database or container is needed.
 
@@ -127,7 +128,7 @@ Use Oxlint's import restrictions/cycle checks where supported, plus a small repo
 
 `@cyanlabs/db` is a private tooling workspace, not a shared Store. Modules retain their relational declarations inside their private implementations. Its one Drizzle configuration selects those schema files explicitly and writes one history to `packages/db/migrations/`. This schema collection is the narrow tooling exception to cross-package private-source access, not permission for runtime SQL across Modules.
 
-Run `pnpm --filter @cyanlabs/db generate` from the repository root. It passes the explicit config path to Drizzle Kit. `pnpm verify` checks for pending changes with `generate --explain` without writing any files. Commit generated SQL and snapshots after review. Generation writes history and is not a normal application build. Deployment applies that history once as an explicit, uncached release step; neither API nor workers run competing startup migrations. Modules and Surfaces never import `@cyanlabs/db`. Destructive-change and recovery requirements remain [ADR-0003](docs/adr/0003-tech-stack.md).
+Run `pnpm --filter @cyanlabs/db generate` from the repository root. It passes the explicit config path to Drizzle Kit. `pnpm test` checks for pending changes with `generate --explain` without writing any files. Commit generated SQL and snapshots after review. Generation writes history and is not a normal application build. Deployment applies that history once as an explicit, uncached release step; neither API nor workers run competing startup migrations. Modules and Surfaces never import `@cyanlabs/db`. Destructive-change and recovery requirements remain [ADR-0003](docs/adr/0003-tech-stack.md).
 
 ## Desktop and infrastructure ownership
 
@@ -270,7 +271,7 @@ Failures and limits the implementation must carry:
   2. Mint the first API token Alchemy runs with.
   3. Add the secrets below to the dotfiles' sops file for the Pi, and create the 1Password recovery entries.
   4. Create the Google OAuth client (Google has no declarative API for it).
-  5. Give the Pi read access to this repository, add it as a dotfiles input and enable the module.
+  5. Pin this public repository as a dotfiles input and enable the module on the Pi.
 - The dotfiles' sops-nix holds the Google client secret, the R2 backup key, the restic password and the ACME DNS token. The module receives file paths. Google refresh tokens are runtime data protected per ADR-0009/0010, not deployment secrets.
 
 **Google sign-in**
@@ -327,7 +328,7 @@ The implementation must run these on the real server:
 - Use project-local Vite+ for the coordinated Vite/Rolldown, Vitest, Oxlint/Oxfmt and Vite Task toolchain. Follow its documented core alias and Vitest alignment rules; do not independently upgrade bundled tools into an untested combination. Nix supplies Node and the pnpm for direct commands; do not add Vite+'s global environment manager or a second orchestrator.
 - Vite+'s bundled `vpx` is the API/CLI development source runner ([ADR-0020](docs/adr/0020-node-26-vpx-and-dependency-exceptions.md)), replacing the earlier Nub candidate. The compatibility gate below must still prove source exports, source maps, watch/restart, cancellation and bounded loader propagation. It does not wrap every Vite/test/build command or run production artifacts.
 - Maintain one compatible Effect version and runtime copy across integrations. Verify installed resolution and identity, including the selected test integrations and Vite+/Vitest; catalog equality or deduplication output alone is not proof. Effect needs one installed copy. While the TS6 companion exists, the Vite+ core and Vitest may have one copy per TypeScript context, but every process must load exactly one of each ([ADR-0020](docs/adr/0020-node-26-vpx-and-dependency-exceptions.md)). Do not override incompatible peer requirements to force a green install: no `peerDependencyRules` entry exists, and never use blanket `allowAny`. ADR-0020's narrow Vite alias exception was removed once the Vite+ core was versioned after Vite's major ([vite-plus#2806](https://github.com/voidzero-dev/vite-plus/issues/2806)).
-- Prefer compatible stable releases. The only prerelease exception in application code is Drizzle's 1.0 release-candidate line, which holds the native Effect driver; pin tagged RCs, never snapshots. The `infra/` workspace alone may pin an Alchemy beta ([ADR-0023](docs/adr/0023-raspberry-pi-server-and-alchemy.md)). Effect's `http`, `http-api`, `sql` and `reactivity` modules are marked unstable, as is `ui`, so treat Effect minor upgrades as potentially breaking. Review dependency/toolchain upgrades weekly as a group and run affected gates before adoption. Exact pins and a lockfile are required. The verified bundle is this repository's catalog and lockfile, as checked by `pnpm verify`; it started from the stack probe's (see [Verification and remaining decisions](#verification-and-remaining-decisions)). No floating production upgrades or independently published workspace packages.
+- Prefer compatible stable releases. The only prerelease exception in application code is Drizzle's 1.0 release-candidate line, which holds the native Effect driver; pin tagged RCs, never snapshots. The `infra/` workspace alone may pin an Alchemy beta ([ADR-0023](docs/adr/0023-raspberry-pi-server-and-alchemy.md)). Effect's `http`, `http-api`, `sql` and `reactivity` modules are marked unstable, as is `ui`, so treat Effect minor upgrades as potentially breaking. Review dependency/toolchain upgrades weekly as a group and run affected gates before adoption. Exact pins and a lockfile are required. The verified bundle is this repository's catalog and lockfile, as checked by [CI](.github/workflows/ci.yml); it started from the stack probe's (see [Verification and remaining decisions](#verification-and-remaining-decisions)). No floating production upgrades or independently published workspace packages.
 
 ### Temporary TS6 companion
 
@@ -335,7 +336,14 @@ TS7 remains the checker; TS6 is retained solely for compiler APIs still required
 
 ### Checks
 
-From the repo root in `nix develop`, run `pnpm run` to list scripts. Checks are read-only; use `format:fix`, `lint:fix` or `check:fix` to write changes. `pnpm verify` runs `check`, `check:types`, `check:effect --severity error` and `test`. The stock TypeScript and Oxlint binaries are unchanged. See the [Effect tooling trial](docs/research/effect-developer-guidance.md#diagnostics-trial-and-review).
+[CI](.github/workflows/ci.yml) runs on pull requests and pushes to `main`. Both Linux jobs use the [pinned Nix shell and frozen install](.github/actions/setup/action.yml). The required `CI passed` check succeeds only if both jobs succeed. To reproduce them locally after setup:
+
+- Static checks: `pnpm peers check`, `pnpm check`, `pnpm check:types` and `pnpm check:effect --severity error`.
+- Tests: `CY_RELEASE=$(git rev-parse HEAD) pnpm test`. CI uses the commit it checks out.
+
+Changes under `.github/` also run [zizmor](.github/workflows/zizmor.yml). Review that result before merging; it is separate because the workflow skips unrelated changes. CI never deploys to the Pi. See [hosted deployment](#hosted-deployment).
+
+Run `pnpm run` to list scripts. Checks are read-only; use `format:fix`, `lint:fix` or `check:fix` to write changes. The stock TypeScript and Oxlint binaries are unchanged. See the [Effect tooling trial](docs/research/effect-developer-guidance.md#diagnostics-trial-and-review).
 
 | Check                   | Contract                                                                                                                                                                                                  |
 | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

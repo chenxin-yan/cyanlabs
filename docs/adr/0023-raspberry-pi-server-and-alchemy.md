@@ -26,7 +26,7 @@ The owner chose this for cost and simplicity: about a dollar or two of electrici
 - A deploy is a dotfiles change: point the Cy input at a commit, push, and switch the Pi. The Pi builds the system itself.
 - The dotfiles' nightly upgrade activates whatever is pushed, using the committed lockfile. Versions therefore move only when the owner moves them, but a pushed change can activate unattended. The migration step still takes its backup first.
 - deploy-rs and its automatic rollback are dropped. A bad deploy is recovered by switching to the previous NixOS generation by hand.
-- The Pi needs read access to this private repository to build it.
+- **Update, 12 Dec 2026:** The repository is public. The Pi can fetch the pinned input without a repository credential. [CI](../../README.md#checks) verifies changes but cannot activate a release. Hosted Cy remains private to Tailscale.
 
 ## Two checks before relying on it
 
@@ -51,4 +51,4 @@ OpenTofu with terranix stays the documented fallback. It won the comparison on s
 
 ## Not verified
 
-Nothing here is provisioned or run. The drive's flush behaviour, the `aarch64-linux` build, building a private flake input on the Pi, and every Alchemy detail above come from documentation and read-only inspection on 5 December 2026.
+Nothing here is provisioned or run. The drive's flush behaviour, the `aarch64-linux` build, building the Cy flake input on the Pi, and every Alchemy detail above come from documentation and read-only inspection on 5 December 2026.
