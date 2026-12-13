@@ -38,9 +38,9 @@ To run the built server, set `CY_POSTGRES_SOCKET` to an absolute socket director
 
 For development, use the same settings with a disposable database. Run `pnpm --filter @cyanlabs/api exec vpx src/migrate.ts`, then `PORT=3000 pnpm --filter @cyanlabs/api dev`. In another terminal run `pnpm --filter @cyanlabs/cli dev status --server http://127.0.0.1:3000`. Source runs use the committed migration directory directly.
 
-`cy status` reports the release, the schema verified at startup, live database availability, state disk use (rounded up as in `df`), the latest run and the age of the last successful backup. It exits 1 if no backup has succeeded, the last success is over 24 hours old, Postgres stops answering, usage exceeds 85% or disk use cannot be measured. With `--json`, the `UNHEALTHY` error includes the status in `details`.
+`cy status` reports the release, the schema verified at startup, live database availability, state disk use (rounded up as in `df`), the latest run and the age of the last successful backup. It exits 1 if no backup has succeeded, the last success is over 24 hours old, Postgres stops answering, usage exceeds 85% or disk use cannot be measured. With `--json`, the `UNHEALTHY` error includes the status in `details`. Backup timestamps use UTC with millisecond precision (`YYYY-MM-DDTHH:mm:ss.sssZ`).
 
-`CY_RELEASE` names the release when the applications are built, and without it the release is `dev`. Both builds embed it as a constant, so nothing in the environment changes what a built application reports.
+`CY_RELEASE` names the release when the applications are built. Unset means `dev`; an explicitly empty value is invalid. Both builds embed it as a constant, so nothing in the environment changes what a built application reports.
 
 ### Postgres backups
 
