@@ -1,8 +1,5 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, rmSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-
-const migrate = fileURLToPath(new URL('../apps/api/dist/migrate.mjs', import.meta.url));
 
 // A short, private socket directory lets concurrent suites use the same port without any TCP listener.
 export function startPostgres() {
@@ -29,7 +26,7 @@ export function startPostgres() {
     run('initdb', ['-D', data, '--auth-local=peer', '--auth-host=reject', '--no-sync', '--no-locale', '-E', 'utf8']);
     run('pg_ctl', ['-D', data, '-l', dir + '/server.log', '-o', "-h '' -k " + dir, '-w', 'start']);
     run('createdb', ['-h', dir, 'cy']);
-    return { env, stop, cleanup, migrate: () => run(process.execPath, [migrate]) };
+    return { env, stop, cleanup };
   } catch (error) {
     cleanup();
     throw error;

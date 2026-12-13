@@ -5,9 +5,9 @@ export const toolchain = [
   { pattern: 'flake.nix', base: 'workspace' },
   { pattern: 'flake.lock', base: 'workspace' },
   { pattern: 'pnpm-lock.yaml', base: 'workspace' },
+  { pattern: 'pnpm-workspace.yaml', base: 'workspace' },
 ] as const;
 
-export const runtimeTests = { include: ['test/runtime/**/*.test.ts'], testTimeout: 20_000 };
+export const packageTests = { include: ['test/{unit,runtime}/**/*.test.ts'], testTimeout: 20_000 };
 
-// Process tests must run against real artifacts. Only deterministic suites opt into caching.
 export const testTask = { command: 'vp test run', cache: false };

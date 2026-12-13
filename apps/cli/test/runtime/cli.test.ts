@@ -5,11 +5,10 @@ import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
-import { afterAll, beforeAll, expect, it } from 'vite-plus/test';
-
-import { startPostgres } from '../../../../tooling/postgres.ts';
-import { initRestic } from '../../../../tooling/restic.ts';
-import { startHost } from '../../../../tooling/testing.ts';
+import { startHost } from '@cyanlabs/testing/host';
+import { startPostgres } from '@cyanlabs/testing/postgres';
+import { initRestic } from '@cyanlabs/testing/restic';
+import { afterAll, beforeAll, expect, test } from 'vite-plus/test';
 
 // The packaged `cy` (`.crust/root` from `pnpm build`), copied outside the repository and run as
 // a real program on plain Node against the built API. HOME and the configuration directory are
@@ -18,11 +17,8 @@ const scratch = mkdtempSync(join(tmpdir(), 'cy-cli-'));
 const bin = join(scratch, 'cy/bin/cy.js');
 const env = { PATH: process.env.PATH, HOME: join(scratch, 'home'), XDG_CONFIG_HOME: join(scratch, 'config') };
 const release = process.env.CY_RELEASE ?? 'dev';
-let api: ReturnType<typeof startHost> | undefined;
 const schemaVersion = readdirSync('../api/dist/migrations').sort().at(-1);
 const healthy = { release, schemaVersion, databaseUp: true, diskUsedPercent: 85, diskLimitPercent: 85 };
-let pg: ReturnType<typeof startPostgres>;
-let apiUrl = '';
 
 function skill(file: string) {
   return readFileSync(join(scratch, 'cy/skills/cy', file), 'utf8');
@@ -55,26 +51,44 @@ async function listen(body?: string) {
   return { url, close: () => server.close() };
 }
 
-beforeAll(async () => {
+beforeAll(() => {
   cpSync('.crust/root', join(scratch, 'cy'), { recursive: true });
-  pg = startPostgres();
-  pg.migrate();
-  const { repo } = initRestic(pg.env.HOME);
-  execFileSync(process.execPath, ['../api/dist/backup.mjs', 'backup'], { env: { ...pg.env, ...repo } });
-  writeFileSync(join(pg.env.CY_STATE_DIR, 'free'), '150');
-  api = startHost('../api/dist/main.mjs', pg.env, [
-    '--experimental-test-module-mocks',
-    '--import=./test/runtime/disk.ts',
-  ]);
-  apiUrl = await api.url;
-}, 30_000);
-afterAll(() => {
-  api?.stop();
-  pg?.cleanup();
-  rmSync(scratch, { recursive: true, force: true });
+});
+afterAll(() => rmSync(scratch, { recursive: true, force: true }));
+
+const it = test.extend<{ $file: { pg: ReturnType<typeof startPostgres>; apiUrl: string } }>({
+  pg: [
+    async ({}, run) => {
+      const pg = startPostgres();
+      try {
+        await run(pg);
+      } finally {
+        pg.cleanup();
+      }
+    },
+    { scope: 'file' },
+  ],
+  apiUrl: [
+    async ({ pg }, run) => {
+      execFileSync(process.execPath, ['../api/dist/migrate.mjs'], { env: pg.env });
+      const { repo } = initRestic(pg.env.HOME);
+      execFileSync(process.execPath, ['../api/dist/backup.mjs', 'backup'], { env: { ...pg.env, ...repo } });
+      writeFileSync(join(pg.env.CY_STATE_DIR, 'free'), '150');
+      const api = startHost('../api/dist/main.mjs', pg.env, [
+        '--experimental-test-module-mocks',
+        '--import=./test/runtime/disk.ts',
+      ]);
+      try {
+        await run(await api.url);
+      } finally {
+        await api.stop();
+      }
+    },
+    { scope: 'file' },
+  ],
 });
 
-it('status --json prints the answer as one line of JSON on standard output and nothing else', async () => {
+it('status --json prints the answer as one line of JSON on standard output and nothing else', async ({ apiUrl }) => {
   const answer = await cy(['status', '--json'], { CY_SERVER: apiUrl });
   expect(answer).toMatchObject({ status: 0, stderr: '', stdout: /^[^\n]+\n$/ });
   expect(JSON.parse(answer.stdout)).toEqual({
@@ -84,7 +98,7 @@ it('status --json prints the answer as one line of JSON on standard output and n
   });
 });
 
-it('status reports health and succeeds at exactly 85% disk use', async () => {
+it('status reports health and succeeds at exactly 85% disk use', async ({ apiUrl }) => {
   const answer = await cy(['status'], { CY_SERVER: apiUrl });
   expect(answer).toMatchObject({ status: 0, stderr: '' });
   expect(answer.stdout).toContain(
@@ -93,10 +107,10 @@ it('status reports health and succeeds at exactly 85% disk use', async () => {
   expect(answer.stdout).toMatch(/latest run +backup succeeded at .+\nlast good backup +.+ago/);
 });
 
-it.each([
+it.for([
   { reason: 'exceeds 85%', freeBlocks: '149', used: 86, warning: /disk.*86%.*85%/i },
   { reason: 'cannot be measured', freeBlocks: null, used: null, warning: /disk.*unknown/i },
-])('fails with a typed warning when disk use $reason', async ({ freeBlocks, used, warning }) => {
+])('fails with a typed warning when disk use $reason', async ({ freeBlocks, used, warning }, { pg, apiUrl }) => {
   const free = join(pg.env.CY_STATE_DIR, 'free');
   if (freeBlocks === null) {
     rmSync(free);
@@ -166,7 +180,7 @@ it('an unreachable server fails with a typed error and no result', async () => {
   expect(await cy(['status'], { CY_SERVER: url })).toEqual({ status: 1, stdout: '', stderr: `Error: ${message}\n` });
 });
 
-it('the server address comes from the configuration file, and CY_SERVER overrides it', async () => {
+it('the server address comes from the configuration file, and CY_SERVER overrides it', async ({ apiUrl }) => {
   const { url } = await listen();
   mkdirSync(join(scratch, 'config/cy'), { recursive: true });
   writeFileSync(join(scratch, 'config/cy/config.json'), JSON.stringify({ server: apiUrl }));
@@ -210,7 +224,7 @@ it('the package runs outside any dependency tree and carries the skills generate
   expect(skill('commands/status.md')).toContain('"diskUsedPercent"');
 });
 
-it('distinguishes a stopped database from an unreachable API', async () => {
+it('distinguishes a stopped database from an unreachable API', async ({ pg, apiUrl }) => {
   pg.stop();
   const answer = await cy(['status', '--json'], { CY_SERVER: apiUrl });
   expect(answer).toMatchObject({ status: 1, stdout: '' });

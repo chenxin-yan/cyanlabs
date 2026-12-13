@@ -1,6 +1,5 @@
+import { startHost } from '@cyanlabs/testing/host';
 import { expect, it } from 'vite-plus/test';
-
-import { startHost } from '../../../../tooling/testing.ts';
 
 it('the host listens locally, finishes an in-flight request on SIGTERM, then exits 130', async () => {
   const host = startHost('test/runtime/slow-host.ts');
@@ -13,6 +12,6 @@ it('the host listens locally, finishes an in-flight request on SIGTERM, then exi
     expect(await (await response).text()).toBe('finished');
     expect(await host.exited).toMatchObject({ code: 130, signal: null });
   } finally {
-    host.stop();
+    await host.stop();
   }
 });

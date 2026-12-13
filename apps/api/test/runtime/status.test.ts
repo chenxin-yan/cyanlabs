@@ -2,11 +2,10 @@ import { execFileSync } from 'node:child_process';
 import { readdirSync } from 'node:fs';
 
 import { makeClient } from '@cyanlabs/api-client';
+import { startHost } from '@cyanlabs/testing/host';
+import { startPostgres } from '@cyanlabs/testing/postgres';
 import { Effect } from 'effect';
 import { afterAll, beforeAll, expect, it } from 'vite-plus/test';
-
-import { startPostgres } from '../../../../tooling/postgres.ts';
-import { startHost } from '../../../../tooling/testing.ts';
 
 // The release artifact (`pnpm build`), driven over HTTP through the shared client.
 let api: ReturnType<typeof startHost>;
@@ -18,9 +17,12 @@ beforeAll(async () => {
   api = startHost('dist/main.mjs', pg.env);
   await api.url;
 });
-afterAll(() => {
-  api?.stop();
-  pg?.cleanup();
+afterAll(async () => {
+  try {
+    await api?.stop();
+  } finally {
+    pg?.cleanup();
+  }
 });
 
 async function status() {

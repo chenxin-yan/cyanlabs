@@ -3,12 +3,11 @@ import { cpSync, mkdirSync, readdirSync, symlinkSync, writeFileSync } from 'node
 import { resolve } from 'node:path';
 
 import { Status } from '@cyanlabs/core/contracts';
+import { startHost } from '@cyanlabs/testing/host';
+import { startPostgres } from '@cyanlabs/testing/postgres';
+import { initRestic } from '@cyanlabs/testing/restic';
 import { Schema } from 'effect';
 import { afterAll, beforeAll, expect, it } from 'vite-plus/test';
-
-import { startPostgres } from '../../../../tooling/postgres.ts';
-import { initRestic } from '../../../../tooling/restic.ts';
-import { startHost } from '../../../../tooling/testing.ts';
 
 let pg: ReturnType<typeof startPostgres>;
 let failedSeed: ReturnType<typeof command>;
@@ -24,7 +23,7 @@ function restic(...args: Array<string>) {
 
 beforeAll(() => {
   pg = startPostgres();
-  pg.migrate();
+  execFileSync(process.execPath, ['dist/migrate.mjs'], { env: pg.env });
   ({ password, repo } = initRestic(pg.env.HOME));
   // Give the snapshot one real history entry; its own result is only recorded after upload.
   failedSeed = command('backup', { RESTIC_PASSWORD_FILE: pg.env.HOME + '/missing' });
@@ -57,8 +56,7 @@ async function status(env = pg.env, entry = 'dist/main.mjs') {
     expect(response.status).toBe(200);
     return Schema.decodeUnknownSync(Status)(await response.json());
   } finally {
-    api.stop();
-    await api.exited;
+    await api.stop();
   }
 }
 

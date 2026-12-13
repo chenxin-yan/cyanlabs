@@ -9,6 +9,7 @@
   },
   "scripts": {
     "build": "vp run -r build:task",
+    "knip": "knip",
     "lint": "vp run check:architecture && vp lint",
     "lint:fix": "vp run lint --fix",
     "format": "nixfmt --check flake.nix && vp fmt --check",
@@ -24,9 +25,8 @@
     "@effect/tsgo": "catalog:",
     "@types/node": "catalog:",
     "effect": "catalog:",
+    "knip": "catalog:",
     "typescript": "catalog:",
-    "vite": "catalog:",
-    "vite-plus": "catalog:",
-    "vitest": "catalog:"
+    "vite-plus": "catalog:"
   }
 }
