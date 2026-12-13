@@ -2,9 +2,8 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { cpSync, mkdirSync, symlinkSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
+import { startPostgres } from '@cyanlabs/testing/postgres';
 import { afterEach, beforeEach, expect, it } from 'vite-plus/test';
-
-import { startPostgres } from '../../../../tooling/postgres.ts';
 
 let pg: ReturnType<typeof startPostgres>;
 beforeEach(() => {
@@ -26,7 +25,7 @@ it.each(['empty', 'migrated'])('rolls back every pending migration on a previous
   const { env } = pg;
   const dir = env.CY_STATE_DIR;
   if (state === 'migrated') {
-    pg.migrate();
+    execFileSync(process.execPath, ['dist/migrate.mjs'], { env });
   }
   addMigration('20990102000000_failure', 'SELECT 1 / 0;');
   const dump = () =>
@@ -36,7 +35,7 @@ it.each(['empty', 'migrated'])('rolls back every pending migration on a previous
   expect(failed.status).toBe(1);
   expect(failed.stderr).toContain('SELECT 1 / 0');
   expect(dump()).toBe(before);
-  pg.migrate();
+  execFileSync(process.execPath, ['dist/migrate.mjs'], { env });
 });
 
 it('refuses older and newer schemas before listening', () => {
@@ -47,7 +46,7 @@ it('refuses older and newer schemas before listening', () => {
     expect(api.status).toBe(1);
     expect(api.stdout + api.stderr).toContain('Schema mismatch');
   }
-  pg.migrate();
+  execFileSync(process.execPath, ['dist/migrate.mjs'], { env });
   refuses(env.CY_STATE_DIR + '/dist/main.mjs');
   execFileSync(process.execPath, [env.CY_STATE_DIR + '/dist/migrate.mjs'], { env });
   refuses('dist/main.mjs');

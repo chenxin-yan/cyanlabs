@@ -90,6 +90,9 @@ export function checkArchitecture(root: string) {
         if (specifier !== destination.name && !specifier.startsWith(`${destination.name}/`)) {
           fail('non-canonical workspace import');
         }
+        if (destination.name === '@cyanlabs/testing') {
+          fail('test helper imported at runtime');
+        }
         if (destination.name === '@cyanlabs/db') {
           fail('migration tooling imported at runtime');
         }

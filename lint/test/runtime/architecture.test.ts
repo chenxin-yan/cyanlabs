@@ -1,11 +1,11 @@
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join } from 'node:path';
 
 import { expect, it } from 'vite-plus/test';
 
-import { checkArchitecture } from './architecture.ts';
+import { checkArchitecture } from '../../src/architecture.ts';
 
 // A synthetic repository shaped like this one: two applications, a Module with a server entry, a
 // browser-safe package and Core. Each forbidden edge is added alone, must be rejected, and is removed.
@@ -25,6 +25,7 @@ it('the dependency gate accepts the allowed edges and rejects one fixture per ru
       ['packages/tasks', 'tasks', { '.': './src/index.ts', './http': './src/http.ts', './server': './src/server.ts' }],
       ['packages/api-client', 'api-client', { '.': './src/index.ts' }],
       ['other/bare', 'bare', undefined],
+      ['packages/testing', 'testing', { './host': './src/index.ts' }],
       ['packages/db', 'db', { '.': './src/index.ts' }],
     ] as const) {
       write(`${dir}/package.json`, JSON.stringify({ name: `@cyanlabs/${name}`, type: 'module', exports }));
@@ -43,9 +44,10 @@ it('the dependency gate accepts the allowed edges and rejects one fixture per ru
     );
     write('apps/cli/src/cli.ts', 'import type { Value } from "@cyanlabs/api-client"; export type Result = Value;');
     const baseline = checkArchitecture(root);
-    expect(baseline).toEqual({ files: 16, workspaces: 7 });
+    expect(baseline).toEqual({ files: 18, workspaces: 8 });
 
     const rejected = [
+      ['test helper in production', 'apps/api/src/bad.ts', 'import "@cyanlabs/testing/host";', /test helper/],
       ['missing workspace name', 'packages/invalid/package.json', '{}', /name/],
       ['migration tooling at runtime', 'apps/api/src/bad.ts', 'import "@cyanlabs/db";', /migration tooling/],
       [
@@ -137,20 +139,21 @@ it('the dependency gate accepts the allowed edges and rejects one fixture per ru
   }
 });
 
-it('lint rejects a type-only cycle between files of one workspace', () => {
-  const dir = mkdtempSync(resolve('tooling/.lint-fixture-'));
+it('lint rejects type-only cycles and CommonJS loaders but permits ESM', () => {
+  const dir = mkdtempSync('test/runtime/fixture-');
   try {
     writeFileSync(join(dir, 'a.ts'), "import type { B } from './b.ts';\nexport type A = B;\n");
     writeFileSync(join(dir, 'b.ts'), "import type { A } from './a.ts';\nexport type B = A | 1;\n");
-    const lint = spawnSync(resolve('node_modules/.bin/vp'), ['lint', dir], { encoding: 'utf8' });
-    expect(lint.status, lint.stdout + lint.stderr).not.toBe(0);
-    expect(lint.stdout + lint.stderr).toMatch(/no-cycle/);
+    writeFileSync(join(dir, 'require.ts'), 'require("node:fs");');
+    writeFileSync(join(dir, 'alias.ts'), 'import { createRequire as load } from "node:module"; load(import.meta.url);');
+    writeFileSync(join(dir, 'valid.ts'), 'import { isBuiltin } from "node:module"; isBuiltin("fs");');
+    const lint = spawnSync('vp', ['lint', '--format=unix', dir], { encoding: 'utf8' });
+    expect(lint.status, lint.stdout + lint.stderr).toBe(1);
+    expect(lint.stdout).toContain('no-cycle');
+    expect(lint.stdout).toContain('no-require-imports');
+    expect(lint.stdout).toContain('no-restricted-imports');
+    expect(lint.stdout).not.toContain('valid.ts:');
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
-});
-
-// README "Versions and runtime": two installed copies would be two runtimes with separate services.
-it('exactly one copy of Effect is installed', () => {
-  expect(readdirSync('node_modules/.pnpm').filter(name => name.startsWith('effect@'))).toHaveLength(1);
 });

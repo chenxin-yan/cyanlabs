@@ -5,11 +5,10 @@ import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
+import { startHost } from '@cyanlabs/testing/host';
+import { startPostgres } from '@cyanlabs/testing/postgres';
+import { initRestic } from '@cyanlabs/testing/restic';
 import { afterAll, beforeAll, expect, it } from 'vite-plus/test';
-
-import { startPostgres } from '../../../../tooling/postgres.ts';
-import { initRestic } from '../../../../tooling/restic.ts';
-import { startHost } from '../../../../tooling/testing.ts';
 
 // The packaged `cy` (`.crust/root` from `pnpm build`), copied outside the repository and run as
 // a real program on plain Node against the built API. HOME and the configuration directory are
@@ -58,7 +57,7 @@ async function listen(body?: string) {
 beforeAll(async () => {
   cpSync('.crust/root', join(scratch, 'cy'), { recursive: true });
   pg = startPostgres();
-  pg.migrate();
+  execFileSync(process.execPath, ['../api/dist/migrate.mjs'], { env: pg.env });
   const { repo } = initRestic(pg.env.HOME);
   execFileSync(process.execPath, ['../api/dist/backup.mjs', 'backup'], { env: { ...pg.env, ...repo } });
   writeFileSync(join(pg.env.CY_STATE_DIR, 'free'), '150');

@@ -24,6 +24,7 @@ jobs:
       - uses: $/.github/actions/setup
       - run: nix develop -c pnpm peers check
       - run: nix develop -c pnpm check
+      - run: nix develop -c pnpm knip
       - run: nix develop -c pnpm check:types
       - run: nix develop -c pnpm check:effect --severity error
 

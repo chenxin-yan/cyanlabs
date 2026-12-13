@@ -27,6 +27,7 @@
   },
   "devDependencies": {
     "@crustjs/crust": "catalog:",
+    "@cyanlabs/testing": "workspace:*",
     "@types/node": "catalog:",
     "vite-plus": "catalog:"
   }

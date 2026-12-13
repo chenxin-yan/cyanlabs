@@ -75,9 +75,12 @@ packages/
   sync/                 # @cyanlabs/sync: hub and desktop replica implementation
   workflows/            # @cyanlabs/workflows: stateless cross-Module functions
   api-client/           # @cyanlabs/api-client: assembled HTTP contract and client
+  testing/              # @cyanlabs/testing: runtime fixtures, test consumers only
   db/                   # @cyanlabs/db: migration tooling, never a runtime library
     drizzle.config.ts
     migrations/         # one committed SQL/snapshot history
+lint/                   # @cyanlabs/lint: dependency gate and lint integration tests
+test/                   # repository-wide dependency checks
 infra/                  # @cyanlabs/infra: Alchemy cloud resources (ADR-0023); never imported by apps
 nix/                    # CLI package, development shell, Home Manager module
                         # and the NixOS module the server imports (ADR-0023)
@@ -136,7 +139,7 @@ Inside `apps/web`, each Module's screens are one slice ([ADR-0021](docs/adr/0021
 Enforce each rule at the simplest layer that can prove it. Prefer compiler checks, package exports and native lint rules over custom code. Test the forbidden case before adding a new check. Document the reason and any remaining judgment calls, not a manual checklist for what CI already enforces.
 
 - [Oxlint](vite.config.ts) extends `@cloudflare/oxlint-config/vite-plus`. Native rules reject `require` and `createRequire` across the repository. [Lint fixtures](lint/test/runtime/) exercise the real configuration. Add a custom rule only for a source-level restriction the built-ins cannot express.
-- [The architecture check](tooling/architecture.ts) asks pnpm for workspaces, resolves imports in `src/` and follows them across files. For example, `contracts.ts` must not indirectly re-export its own `server.ts`. The [fixtures](tooling/architecture.test.ts) cover aliases, relative paths, re-exports and type-only cycles. This does not yet prove that every dependency is declared locally or that every portable import is browser-safe.
+- [The architecture check](lint/src/architecture.ts) asks pnpm for workspaces, resolves imports in `src/` and follows them across files. For example, `contracts.ts` must not indirectly re-export its own `server.ts`. The [fixtures](lint/test/runtime/architecture.test.ts) cover aliases, relative paths, re-exports and type-only cycles. This does not yet prove that every dependency is declared locally or that every portable import is browser-safe.
 
 Use Oxlint's import restrictions/cycle checks where supported, plus a small repository architecture check for workspace edges and prohibited access paths not covered by those rules. Rules must cover Svelte script imports as well as TypeScript. Package exports and tree-shaking alone are not a browser-safety proof. Acceptance fixtures must reject a web Store import, cross-Module implementation access, alias/relative-path bypasses and a type-only cycle; a production browser build must exclude server-only runtime dependencies. Do not label the gate complete if a selected tool silently skips a fixture.
 
@@ -365,7 +368,7 @@ The web probe required a TS6 companion for compiler APIs and `svelte-check --tsg
 
 [CI](.github/workflows/ci.yml) runs on pull requests and pushes to `main`. Both Linux jobs use the [pinned Nix shell and frozen install](.github/actions/setup/action.yml). The required `CI passed` check succeeds only if both jobs succeed. To reproduce them locally after setup:
 
-- Static checks: `pnpm peers check`, `pnpm check`, `pnpm check:types` and `pnpm check:effect --severity error`.
+- Static checks: `pnpm peers check`, `pnpm check`, `pnpm knip`, `pnpm check:types` and `pnpm check:effect --severity error`.
 - Tests: `CY_RELEASE=$(git rev-parse HEAD) pnpm test`. CI uses the commit it checks out.
 
 Changes under `.github/` also run [zizmor](.github/workflows/zizmor.yml). Review that result before merging; it is separate because the workflow skips unrelated changes. CI never deploys to the Pi. See [hosted deployment](#hosted-deployment).
@@ -376,6 +379,7 @@ Run `pnpm run` to list scripts. Checks are read-only; use `format:fix`, `lint:fi
 | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `format` / `format:fix` | Oxfmt for supported application/config/document formats; Svelte support explicitly enabled through its documented npm/Node path. Nix syntax uses a Nix formatter rather than pretending Oxfmt supports it |
 | `lint`                  | Oxlint plus the repository dependency gate; no second general JS/TS linter                                                                                                                                |
+| `knip`                  | Find unused files, exports and dependencies, plus unlisted dependencies. [Configuration](knip.jsonc) identifies process entry points and Nix tools. Stale configuration hints fail the check.             |
 | `check`                 | Vite+ format, lint and type-aware checks, plus nixfmt and the workspace dependency gate                                                                                                                   |
 | `check:effect`          | Standalone Effect diagnostics, including advisory warnings and suggestions                                                                                                                                |
 | `check:types`           | Strict TypeScript checks; SvelteKit generation and `svelte-check` for web. Fail actionable compiler/type/accessibility diagnostics rather than hiding them                                                |
@@ -390,11 +394,13 @@ pnpm --filter @cyanlabs/cli test -t 'unreachable'
 pnpm --filter @cyanlabs/cli build
 ```
 
-`pnpm test` runs every workspace’s `test:task`, including the root tooling suite. Each package with tests exposes `pnpm test` for its own suite. [Vite Task](docs/research/workspace-scripts.md) owns build prerequisites and caching; bare `vp test` skips them. Share defaults in `vite.shared.ts` and declare package-specific dependencies in each `vite.config.ts`.
+`pnpm test` runs every workspace’s `test:task`, including the root dependency check. Each package with tests exposes `pnpm test` for its own suite. [Vite Task](docs/research/workspace-scripts.md) owns build prerequisites and caching; bare `vp test` skips them. Share defaults in `vite.shared.ts` and declare package-specific dependencies in each `vite.config.ts`.
 
 Oxlint does not provide full Svelte template lint coverage. The owner accepts compiler/type/accessibility diagnostics as the initial complement; no Svelte-specific ESLint pass is selected. These checks are not a substitute for accessible UI design or browser verification. Add component-level Vitest tests when meaningful behavior warrants them; do not duplicate whole suites merely to use both runners.
 
 Keep tests outside `src/`. Packages using `packageTests` discover `*.test.ts` under `test/unit/` (portable behavior) and `test/runtime/` (processes, files, sockets and databases). Create only the directories a suite needs. Use the matching Effect v4/Vitest helper for portable Module and Workflow behavior. Test built artifacts where packaging matters. Keep package-specific fixtures with the suite that owns them.
+
+For shared process fixtures, declare `@cyanlabs/testing` as a workspace devDependency. Its [host, Postgres and restic helpers](packages/testing/src/) manage disposable resources, not application builds. The calling suite chooses the migration executable and owns cleanup. The dependency gate rejects imports of these helpers from other workspaces’ `src/` trees.
 
 When the web slice arrives, run Playwright against the production-built web and API. If a TS6 companion is still necessary, define web tasks in the root config until it can be removed, so `vp run` never loads a second Vite+ core.
 
