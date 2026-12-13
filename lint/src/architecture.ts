@@ -1,12 +1,15 @@
 import { execFileSync } from 'node:child_process';
 import { globSync, readFileSync, realpathSync } from 'node:fs';
 import { isBuiltin } from 'node:module';
-import { dirname, relative, resolve } from 'node:path';
+import { dirname, matchesGlob, relative, resolve } from 'node:path';
 
 import { Schema } from 'effect';
+import { configDefaults } from 'vite-plus/test/config';
 // Oxc parser and resolver as shipped inside the Vite+ core (the `vite` alias); no extra dependency.
 import { ResolverFactory } from 'vite/rolldown/experimental';
 import { parseSync, Visitor } from 'vite/rolldown/utils';
+
+import { packageTests } from '../../vite.shared.ts';
 
 const readProjects = Schema.decodeUnknownSync(
   Schema.fromJsonString(Schema.Array(Schema.Struct({ path: Schema.NonEmptyString }))),
@@ -15,6 +18,7 @@ const readManifest = Schema.decodeUnknownSync(
   Schema.fromJsonString(
     Schema.Struct({
       name: Schema.NonEmptyString,
+      scripts: Schema.optionalKey(Schema.Struct({ test: Schema.optionalKey(Schema.NonEmptyString) })),
       exports: Schema.optionalKey(Schema.Record(Schema.String, Schema.String)),
     }),
   ),
@@ -38,11 +42,27 @@ export function checkArchitecture(root: string) {
     .map(({ path }) => realpathSync(path))
     .filter(dir => dir !== rootDir)
     .map(dir => {
-      const { name, exports = {} } = readManifest(readFileSync(resolve(dir, 'package.json'), 'utf8'));
-      return { name, exports, dir };
+      const { name, exports = {}, scripts } = readManifest(readFileSync(resolve(dir, 'package.json'), 'utf8'));
+      return { name, exports, scripts, dir };
     });
   if (!workspaces.length) {
     throw new Error('no workspaces found');
+  }
+  const ownerOf = (file: string) => workspaces.find(candidate => file.startsWith(`${candidate.dir}/`));
+  // Compare Vitest's conventional filenames with the narrower selection used by our tasks.
+  for (const file of globSync(configDefaults.include, {
+    cwd: rootDir,
+    exclude: [...configDefaults.exclude, '**/dist/**'],
+  })) {
+    const absolute = resolve(rootDir, file);
+    const owner = ownerOf(absolute);
+    const local = relative(owner?.dir ?? rootDir, absolute);
+    if (!packageTests.include.some(pattern => matchesGlob(local, pattern))) {
+      throw new Error(`${file}: undiscovered test; expected ${packageTests.include.join(', ')}`);
+    }
+    if (owner && !owner.scripts?.test) {
+      throw new Error(`${file}: ${owner.name} needs a test script`);
+    }
   }
   const graph = new Map<string, Set<string>>();
   let files = 0;
@@ -80,7 +100,10 @@ export function checkArchitecture(root: string) {
           return fail(`unresolved import: ${specifier}`);
         }
         const real = realpathSync(target);
-        const destination = workspaces.find(candidate => real.startsWith(`${candidate.dir}/`));
+        const destination = ownerOf(real);
+        if (real.startsWith(`${destination?.dir ?? rootDir}/test/`)) {
+          fail(`production import from test directory: ${specifier}`);
+        }
         if (destination === workspace) {
           local.set(file, [...(local.get(file) ?? []), real]);
         }

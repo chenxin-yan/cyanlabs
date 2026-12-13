@@ -23,6 +23,10 @@ export default defineConfig({
     options: { typeAware: true, typeCheck: true, reportUnusedDisableDirectives: 'error' },
     // Listing plugins replaces Oxlint's defaults, so keep them next to import.
     plugins: ['import', 'typescript', 'unicorn', 'oxc'],
+    // Vitest requires parameter destructuring even when a fixture has no dependencies.
+    overrides: [
+      { files: ['**/*.test.ts'], rules: { 'no-empty-pattern': ['error', { allowObjectPatternsAsParameters: true }] } },
+    ],
     // Oxlint's default severity for correctness is a warning, which exits 0.
     categories: { correctness: 'error' },
     rules: {
@@ -46,7 +50,7 @@ export default defineConfig({
       'check:task': check('vp check && nixfmt --check flake.nix && vp run check:architecture'),
       'check:architecture': check('node lint/src/architecture.ts'),
       'check:types:task': check('tsc --noEmit -p tsconfig.json'),
-      'test:task': { ...testTask, cache: { input: inputs, output: [] } },
+      'test:task': testTask,
     },
   },
 });

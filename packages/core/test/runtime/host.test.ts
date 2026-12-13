@@ -12,6 +12,6 @@ it('the host listens locally, finishes an in-flight request on SIGTERM, then exi
     expect(await (await response).text()).toBe('finished');
     expect(await host.exited).toMatchObject({ code: 130, signal: null });
   } finally {
-    host.stop();
+    await host.stop();
   }
 });

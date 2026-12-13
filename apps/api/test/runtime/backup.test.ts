@@ -56,8 +56,7 @@ async function status(env = pg.env, entry = 'dist/main.mjs') {
     expect(response.status).toBe(200);
     return Schema.decodeUnknownSync(Status)(await response.json());
   } finally {
-    api.stop();
-    await api.exited;
+    await api.stop();
   }
 }
 

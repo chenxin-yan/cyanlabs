@@ -17,9 +17,12 @@ beforeAll(async () => {
   api = startHost('dist/main.mjs', pg.env);
   await api.url;
 });
-afterAll(() => {
-  api?.stop();
-  pg?.cleanup();
+afterAll(async () => {
+  try {
+    await api?.stop();
+  } finally {
+    pg?.cleanup();
+  }
 });
 
 async function status() {

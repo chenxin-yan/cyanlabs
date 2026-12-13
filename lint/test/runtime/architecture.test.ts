@@ -16,7 +16,7 @@ it('the dependency gate accepts the allowed edges and rejects one fixture per ru
     writeFileSync(join(root, file), text);
   }
   try {
-    write('package.json', '{"name":"root","private":true}');
+    write('package.json', '{"name":"root","private":true,"scripts":{"test":"vp run -r test:task"}}');
     write('pnpm-workspace.yaml', 'packages:\n  - apps/*\n  - packages/*\n  - other/*\n');
     for (const [dir, name, exports] of [
       ['apps/api', 'api', undefined],
@@ -28,7 +28,8 @@ it('the dependency gate accepts the allowed edges and rejects one fixture per ru
       ['packages/testing', 'testing', { './host': './src/index.ts' }],
       ['packages/db', 'db', { '.': './src/index.ts' }],
     ] as const) {
-      write(`${dir}/package.json`, JSON.stringify({ name: `@cyanlabs/${name}`, type: 'module', exports }));
+      const scripts = name === 'api' ? { test: 'vp run test:task' } : undefined;
+      write(`${dir}/package.json`, JSON.stringify({ name: `@cyanlabs/${name}`, type: 'module', exports, scripts }));
       write(`${dir}/src/index.ts`, 'export type Value = number;\n');
       write(`${dir}/src/server.ts`, 'export const store = 1;\n');
       mkdirSync(join(root, 'node_modules/@cyanlabs'), { recursive: true });
@@ -36,17 +37,31 @@ it('the dependency gate accepts the allowed edges and rejects one fixture per ru
     }
     write(
       'tsconfig.json',
-      JSON.stringify({ compilerOptions: { paths: { 'shortcut/*': ['./packages/tasks/src/*'] } } }),
+      JSON.stringify({
+        compilerOptions: {
+          paths: { 'shortcut/*': ['./packages/tasks/src/*'], fixture: ['./apps/api/test/runtime/probe.ts'] },
+        },
+      }),
     );
     write(
       'apps/api/src/main.ts',
       'import { store } from "@cyanlabs/tasks/server"; import "@cyanlabs/core/server"; void store;',
     );
     write('apps/cli/src/cli.ts', 'import type { Value } from "@cyanlabs/api-client"; export type Result = Value;');
+    write('apps/api/test/runtime/probe.ts', 'export * from "@cyanlabs/testing/host";');
+    write('apps/api/test/unit/nested/example.test.ts', '');
+    write('test/runtime/example.test.ts', '');
     const baseline = checkArchitecture(root);
     expect(baseline).toEqual({ files: 18, workspaces: 8 });
 
     const rejected = [
+      ['local test re-export', 'apps/api/src/bad.ts', 'export * from "../test/runtime/probe.ts";', /test directory/],
+      ['alias to test fixture', 'apps/api/src/bad.ts', 'void import("fixture");', /test directory/],
+      ['root test import', 'apps/api/src/bad.ts', 'import "../../../test/runtime/example.test.ts";', /test directory/],
+      ['misplaced test', 'apps/api/test/misplaced.test.ts', '', /undiscovered test/],
+      ['test in source', 'apps/api/src/hidden.test.ts', '', /undiscovered test/],
+      ['wrong suffix', 'apps/api/test/unit/hidden.spec.ts', '', /undiscovered test/],
+      ['no test task', 'packages/tasks/test/runtime/hidden.test.ts', '', /test script/],
       ['test helper in production', 'apps/api/src/bad.ts', 'import "@cyanlabs/testing/host";', /test helper/],
       ['missing workspace name', 'packages/invalid/package.json', '{}', /name/],
       ['migration tooling at runtime', 'apps/api/src/bad.ts', 'import "@cyanlabs/db";', /migration tooling/],

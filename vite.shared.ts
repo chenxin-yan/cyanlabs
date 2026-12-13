@@ -10,5 +10,4 @@ export const toolchain = [
 
 export const packageTests = { include: ['test/{unit,runtime}/**/*.test.ts'], testTimeout: 20_000 };
 
-// Process tests must run against real artifacts. Only deterministic suites opt into caching.
 export const testTask = { command: 'vp test run', cache: false };

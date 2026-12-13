@@ -25,5 +25,9 @@ export function startHost(file: string, env: Record<string, string> = {}, nodeAr
     }
   }
   const url = logged(/(?<=Listening on )http:\/\/[\w.:]+/).then(match => match[0]);
-  return { url, child, exited, logged, stop: () => child.kill('SIGKILL') };
+  async function stop() {
+    child.kill('SIGKILL');
+    await exited;
+  }
+  return { url, child, exited, logged, stop };
 }
