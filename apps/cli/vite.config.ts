@@ -1,10 +1,10 @@
 import { release } from '@cyanlabs/core';
 import { defineConfig } from 'vite-plus';
 
-import { runtimeTests, testTask, toolchain } from '../../vite.shared.ts';
+import { packageTests, testTask, toolchain } from '../../vite.shared.ts';
 
 export default defineConfig({
-  test: runtimeTests,
+  test: packageTests,
   run: {
     tasks: {
       // crust build: the bundle in .crust/root/bin and the generated skills in .crust/root/skills.

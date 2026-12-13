@@ -6,6 +6,7 @@
     "test": "vp run test:task"
   },
   "devDependencies": {
+    "@types/node": "catalog:",
     "vite-plus": "catalog:"
   }
 }

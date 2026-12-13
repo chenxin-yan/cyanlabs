@@ -17,8 +17,14 @@ The naming rule: the full name is Cyanlabs and the short name is Cy. Use the ful
 
 Built so far, from [slice 0](https://github.com/chenxin-yan/cyanlabs/issues/40): Core, the API and its migration and backup commands, the API client and `cy status`.
 
+Start at the repository root with Nix flakes enabled on `x86_64-linux` or `aarch64-darwin`. The [development shell](flake.nix) supplies Node, pnpm, nixfmt, Postgres and restic. Choose one way to enter it:
+
+- **Explicit:** run `nix develop` in each terminal. CI uses `nix develop -c …` and never needs direnv.
+- **Automatic:** install [direnv with its shell hook](https://direnv.net/docs/hook.html) and [nix-direnv](https://github.com/nix-community/nix-direnv). Review [`.envrc`](.envrc) and the flake, then run `direnv allow` once per checkout. Entering the directory loads the tools; leaving restores your environment. Review changes before reauthorizing `.envrc`. Flake changes can reload without another prompt. If nix-direnv falls back to a previous shell, use `nix develop` to diagnose the failure.
+
+Neither option installs JavaScript dependencies or starts services. On first setup and after dependency changes, run:
+
 ```sh
-nix develop      # Node, pnpm, nixfmt, Postgres 18 and restic
 pnpm install --frozen-lockfile
 pnpm check        # fast static checks
 pnpm test         # builds the applications and runs all tests
@@ -84,9 +90,15 @@ vite.config.ts          # root tooling and Vite Task configuration
 vite.shared.ts          # shared test settings and build inputs
 ```
 
-pnpm workspaces cover `apps/*`, `packages/*` and the private `lint/` plugin. Workspaces are private and ship under one Cy release identity, not independent package versions. CLI/API matching remains [ADR-0006](docs/adr/0006-agents-use-the-cli.md). Applications may not import another application's source; shared behavior belongs in the owning Module, Workflow or Core.
+[pnpm-workspace.yaml](pnpm-workspace.yaml) defines workspace membership. Run `pnpm -r list --depth -1` to see the actual projects. Workspaces are private and ship under one Cy release identity, not independent package versions. CLI/API matching remains [ADR-0006](docs/adr/0006-agents-use-the-cli.md). Applications may not import another application's source; shared behavior belongs in the owning Module, Workflow or Core.
 
 Internal packages export TypeScript source through explicit package exports. They do not invent a build script or declaration distribution solely to look like published libraries. Application builds consume those sources and produce release artifacts. The compatibility gate must prove that every selected consumer handles those exports; do not silently add a second source/compiled resolution model.
+
+### Adding a package
+
+- Declare each dependency where it is used. Use `workspace:*` for local packages and `catalog:` for external versions. Root tools belong at the root; package-specific build and test tools belong in that package's `devDependencies`. For the API, `dependencies` also defines which external packages the shipped Node code may import.
+- [tsconfig.base.json](tsconfig.base.json) owns compiler options. [tsconfig.json](tsconfig.json) selects the repository's files. Add a local project extending the base only for a distinct consumer or target, as with the [CLI](apps/cli/tsconfig.json). [Vite+](https://viteplus.dev/guide/monorepo) uses ordinary imports instead: package configs opt into [shared settings](vite.shared.ts), and the [root config](vite.config.ts) owns lint and format policy.
+- If a library needs independent publication, revisit [ADR-0008](docs/adr/0008-monorepo-contract.md) for that package first. Give it its own build and declaration output, explicit exports and a consumer test against the packed tarball. Don't make private packages build just to support that possibility.
 
 ## Module contract
 
@@ -121,7 +133,10 @@ Cross-workspace imports use canonical package names and allowed exported subpath
 
 Inside `apps/web`, each Module's screens are one slice ([ADR-0021](docs/adr/0021-one-web-app-with-module-slices.md)). A slice imports its own Module's contract, the shared shell and shared components, never another slice; cross-Module views such as Today sit outside the slices. The architecture check must reject a slice-to-slice import.
 
-The root Oxlint configuration extends `@cloudflare/oxlint-config/vite-plus`. Local rules live beside their tests in `lint/rules/`. Register them in `lint/index.ts` and enable them in the root `vite.config.ts`. The CommonJS ban runs here; the architecture check resolves imports across workspaces. Share compiler options through `tsconfig.base.json`, keeping project inputs in each `tsconfig.json`.
+Enforce each rule at the simplest layer that can prove it. Prefer compiler checks, package exports and native lint rules over custom code. Test the forbidden case before adding a new check. Document the reason and any remaining judgment calls, not a manual checklist for what CI already enforces.
+
+- [Oxlint](vite.config.ts) extends `@cloudflare/oxlint-config/vite-plus`. Native rules reject `require` and `createRequire` across the repository. [Lint fixtures](lint/test/runtime/) exercise the real configuration. Add a custom rule only for a source-level restriction the built-ins cannot express.
+- [The architecture check](tooling/architecture.ts) asks pnpm for workspaces, resolves imports in `src/` and follows them across files. For example, `contracts.ts` must not indirectly re-export its own `server.ts`. The [fixtures](tooling/architecture.test.ts) cover aliases, relative paths, re-exports and type-only cycles. This does not yet prove that every dependency is declared locally or that every portable import is browser-safe.
 
 Use Oxlint's import restrictions/cycle checks where supported, plus a small repository architecture check for workspace edges and prohibited access paths not covered by those rules. Rules must cover Svelte script imports as well as TypeScript. Package exports and tree-shaking alone are not a browser-safety proof. Acceptance fixtures must reject a web Store import, cross-Module implementation access, alias/relative-path bypasses and a type-only cycle; a production browser build must exclude server-only runtime dependencies. Do not label the gate complete if a selected tool silently skips a fixture.
 
@@ -328,12 +343,23 @@ The implementation must run these on the real server:
 - pnpm owns dependency installation. Its root workspace catalog is the source for exact JS dependency versions; internal dependencies use workspace resolution. Commit `pnpm-lock.yaml` and require frozen installation in CI. Nix pins the development toolchain through `flake.lock` (`nodejs_26`, `pnpm_12`). The root `packageManager` pins the same pnpm with its integrity hash; direct pnpm commands use the Nix pnpm and must agree with it (`pmOnFail: error`), while `vp run` tasks use the pnpm Vite+ provisions from that pin ([ADR-0020](docs/adr/0020-node-26-vpx-and-dependency-exceptions.md)). CI consumes these pins rather than maintaining another version list. Choose configuration against the selected pnpm major's documentation.
 - Use project-local Vite+ for the coordinated Vite/Rolldown, Vitest, Oxlint/Oxfmt and Vite Task toolchain. Follow its documented core alias and Vitest alignment rules; do not independently upgrade bundled tools into an untested combination. Nix supplies Node and the pnpm for direct commands; do not add Vite+'s global environment manager or a second orchestrator.
 - Vite+'s bundled `vpx` is the API/CLI development source runner ([ADR-0020](docs/adr/0020-node-26-vpx-and-dependency-exceptions.md)), replacing the earlier Nub candidate. The compatibility gate below must still prove source exports, source maps, watch/restart, cancellation and bounded loader propagation. It does not wrap every Vite/test/build command or run production artifacts.
-- Maintain one compatible Effect version and runtime copy across integrations. Verify installed resolution and identity, including the selected test integrations and Vite+/Vitest; catalog equality or deduplication output alone is not proof. Effect needs one installed copy. While the TS6 companion exists, the Vite+ core and Vitest may have one copy per TypeScript context, but every process must load exactly one of each ([ADR-0020](docs/adr/0020-node-26-vpx-and-dependency-exceptions.md)). Do not override incompatible peer requirements to force a green install: no `peerDependencyRules` entry exists, and never use blanket `allowAny`. ADR-0020's narrow Vite alias exception was removed once the Vite+ core was versioned after Vite's major ([vite-plus#2806](https://github.com/voidzero-dev/vite-plus/issues/2806)).
+- Maintain one compatible Effect version and runtime copy across integrations. Verify installed resolution and identity, including the selected test integrations and Vite+/Vitest; catalog equality or deduplication output alone is not proof. Effect needs one installed copy. If web tooling needs a TS6 companion, the Vite+ core and Vitest may have one copy per TypeScript context, but every process must load exactly one of each ([ADR-0020](docs/adr/0020-node-26-vpx-and-dependency-exceptions.md)). Do not override incompatible peer requirements to force a green install: no `peerDependencyRules` entry exists, and never use blanket `allowAny`. ADR-0020's narrow Vite alias exception was removed once the Vite+ core was versioned after Vite's major ([vite-plus#2806](https://github.com/voidzero-dev/vite-plus/issues/2806)).
 - Prefer compatible stable releases. The only prerelease exception in application code is Drizzle's 1.0 release-candidate line, which holds the native Effect driver; pin tagged RCs, never snapshots. The `infra/` workspace alone may pin an Alchemy beta ([ADR-0023](docs/adr/0023-raspberry-pi-server-and-alchemy.md)). Effect's `http`, `http-api`, `sql` and `reactivity` modules are marked unstable, as is `ui`, so treat Effect minor upgrades as potentially breaking. Review dependency/toolchain upgrades weekly as a group and run affected gates before adoption. Exact pins and a lockfile are required. The verified bundle is this repository's catalog and lockfile, as checked by [CI](.github/workflows/ci.yml); it started from the stack probe's (see [Verification and remaining decisions](#verification-and-remaining-decisions)). No floating production upgrades or independently published workspace packages.
 
-### Temporary TS6 companion
+### Maintenance
 
-TS7 remains the checker; TS6 is retained solely for compiler APIs still required by Svelte tooling. Use the documented TS7 checking mode and verify stale generated-file cleanup; the earlier probe required `svelte-check --tsgo --incremental`. During weekly upgrades, review [published Svelte tooling support](https://github.com/sveltejs/language-tools/issues/3063) and Kit/adapter compatibility. Remove the companion and obsolete aliases only when published support, generation, TS/Svelte/accessibility diagnostics, cleanup and affected Node/browser/CLI checks pass. Refresh the catalog and lockfile together; a merged editor change alone is not enough.
+Review updates in a PR. Run the [checks](#checks) with a frozen install after refreshing the affected pins. Never update dependencies on shell entry.
+
+| What                           | When and how                                                                                                                                                                                                                                                                                                     |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Development tools              | Weekly, review `nix flake update nixpkgs` and the `flake.lock` diff. Check `node --version` and `pnpm --version` in a fresh `nix develop`. If pnpm changes, update `packageManager` (including integrity) and `engines.pnpm` together.                                                                           |
+| JavaScript packages            | Weekly, inspect `pnpm -r outdated`. Update related pins together in the [catalog](pnpm-workspace.yaml), run `pnpm install` and review `pnpm-lock.yaml`. Keep the [version policies](#versions-and-runtime) and the 24-hour cooldown. Recheck prerelease exceptions.                                              |
+| GitHub Actions                 | [Dependabot](.github/dependabot.yml) proposes action updates weekly after a seven-day cooldown. Review pinned revisions and zizmor. When changing CI jobs, check the repository's required status still matches `CI passed`.                                                                                     |
+| Hosting and recovery (planned) | Follow [hosted deployment](#hosted-deployment) for dotfiles pins, manual migration deploys, certificates, credentials and restore drills. Review Alchemy when changing DNS or R2. Follow the [backup schedule and owner-only retention procedure](#postgres-backups); keep secret values out of this repository. |
+
+#### Temporary TS6 companion
+
+The web probe required a TS6 companion for compiler APIs and `svelte-check --tsgo --incremental` for TS7 checking. Before adding Web and weekly while a companion is needed, recheck [published Svelte tooling support](https://github.com/sveltejs/language-tools/issues/3063) and Kit/adapter compatibility. Drop the companion and obsolete aliases only after generation, stale-file cleanup, TS/Svelte/accessibility diagnostics and affected Node, browser and CLI checks pass. Update the catalog and lockfile together.
 
 ### Checks
 
@@ -368,7 +394,9 @@ pnpm --filter @cyanlabs/cli build
 
 Oxlint does not provide full Svelte template lint coverage. The owner accepts compiler/type/accessibility diagnostics as the initial complement; no Svelte-specific ESLint pass is selected. These checks are not a substitute for accessible UI design or browser verification. Add component-level Vitest tests when meaningful behavior warrants them; do not duplicate whole suites merely to use both runners.
 
-Keep suites distinct through test discovery. Use the matching Effect v4/Vitest helper for portable Module and Workflow behavior, Node-hosted Vitest for runtime checks with disposable Postgres where needed, and Playwright against the production-built web and API when the web slice arrives. The one temporary exception: the web app's tasks are defined once in the root `vite.config.ts`, because loading `apps/web`'s config would put its TS6-context Vite+ core into the `vp run` process. They move into `apps/web` when the TS6 companion is removed. Runtime integration checks remain necessary even when portable Effect tests pass on the same host. Do not retain a duplicate Bun suite.
+Keep tests outside `src/`. Packages using `packageTests` discover `*.test.ts` under `test/unit/` (portable behavior) and `test/runtime/` (processes, files, sockets and databases). Create only the directories a suite needs. Use the matching Effect v4/Vitest helper for portable Module and Workflow behavior. Test built artifacts where packaging matters. Keep package-specific fixtures with the suite that owns them.
+
+When the web slice arrives, run Playwright against the production-built web and API. If a TS6 companion is still necessary, define web tasks in the root config until it can be removed, so `vp run` never loads a second Vite+ core.
 
 ### Vite Task graph and artifacts
 

@@ -16,13 +16,15 @@ it('the dependency gate accepts the allowed edges and rejects one fixture per ru
     writeFileSync(join(root, file), text);
   }
   try {
+    write('package.json', '{"name":"root","private":true}');
+    write('pnpm-workspace.yaml', 'packages:\n  - apps/*\n  - packages/*\n  - other/*\n');
     for (const [dir, name, exports] of [
       ['apps/api', 'api', undefined],
       ['apps/cli', 'cli', undefined],
       ['packages/core', 'core', { '.': './src/index.ts', './server': './src/server.ts' }],
       ['packages/tasks', 'tasks', { '.': './src/index.ts', './http': './src/http.ts', './server': './src/server.ts' }],
       ['packages/api-client', 'api-client', { '.': './src/index.ts' }],
-      ['packages/bare', 'bare', undefined],
+      ['other/bare', 'bare', undefined],
       ['packages/db', 'db', { '.': './src/index.ts' }],
     ] as const) {
       write(`${dir}/package.json`, JSON.stringify({ name: `@cyanlabs/${name}`, type: 'module', exports }));

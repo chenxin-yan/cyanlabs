@@ -24,11 +24,15 @@ export default defineConfig({
     options: { typeAware: true, typeCheck: true, reportUnusedDisableDirectives: 'error' },
     // Listing plugins replaces Oxlint's defaults, so keep them next to import.
     plugins: ['import', 'typescript', 'unicorn', 'oxc'],
-    jsPlugins: ['./lint/index.ts'],
-    overrides: [{ files: ['apps/*/src/**', 'packages/*/src/**'], rules: { 'cy/no-commonjs': 'error' } }],
     // Oxlint's default severity for correctness is a warning, which exits 0.
     categories: { correctness: 'error' },
     rules: {
+      // Keep module loading visible to the workspace dependency checker.
+      'no-restricted-imports': [
+        'error',
+        { paths: ['node:module', 'module'].map(name => ({ name, importNames: ['createRequire'] })) },
+      ],
+      'no-restricted-properties': ['error', { property: 'createRequire' }],
       'import/no-cycle': ['error', { ignoreTypes: false }],
       'typescript/consistent-type-exports': 'error',
       'typescript/no-deprecated': 'error',

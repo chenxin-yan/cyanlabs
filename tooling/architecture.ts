@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { globSync, readFileSync, realpathSync } from 'node:fs';
 import { isBuiltin } from 'node:module';
 import { dirname, relative, resolve } from 'node:path';
@@ -7,6 +8,9 @@ import { Schema } from 'effect';
 import { ResolverFactory } from 'vite/rolldown/experimental';
 import { parseSync, Visitor } from 'vite/rolldown/utils';
 
+const readProjects = Schema.decodeUnknownSync(
+  Schema.fromJsonString(Schema.Array(Schema.Struct({ path: Schema.NonEmptyString }))),
+);
 const readManifest = Schema.decodeUnknownSync(
   Schema.fromJsonString(
     Schema.Struct({
@@ -28,13 +32,15 @@ export function checkArchitecture(root: string) {
     conditionNames: ['import', 'default'],
     extensions: ['.ts', '.js', '.mjs'],
   });
-  const workspaces = globSync(['apps/*/package.json', 'packages/*/package.json', 'lint/package.json'], {
-    cwd: root,
-  }).map(file => {
-    const path = resolve(root, file);
-    const { name, exports = {} } = readManifest(readFileSync(path, 'utf8'));
-    return { name, exports, dir: realpathSync(dirname(path)) };
-  });
+  const projects = execFileSync('pnpm', ['-r', 'list', '--depth', '-1', '--json'], { cwd: root, encoding: 'utf8' });
+  const rootDir = realpathSync(root);
+  const workspaces = readProjects(projects)
+    .map(({ path }) => realpathSync(path))
+    .filter(dir => dir !== rootDir)
+    .map(dir => {
+      const { name, exports = {} } = readManifest(readFileSync(resolve(dir, 'package.json'), 'utf8'));
+      return { name, exports, dir };
+    });
   if (!workspaces.length) {
     throw new Error('no workspaces found');
   }
