@@ -14,7 +14,6 @@ export default defineConfig({
     arrowParens: 'avoid',
     sortImports: true,
     sortPackageJson: false,
-    // Written by an installer, not here.
     ignorePatterns: ['.github/**'],
   },
   lint: {
@@ -37,7 +36,6 @@ export default defineConfig({
       'typescript/consistent-type-exports': 'error',
       'typescript/no-deprecated': 'error',
       'typescript/prefer-optional-chain': 'error',
-      // Vitest accepts a failure message as the second argument.
       'vitest/valid-expect': ['error', { maxArgs: 2 }],
     },
   },
