@@ -1,11 +1,11 @@
-import { defineConfig } from '@crustjs/config';
-import { Crust, errorDetails } from '@crustjs/core';
 import { handler, standardSchema } from '@crustjs/effect';
-import { help, json, version } from '@crustjs/extensions';
-import { skillFiles } from '@crustjs/skills';
 import { makeClient } from '@cyanlabs/api-client';
 import { release } from '@cyanlabs/core';
 import { Status } from '@cyanlabs/core/contracts';
+import { Crust, errorDetails } from 'crustjs';
+import { defineConfig } from 'crustjs/config';
+import { help, json, version } from 'crustjs/extensions';
+import { skillFiles } from 'crustjs/skills';
 import { Data, Effect } from 'effect';
 
 const config = defineConfig({
