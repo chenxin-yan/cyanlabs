@@ -17,7 +17,10 @@ export function postgres(database: string) {
 }
 export const PostgresLive = postgres('cy');
 
+// Port zero asks the OS for an available port in runtime tests; Config.Port starts at one.
+const httpPort = Config.schema(Schema.Port, 'PORT');
+
 // The HTTP host: local only, because the reverse proxy is the one way in.
 export const HttpLive = Layer.unwrap(
-  Effect.map(Config.Int('PORT'), port => NodeHttpServer.layer(createServer, { host: '127.0.0.1', port })),
+  Effect.map(httpPort, port => NodeHttpServer.layer(createServer, { host: '127.0.0.1', port })),
 );
