@@ -149,6 +149,18 @@ An implementation Layer receives its dependencies. Package import must not read 
 - Web and ordinary CLI commands use HTTP, never Module implementation Layers. SvelteKit server loads are still Surface callers. Surface scope remains [ADR-0007](docs/adr/0007-headless-first-surfaces.md); [ADR-0014](docs/adr/0014-surface-runtime.md) specifies request admission, query/draft lifecycle, content isolation and measurement fixtures.
 - The local replica uses Sync's own HTTP description, not `@cyanlabs/api-client`. Otherwise the aggregate client depending on Sync contracts would create a package cycle back from Sync to the aggregate client. Modules never depend on aggregate assembly, Workflows or applications.
 
+### Reading Core and the API
+
+Trace `cy status` in two passes. **At startup**, [main.ts](apps/api/src/main.ts) supplies [Core’s server resources](packages/core/src/server.ts), checks the full [migration history](apps/api/src/database.ts) and connects the handlers to the router before listening. **On each request**, [statusLive](apps/api/src/status.ts) reuses that verified schema version but reads current backup history and disk usage. If Postgres stops responding, the API can still report `databaseUp: false`. If startup verification fails, there is no listening API.
+
+Use the change you want to make to find its owner:
+
+- **Change the data crossing HTTP:** start with the owning package’s [contract](packages/core/src/contracts.ts). A valid response can report an unhealthy system. For a new operation, describe the [endpoint](packages/core/src/http.ts) alongside its contract. Register new groups in [the assembled API](packages/api-client/src/contract.ts); the [typed client](packages/api-client/src/index.ts) derives its methods from it.
+- **Change how the answer is computed:** edit the handler or the Module it calls. Pass resources in rather than opening connections inside a request. Storage-only changes belong with the [table declaration](apps/api/src/schema.ts) and [migration workflow](#migration-tooling).
+- **Change presentation or exit behavior:** edit the [CLI](apps/cli/src/cli.ts). Test the packaged command for output and exit codes; use the [API tests](apps/api/test/runtime/status.test.ts) for observable HTTP behavior.
+
+Status describes Cy itself, so its contract lives in Core. A Tasks endpoint would belong to Tasks, not Core.
+
 ### Automated dependency gates
 
 Keep the Module and workspace dependency graphs acyclic, including type-only edges. A stored Ref alone is not a reason to depend on another Module. Actual Module dependencies follow [ADR-0001](docs/adr/0001-module-boundaries.md), not a speculative fully connected graph.
