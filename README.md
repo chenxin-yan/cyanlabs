@@ -63,6 +63,15 @@ For development, use the same settings with a disposable database. Run `pnpm --f
 
 `CY_RELEASE` names the release when the applications are built. Unset means `dev`; an explicitly empty value is invalid. Both builds embed it as a constant, so nothing in the environment changes what a built application reports.
 
+### Configuration ownership
+
+Validate each setting where it is needed, not in a global environment package. A CLI build does not need a database, and starting the API does not need backup credentials.
+
+- **Build:** [Core](packages/core/src/index.ts) validates the directly referenced `process.env.CY_RELEASE` so both bundlers can replace it. Never embed secrets.
+- **Server:** use Effect Config for runtime inputs. [Core’s server resources](packages/core/src/server.ts) own the socket, state directory and port. `PORT=0` lets the OS choose a free port, as it does in tests. Modules own their own settings.
+- **CLI:** [Crust](apps/cli/src/cli.ts) resolves flags, environment variables and the user configuration file. Pass the resolved values to the operation.
+- **Backup:** [the backup command](apps/api/src/backup.ts) reads restic settings when needed. Pass only required paths and settings to child processes; do not log their values.
+
 ### Postgres backups
 
 The server commands need Postgres 18 tools and restic on `PATH`, not a running API. Set `CY_POSTGRES_SOCKET` as above, `RESTIC_REPOSITORY` to an initialized local repository (absolute path) or an `s3:` repository, and `RESTIC_PASSWORD_FILE` to the password file. For R2, also set `AWS_SHARED_CREDENTIALS_FILE` to the appropriate AWS-format credentials file (`[default]` profile). Pass only file paths, never keys or passwords. Tests use local repositories only.

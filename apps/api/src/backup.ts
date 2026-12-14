@@ -9,7 +9,7 @@ import { PostgresLive, postgres, postgresSocket } from '@cyanlabs/core/server';
 import { makeWithDefaults } from 'drizzle-orm/effect-postgres';
 import type { EffectPgDatabase } from 'drizzle-orm/effect-postgres';
 import { readMigrationFiles } from 'drizzle-orm/migrator';
-import { DateTime, Effect, Exit, Option, Schema } from 'effect';
+import { Config, DateTime, Effect, Exit, Option, Schema } from 'effect';
 
 import { applyMigrations, checkSchema, migrationsFolder } from './database.ts';
 import { backupRuns } from './tables.ts';
@@ -26,25 +26,31 @@ function backupStep<A>(step: () => A) {
   });
 }
 
-// Pass file paths, not secret values. Never forward tool diagnostics or inherited credential overrides.
-function restic(action: string, ...args: Array<string>) {
-  const { PATH, RESTIC_REPOSITORY, RESTIC_PASSWORD_FILE, AWS_SHARED_CREDENTIALS_FILE } = process.env;
-  if (
-    !RESTIC_PASSWORD_FILE ||
-    !RESTIC_REPOSITORY ||
-    !(RESTIC_REPOSITORY.startsWith('/') || (RESTIC_REPOSITORY.startsWith('s3:') && AWS_SHARED_CREDENTIALS_FILE))
-  ) {
-    throw new BackupError({
-      message: 'Expected a local repository or S3 with a credentials file, and a restic password file',
-    });
-  }
-  return run('restic', [action, '--no-cache', ...args], {
-    PATH,
-    RESTIC_REPOSITORY,
-    RESTIC_PASSWORD_FILE,
-    AWS_SHARED_CREDENTIALS_FILE,
-  });
-}
+// Only pass the variables needed by the selected backend. Never print configuration values.
+const resticCommand = Effect.gen(function* () {
+  const repository = yield* Config.schema(
+    Schema.Union([
+      Schema.String.check(Schema.isStartingWith('/')),
+      Schema.String.check(Schema.isStartingWith('s3:'), Schema.isMinLength(4)),
+    ]),
+    'RESTIC_REPOSITORY',
+  ).pipe(
+    Effect.mapError(() => new BackupError({ message: 'RESTIC_REPOSITORY must be an absolute path or s3: repository' })),
+  );
+  const env = {
+    PATH: process.env.PATH,
+    RESTIC_REPOSITORY: repository,
+    RESTIC_PASSWORD_FILE: yield* Config.NonEmptyString('RESTIC_PASSWORD_FILE').pipe(
+      Effect.mapError(() => new BackupError({ message: 'Expected RESTIC_PASSWORD_FILE' })),
+    ),
+    AWS_SHARED_CREDENTIALS_FILE: repository.startsWith('s3:')
+      ? yield* Config.NonEmptyString('AWS_SHARED_CREDENTIALS_FILE').pipe(
+          Effect.mapError(() => new BackupError({ message: 'S3 requires AWS_SHARED_CREDENTIALS_FILE' })),
+        )
+      : undefined,
+  };
+  return (action: string, ...args: Array<string>) => run('restic', [action, '--no-cache', ...args], env);
+});
 
 function run(tool: string, args: Array<string>, env: NodeJS.ProcessEnv = { PATH: process.env.PATH }) {
   const result = spawnSync(tool, args, {
@@ -60,7 +66,7 @@ function run(tool: string, args: Array<string>, env: NodeJS.ProcessEnv = { PATH:
   return result.stdout;
 }
 
-function loadSnapshot(socket: string, database: string) {
+function loadSnapshot(socket: string, database: string, restic: Effect.Success<typeof resticCommand>) {
   using scratch = mkdtempDisposableSync(join(tmpdir(), 'cy-restore-'));
   // A schema-only archive lists every dumpable object, not just Cy's tables. Large objects are data.
   const schema = join(scratch.path, 'schema');
@@ -98,7 +104,8 @@ const restore = Effect.fn('restore')(function* (db: EffectPgDatabase, socket: st
   if (blobs.length) {
     return yield* new BackupError({ message: 'Restore target is not empty' });
   }
-  yield* backupStep(() => loadSnapshot(socket, database));
+  const restic = yield* resticCommand;
+  yield* backupStep(() => loadSnapshot(socket, database, restic));
   yield* applyMigrations(db);
   yield* db.select().from(backupRuns).limit(1);
 });
@@ -118,6 +125,7 @@ await Effect.runPromise(
     const result = yield* Effect.exit(
       Effect.gen(function* () {
         if (kind === 'backup') {
+          const restic = yield* resticCommand;
           // Keep a single restic history when restoring to a machine with a different hostname.
           yield* backupStep(() =>
             restic(
@@ -141,6 +149,7 @@ await Effect.runPromise(
             ),
           );
         } else if (kind === 'weekly') {
+          const restic = yield* resticCommand;
           yield* backupStep(() => restic('check', '--read-data-subset=5%'));
         } else {
           const name = 'cy_check_' + crypto.randomUUID();

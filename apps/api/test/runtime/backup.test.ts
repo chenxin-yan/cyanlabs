@@ -26,7 +26,7 @@ beforeAll(() => {
   execFileSync(process.execPath, ['dist/migrate.mjs'], { env: pg.env });
   ({ password, repo } = initRestic(pg.env.HOME));
   // Give the snapshot one real history entry; its own result is only recorded after upload.
-  failedSeed = command('backup', { RESTIC_PASSWORD_FILE: pg.env.HOME + '/missing' });
+  failedSeed = command('backup', { RESTIC_REPOSITORY: 's3:private.invalid/bucket' });
   firstBackup = command('backup');
 }, 30_000);
 afterAll(() => pg?.cleanup());
@@ -41,8 +41,13 @@ function command(action: string, options = {}, entry = 'dist/backup.mjs') {
   return result;
 }
 
-it('backs up Postgres with the API stopped and tags the snapshot with release and schema', () => {
+it('rejects missing S3 credentials without exposing the repository', () => {
   expect(failedSeed.status, failedSeed.stderr).toBe(1);
+  expect(failedSeed.stderr).toContain('S3 requires AWS_SHARED_CREDENTIALS_FILE');
+  expect(failedSeed.stdout + failedSeed.stderr).not.toContain('private.invalid');
+});
+
+it('backs up Postgres with the API stopped and tags the snapshot with release and schema', () => {
   expect(firstBackup.status, firstBackup.stderr).toBe(0);
   expect(JSON.parse(restic('snapshots', '--json'))).toMatchObject([
     { paths: ['/cy.dump'], tags: [`release:${release}`, `schema:${schema}`] },
