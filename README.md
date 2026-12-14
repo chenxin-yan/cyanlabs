@@ -13,9 +13,30 @@ The naming rule: the full name is Cyanlabs and the short name is Cy. Use the ful
 - [Architecture decisions](docs/adr/): accepted constraints and trade-offs.
 - [Operating model](Productivity%20System%20-%20Working%20Draft.md): owner workflows, revised as decisions simplify them.
 
-## Working in the repository
+## Architecture and technology stack
 
-Built so far, from [slice 0](https://github.com/chenxin-yan/cyanlabs/issues/40): Core, the API and its migration and backup commands, the API client and `cy status`.
+To trace the [Foundation slice](https://github.com/chenxin-yan/cyanlabs/issues/40), start with [`cy status`](apps/cli/src/cli.ts). The CLI and API share the [HTTP contract](packages/api-client/src/contract.ts).
+
+```text
+cy status → typed client → GET /api/status → Node API
+                                               ├─ Postgres: backup history
+                                               └─ Filesystem: disk usage
+```
+
+The [status handler](apps/api/src/status.ts) reports the facts. The CLI decides whether to exit successfully. [Migration](#migration-tooling) and [backup](#postgres-backups) commands run separately, even when the API is stopped.
+
+| Layer             | What owns it                                                                                                                                 | Details                                                                                                |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Application       | TypeScript, Effect Schema and HttpApi, Crust CLI                                                                                             | [Stack decision](docs/adr/0003-tech-stack.md)                                                          |
+| Storage           | Postgres and Drizzle. Table declarations stay with their owner; `@cyanlabs/db` collects one migration history.                               | [Migration tooling](#migration-tooling)                                                                |
+| Development       | Nix supplies tools, pnpm installs dependencies, Vite+ runs tasks.                                                                            | [Local setup](#working-in-the-repository)                                                              |
+| Testing           | Vitest controls fixture lifetimes. [Shared helpers](packages/testing/src/) start Node and Postgres and initialize local restic repositories. | [Checks](#checks)                                                                                      |
+| Hosting (planned) | The owner's dotfiles select the Cy release for the NixOS Pi. Caddy accepts Tailscale traffic. Alchemy manages Cloudflare DNS and R2.         | [Hosted deployment](#hosted-deployment) · [ADR-0023](docs/adr/0023-raspberry-pi-server-and-alchemy.md) |
+| Web (planned)     | SvelteKit calls the same API as the CLI.                                                                                                     | [Build order](#build-order)                                                                            |
+
+See [versions and runtime](#versions-and-runtime) for the files that pin the stack. CI verifies changes; merging does not deploy them.
+
+## Working in the repository
 
 Start at the repository root with Nix flakes enabled on `x86_64-linux` or `aarch64-darwin`. The [development shell](flake.nix) supplies Node, pnpm, nixfmt, Postgres and restic. Choose one way to enter it:
 
