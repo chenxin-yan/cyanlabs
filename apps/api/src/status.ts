@@ -8,7 +8,7 @@ import type { EffectPgDatabase } from 'drizzle-orm/effect-postgres';
 import { Clock, Effect } from 'effect';
 import { HttpApiBuilder } from 'effect/http-api';
 
-import { backupRuns } from './schema.ts';
+import { backupRuns } from './tables.ts';
 
 const databaseHealth = Effect.fnUntraced(function* (db: EffectPgDatabase) {
   const { kind, finishedAt, succeeded, id } = backupRuns;

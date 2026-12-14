@@ -136,7 +136,7 @@ Each Module keeps its interface and implementation together, separated by public
 | `@cyanlabs/<module>/server`    | Live implementation Layers and HTTP handler wiring; private adapters/Stores stay behind it | Server composition roots and that Module's tests       |
 | `@cyanlabs/sync/replica`       | Local filesystem reconciliation and replica runtime                                        | The CLI's local Sync runtime entry and Sync tests only |
 
-These are entry-point roles, not a requirement to create an empty file for unused capabilities. Schemas have one definition; HTTP, CLI and tests consume them instead of copying validators. Persistence declarations are not public request/response models. Domain-specific failures belong to their Module; translate SQL/provider errors at its interface, preserving useful distinctions rather than collapsing them into a universal error.
+These are entry-point roles, not a requirement to create an empty file for unused capabilities. Schemas have one definition; HTTP, CLI and tests consume them instead of copying validators. Use `contracts.ts` for portable data and public errors, and `tables.ts` for private Drizzle table declarations. Do not expose database rows as public request/response models. Domain-specific failures belong to their Module; translate SQL/provider errors at its interface, preserving useful distinctions rather than collapsing them into a universal error.
 
 Core's portable root owns genuinely shared non-domain types, including the single Ref type if cross-Module references are introduced. No Module requires structured Refs at v1; Notes uses path-based addresses under [ADR-0013](docs/adr/0013-notes-semantics.md). Server-only hosting, resource and configuration-loading mechanics live behind `@cyanlabs/core/server`; Core never imports a Module or the aggregate API contract. Modules own their configuration schemas. Configuration syntax/defaults remain the map's declarative-config decision.
 
@@ -156,7 +156,7 @@ Trace `cy status` in two passes. **At startup**, [main.ts](apps/api/src/main.ts)
 Use the change you want to make to find its owner:
 
 - **Change the data crossing HTTP:** start with the owning package’s [contract](packages/core/src/contracts.ts). A valid response can report an unhealthy system. For a new operation, describe the [endpoint](packages/core/src/http.ts) alongside its contract. Register new groups in [the assembled API](packages/api-client/src/contract.ts); the [typed client](packages/api-client/src/index.ts) derives its methods from it.
-- **Change how the answer is computed:** edit the handler or the Module it calls. Pass resources in rather than opening connections inside a request. Storage-only changes belong with the [table declaration](apps/api/src/schema.ts) and [migration workflow](#migration-tooling).
+- **Change how the answer is computed:** edit the handler or the Module it calls. Pass resources in rather than opening connections inside a request. Storage-only changes belong with the [table declaration](apps/api/src/tables.ts) and [migration workflow](#migration-tooling).
 - **Change presentation or exit behavior:** edit the [CLI](apps/cli/src/cli.ts). Test the packaged command for output and exit codes; use the [API tests](apps/api/test/runtime/status.test.ts) for observable HTTP behavior.
 
 Status describes Cy itself, so its contract lives in Core. A Tasks endpoint would belong to Tasks, not Core.
