@@ -12,7 +12,7 @@ import { readMigrationFiles } from 'drizzle-orm/migrator';
 import { DateTime, Effect, Exit, Option, Schema } from 'effect';
 
 import { applyMigrations, checkSchema, migrationsFolder } from './database.ts';
-import { backupRuns } from './schema.ts';
+import { backupRuns } from './tables.ts';
 
 class BackupError extends Schema.TaggedError<BackupError, { readonly brand: unique symbol }>()('BackupError', {
   message: Schema.String,
