@@ -26,7 +26,14 @@ while IFS= read -r ack; do
   if [[ $1 == record ]]; then
     printf '%s\n' "$ack" >&3
     sync -d "$log"
-    printf '%s\n' "$ack"
+    # At the cut the return pipe may close after the final ID is already durable.
+    trap 'closed=1' PIPE
+    if ! printf '%s\n' "$ack" 2>/dev/null; then
+      [[ ${closed:-} == 1 ]] || die 'Failed to send receipt'
+      if IFS= read -r ack || [[ -n $ack ]]; then die 'Unexpected input after disconnect'; fi
+      break
+    fi
+    trap - PIPE
     if ((n % 100 == 0)); then echo "Durable: $ack" >&2; fi
   else
     IFS= read -r row <&3 && [[ $row == "$ack" ]] || die "Missing acknowledged commit: $ack"
