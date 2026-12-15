@@ -98,14 +98,23 @@ in
       isSystemUser = true;
       group = "cy";
     };
+    users.groups.cy-api = { };
+    users.users.cy-api = {
+      isSystemUser = true;
+      group = "cy-api";
+    };
     services.postgresql = {
       enable = true;
       package = pkgs.postgresql_18;
       dataDir = "/var/lib/cy/postgresql/${postgres.psqlSchema}";
       settings.listen_addresses = lib.mkForce "";
-      authentication = "local all cy peer";
+      authentication = ''
+        local all cy peer
+        local cy cy-api peer
+      '';
       ensureDatabases = [ "cy" ];
       ensureUsers = [
+        { name = "cy-api"; }
         {
           name = "cy";
           ensureDBOwnership = true;
@@ -148,6 +157,11 @@ in
               fi
               ${node} ${server}/dist/migrate.mjs
             fi
+            # Restore intentionally drops ACLs. Reapply only the reads needed by the HTTP host.
+            psql -Xw -h "$CY_POSTGRES_SOCKET" -v ON_ERROR_STOP=1 cy <<'SQL'
+            GRANT USAGE ON SCHEMA drizzle TO "cy-api";
+            GRANT SELECT ON drizzle.__drizzle_migrations, public.backup_runs TO "cy-api";
+            SQL
             # Publish the matching backup executable only after the transaction commits.
             ln -sfn ${backup} next
             mv -Tf next previous
@@ -164,12 +178,8 @@ in
           CY_ORIGIN = "https://${cfg.domain}";
         };
         serviceConfig = {
-          User = "cy";
+          User = "cy-api";
           ExecStart = "${node} ${server}/dist/main.mjs";
-          InaccessiblePaths = [
-            "-${cfg.resticPasswordFile}"
-          ]
-          ++ lib.optional (cfg.awsCredentialsFile != null) "-${cfg.awsCredentialsFile}";
           SuccessExitStatus = "130";
           Restart = "on-failure";
           RestartSec = "5s";
