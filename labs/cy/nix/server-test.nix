@@ -137,9 +137,13 @@ pkgs.testers.runNixOSTest {
         schema = before["database"]["schemaVersion"]
         release = before["release"]
         assert before["database"]["available"]
+        assert before["clientRelease"] == release == "${cy.version}"
         machine.succeed(cli)
 
     with subtest("Reject a forged authority and non-API paths; inspect the actual upstream request"):
+        browser = "-H 'X-Cy-Request: 1' -H 'Sec-Fetch-Site: same-origin' -H 'Sec-Fetch-Mode: cors' -H 'Sec-Fetch-Dest: empty'"
+        for source, code in [(origin, "200"), ("https://other.example.test", "403")]:
+            assert machine.succeed(f"{curl} {browser} -H 'Origin: {source}' -o /dev/null -w '%{{http_code}}' {origin}/api/status") == code
         for path, host, code in [("/api/status", "wrong.test", "421"), ("/api/status", "${domain}:8080", "404"), ("/", "${domain}", "404")]:
             assert machine.succeed(f"{curl} -o /dev/null -w '%{{http_code}}' -H 'Host: {host}' {origin}{path}") == code
         machine.succeed("systemctl stop cy-api", "systemctl show cy-api -p Result | grep '^Result=success$'",
