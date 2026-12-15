@@ -1,13 +1,16 @@
 import { handler, layer, standardSchema } from '@crustjs/effect';
 import { ApiClient } from '@cy/api-client';
+import { Api } from '@cy/api-client/contract';
 import { release } from '@cy/core';
-import { Status } from '@cy/core/contracts';
+import { Release, Status } from '@cy/core/contracts';
 import { NodeHttpClient } from '@effect/platform-node';
 import { Crust, errorDetails } from 'crustjs';
 import { defineConfig } from 'crustjs/config';
 import { help, json, version } from 'crustjs/extensions';
 import { skillFiles } from 'crustjs/skills';
-import { Data, Effect } from 'effect';
+import { Data, Effect, Schema } from 'effect';
+import type { HttpClientResponse } from 'effect/http';
+import { HttpApiClient } from 'effect/http-api';
 
 const config = defineConfig({
   name: 'cy',
@@ -50,6 +53,26 @@ function mismatch(serverRelease: string) {
   });
 }
 
+const decodeStatus = HttpApiClient.decodeResponse(Api, { group: 'status', endpoint: 'get' });
+const hasRelease = Schema.is(Schema.Struct({ release: Release }));
+
+function readStatus(response: HttpClientResponse.HttpClientResponse) {
+  // Older servers can identify their release even when their health payload no longer decodes.
+  return decodeStatus(response).pipe(
+    Effect.catchTag('SchemaError', error =>
+      Effect.gen(function* () {
+        if (response.status === 200) {
+          const body = yield* response.json;
+          if (hasRelease(body) && body.release !== release) {
+            return yield* mismatch(body.release);
+          }
+        }
+        return yield* error;
+      }),
+    ),
+  );
+}
+
 class Unhealthy extends Data.TaggedError('Unhealthy')<{
   readonly message: string;
   readonly [errorDetails]: typeof Status.Type;
@@ -77,7 +100,8 @@ export const app = new Crust('cy', { description: 'Cy from the terminal', versio
       .action(
         handler(function* ({ flags, stdout }) {
           const client = yield* ApiClient.make(flags.server, release);
-          const status = yield* client.status.get().pipe(
+          const status = yield* client.status.get({ responseMode: 'response-only' }).pipe(
+            Effect.flatMap(readStatus),
             Effect.timeoutOrElse({
               duration: '5 seconds',
               orElse: () => new TimedOut({ message: 'Cy status timed out after 5 seconds.' }),
