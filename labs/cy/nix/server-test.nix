@@ -178,7 +178,7 @@ pkgs.testers.runNixOSTest {
         assert rolled_back["backup"]["latestRun"]["kind"] == "backup"
 
     with subtest("Refuse a newer backup, then restore the exact pre-migration history into an empty database"):
-        machine.succeed("systemctl stop cy-{backup,weekly,monthly}.{timer,service} cy-api",
+        machine.succeed("systemctl stop cy-{backup,weekly,monthly}.{timer,service} cy-api cy-migrate",
                         "runuser -u cy -- dropdb cy", "runuser -u cy -- createdb -T template0 cy")
         tag("newer-" + release)
         assert "Release mismatch" in machine.fail(restore + " 2>&1")
@@ -196,9 +196,21 @@ pkgs.testers.runNixOSTest {
         marker = "/var/lib/cy/server/previous"
         current = machine.succeed(f"readlink {marker}")
         machine.succeed("systemctl stop cy-api cy-migrate", f"ln -sfn ${pkgs.coreutils}/bin/false {marker}",
-                        "rm ${password}", "systemctl start cy-api")
+                        "mv ${password} /run/held-password", "systemctl start cy-api")
         assert healthy()["backup"]["latestRun"] == before["backup"]["latestRun"]
         assert machine.succeed(f"readlink {marker}") == current
+
+    with subtest("Credentials arriving after startup are private to the backup job"):
+        pid = machine.succeed("systemctl show cy-api -p MainPID --value").strip()
+        machine.succeed("install -o cy -m 0400 /run/held-password ${password}")
+        as_api = f"nsenter -t {pid} -m -- runuser -u $(stat -c %U /proc/{pid}) --"
+        assert machine.succeed(f"{as_api} id -un").strip() == "cy-api"
+        machine.fail(f"{as_api} test -r ${password}", f"{as_api} test -w /var/lib/cy/server")
+        permissions = "SELECT has_table_privilege('backup_runs', 'SELECT'), has_table_privilege('backup_runs', 'INSERT')"
+        assert machine.succeed(f"{as_api} psql -XwAt -d cy -c {quote(permissions)}").strip() == "t|f"
+        machine.succeed("systemctl start cy-backup")
+        assert healthy()["backup"]["latestRun"]["kind"] == "backup"
+        assert machine.succeed("systemctl show cy-api -p MainPID --value").strip() == pid
 
     with subtest("A populated database without local release state still requires a successful backup"):
         machine.succeed("systemctl stop cy-api cy-migrate", "mv /var/lib/cy/server /var/lib/cy/saved",
