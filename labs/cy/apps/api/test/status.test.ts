@@ -34,12 +34,9 @@ it('reports the release, verified schema and live database and disk health', asy
   const answer = await status();
   expect(answer).toEqual({
     release: process.env.CY_RELEASE ?? 'dev',
-    databaseUp: true,
-    latestRun: null,
-    lastGoodBackup: null,
-    schemaVersion: readdirSync('dist/migrations').sort().at(-1),
-    diskUsedPercent: expect.any(Number),
-    diskLimitPercent: 85,
+    database: { available: true, schemaVersion: readdirSync('dist/migrations').sort().at(-1) },
+    disk: { usedPercent: expect.any(Number), limitPercent: 85 },
+    backup: { latestRun: null, lastSuccess: null },
   });
 });
 
@@ -49,8 +46,8 @@ it('reports a stale backup over HTTP even after a successful integrity check', a
     ('weekly', now(), true, 'fixture', 'fixture')`;
   execFileSync('psql', ['-X', '-h', pg.env.CY_POSTGRES_SOCKET, '-d', 'cy', '-c', seed], { env: pg.env });
   const answer = await status();
-  expect(answer.latestRun).toMatchObject({ kind: 'weekly', succeeded: true });
-  expect(answer.lastGoodBackup?.ageSeconds).toBeGreaterThanOrEqual(25 * 3600);
+  expect(answer.backup.latestRun).toMatchObject({ kind: 'weekly', succeeded: true });
+  expect(answer.backup.lastSuccess?.ageSeconds).toBeGreaterThanOrEqual(25 * 3600);
 });
 
 it('SIGTERM stops the API with exit status 130', async () => {

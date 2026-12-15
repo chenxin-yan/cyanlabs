@@ -67,13 +67,13 @@ async function status(env = pg.env, entry = 'dist/main.mjs') {
 
 it('keeps the last successful backup visible after a failed attempt', async () => {
   const before = await status();
-  expect(before).toMatchObject({ latestRun: { kind: 'backup', succeeded: true } });
+  expect(before.backup).toMatchObject({ latestRun: { kind: 'backup', succeeded: true } });
   const failed = command('backup', { RESTIC_PASSWORD_FILE: pg.env.HOME + '/missing' });
   expect(failed.status).toBe(1);
   expect(failed.stderr).toContain('restic backup failed');
-  expect(await status()).toMatchObject({
+  expect((await status()).backup).toMatchObject({
     latestRun: { kind: 'backup', succeeded: false },
-    lastGoodBackup: { finishedAt: before.latestRun?.finishedAt, ageSeconds: expect.any(Number) },
+    lastSuccess: { finishedAt: before.backup.latestRun?.finishedAt, ageSeconds: expect.any(Number) },
   });
 });
 
@@ -111,13 +111,12 @@ it('refuses another release before loading, then restores the original history a
     const refused = command('backup', {}, dir + '/dist/backup.mjs');
     expect(refused.status).toBe(1);
     expect(refused.stderr).toContain('Schema mismatch');
-    expect((await status()).latestRun).toEqual(before.latestRun);
+    expect((await status()).backup.latestRun).toEqual(before.backup.latestRun);
     const restored = command('restore', target.env, dir + '/dist/backup.mjs');
     expect(restored.status, restored.stderr).toBe(0);
     expect(await status(target.env, dir + '/dist/main.mjs')).toMatchObject({
-      schemaVersion: next,
-      latestRun: { kind: 'backup', succeeded: false },
-      lastGoodBackup: null,
+      database: { schemaVersion: next },
+      backup: { latestRun: { kind: 'backup', succeeded: false }, lastSuccess: null },
     });
   } finally {
     target.cleanup();
@@ -138,11 +137,11 @@ it.each(['weekly', 'monthly'])('records the %s check without treating it as a fr
   const checked = command(action);
   expect(checked.status, checked.stderr).toBe(0);
   expect(databases()).toBe(originalDatabases);
-  expect(await status()).toMatchObject({
+  expect((await status()).backup).toMatchObject({
     latestRun: { kind: action, succeeded: true },
-    lastGoodBackup: { finishedAt: before.lastGoodBackup?.finishedAt },
+    lastSuccess: { finishedAt: before.backup.lastSuccess?.finishedAt },
   });
   expect(command(action, { RESTIC_PASSWORD_FILE: pg.env.HOME + '/missing' }).status).toBe(1);
-  expect(await status()).toMatchObject({ latestRun: { kind: action, succeeded: false } });
+  expect((await status()).backup).toMatchObject({ latestRun: { kind: action, succeeded: false } });
   expect(databases()).toBe(originalDatabases);
 });
