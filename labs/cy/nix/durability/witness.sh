@@ -26,7 +26,8 @@ while IFS= read -r ack; do
   if [[ $1 == record ]]; then
     printf '%s\n' "$ack" >&3
     sync -d "$log"
-    if ((n % 100 == 0)); then echo "Durable: $ack"; fi
+    printf '%s\n' "$ack"
+    if ((n % 100 == 0)); then echo "Durable: $ack" >&2; fi
   else
     IFS= read -r row <&3 && [[ $row == "$ack" ]] || die "Missing acknowledged commit: $ack"
   fi
@@ -35,8 +36,15 @@ done
 if [[ $1 == record ]]; then
   # A broken connection can leave a fragment, not a complete acknowledgement.
   [[ $2:$((n+1)) == "$ack"* ]] || die 'Unexpected trailing output'
-  echo "Recorded $n in $log"
+  echo "Recorded $n in $log" >&2
 else
   [[ -z $ack ]] || die 'Truncated witness log'
-  echo "Matched $n acknowledgements; extra recovered rows: $(wc -l <&3)"
+  extra=0
+  if IFS= read -r row <&3; then
+    [[ $row == "$2:$((n+1))" ]] || die 'Unexpected recovered ID after the witnessed prefix'
+    extra=1
+    if IFS= read -r row <&3; then die 'More than one unwitnessed commit'; fi
+  fi
+  [[ -z $row ]] || die 'Truncated recovered row'
+  echo "Matched $n acknowledgements; extra recovered rows: $extra"
 fi
