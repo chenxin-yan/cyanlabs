@@ -3,6 +3,7 @@ import { statfs } from 'node:fs/promises';
 import { Api } from '@cy/api-client/contract';
 import { release } from '@cy/core';
 import { diskLimitPercent } from '@cy/core/contracts';
+import { releaseHeader } from '@cy/core/http';
 import { and, desc, eq, sql } from 'drizzle-orm';
 import type { EffectPgDatabase } from 'drizzle-orm/effect-postgres';
 import { Clock, Effect } from 'effect';
@@ -54,9 +55,10 @@ function live(db: EffectPgDatabase, schemaVersion: string, stateDir: string) {
     }).pipe(Effect.orElseSucceed(() => null)),
   });
   return HttpApiBuilder.group(Api, 'status', handlers =>
-    handlers.handle('get', () =>
+    handlers.handle('get', ({ request }) =>
       Effect.map(health, ({ history, diskUsedPercent }) => ({
         release,
+        clientRelease: request.headers[releaseHeader] ?? null,
         database: { available: history !== null, schemaVersion },
         disk: { usedPercent: diskUsedPercent, limitPercent: diskLimitPercent },
         backup: history ?? { latestRun: null, lastSuccess: null },

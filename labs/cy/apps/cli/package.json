@@ -19,6 +19,7 @@
     "@crustjs/effect": "catalog:",
     "@cy/api-client": "workspace:*",
     "@cy/core": "workspace:*",
+    "@effect/platform-node": "catalog:",
     "crustjs": "catalog:",
     "effect": "catalog:"
   },

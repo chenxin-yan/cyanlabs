@@ -51,9 +51,13 @@ For development, use the same settings with a disposable database. Run `pnpm --f
 
 `cy status` summarizes database availability, disk use, backup age and release. It warns if the latest backup or check failed. It exits 1 if no backup has succeeded, the last success is over 24 hours old, Postgres stops answering, disk use exceeds 85% or disk use cannot be measured.
 
-`GET /api/status` and successful `cy status --json` return the full `release`, `database` (`available`, `schemaVersion`), `disk` (`usedPercent`, `limitPercent`) and `backup` (`latestRun`, `lastSuccess`). Only a successful backup resets `lastSuccess.ageSeconds`, not an integrity or restore check. Backup timestamps use UTC with millisecond precision (`YYYY-MM-DDTHH:mm:ss.sssZ`). The CLI’s `UNHEALTHY` JSON error carries the same status in `details`.
+`GET /api/status` and successful `cy status --json` return the full server `release`, `clientRelease` (null when not sent), `database` (`available`, `schemaVersion`), `disk` (`usedPercent`, `limitPercent`) and `backup` (`latestRun`, `lastSuccess`). Only a successful backup resets `lastSuccess.ageSeconds`, not an integrity or restore check. Backup timestamps use UTC with millisecond precision (`YYYY-MM-DDTHH:mm:ss.sssZ`). The CLI’s `UNHEALTHY` JSON error carries the same status in `details`.
 
 `CY_RELEASE` names the release when the applications are built. Unset means `dev`; an explicitly empty value is invalid. Both builds embed it as a constant, so nothing in the environment changes what a built application reports.
+
+The [typed client](packages/api-client/src/index.ts) sends `X-Cy-Request: 1` and `X-Cy-Release` on every request. A different release gets HTTP 409 (`ReleaseMismatch`) before routing, except on `GET /api/status`. On mismatch, `cy status` exits 1 and reports both releases (`RELEASE_MISMATCH`), distinct from `UNREACHABLE` and the five-second `TIMEOUT`.
+
+Set `CY_ORIGIN` to the exact public HTTPS origin, e.g. `https://cy.example.com` without a trailing slash. Unset, it defaults to `http://127.0.0.1:<bound port>`, including when `PORT=0`. Every request needs `X-Cy-Request: 1`. Native callers omit both Origin and Fetch Metadata. [#43](https://github.com/chenxin-yan/cyanlabs/issues/43) requires browser requests to send the exact Origin **and** complete same-origin Fetch Metadata, stricter than [ADR-0014](docs/adr/0014-surface-runtime.md#private-origin-admission) for Origin alone.
 
 ### Configuration ownership
 
