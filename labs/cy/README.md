@@ -57,7 +57,7 @@ For development, use the same settings with a disposable database. Run `pnpm --f
 
 The [typed client](packages/api-client/src/index.ts) sends `X-Cy-Request: 1` and `X-Cy-Release` on every request. A different release gets HTTP 409 (`ReleaseMismatch`) before routing, except on `GET /api/status`. On mismatch, `cy status` exits 1 and reports both releases (`RELEASE_MISMATCH`), distinct from `UNREACHABLE` and the five-second `TIMEOUT`.
 
-Set `CY_ORIGIN` to the exact public HTTPS origin, e.g. `https://cy.example.com` without a trailing slash. Unset, it defaults to `http://127.0.0.1:<bound port>`, including when `PORT=0`. Every request needs `X-Cy-Request: 1`. Native callers omit both Origin and Fetch Metadata. [#43](https://github.com/chenxin-yan/cyanlabs/issues/43) requires browser requests to send the exact Origin **and** complete same-origin Fetch Metadata, stricter than [ADR-0014](docs/adr/0014-surface-runtime.md#private-origin-admission) for Origin alone.
+Set `CY_ORIGIN` to the exact public HTTPS origin, e.g. `https://cy.example.com` without a trailing slash. Unset, it defaults to `http://127.0.0.1:<bound port>`, including when `PORT=0`. Every request needs `X-Cy-Request: 1`. Native callers omit both Origin and Fetch Metadata. [Browser requests](docs/adr/0014-surface-runtime.md#private-origin-admission) require complete same-origin Fetch Metadata. Only a GET may omit Origin; any supplied Origin must match exactly.
 
 ### Configuration ownership
 

@@ -23,15 +23,16 @@ const publicOrigin = Config.schema(
 );
 const allowedOrigin = HttpServer.addressFormattedWith(local => publicOrigin.pipe(Config.withDefault(local)));
 
-function admitted(headers: HttpServerRequest.HttpServerRequest['headers'], origin: string) {
+function admitted({ headers, method }: HttpServerRequest.HttpServerRequest, origin: string) {
   if (headers[requestHeader] !== '1') {
     return false;
   }
-  if (headers.origin === undefined) {
-    return !Object.keys(headers).some(name => name.startsWith('sec-fetch-'));
+  if (!Object.keys(headers).some(name => name.startsWith('sec-fetch-'))) {
+    return headers.origin === undefined;
   }
+  // Same-origin browser GETs can omit Origin. Writes must still supply it.
   return (
-    headers.origin === origin &&
+    (headers.origin === origin || (method === 'GET' && headers.origin === undefined)) &&
     headers['sec-fetch-site'] === 'same-origin' &&
     (headers['sec-fetch-mode'] === 'cors' || headers['sec-fetch-mode'] === 'same-origin') &&
     headers['sec-fetch-dest'] === 'empty'
@@ -43,7 +44,7 @@ type StatusRoute = Pick<HttpApiEndpoint.Top, 'method' | 'path'>;
 // Check before routing: a client from another release may call a path that no longer exists.
 function refusal(request: HttpServerRequest.HttpServerRequest, origin: string, status: StatusRoute) {
   const { headers, method, url } = request;
-  if (method === 'OPTIONS' || !admitted(headers, origin)) {
+  if (method === 'OPTIONS' || !admitted(request, origin)) {
     return HttpServerResponse.empty({ status: 403 });
   }
   const clientRelease = headers[releaseHeader];

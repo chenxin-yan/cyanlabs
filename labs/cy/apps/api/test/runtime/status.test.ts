@@ -15,13 +15,13 @@ import { readStatus } from './client.ts';
 const release = process.env.CY_RELEASE ?? 'dev';
 const origin = 'https://cy.example.test';
 const native = { 'X-Cy-Request': '1' };
-const browser = {
+const browserRead = {
   ...native,
-  Origin: origin,
   'Sec-Fetch-Site': 'same-origin',
   'Sec-Fetch-Mode': 'cors',
   'Sec-Fetch-Dest': 'empty',
 };
+const browser = { ...browserRead, Origin: origin };
 let api: ReturnType<typeof startHost>;
 let pg: ReturnType<typeof startPostgres>;
 beforeAll(async () => {
@@ -51,7 +51,7 @@ async function send(headers: Record<string, string>, method = 'GET', path = '/ap
   return { status: response.statusCode, body };
 }
 
-it.each([native, browser, { ...browser, 'Sec-Fetch-Mode': 'same-origin' }])('admits %j', async headers => {
+it.each([native, browserRead, browser, { ...browser, 'Sec-Fetch-Mode': 'same-origin' }])('admits %j', async headers => {
   const answer = await send(headers);
   expect(answer.status).toBe(200);
   expect(JSON.parse(answer.body)).toMatchObject({ release, clientRelease: null });
@@ -68,7 +68,9 @@ it.each([
   { ...native, Origin: origin },
   { ...native, 'Sec-Fetch-Mode': 'cors' },
   { ...native, 'Sec-Fetch-User': '?1' },
-  { ...native, 'Sec-Fetch-Site': 'same-origin', 'Sec-Fetch-Mode': 'cors', 'Sec-Fetch-Dest': 'empty' },
+  { ...browserRead, 'Sec-Fetch-Site': 'same-site' },
+  { ...browserRead, 'Sec-Fetch-Site': 'cross-site' },
+  { ...browserRead, 'X-Cy-Request': '0' },
   { ...native, Origin: origin, 'Sec-Fetch-Site': 'same-origin' },
   { ...browser, 'Sec-Fetch-Site': 'same-site' },
   { ...browser, 'Sec-Fetch-Site': 'cross-site' },
@@ -87,6 +89,7 @@ it('rejects preflight, undeclared methods (including implicit HEAD) and override
   for (const method of ['OPTIONS', 'POST', 'PUT', 'HEAD']) {
     expect((await send(method === 'OPTIONS' ? preflight : native, method)).status).toBeGreaterThanOrEqual(400);
   }
+  expect((await send(browserRead, 'POST')).status).toBe(403);
   expect((await send({ ...native, 'X-HTTP-Method-Override': 'POST' })).status).toBe(400);
   expect((await send(native, 'GET', '/api/status?_method=DELETE')).status).toBe(400);
 });
