@@ -3,7 +3,7 @@ import { admission, HttpLive, PostgresLive, stateDirectory } from '@cy/core/serv
 import { NodeRuntime } from '@effect/platform-node';
 import { makeWithDefaults } from 'drizzle-orm/effect-postgres';
 import { Effect, Layer } from 'effect';
-import { HttpRouter } from 'effect/http';
+import { FindMyWay, HttpRouter } from 'effect/http';
 import { HttpApiBuilder } from 'effect/http-api';
 
 import { checkSchema } from './database/migrations.ts';
@@ -18,5 +18,9 @@ Effect.gen(function* () {
     Layer.provide(status),
     Layer.provide(admission(Api.groups.status.endpoints.get)),
   );
-  return yield* HttpRouter.serve(routes).pipe(Layer.provide(HttpLive), Layer.launch);
+  // Route exactly the same path that admission exempts from release matching.
+  return yield* HttpRouter.serve(routes, { routerConfig: FindMyWay.strictConfig }).pipe(
+    Layer.provide(HttpLive),
+    Layer.launch,
+  );
 }).pipe(Effect.provide(PostgresLive), NodeRuntime.runMain);

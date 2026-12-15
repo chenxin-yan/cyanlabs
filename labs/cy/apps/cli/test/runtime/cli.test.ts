@@ -215,6 +215,42 @@ it('reports both releases and prioritizes a mismatch over unhealthy status', asy
   }
 });
 
+it('reports a typed HTTP conflict as a release mismatch too', async () => {
+  const other = `other-${release}`;
+  const server = await listen((_, response) => {
+    response.writeHead(409, { 'Content-Type': 'application/json' });
+    response.end(JSON.stringify({ _tag: 'ReleaseMismatch', release: other, clientRelease: release }));
+  });
+  try {
+    const answer = await cy(['status', '--json'], { CY_SERVER: server.url });
+    expect(answer).toMatchObject({ status: 1, stdout: '' });
+    expect(JSON.parse(answer.stderr)).toMatchObject({
+      code: 'RELEASE_MISMATCH',
+      details: { release: other, clientRelease: release },
+    });
+  } finally {
+    server.close();
+  }
+});
+
+it('reports a database stall before the CLI deadline', async ({ apiUrl, pg }) => {
+  const lock = spawn('psql', ['-XqAtw', '-v', 'ON_ERROR_STOP=1', '-h', pg.env.CY_POSTGRES_SOCKET, '-d', 'cy'], {
+    env: pg.env,
+    timeout: 10_000,
+  });
+  const closed = once(lock, 'close');
+  try {
+    lock.stdin.write('BEGIN; LOCK TABLE backup_runs IN ACCESS EXCLUSIVE MODE;\n\\echo locked\n');
+    await Promise.race([once(lock.stdout, 'data'), closed]);
+    const answer = await cy(['status', '--json'], { CY_SERVER: apiUrl });
+    expect(answer.status).toBe(1);
+    expect(JSON.parse(answer.stderr)).toMatchObject({ code: 'UNHEALTHY', details: { database: { available: false } } });
+  } finally {
+    lock.stdin.end();
+    await closed;
+  }
+});
+
 it('bounds the entire status request even when the response body stalls', async () => {
   const server = await listen((_, response) => {
     response.setHeader('content-type', 'application/json').write('{');
