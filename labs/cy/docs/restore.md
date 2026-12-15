@@ -2,6 +2,12 @@
 
 Use this with the owner present. [Foundation #50](https://github.com/chenxin-yan/cyanlabs/issues/50) needs a **timed restore from R2 on a different machine**. A passing local test or monthly check does not count. This procedure covers Postgres only, not future Sync files or Google accounts.
 
+## Record the recovery point during deployment
+
+For a migration on an existing database, the owner records the automatic pre-migration backup on a separate trusted computer. Pause scheduled backups, other writers and pruning for the switch; wait for in-flight jobs to finish. Use the restore-only credential on that computer to save `restic --no-cache --no-lock snapshots --host cy --path /cy.dump --json` privately immediately **before** the switch and again when the migration step finishes, even if activation fails. First initialization has no prior database to back up.
+
+Require exactly one new snapshot ID, a successful `backup` entry for the switch in `backup_runs` and tags matching the outgoing release and schema. Save that snapshot’s **full 64-character `id`**, timestamp, tags, target release and deployment outcome in the private off-host deployment record before resuming jobs. Do not use the displayed short ID or infer the recovery point from tags alone. A missing, ambiguous or interrupted record requires owner review. The record does not prevent pruning.
+
 ## Rehearse before going live
 
 1. Start the clock **before** preparing a disposable Linux VM. Allow space for the dump and a second database. Do not mount production disks, forward agents, join the tailnet, run backup timers or expose a listener. Permit outbound access to R2. Use a non-root shell as the VM’s local `cy` user.
@@ -68,7 +74,7 @@ Fence the old server first. Keep API, migrations, timers and all other writers s
 
 ### Recover a pre-migration snapshot that is no longer latest
 
-If a later backup superseded the recovery point, do **not** delete or retag anything on R2. With the repository quiet, select the full snapshot ID from `restic --no-cache --no-lock snapshots --host cy --path /cy.dump --json` against the private deployment record. Set `snapshot_id` to that ID. In a private, isolated recovery shell, copy just that snapshot into a fresh encrypted repository on a volume with space for the extra copy:
+If a later backup superseded the recovery point, do **not** delete or retag anything on R2. Set `snapshot_id` from the private off-host deployment record. With the repository quiet, require that exact ID, timestamp and tags in `restic --no-cache --no-lock snapshots --host cy --path /cy.dump --json`. If the record or snapshot is missing or inconsistent, stop. The owner must explicitly approve a different recovery point and the potential lost changes before proceeding. In a private, isolated recovery shell, copy just that snapshot into a fresh encrypted repository on a volume with space for the extra copy:
 
 ```sh
 set -eu

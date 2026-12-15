@@ -307,7 +307,7 @@ On x86_64 Linux with KVM, `nix build --no-link --builders '' -L .#checks.x86_64-
 
 - A deploy is a dotfiles change: point the Cy flake input at a commit, push, and switch the Pi, which builds the system itself. The dotfiles' nightly upgrade also activates whatever is pushed. Brief restart downtime is accepted.
 - Pending migrations run as a one-shot unit before `cy-api` starts:
-  1. A fresh backup runs first.
+  1. A fresh backup runs first on an existing database. [Record its full snapshot ID off-host](docs/restore.md#record-the-recovery-point-during-deployment) during the manual switch, including on a failed upgrade.
   2. All pending migrations apply in one transaction.
   3. If they fail, nothing changes and `cy-api` stays down until the owner switches back to the previous generation or fixes forward. Activate a deploy that carries a migration by hand, not through the nightly upgrade.
   4. If they succeed and the new release then fails, fix forward or restore from that backup. An older release refuses a newer schema ([ADR-0003](docs/adr/0003-tech-stack.md)).
