@@ -26,7 +26,7 @@ in
 pkgs.testers.runNixOSTest {
   name = "cy-server";
   nodes.machine = {
-    imports = [ (import ./server.nix { inherit self; }) ];
+    imports = [ self.nixosModules.default ];
     virtualisation.memorySize = 3072;
     virtualisation.diskSize = 4096;
     environment.systemPackages = [ pkgs.restic ];
