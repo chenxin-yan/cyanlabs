@@ -4,5 +4,6 @@ import { HttpApiClient } from 'effect/http-api';
 
 import { Api } from './contract.ts';
 
-export const makeClient = (baseUrl: string) =>
-  HttpApiClient.make(Api, { baseUrl }).pipe(Effect.provide(FetchHttpClient.layer));
+const make = (baseUrl: string) => HttpApiClient.make(Api, { baseUrl }).pipe(Effect.provide(FetchHttpClient.layer));
+
+export const ApiClient = { make };

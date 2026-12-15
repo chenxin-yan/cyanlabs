@@ -36,7 +36,7 @@ const databaseHealth = Effect.fnUntraced(function* (db: EffectPgDatabase) {
   };
 });
 
-export function statusLive(db: EffectPgDatabase, schemaVersion: string, stateDir: string) {
+function live(db: EffectPgDatabase, schemaVersion: string, stateDir: string) {
   const health = Effect.all({
     database: databaseHealth(db).pipe(
       Effect.timeout('5 seconds'),
@@ -61,3 +61,5 @@ export function statusLive(db: EffectPgDatabase, schemaVersion: string, stateDir
     ),
   );
 }
+
+export const Status = { live };

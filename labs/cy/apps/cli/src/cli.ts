@@ -1,5 +1,5 @@
 import { handler, standardSchema } from '@crustjs/effect';
-import { makeClient } from '@cy/api-client';
+import { ApiClient } from '@cy/api-client';
 import { release } from '@cy/core';
 import { Status } from '@cy/core/contracts';
 import { Crust, errorDetails } from 'crustjs';
@@ -46,7 +46,7 @@ export const app = new Crust('cy', { description: 'Cy from the terminal', versio
       .output(standardSchema(Status))
       .action(
         handler(function* ({ flags, stdout }) {
-          const client = yield* makeClient(flags.server);
+          const client = yield* ApiClient.make(flags.server);
           const status = yield* client.status.get().pipe(
             Effect.catchIf(
               error => error._tag === 'HttpClientError' && error.reason._tag === 'TransportError',
