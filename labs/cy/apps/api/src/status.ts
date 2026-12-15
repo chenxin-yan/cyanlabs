@@ -3,7 +3,7 @@ import { statfs } from 'node:fs/promises';
 import { Api } from '@cy/api-client/contract';
 import { release } from '@cy/core';
 import { diskLimitPercent } from '@cy/core/contracts';
-import { and, desc, eq } from 'drizzle-orm';
+import { and, desc, eq, sql } from 'drizzle-orm';
 import type { EffectPgDatabase } from 'drizzle-orm/effect-postgres';
 import { Clock, Effect } from 'effect';
 import { HttpApiBuilder } from 'effect/http-api';
@@ -12,24 +12,29 @@ import { backupRuns } from './database/tables.ts';
 
 const backupHistory = Effect.fnUntraced(function* (db: EffectPgDatabase) {
   const { kind, finishedAt, succeeded, id } = backupRuns;
-  const [latest] = yield* db
-    .select({ kind, finishedAt, succeeded })
-    .from(backupRuns)
-    .orderBy(desc(finishedAt), desc(id))
-    .limit(1);
-  const [good] = yield* db
+  // A backup can finish during the request. Read both facts from the same Postgres snapshot.
+  const success = db
     .select({ finishedAt })
     .from(backupRuns)
     .where(and(eq(kind, 'backup'), eq(succeeded, true)))
     .orderBy(desc(finishedAt))
+    .limit(1)
+    .as('last_success');
+  const [latest] = yield* db
+    .select({ kind, finishedAt, succeeded, lastSuccess: success.finishedAt })
+    .from(backupRuns)
+    .leftJoin(success, sql`true`)
+    .orderBy(desc(finishedAt), desc(id))
     .limit(1);
   const now = yield* Clock.currentTimeMillis;
   return {
-    latestRun: latest ? { ...latest, finishedAt: latest.finishedAt.toISOString() } : null,
-    lastSuccess: good
+    latestRun: latest
+      ? { kind: latest.kind, succeeded: latest.succeeded, finishedAt: latest.finishedAt.toISOString() }
+      : null,
+    lastSuccess: latest?.lastSuccess
       ? {
-          finishedAt: good.finishedAt.toISOString(),
-          ageSeconds: Math.max(0, Math.ceil((now - good.finishedAt.getTime()) / 1000)),
+          finishedAt: latest.lastSuccess.toISOString(),
+          ageSeconds: Math.max(0, Math.ceil((now - latest.lastSuccess.getTime()) / 1000)),
         }
       : null,
   };
