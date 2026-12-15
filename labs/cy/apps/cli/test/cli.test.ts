@@ -134,11 +134,9 @@ it.for([
       code: 'UNHEALTHY',
       details: { ...healthy, disk: { ...healthy.disk, usedPercent: used } },
     });
-    expect(await cy(['status'], { CY_SERVER: apiUrl })).toMatchObject({
-      status: 1,
-      stdout: '',
-      stderr: expect.stringMatching(warning),
-    });
+    const text = await cy(['status'], { CY_SERVER: apiUrl });
+    expect(text).toMatchObject({ status: 1, stdout: '', stderr: expect.stringMatching(warning) });
+    expect(text.stderr).toContain(`release ${release.slice(0, 7)}`);
   } finally {
     writeFileSync(free, '150');
   }
