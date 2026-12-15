@@ -4,7 +4,7 @@ Use this with the owner present. [Foundation #50](https://github.com/chenxin-yan
 
 ## Rehearse before going live
 
-1. Start the clock **before** preparing a disposable Linux VM. Allow space for the dump and a second database. Do not mount production disks, forward agents, join the tailnet, run backup timers or expose a listener. Permit outbound access to R2. Use a non-root shell in the VM.
+1. Start the clock **before** preparing a disposable Linux VM. Allow space for the dump and a second database. Do not mount production disks, forward agents, join the tailnet, run backup timers or expose a listener. Permit outbound access to R2. Use a non-root shell as the VM’s local `cy` user.
 2. Choose a quiet window without backup or pruning jobs. Privately note a `backup_runs` row known to predate the latest snapshot. The first snapshot may have no history: take a second successful backup on the server before the drill. A snapshot cannot contain the result of its own upload.
 3. Bring only the repository location, the original restic password and the **read-only** R2 credential into the VM. Use owner-readable files on temporary storage, not shell history, flake inputs or command arguments. Set `RESTIC_REPOSITORY`, `RESTIC_PASSWORD_FILE` and `AWS_SHARED_CREDENTIALS_FILE` as in [Postgres backups](../README.md#postgres-backups). No writer, prune or provisioning credentials.
 
@@ -26,9 +26,17 @@ umask 077
 CY_POSTGRES_SOCKET=$(mktemp -d /tmp/cy-drill.XXXXXXXX)
 export CY_POSTGRES_SOCKET
 export PGDATA="$CY_POSTGRES_SOCKET/data"
-initdb -D "$PGDATA" --auth-local=peer --auth-host=reject --no-locale -E UTF8
+test "$(id -un)" = cy
+initdb -D "$PGDATA" -U drill_admin --auth-local=peer --auth-host=reject --no-locale -E UTF8
+# Allow the VM user to bootstrap only this private cluster, then remove the mapping.
+printf 'bootstrap cy drill_admin\n' > "$PGDATA/pg_ident.conf"
+printf 'local all drill_admin peer map=bootstrap\nlocal all cy peer\n' > "$PGDATA/pg_hba.conf"
 pg_ctl -D "$PGDATA" -l "$CY_POSTGRES_SOCKET/postgres.log" -o "-h '' -k $CY_POSTGRES_SOCKET" -w start
-createdb -h "$CY_POSTGRES_SOCKET" -w -T template0 cy
+createuser -h "$CY_POSTGRES_SOCKET" -U drill_admin -w --no-superuser --no-createrole --createdb cy
+createdb -h "$CY_POSTGRES_SOCKET" -U drill_admin -w -T template0 -O cy cy
+printf 'local all cy peer\n' > "$PGDATA/pg_hba.conf"
+pg_ctl -D "$PGDATA" -l "$CY_POSTGRES_SOCKET/postgres.log" -w restart
+test "$(psql -XwAt -h "$CY_POSTGRES_SOCKET" -d cy -c 'SHOW is_superuser')" = off
 ```
 
 Restore as the database owner. Do **not** run migrations first; the restore command rejects a nonempty target and checks migration history after loading.
@@ -56,7 +64,7 @@ Record UTC start/end, elapsed time, release, schema, age of the recovered snapsh
 
 ## If the server is actually lost
 
-Fence the old server first. Keep API, migrations, timers and all other writers stopped on the replacement. Rebuild from the owner's trusted dotfiles and pinned inputs. Provision an empty `cy` database owned by the service role on durable storage. **Skip the disposable cluster commands.** Set `CY_POSTGRES_SOCKET` to the replacement's private socket directory, confirm the host, role and target, then follow the snapshot, release and restore checks above. If a newer release is required, upgrade separately using the [migration procedure](../README.md#hosted-deployment). Never downgrade a migrated database.
+Fence the old server first. Keep API, migrations, timers and all other writers stopped on the replacement. Rebuild from the owner's trusted dotfiles and pinned inputs. Provision an empty `cy` database owned by the service role on durable storage. **Skip the disposable cluster commands.** Set `CY_POSTGRES_SOCKET` to the replacement's private socket directory, confirm the host, role and target, then follow the snapshot, release and restore checks above. For a real loss, replace the drill’s exact-row comparison with these checks: confirm the recovered database matches the trusted release’s migration history, inspect the recovered history against any surviving off-host records, and require the rolled-back write to succeed. Empty history can be legitimate for the first snapshot. If there is no independent record, note that historical completeness is unverified; investigate unexpected gaps before resuming writes. If a newer release is required, upgrade separately using the [migration procedure](../README.md#hosted-deployment). Never downgrade a migrated database.
 
 ### Recovery material
 
