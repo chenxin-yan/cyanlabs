@@ -130,28 +130,34 @@ in
             "network-online.target"
           ];
           wants = [ "network-online.target" ];
-          serviceConfig.RemainAfterExit = true;
+          serviceConfig = {
+            RemainAfterExit = true;
+            # A matching database can boot without credentials. Reject these empty defaults before backup.
+            SetCredential = [ "password:" ] ++ lib.optional (cfg.awsCredentialsFile != null) "aws:";
+          };
           script = ''
             set -euo pipefail
             cd "$CY_STATE_DIR"
             exec 9>jobs.lock
             flock 9
-            # Only a release change needs migration. The API still verifies the schema on every start.
-            if [[ -L previous && $(readlink previous) == ${backup} ]]; then
-              exit 0
-            fi
-            if [[ -L previous ]]; then
-              ./previous backup
-            else
-              # Missing local state is not evidence of an empty database (e.g. after a restore).
+            # A crash can leave the marker behind the committed SQL. Trust the journal, not the link.
+            if [[ ! -L previous ]] || ! ${node} ${server}/dist/migrate.mjs --check; then
               export PGHOST="$CY_POSTGRES_SOCKET"
               objects=$(pg_dump -w -Fc --schema-only cy | pg_restore --list)
               blobs=$(psql -XwAt -v ON_ERROR_STOP=1 cy -c 'SELECT 1 FROM pg_largeobject_metadata LIMIT 1')
               if [[ "$objects" =~ (^|$'\n')[0-9]+\; || -n "$blobs" ]]; then
-                ${backup} backup
+                if [[ ! -s "$RESTIC_PASSWORD_FILE" || ( -n ''${AWS_SHARED_CREDENTIALS_FILE:-} && ! -s "$AWS_SHARED_CREDENTIALS_FILE" ) ]]; then
+                  echo 'Backup credentials required before migration' >&2
+                  exit 1
+                fi
+                if [[ -L previous ]]; then
+                  ./previous backup
+                else
+                  ${backup} backup
+                fi
               fi
+              ${node} ${server}/dist/migrate.mjs
             fi
-            ${node} ${server}/dist/migrate.mjs
             # Publish the matching backup executable only after the transaction commits.
             ln -sfn ${backup} next
             mv -Tf next previous

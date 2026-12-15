@@ -172,6 +172,14 @@ pkgs.testers.runNixOSTest {
         machine.wait_for_unit("multi-user.target")
         assert healthy()["backup"]["latestRun"] == before["backup"]["latestRun"]
 
+    with subtest("A committed schema repairs a stale release marker without needing backup credentials"):
+        marker = "/var/lib/cy/server/previous"
+        current = machine.succeed(f"readlink {marker}")
+        machine.succeed("systemctl stop cy-api cy-migrate", f"ln -sfn ${pkgs.coreutils}/bin/false {marker}",
+                        "rm ${password}", "systemctl start cy-api")
+        assert healthy()["backup"]["latestRun"] == before["backup"]["latestRun"]
+        assert machine.succeed(f"readlink {marker}") == current
+
     with subtest("A populated database without local release state still requires a successful backup"):
         machine.succeed("systemctl stop cy-api cy-migrate", "mv /var/lib/cy/server /var/lib/cy/saved",
                         "echo wrong > ${password}")
