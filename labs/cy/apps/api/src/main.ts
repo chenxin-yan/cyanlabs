@@ -6,7 +6,7 @@ import { Effect, Layer } from 'effect';
 import { HttpRouter } from 'effect/http';
 import { HttpApiBuilder } from 'effect/http-api';
 
-import { checkSchema } from './database.ts';
+import { checkSchema } from './database/migrations.ts';
 import { Status } from './status.ts';
 
 // runMain turns SIGTERM into an interrupt: the server drains, then the process exits 130.
