@@ -1,11 +1,25 @@
 {
   description = "Cyanlabs development shells";
-  # Follow the branch; flake.lock holds the revision (`nix flake update` bumps it).
+  # Follow the branches; flake.lock holds the revisions.
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+  inputs.home-manager = {
+    url = "github:nix-community/home-manager";
+    inputs.nixpkgs.follows = "nixpkgs";
+  };
   outputs =
-    { nixpkgs, ... }:
     {
-      devShells = nixpkgs.lib.genAttrs [ "x86_64-linux" "aarch64-darwin" ] (
+      self,
+      nixpkgs,
+      home-manager,
+    }:
+    let
+      desktops = [
+        "x86_64-linux"
+        "aarch64-darwin"
+      ];
+    in
+    {
+      devShells = nixpkgs.lib.genAttrs desktops (
         system:
         let
           pkgs = nixpkgs.legacyPackages.${system};
@@ -22,5 +36,13 @@
           cy = import ./labs/cy/nix/dev-shell.nix { inherit pkgs shared; };
         }
       );
+    }
+    // import ./labs/cy/nix/outputs.nix {
+      inherit
+        self
+        nixpkgs
+        home-manager
+        desktops
+        ;
     };
 }
