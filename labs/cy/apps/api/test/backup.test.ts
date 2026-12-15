@@ -2,12 +2,12 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { cpSync, mkdirSync, readdirSync, symlinkSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-import { Status } from '@cy/core/contracts';
 import { startHost } from '@cy/testing/host';
 import { startPostgres } from '@cy/testing/postgres';
 import { initRestic } from '@cy/testing/restic';
-import { Schema } from 'effect';
 import { afterAll, beforeAll, expect, it } from 'vite-plus/test';
+
+import { readStatus } from './support/client.ts';
 
 let pg: ReturnType<typeof startPostgres>;
 let failedSeed: ReturnType<typeof command>;
@@ -57,9 +57,7 @@ it('backs up Postgres with the API stopped and tags the snapshot with release an
 async function status(env = pg.env, entry = 'dist/main.mjs') {
   const api = startHost(entry, env);
   try {
-    const response = await fetch((await api.url) + '/api/status');
-    expect(response.status).toBe(200);
-    return Schema.decodeUnknownSync(Status)(await response.json());
+    return await readStatus(await api.url);
   } finally {
     await api.stop();
   }

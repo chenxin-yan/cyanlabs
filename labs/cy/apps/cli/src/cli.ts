@@ -1,7 +1,8 @@
-import { handler, standardSchema } from '@crustjs/effect';
+import { handler, layer, standardSchema } from '@crustjs/effect';
 import { ApiClient } from '@cy/api-client';
 import { release } from '@cy/core';
 import { Status } from '@cy/core/contracts';
+import { NodeHttpClient } from '@effect/platform-node';
 import { Crust, errorDetails } from 'crustjs';
 import { defineConfig } from 'crustjs/config';
 import { help, json, version } from 'crustjs/extensions';
@@ -31,6 +32,17 @@ class Unreachable extends Data.TaggedError('Unreachable')<{ readonly message: st
   readonly code = 'UNREACHABLE';
 }
 
+class TimedOut extends Data.TaggedError('TimedOut')<{ readonly message: string }> {
+  readonly code = 'TIMEOUT';
+}
+
+class Mismatch extends Data.TaggedError('Mismatch')<{
+  readonly message: string;
+  readonly [errorDetails]: typeof Status.Type;
+}> {
+  readonly code = 'RELEASE_MISMATCH';
+}
+
 class Unhealthy extends Data.TaggedError('Unhealthy')<{
   readonly message: string;
   readonly [errorDetails]: typeof Status.Type;
@@ -52,17 +64,28 @@ export const app = new Crust('cy', { description: 'Cy from the terminal', versio
   .extend(help(), version(), json(), skillFiles(), config.extension)
   .command('status', { description: 'Report whether Cy is healthy and which release is running' }, command =>
     command
+      .provide(layer('http', NodeHttpClient.layerNodeHttp)())
       .flags({ server: config.flag('server') })
       .output(standardSchema(Status))
       .action(
         handler(function* ({ flags, stdout }) {
-          const client = yield* ApiClient.make(flags.server);
+          const client = yield* ApiClient.make(flags.server, release);
           const status = yield* client.status.get().pipe(
+            Effect.timeoutOrElse({
+              duration: '5 seconds',
+              orElse: () => new TimedOut({ message: 'Cy status timed out after 5 seconds.' }),
+            }),
             Effect.catchIf(
               error => error._tag === 'HttpClientError' && error.reason._tag === 'TransportError',
               () => new Unreachable({ message: `Cannot reach the Cy server at ${flags.server}.` }),
             ),
           );
+          if (status.release !== release) {
+            return yield* new Mismatch({
+              message: `Release mismatch: CLI ${release}, server ${status.release}. Update them to the same release.`,
+              [errorDetails]: status,
+            });
+          }
           const { database, disk, backup } = status;
           const { lastSuccess, latestRun } = backup;
           const issues = [];

@@ -5,6 +5,8 @@ import { NodeHttpServer } from '@effect/platform-node';
 import { layer as postgresLayer } from '@effect/sql-pg/PgClient';
 import { Config, Effect, Layer, Schema } from 'effect';
 
+export { admission } from './admission.ts';
+
 const absolutePath = Schema.String.check(Schema.isStartingWith('/'));
 export const stateDirectory = Config.schema(absolutePath, 'CY_STATE_DIR');
 export const postgresSocket = Config.schema(absolutePath, 'CY_POSTGRES_SOCKET');
