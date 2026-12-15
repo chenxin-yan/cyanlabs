@@ -113,6 +113,13 @@ it('checks releases before routing and exempts only status, not admission', asyn
   expect(JSON.parse(answer.body)).toMatchObject({ release, clientRelease, database: { available: true } });
 });
 
+it('only routes the exact path exempted by the release check', async () => {
+  for (const path of ['/api/status/', '/api//status', '/API/status']) {
+    expect((await send(native, 'GET', path)).status).toBe(404);
+    expect((await send({ ...native, 'X-Cy-Release': `old-${release}` }, 'GET', path)).status).toBe(409);
+  }
+});
+
 it('defaults the origin to the actual bound loopback port', async () => {
   const local = startHost('dist/main.mjs', pg.env);
   try {

@@ -38,9 +38,16 @@ class TimedOut extends Data.TaggedError('TimedOut')<{ readonly message: string }
 
 class Mismatch extends Data.TaggedError('Mismatch')<{
   readonly message: string;
-  readonly [errorDetails]: typeof Status.Type;
+  readonly [errorDetails]: Pick<typeof Status.Type, 'release' | 'clientRelease'>;
 }> {
   readonly code = 'RELEASE_MISMATCH';
+}
+
+function mismatch(serverRelease: string) {
+  return new Mismatch({
+    message: `Release mismatch: CLI ${release}, server ${serverRelease}. Update them to the same release.`,
+    [errorDetails]: { clientRelease: release, release: serverRelease },
+  });
 }
 
 class Unhealthy extends Data.TaggedError('Unhealthy')<{
@@ -75,16 +82,14 @@ export const app = new Crust('cy', { description: 'Cy from the terminal', versio
               duration: '5 seconds',
               orElse: () => new TimedOut({ message: 'Cy status timed out after 5 seconds.' }),
             }),
+            Effect.catchTag('ReleaseMismatch', error => mismatch(error.release)),
             Effect.catchIf(
               error => error._tag === 'HttpClientError' && error.reason._tag === 'TransportError',
               () => new Unreachable({ message: `Cannot reach the Cy server at ${flags.server}.` }),
             ),
           );
           if (status.release !== release) {
-            return yield* new Mismatch({
-              message: `Release mismatch: CLI ${release}, server ${status.release}. Update them to the same release.`,
-              [errorDetails]: status,
-            });
+            return yield* mismatch(status.release);
           }
           const { database, disk, backup } = status;
           const { lastSuccess, latestRun } = backup;

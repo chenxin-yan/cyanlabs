@@ -44,7 +44,8 @@ const backupHistory = Effect.fnUntraced(function* (db: EffectPgDatabase) {
 function live(db: EffectPgDatabase, schemaVersion: string, stateDir: string) {
   const health = Effect.all({
     history: backupHistory(db).pipe(
-      Effect.timeout('5 seconds'),
+      // Leave time to report database unavailability inside the CLI's five-second deadline.
+      Effect.timeout('3 seconds'),
       Effect.orElseSucceed(() => null),
     ),
     diskUsedPercent: Effect.tryPromise(async () => {
