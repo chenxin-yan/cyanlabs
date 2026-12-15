@@ -6,6 +6,22 @@ let
   address = "100.64.0.1";
   repository = "/var/lib/restic";
   password = "/run/restic-password";
+  settings = {
+    enable = true;
+    inherit domain;
+    tailscaleAddress = address;
+    cloudflareTokenFile = "/run/unused";
+    resticRepository = repository;
+    resticPasswordFile = password;
+  };
+  # The VM uses an internal CA. Check the real ACME wiring separately without issuing a certificate.
+  production =
+    (pkgs.nixos {
+      imports = [ self.nixosModules.default ];
+      system.stateVersion = "26.05";
+      services.cy = settings;
+    }).config;
+  cert = production.security.acme.certs.${domain};
   # The incoming release cannot back up the old schema. Both pending statements must roll back.
   broken = pkgs.runCommand "cy-failing-migration" { passthru.nodejs = server.nodejs; } ''
     mkdir -p "$out"
@@ -23,6 +39,12 @@ let
       .listen(3000, '127.0.0.1');
   '';
 in
+assert production.services.caddy.virtualHosts.${domain}.useACMEHost == domain;
+assert cert.group == production.services.caddy.group;
+assert builtins.elem "caddy.service" cert.reloadServices;
+assert
+  cert.dnsProvider == "cloudflare"
+  && cert.credentialFiles.CF_DNS_API_TOKEN_FILE == settings.cloudflareTokenFile;
 pkgs.testers.runNixOSTest {
   name = "cy-server";
   nodes.machine = {
@@ -30,14 +52,7 @@ pkgs.testers.runNixOSTest {
     virtualisation.memorySize = 3072;
     virtualisation.diskSize = 4096;
     environment.systemPackages = [ pkgs.restic ];
-    services.cy = {
-      enable = true;
-      inherit domain;
-      tailscaleAddress = address;
-      cloudflareTokenFile = "/run/unused";
-      resticRepository = repository;
-      resticPasswordFile = password;
-    };
+    services.cy = settings;
     specialisation.broken.configuration.services.cy.package = lib.mkForce broken;
 
     # No tailnet, public ACME, DNS provider or R2 access in the test network.
@@ -70,6 +85,7 @@ pkgs.testers.runNixOSTest {
         install -d -m 0700 -o cy ${repository}
         umask 077
         echo vm-only > ${password}
+        chown cy ${password}
       '';
     };
   };
@@ -182,7 +198,7 @@ pkgs.testers.runNixOSTest {
 
     with subtest("A populated database without local release state still requires a successful backup"):
         machine.succeed("systemctl stop cy-api cy-migrate", "mv /var/lib/cy/server /var/lib/cy/saved",
-                        "echo wrong > ${password}")
+                        "echo wrong > ${password}", "chown cy ${password}")
         machine.fail("systemctl start cy-api", "systemctl is-active cy-api")
         machine.succeed("systemctl is-failed cy-migrate", "journalctl -b -u cy-migrate | grep -F 'restic backup failed'")
         assert machine.succeed(dump) == original
