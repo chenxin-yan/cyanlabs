@@ -10,7 +10,7 @@ import { HttpApiBuilder } from 'effect/http-api';
 
 import { backupRuns } from './database/tables.ts';
 
-const databaseHealth = Effect.fnUntraced(function* (db: EffectPgDatabase) {
+const backupHistory = Effect.fnUntraced(function* (db: EffectPgDatabase) {
   const { kind, finishedAt, succeeded, id } = backupRuns;
   const [latest] = yield* db
     .select({ kind, finishedAt, succeeded })
@@ -25,9 +25,8 @@ const databaseHealth = Effect.fnUntraced(function* (db: EffectPgDatabase) {
     .limit(1);
   const now = yield* Clock.currentTimeMillis;
   return {
-    databaseUp: true,
     latestRun: latest ? { ...latest, finishedAt: latest.finishedAt.toISOString() } : null,
-    lastGoodBackup: good
+    lastSuccess: good
       ? {
           finishedAt: good.finishedAt.toISOString(),
           ageSeconds: Math.max(0, Math.ceil((now - good.finishedAt.getTime()) / 1000)),
@@ -38,9 +37,9 @@ const databaseHealth = Effect.fnUntraced(function* (db: EffectPgDatabase) {
 
 function live(db: EffectPgDatabase, schemaVersion: string, stateDir: string) {
   const health = Effect.all({
-    database: databaseHealth(db).pipe(
+    history: backupHistory(db).pipe(
       Effect.timeout('5 seconds'),
-      Effect.orElseSucceed(() => ({ databaseUp: false, latestRun: null, lastGoodBackup: null })),
+      Effect.orElseSucceed(() => null),
     ),
     diskUsedPercent: Effect.tryPromise(async () => {
       const { blocks, bfree, bavail } = await statfs(stateDir);
@@ -51,12 +50,11 @@ function live(db: EffectPgDatabase, schemaVersion: string, stateDir: string) {
   });
   return HttpApiBuilder.group(Api, 'status', handlers =>
     handlers.handle('get', () =>
-      Effect.map(health, ({ database, diskUsedPercent }) => ({
+      Effect.map(health, ({ history, diskUsedPercent }) => ({
         release,
-        schemaVersion,
-        diskLimitPercent,
-        diskUsedPercent,
-        ...database,
+        database: { available: history !== null, schemaVersion },
+        disk: { usedPercent: diskUsedPercent, limitPercent: diskLimitPercent },
+        backup: history ?? { latestRun: null, lastSuccess: null },
       })),
     ),
   );
