@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { readdirSync } from 'node:fs';
 
-import { makeClient } from '@cy/api-client';
+import { ApiClient } from '@cy/api-client';
 import { startHost } from '@cy/testing/host';
 import { startPostgres } from '@cy/testing/postgres';
 import { Effect } from 'effect';
@@ -26,7 +26,7 @@ afterAll(async () => {
 });
 
 async function status() {
-  const client = makeClient(await api.url);
+  const client = ApiClient.make(await api.url);
   return Effect.runPromise(Effect.flatMap(client, client => client.status.get()));
 }
 
