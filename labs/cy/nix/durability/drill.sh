@@ -41,6 +41,8 @@ case $1 in
       # A successful psql exit includes the implicit COMMIT, unlike an in-flight RETURNING row.
       sql "INSERT INTO commits VALUES ($id)"
       printf '%s:%d\n' "$trial" "$id"
+      # Keep at most one commit in flight across the two machines.
+      IFS= read -r receipt && [[ $receipt == "$trial:$id" ]] || die 'Missing or invalid witness receipt'
     done
     die 'Write limit reached without a cut; trial incomplete'
     ;;
