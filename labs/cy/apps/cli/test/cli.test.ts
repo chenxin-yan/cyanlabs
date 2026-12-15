@@ -215,6 +215,39 @@ it('reports both releases and prioritizes a mismatch over unhealthy status', asy
   }
 });
 
+it('reports a different release even when the server predates clientRelease', async () => {
+  const other = `older-${release}`;
+  const server = await listen(
+    JSON.stringify({
+      release: other,
+      database: healthy.database,
+      disk: healthy.disk,
+      backup: { latestRun: null, lastSuccess: null },
+    }),
+  );
+  try {
+    const answer = await cy(['status', '--json'], { CY_SERVER: server.url });
+    expect(answer).toMatchObject({ status: 1, stdout: '' });
+    expect(JSON.parse(answer.stderr)).toMatchObject({
+      code: 'RELEASE_MISMATCH',
+      details: { clientRelease: release, release: other },
+    });
+  } finally {
+    server.close();
+  }
+});
+
+it('still rejects an incomplete status from the matching release', async () => {
+  const server = await listen(JSON.stringify({ release }));
+  try {
+    const answer = await cy(['status', '--json'], { CY_SERVER: server.url });
+    expect(answer).toMatchObject({ status: 1, stdout: '' });
+    expect(JSON.parse(answer.stderr)).toMatchObject({ message: expect.stringContaining('Missing key') });
+  } finally {
+    server.close();
+  }
+});
+
 it('reports a typed HTTP conflict as a release mismatch too', async () => {
   const other = `other-${release}`;
   const server = await listen((_, response) => {
