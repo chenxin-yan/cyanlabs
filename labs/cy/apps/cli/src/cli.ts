@@ -82,13 +82,13 @@ export const app = new Crust('cy', { description: 'Cy from the terminal', versio
             latestRun && !latestRun.succeeded
               ? `Latest ${latestRun.kind === 'backup' ? 'backup attempt' : `${latestRun.kind} check`} failed.`
               : null;
+          const version = /^[a-f0-9]{40}$/i.test(status.release) ? status.release.slice(0, 7) : status.release;
           if (issues.length) {
             return yield* new Unhealthy({
-              message: `Cy is unhealthy: ${issues.join(', ')}.${failed ? ` ${failed}` : ''}`,
+              message: `Cy is unhealthy (release ${version}): ${issues.join(', ')}.${failed ? ` ${failed}` : ''}`,
               [errorDetails]: status,
             });
           }
-          const version = /^[a-f0-9]{40}$/i.test(status.release) ? status.release.slice(0, 7) : status.release;
           stdout('Cy is healthy\n');
           stdout('  Database   Connected');
           stdout(`  Disk       ${disk.usedPercent}% used`);
