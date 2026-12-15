@@ -1,5 +1,5 @@
 import { execFileSync, spawnSync } from 'node:child_process';
-import { cpSync, mkdirSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, symlinkSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 import { startPostgres } from '@cy/testing/postgres';
@@ -21,29 +21,23 @@ function addMigration(name: string, sql: string) {
   writeFileSync(folder + '/migration.sql', sql);
 }
 
-it('preserves existing backup history and rejects invalid kinds even in raw SQL', () => {
+it('enforces backup kinds even in raw SQL', () => {
   const { env } = pg;
-  const dir = env.CY_STATE_DIR + '/dist';
-  const initial = '20261211220413_backup_runs';
-  for (const migration of readdirSync(dir + '/migrations')) {
-    if (migration !== initial) {
-      rmSync(`${dir}/migrations/${migration}`, { recursive: true });
-    }
-  }
+  execFileSync(process.execPath, ['dist/migrate.mjs'], { env });
   const sql = (statement: string) =>
     spawnSync('psql', ['-XAtw', '-v', 'ON_ERROR_STOP=1', '-h', env.CY_POSTGRES_SOCKET, '-d', 'cy', '-c', statement], {
       env,
       encoding: 'utf8',
     });
-  execFileSync(process.execPath, [dir + '/migrate.mjs'], { env });
   const insert = 'INSERT INTO backup_runs (kind, finished_at, succeeded, release, schema_version) VALUES';
-  expect(sql(`${insert} ('backup', now(), true, 'old', 'v1')`).status).toBe(0);
-  execFileSync(process.execPath, ['dist/migrate.mjs'], { env });
-  expect(sql(`${insert} ('weekly', now(), true, 'new', 'v2'), ('monthly', now(), false, 'new', 'v2')`).status).toBe(0);
-  const rejected = sql(`${insert} ('unknown', now(), true, 'new', 'v2')`);
+  const valid = sql(`${insert}
+    ('backup', now(), true, 'fixture', 'fixture'),
+    ('weekly', now(), true, 'fixture', 'fixture'),
+    ('monthly', now(), false, 'fixture', 'fixture')`);
+  expect(valid.status, valid.stderr).toBe(0);
+  const rejected = sql(`${insert} ('unknown', now(), true, 'fixture', 'fixture')`);
   expect(rejected.status).not.toBe(0);
   expect(rejected.stderr).toContain('backup_runs_kind_check');
-  expect(sql('SELECT kind FROM backup_runs ORDER BY id').stdout).toBe('backup\nweekly\nmonthly\n');
 });
 
 it.each(['empty', 'migrated'])('rolls back every pending migration on a previously %s database', state => {

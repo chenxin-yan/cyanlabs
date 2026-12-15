@@ -1,1 +1,0 @@
-ALTER TABLE "backup_runs" ADD CONSTRAINT "backup_runs_kind_check" CHECK ("kind" in ('backup', 'weekly', 'monthly'));

@@ -2,7 +2,7 @@
   "type": "base",
   "version": "10",
   "dialect": "postgres",
-  "id": "04a3b423-c8b9-422c-a661-55c3b8f0844a",
+  "id": "cd3b7823-f15b-4353-a312-bb387fabb437",
   "prevIds": ["00000000-0000-0000-0000-000000000000"],
   "footprints": [
     {
@@ -120,6 +120,13 @@
       "columns": ["id"],
       "nameExplicit": false,
       "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "backup_runs",
+      "name": "backup_runs_kind_check",
+      "value": "\"kind\" in ('backup', 'weekly', 'monthly')",
+      "entityType": "checks"
     }
   ]
 }
