@@ -31,9 +31,15 @@ let
       pkgs.restic
       pkgs.util-linux
     ];
-    environment = environment // {
-      RESTIC_REPOSITORY = cfg.resticRepository;
-    };
+    environment =
+      environment
+      // {
+        RESTIC_REPOSITORY = cfg.resticRepository;
+        RESTIC_PASSWORD_FILE = cfg.resticPasswordFile;
+      }
+      // lib.optionalAttrs (cfg.awsCredentialsFile != null) {
+        AWS_SHARED_CREDENTIALS_FILE = cfg.awsCredentialsFile;
+      };
     serviceConfig = {
       Type = "oneshot";
       User = "cy";
@@ -41,14 +47,6 @@ let
       StateDirectoryMode = "0700";
       PrivateTmp = true;
       UMask = "0077";
-      LoadCredential = [
-        "password:${cfg.resticPasswordFile}"
-      ]
-      ++ lib.optional (cfg.awsCredentialsFile != null) "aws:${cfg.awsCredentialsFile}";
-      Environment = [
-        "RESTIC_PASSWORD_FILE=%d/password"
-      ]
-      ++ lib.optional (cfg.awsCredentialsFile != null) "AWS_SHARED_CREDENTIALS_FILE=%d/aws";
     };
   };
 in
@@ -130,11 +128,7 @@ in
             "network-online.target"
           ];
           wants = [ "network-online.target" ];
-          serviceConfig = {
-            RemainAfterExit = true;
-            # A matching database can boot without credentials. Reject these empty defaults before backup.
-            SetCredential = [ "password:" ] ++ lib.optional (cfg.awsCredentialsFile != null) "aws:";
-          };
+          serviceConfig.RemainAfterExit = true;
           script = ''
             set -euo pipefail
             cd "$CY_STATE_DIR"
@@ -146,10 +140,6 @@ in
               objects=$(pg_dump -w -Fc --schema-only cy | pg_restore --list)
               blobs=$(psql -XwAt -v ON_ERROR_STOP=1 cy -c 'SELECT 1 FROM pg_largeobject_metadata LIMIT 1')
               if [[ "$objects" =~ (^|$'\n')[0-9]+\; || -n "$blobs" ]]; then
-                if [[ ! -s "$RESTIC_PASSWORD_FILE" || ( -n ''${AWS_SHARED_CREDENTIALS_FILE:-} && ! -s "$AWS_SHARED_CREDENTIALS_FILE" ) ]]; then
-                  echo 'Backup credentials required before migration' >&2
-                  exit 1
-                fi
                 if [[ -L previous ]]; then
                   ./previous backup
                 else
@@ -176,6 +166,10 @@ in
         serviceConfig = {
           User = "cy";
           ExecStart = "${node} ${server}/dist/main.mjs";
+          InaccessiblePaths = [
+            "-${cfg.resticPasswordFile}"
+          ]
+          ++ lib.optional (cfg.awsCredentialsFile != null) "-${cfg.awsCredentialsFile}";
           SuccessExitStatus = "130";
           Restart = "on-failure";
           RestartSec = "5s";
