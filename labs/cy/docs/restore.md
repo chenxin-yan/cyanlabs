@@ -66,6 +66,24 @@ Record UTC start/end, elapsed time, release, schema, age of the recovered snapsh
 
 Fence the old server first. Keep API, migrations, timers and all other writers stopped on the replacement. Rebuild from the owner's trusted dotfiles and pinned inputs. Provision an empty `cy` database owned by the service role on durable storage. **Skip the disposable cluster commands.** Set `CY_POSTGRES_SOCKET` to the replacement's private socket directory, confirm the host, role and target, then follow the snapshot, release and restore checks above. For a real loss, replace the drill’s exact-row comparison with these checks: confirm the recovered database matches the trusted release’s migration history, inspect the recovered history against any surviving off-host records, and require the rolled-back write to succeed. Empty history can be legitimate for the first snapshot. If there is no independent record, note that historical completeness is unverified; investigate unexpected gaps before resuming writes. If a newer release is required, upgrade separately using the [migration procedure](../README.md#hosted-deployment). Never downgrade a migrated database.
 
+### Recover a pre-migration snapshot that is no longer latest
+
+If a later backup superseded the recovery point, do **not** delete or retag anything on R2. With the repository quiet, select the full snapshot ID from `restic --no-cache --no-lock snapshots --host cy --path /cy.dump --json` against the private deployment record. Set `snapshot_id` to that ID. In a private, isolated recovery shell, copy just that snapshot into a fresh encrypted repository on a volume with space for the extra copy:
+
+```sh
+set -eu
+umask 077
+[[ ${snapshot_id:?} =~ ^[0-9a-f]{64}$ ]]
+source_repo=${RESTIC_REPOSITORY:?}
+staging=$(mktemp -d "${TMPDIR:-/tmp}/cy-snapshot.XXXXXXXX")
+export RESTIC_REPOSITORY="$staging/repo"
+restic --no-cache init
+restic --no-cache --no-lock copy --from-repo "$source_repo" --from-password-file "${RESTIC_PASSWORD_FILE:?}" "$snapshot_id"
+restic --no-cache snapshots --host cy --path /cy.dump
+```
+
+Require one snapshot with the expected tags and time. The copy gets a new ID. Run the normal restore using this local repository and the release recorded on the selected snapshot. Verify before retiring the temporary copy. Exit the recovery shell and confirm the production writer points to R2, not staging, before taking another backup.
+
 ### Recovery material
 
 - Recover the **existing** restic password and a restore-only R2 key from 1Password or the offline copy. A new password cannot decrypt the old repository. Remove the restore key from the replacement after use. The prune key stays with the owner.
