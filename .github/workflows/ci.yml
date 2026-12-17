@@ -13,8 +13,33 @@ permissions:
   contents: read
 
 jobs:
-  check:
-    name: Static checks
+  changes:
+    name: Affected labs
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      cy: ${{ steps.labs.outputs.cy }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: bash .github/test-affected.sh
+      - id: labs
+        shell: bash
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          TIP: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          # PRs: just the branch's changes. Pushes: every commit in the push.
+          if [[ $GITHUB_EVENT_NAME == pull_request ]]; then
+            BASE=$(git merge-base "$BASE" "$TIP")
+          fi
+          git diff --no-renames --name-only -z "$BASE" "$TIP" -- |
+            bash .github/affected.sh cy >> "$GITHUB_OUTPUT"
+
+  shared:
+    name: Workspace checks
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -23,32 +48,33 @@ jobs:
           persist-credentials: false
       - uses: $/.github/actions/setup
       - run: nix develop -c pnpm peers check
-      - run: nix develop -c pnpm check
+      - run: nix develop -c pnpm format
+      - run: nix develop -c pnpm exec vp lint --ignore-pattern 'labs/**'
       - run: nix develop -c pnpm knip
-      - run: nix develop -c pnpm check:types
-      - run: nix develop -c pnpm check:effect --severity error
 
-  test:
-    name: Test (Linux)
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: $/.github/actions/setup
-      - run: nix develop .#cy -c pnpm test
-        env:
-          CY_RELEASE: ${{ github.sha }}
+  cy:
+    needs: changes
+    if: needs.changes.outputs.cy == 'true'
+    uses: $/.github/workflows/ci-cy.yml
 
   passed:
     name: CI passed
-    needs: [check, test]
+    needs: [changes, shared, cy]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions: {}
     steps:
-      - name: Require both jobs to succeed
-        if: needs.check.result != 'success' || needs.test.result != 'success'
-        run: exit 1
+      - name: Require shared checks and the exact expected lab results
+        env:
+          CHANGES: ${{ needs.changes.result }}
+          SHARED: ${{ needs.shared.result }}
+          CY_EXPECTED: ${{ needs.changes.outputs.cy }}
+          CY_RESULT: ${{ needs.cy.result }}
+        run: |
+          test "$CHANGES" = success
+          test "$SHARED" = success
+          case "$CY_EXPECTED:$CY_RESULT" in
+            true:success|false:skipped) ;;
+            *) exit 1 ;;
+          esac

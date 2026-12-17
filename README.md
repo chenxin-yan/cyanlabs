@@ -35,4 +35,14 @@ For the whole workspace, run `pnpm install --frozen-lockfile`, then `pnpm peers 
 nix develop .#cy -c pnpm test
 ```
 
-Open a PR against `main`. Wait for **CI passed** before squash-merging. CI does not deploy labs.
+## CI and releases
+
+[CI](.github/workflows/ci.yml) runs on every PR and push to `main`. Formatting, root lint, peer checks and Knip’s workspace dependency analysis are shared. [Change detection](.github/affected.sh) selects additional lab checks:
+
+- Code under `labs/<name>/` or changes to `ci-<name>.yml` select that lab. A move between labs selects both.
+- README, agent, glossary and documentation changes alone don’t trigger product builds.
+- Shared inputs (including the lockfile, Nix, CI setup and root configuration) and unknown root files select every lab.
+
+To register a lab, add a reusable workflow like [Cy’s](.github/workflows/ci-cy.yml). In `ci.yml`, pass its directory name to `affected.sh`, expose the output, call the workflow conditionally and add its expected result to `CI passed`. Keep native tools and tests in that workflow. Run `bash .github/test-affected.sh` on Linux to check routing.
+
+Wait for **CI passed** before squash-merging. It requires successful detection and shared checks, successful selected labs and only intentional skips. Releases are independent: CI does not deploy labs.

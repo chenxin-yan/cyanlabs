@@ -1,5 +1,9 @@
 name: Set up Cyanlabs
 description: Install Nix and the locked workspace dependencies in the pinned development shell.
+inputs:
+  lab:
+    description: Install only the root tools and this lab’s workspaces. Omit for repository-wide checks.
+    default: ''
 runs:
   using: composite
   steps:
@@ -8,4 +12,11 @@ runs:
         enable_kvm: false
     - name: Install dependencies
       shell: bash
-      run: nix develop -c pnpm install --frozen-lockfile
+      env:
+        LAB: ${{ inputs.lab }}
+      run: |
+        filters=()
+        if [[ -n "$LAB" ]]; then
+          filters=(--filter cyanlabs --filter "./labs/$LAB" --filter "./labs/$LAB/**")
+        fi
+        nix develop -c pnpm "${filters[@]}" install --frozen-lockfile

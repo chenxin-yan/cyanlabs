@@ -391,10 +391,15 @@ The web probe required a TS6 companion for compiler APIs and `svelte-check --tsg
 
 ### Checks
 
-[CI](../../.github/workflows/ci.yml) runs on pull requests and pushes to `main`. Both Linux jobs use the [pinned Nix shell and frozen install](../../.github/actions/setup/action.yml). The required `CI passed` check succeeds only if both jobs succeed. To reproduce them locally after setup:
+[Shared CI](../../README.md#ci-and-releases) selects [Cy’s workflow](../../.github/workflows/ci-cy.yml) when Cy or shared inputs change. After setup, reproduce the Cy checks from the root:
 
-- Static checks: `pnpm peers check`, `pnpm check`, `pnpm knip`, `pnpm check:types` and `pnpm check:effect --severity error`.
-- Tests: `CY_RELEASE=$(git rev-parse HEAD) pnpm test`. CI uses the commit it checks out.
+```sh
+pnpm exec vp lint labs/cy
+pnpm exec vp run check:architecture
+pnpm check:types
+pnpm check:effect --severity error
+CY_RELEASE=$(git rev-parse HEAD) pnpm exec vp run --filter './labs/cy/**' --fail-if-no-match test:task
+```
 
 Changes under `.github/` also run [zizmor](../../.github/workflows/zizmor.yml). Review that result before merging; it is separate because the workflow skips unrelated changes. CI never deploys to the Pi. See [hosted deployment](#hosted-deployment).
 
