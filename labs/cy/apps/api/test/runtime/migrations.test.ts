@@ -1,0 +1,53 @@
+import { execFileSync, spawnSync } from 'node:child_process';
+import { cpSync, mkdirSync, symlinkSync, writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+import { startPostgres } from '@cyanlabs/cy-testing/postgres';
+import { afterEach, beforeEach, expect, it } from 'vite-plus/test';
+
+let pg: ReturnType<typeof startPostgres>;
+beforeEach(() => {
+  pg = startPostgres();
+  const dir = pg.env.CY_STATE_DIR;
+  cpSync('dist', dir + '/dist', { recursive: true });
+  symlinkSync(resolve('node_modules'), dir + '/node_modules', 'dir');
+  addMigration('20990101000000_next', 'CREATE TABLE probe AS SELECT * FROM backup_runs;');
+});
+afterEach(() => pg?.cleanup());
+
+function addMigration(name: string, sql: string) {
+  const folder = pg.env.CY_STATE_DIR + '/dist/migrations/' + name;
+  mkdirSync(folder);
+  writeFileSync(folder + '/migration.sql', sql);
+}
+
+it.each(['empty', 'migrated'])('rolls back every pending migration on a previously %s database', state => {
+  const { env } = pg;
+  const dir = env.CY_STATE_DIR;
+  if (state === 'migrated') {
+    execFileSync(process.execPath, ['dist/migrate.mjs'], { env });
+  }
+  addMigration('20990102000000_failure', 'SELECT 1 / 0;');
+  const dump = () =>
+    execFileSync('pg_dump', ['-h', dir, '-s', '--restrict-key=fixture', 'cy'], { env, encoding: 'utf8' });
+  const before = dump();
+  const failed = spawnSync(process.execPath, [dir + '/dist/migrate.mjs'], { env, encoding: 'utf8' });
+  expect(failed.status).toBe(1);
+  expect(failed.stderr).toContain('SELECT 1 / 0');
+  expect(dump()).toBe(before);
+  execFileSync(process.execPath, ['dist/migrate.mjs'], { env });
+});
+
+it('refuses older and newer schemas before listening', () => {
+  const env = { ...pg.env, PORT: '0' };
+  function refuses(file: string) {
+    const api = spawnSync(process.execPath, [file], { env, encoding: 'utf8', timeout: 5000 });
+    expect(api.stdout + api.stderr).not.toContain('Listening on');
+    expect(api.status).toBe(1);
+    expect(api.stdout + api.stderr).toContain('Schema mismatch');
+  }
+  execFileSync(process.execPath, ['dist/migrate.mjs'], { env });
+  refuses(env.CY_STATE_DIR + '/dist/main.mjs');
+  execFileSync(process.execPath, [env.CY_STATE_DIR + '/dist/migrate.mjs'], { env });
+  refuses('dist/main.mjs');
+});

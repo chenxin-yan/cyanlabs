@@ -240,7 +240,7 @@ importers:
         specifier: 'catalog:'
         version: 1.9.0(@types/node@26.6.11)(@vitest/ui@5.1.2)(jiti@2.7.0)(typescript@7.0.2)(yaml@2.9.1)
 
-  apps/api:
+  labs/cy/apps/api:
     dependencies:
       '@effect/platform-node':
         specifier: 'catalog:'
@@ -255,13 +255,13 @@ importers:
         specifier: 'catalog:'
         version: 4.2.0
     devDependencies:
-      '@cyanlabs/api-client':
+      '@cyanlabs/cy-api-client':
         specifier: workspace:*
         version: link:../../packages/api-client
-      '@cyanlabs/core':
+      '@cyanlabs/cy-core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@cyanlabs/testing':
+      '@cyanlabs/cy-testing':
         specifier: workspace:*
         version: link:../../packages/testing
       '@types/node':
@@ -271,15 +271,15 @@ importers:
         specifier: 'catalog:'
         version: 1.9.0(@types/node@26.6.11)(@vitest/ui@5.1.2)(jiti@2.7.0)(typescript@7.0.2)(yaml@2.9.1)
 
-  apps/cli:
+  labs/cy/apps/cli:
     dependencies:
       '@crustjs/effect':
         specifier: 'catalog:'
         version: 0.6.0(crustjs@0.9.0(typescript@7.0.2))(effect@4.2.0)(typescript@7.0.2)
-      '@cyanlabs/api-client':
+      '@cyanlabs/cy-api-client':
         specifier: workspace:*
         version: link:../../packages/api-client
-      '@cyanlabs/core':
+      '@cyanlabs/cy-core':
         specifier: workspace:*
         version: link:../../packages/core
       crustjs:
@@ -292,7 +292,7 @@ importers:
       '@crustjs/cli':
         specifier: 'catalog:'
         version: 0.9.0(crustjs@0.9.0(typescript@7.0.2))(typescript@7.0.2)
-      '@cyanlabs/testing':
+      '@cyanlabs/cy-testing':
         specifier: workspace:*
         version: link:../../packages/testing
       '@types/node':
@@ -302,7 +302,7 @@ importers:
         specifier: 'catalog:'
         version: 1.9.0(@types/node@26.6.11)(@vitest/ui@5.1.2)(jiti@2.7.0)(typescript@7.0.2)(yaml@2.9.1)
 
-  lint:
+  labs/cy/lint:
     devDependencies:
       '@types/node':
         specifier: 'catalog:'
@@ -317,16 +317,16 @@ importers:
         specifier: 'catalog:'
         version: 1.9.0(@types/node@26.6.11)(@vitest/ui@5.1.2)(jiti@2.7.0)(typescript@7.0.2)(yaml@2.9.1)
 
-  packages/api-client:
+  labs/cy/packages/api-client:
     dependencies:
-      '@cyanlabs/core':
+      '@cyanlabs/cy-core':
         specifier: workspace:*
         version: link:../core
       effect:
         specifier: 'catalog:'
         version: 4.2.0
 
-  packages/core:
+  labs/cy/packages/core:
     dependencies:
       '@effect/platform-node':
         specifier: 'catalog:'
@@ -338,7 +338,7 @@ importers:
         specifier: 'catalog:'
         version: 4.2.0
     devDependencies:
-      '@cyanlabs/testing':
+      '@cyanlabs/cy-testing':
         specifier: workspace:*
         version: link:../testing
       '@types/node':
@@ -348,7 +348,7 @@ importers:
         specifier: 'catalog:'
         version: 1.9.0(@types/node@26.6.11)(@vitest/ui@5.1.2)(jiti@2.7.0)(typescript@7.0.2)(yaml@2.9.1)
 
-  packages/db:
+  labs/cy/packages/db:
     devDependencies:
       '@types/node':
         specifier: 'catalog:'
@@ -363,7 +363,7 @@ importers:
         specifier: 'catalog:'
         version: 1.9.0(@types/node@26.6.11)(@vitest/ui@5.1.2)(jiti@2.7.0)(typescript@7.0.2)(yaml@2.9.1)
 
-  packages/testing:
+  labs/cy/packages/testing:
     devDependencies:
       '@types/node':
         specifier: 'catalog:'

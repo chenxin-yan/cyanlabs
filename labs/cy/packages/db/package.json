@@ -1,0 +1,15 @@
+{
+  "name": "@cyanlabs/cy-db",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "generate": "cd ../.. && drizzle-kit generate --config=packages/db/drizzle.config.ts",
+    "test": "vp run test:task"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "drizzle-kit": "catalog:",
+    "drizzle-orm": "catalog:",
+    "vite-plus": "catalog:"
+  }
+}

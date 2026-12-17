@@ -37,7 +37,7 @@ jobs:
         with:
           persist-credentials: false
       - uses: $/.github/actions/setup
-      - run: nix develop -c pnpm test
+      - run: nix develop .#cy -c pnpm test
         env:
           CY_RELEASE: ${{ github.sha }}
 

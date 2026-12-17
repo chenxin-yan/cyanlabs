@@ -1,0 +1,23 @@
+{
+  "name": "@cyanlabs/cy-api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vp run build:task",
+    "dev": "vpx --watch src/main.ts",
+    "test": "vp run test:task"
+  },
+  "dependencies": {
+    "@effect/platform-node": "catalog:",
+    "@effect/sql-pg": "catalog:",
+    "drizzle-orm": "catalog:",
+    "effect": "catalog:"
+  },
+  "devDependencies": {
+    "@cyanlabs/cy-api-client": "workspace:*",
+    "@cyanlabs/cy-core": "workspace:*",
+    "@cyanlabs/cy-testing": "workspace:*",
+    "@types/node": "catalog:",
+    "vite-plus": "catalog:"
+  }
+}

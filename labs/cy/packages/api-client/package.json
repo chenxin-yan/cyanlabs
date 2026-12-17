@@ -1,0 +1,13 @@
+{
+  "name": "@cyanlabs/cy-api-client",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./contract": "./src/contract.ts"
+  },
+  "dependencies": {
+    "@cyanlabs/cy-core": "workspace:*",
+    "effect": "catalog:"
+  }
+}

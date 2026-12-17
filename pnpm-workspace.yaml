@@ -1,7 +1,8 @@
 packages:
-  - apps/*
-  - lint
-  - packages/*
+  - labs/*
+  - labs/*/apps/*
+  - labs/*/packages/*
+  - labs/cy/lint
 strictPeerDependencies: true
 minimumReleaseAge: 1440
 minimumReleaseAgeStrict: true

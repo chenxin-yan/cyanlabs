@@ -1,0 +1,236 @@
+import { execFileSync, spawn } from 'node:child_process';
+import { once } from 'node:events';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+
+import { startHost } from '@cyanlabs/cy-testing/host';
+import { startPostgres } from '@cyanlabs/cy-testing/postgres';
+import { initRestic } from '@cyanlabs/cy-testing/restic';
+import { afterAll, beforeAll, expect, test } from 'vite-plus/test';
+
+// The packaged `cy` (`.crust/root` from `pnpm build`), copied outside the repository and run as
+// a real program on plain Node against the built API. HOME and the configuration directory are
+// scratch, so no real configuration or agent setup is read or written.
+const scratch = mkdtempSync(join(tmpdir(), 'cy-cli-'));
+const bin = join(scratch, 'cy/bin/cy.js');
+const env = { PATH: process.env.PATH, HOME: join(scratch, 'home'), XDG_CONFIG_HOME: join(scratch, 'config') };
+const release = process.env.CY_RELEASE ?? 'dev';
+const schemaVersion = readdirSync('../api/dist/migrations').sort().at(-1);
+const healthy = { release, schemaVersion, databaseUp: true, diskUsedPercent: 85, diskLimitPercent: 85 };
+
+function skill(file: string) {
+  return readFileSync(join(scratch, 'cy/skills/cy', file), 'utf8');
+}
+
+// Standard input stays open and nothing answers it, so a command that asked for input would hang
+// until it is killed.
+async function cy(args: Array<string>, extra: Record<string, string> = {}) {
+  const child = spawn(process.execPath, [bin, ...args], { cwd: scratch, env: { ...env, ...extra }, timeout: 10_000 });
+  let stdout = '';
+  let stderr = '';
+  child.stdout.on('data', chunk => (stdout += chunk));
+  child.stderr.on('data', chunk => (stderr += chunk));
+  const [status] = await once(child, 'close');
+  return { status, stdout, stderr };
+}
+// A local address where something answers `body` to every request or, without one, nothing listens.
+async function listen(body?: string) {
+  const server = createServer((_, response) => response.setHeader('content-type', 'application/json').end(body));
+  await once(server.listen(0, '127.0.0.1'), 'listening');
+  const address = server.address();
+  if (!address || typeof address === 'string') {
+    server.close();
+    throw new Error('Expected a TCP listener');
+  }
+  const url = `http://127.0.0.1:${address.port}`;
+  if (body === undefined) {
+    server.close();
+  }
+  return { url, close: () => server.close() };
+}
+
+beforeAll(() => {
+  cpSync('.crust/root', join(scratch, 'cy'), { recursive: true });
+});
+afterAll(() => rmSync(scratch, { recursive: true, force: true }));
+
+const it = test.extend<{ $file: { pg: ReturnType<typeof startPostgres>; apiUrl: string } }>({
+  pg: [
+    async ({}, run) => {
+      const pg = startPostgres();
+      try {
+        await run(pg);
+      } finally {
+        pg.cleanup();
+      }
+    },
+    { scope: 'file' },
+  ],
+  apiUrl: [
+    async ({ pg }, run) => {
+      execFileSync(process.execPath, ['../api/dist/migrate.mjs'], { env: pg.env });
+      const { repo } = initRestic(pg.env.HOME);
+      execFileSync(process.execPath, ['../api/dist/backup.mjs', 'backup'], { env: { ...pg.env, ...repo } });
+      writeFileSync(join(pg.env.CY_STATE_DIR, 'free'), '150');
+      const api = startHost('../api/dist/main.mjs', pg.env, [
+        '--experimental-test-module-mocks',
+        '--import=./test/runtime/disk.ts',
+      ]);
+      try {
+        await run(await api.url);
+      } finally {
+        await api.stop();
+      }
+    },
+    { scope: 'file' },
+  ],
+});
+
+it('status --json prints the answer as one line of JSON on standard output and nothing else', async ({ apiUrl }) => {
+  const answer = await cy(['status', '--json'], { CY_SERVER: apiUrl });
+  expect(answer).toMatchObject({ status: 0, stderr: '', stdout: /^[^\n]+\n$/ });
+  expect(JSON.parse(answer.stdout)).toEqual({
+    ...healthy,
+    latestRun: { kind: 'backup', succeeded: true, finishedAt: expect.any(String) },
+    lastGoodBackup: { finishedAt: expect.any(String), ageSeconds: expect.any(Number) },
+  });
+});
+
+it('status reports health and succeeds at exactly 85% disk use', async ({ apiUrl }) => {
+  const answer = await cy(['status'], { CY_SERVER: apiUrl });
+  expect(answer).toMatchObject({ status: 0, stderr: '' });
+  expect(answer.stdout).toContain(
+    `release  ${release}\nschema   ${schemaVersion}\ndatabase up\ndisk     85% (limit 85%)\n`,
+  );
+  expect(answer.stdout).toMatch(/latest run +backup succeeded at .+\nlast good backup +.+ago/);
+});
+
+it.for([
+  { reason: 'exceeds 85%', freeBlocks: '149', used: 86, warning: /disk.*86%.*85%/i },
+  { reason: 'cannot be measured', freeBlocks: null, used: null, warning: /disk.*unknown/i },
+])('fails with a typed warning when disk use $reason', async ({ freeBlocks, used, warning }, { pg, apiUrl }) => {
+  const free = join(pg.env.CY_STATE_DIR, 'free');
+  if (freeBlocks === null) {
+    rmSync(free);
+  } else {
+    writeFileSync(free, freeBlocks);
+  }
+  try {
+    const answer = await cy(['status', '--json'], { CY_SERVER: apiUrl });
+    expect(answer).toMatchObject({ status: 1, stdout: '' });
+    expect(JSON.parse(answer.stderr)).toMatchObject({
+      code: 'UNHEALTHY',
+      details: { ...healthy, diskUsedPercent: used },
+    });
+    expect(await cy(['status'], { CY_SERVER: apiUrl })).toMatchObject({
+      status: 1,
+      stdout: '',
+      stderr: expect.stringMatching(warning),
+    });
+  } finally {
+    writeFileSync(free, '150');
+  }
+});
+
+it.each([
+  { age: null, code: 1 },
+  { age: 86_400, code: 0 },
+  { age: 86_401, code: 1 },
+])('checks the 24-hour backup limit at age $age seconds', async ({ age, code }) => {
+  const finishedAt = '2026-12-10T12:00:00.000Z';
+  const latestRun = age === null ? null : { kind: 'backup', succeeded: true, finishedAt };
+  const lastGoodBackup = age === null ? null : { finishedAt, ageSeconds: age };
+  const server = await listen(JSON.stringify({ ...healthy, latestRun, lastGoodBackup }));
+  try {
+    const result = await cy(['status', '--json'], { CY_SERVER: server.url });
+    expect(result.status).toBe(code);
+    const expected = code === 0 ? { lastGoodBackup } : { code: 'UNHEALTHY', details: { lastGoodBackup } };
+    expect(JSON.parse(code === 0 ? result.stdout : result.stderr)).toMatchObject(expected);
+  } finally {
+    server.close();
+  }
+});
+
+it('the release shown is the one the server reports, not the one the CLI was built as', async () => {
+  const server = await listen(
+    JSON.stringify({
+      ...healthy,
+      release: 'another-release',
+      latestRun: null,
+      lastGoodBackup: { finishedAt: '2026-12-10T12:00:00.000Z', ageSeconds: 60 },
+    }),
+  );
+  try {
+    expect((await cy(['status'], { CY_SERVER: server.url })).stdout).toContain('release  another-release\n');
+  } finally {
+    server.close();
+  }
+});
+
+it('an unreachable server fails with a typed error and no result', async () => {
+  const { url } = await listen();
+  const message = `Cannot reach the Cy server at ${url}.`;
+  expect(await cy(['status', '--json'], { CY_SERVER: url })).toEqual({
+    status: 1,
+    stdout: '',
+    stderr: `${JSON.stringify({ code: 'UNREACHABLE', message })}\n`,
+  });
+  expect(await cy(['status'], { CY_SERVER: url })).toEqual({ status: 1, stdout: '', stderr: `Error: ${message}\n` });
+});
+
+it('the server address comes from the configuration file, and CY_SERVER overrides it', async ({ apiUrl }) => {
+  const { url } = await listen();
+  mkdirSync(join(scratch, 'config/cy'), { recursive: true });
+  writeFileSync(join(scratch, 'config/cy/config.json'), JSON.stringify({ server: apiUrl }));
+  try {
+    expect(await cy(['status'])).toMatchObject({ status: 0, stdout: expect.stringContaining(`release  ${release}\n`) });
+    expect((await cy(['status'], { CY_SERVER: url })).stderr).toContain(url);
+  } finally {
+    rmSync(join(scratch, 'config'), { recursive: true });
+  }
+});
+
+it('a missing or malformed server address is a configuration mistake, never a question', async () => {
+  const missing = await cy(['status', '--json']);
+  expect(missing).toMatchObject({ status: 2, stdout: '' });
+  expect(JSON.parse(missing.stderr)).toMatchObject({
+    code: 'VALIDATION',
+    message: expect.stringContaining('--server'),
+  });
+  const malformed = await cy(['status', '--json'], { CY_SERVER: 'cy.example.com' });
+  expect(malformed).toMatchObject({ status: 2, stdout: '' });
+  expect(JSON.parse(malformed.stderr)).toMatchObject({
+    code: 'PARSE',
+    message: expect.stringContaining('https://cy.example.com'),
+  });
+});
+
+it('the package only carries its skills: it has no command that links them and writes nothing at home', async () => {
+  expect((await cy(['skills'])).status).toBe(2);
+  expect(existsSync(env.HOME)).toBe(false);
+});
+
+it('the package runs outside any dependency tree and carries the skills generated for its release', async () => {
+  for (let dir = scratch; dir !== dirname(dir); dir = dirname(dir)) {
+    expect(existsSync(join(dir, 'node_modules')), dir).toBe(false);
+  }
+  // The release is a constant of the build, whatever the environment says later.
+  expect((await cy(['--version'], { CY_RELEASE: 'not-this-build' })).stdout).toBe(`cy v${release}\n`);
+  expect(skill('SKILL.md')).toContain(`version: "${release}"`);
+  expect(skill('SKILL.md')).toContain('| `cy status` | runnable |');
+  // The skill documents the result an agent gets from --json.
+  expect(skill('commands/status.md')).toContain('"diskUsedPercent"');
+});
+
+it('distinguishes a stopped database from an unreachable API', async ({ pg, apiUrl }) => {
+  pg.stop();
+  const answer = await cy(['status', '--json'], { CY_SERVER: apiUrl });
+  expect(answer).toMatchObject({ status: 1, stdout: '' });
+  expect(JSON.parse(answer.stderr)).toMatchObject({
+    code: 'UNHEALTHY',
+    message: expect.stringMatching(/database.*down/i),
+    details: { ...healthy, databaseUp: false },
+  });
+});

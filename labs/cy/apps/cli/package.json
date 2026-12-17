@@ -1,0 +1,31 @@
+{
+  "name": "@cyanlabs/cy-cli",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "cy": "src/cli.ts"
+  },
+  "crust": {
+    "runtime": "node",
+    "artifact": "package"
+  },
+  "scripts": {
+    "build": "vp run build:task",
+    "dev": "vpx src/cli.ts",
+    "test": "vp run test:task"
+  },
+  "dependencies": {
+    "@crustjs/effect": "catalog:",
+    "@cyanlabs/cy-api-client": "workspace:*",
+    "@cyanlabs/cy-core": "workspace:*",
+    "crustjs": "catalog:",
+    "effect": "catalog:"
+  },
+  "devDependencies": {
+    "@crustjs/cli": "catalog:",
+    "@cyanlabs/cy-testing": "workspace:*",
+    "@types/node": "catalog:",
+    "vite-plus": "catalog:"
+  }
+}

@@ -1,10 +1,10 @@
 import cloudflare from '@cloudflare/oxlint-config/vite-plus';
 import { defineConfig } from 'vite-plus';
 
-import { packageTests, testTask, toolchain } from './vite.shared.ts';
+import { toolchain } from './vite.shared.ts';
 
 // The root checks read the whole repository, but never application build output.
-const inputs = [...toolchain, '!apps/api/dist/**', '!apps/cli/.crust/**'];
+const inputs = [...toolchain, '!labs/cy/apps/api/dist/**', '!labs/cy/apps/cli/.crust/**'];
 const check = (command: string) => ({ command, cache: { input: inputs, output: [] } });
 
 export default defineConfig({
@@ -43,14 +43,12 @@ export default defineConfig({
       'vitest/valid-expect': ['error', { maxArgs: 2 }],
     },
   },
-  test: packageTests,
   // Non-emitting checks are fingerprinted, with nothing to restore.
   run: {
     tasks: {
       'check:task': check('vp check && nixfmt --check flake.nix && vp run check:architecture'),
-      'check:architecture': check('node lint/src/architecture.ts'),
+      'check:architecture': check('node labs/cy/lint/src/architecture.ts'),
       'check:types:task': check('tsc --noEmit -p tsconfig.json'),
-      'test:task': testTask,
     },
   },
 });

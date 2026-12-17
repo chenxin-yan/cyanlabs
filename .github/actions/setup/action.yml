@@ -1,4 +1,4 @@
-name: Set up Cy
+name: Set up Cyanlabs
 description: Install Nix and the locked workspace dependencies in the pinned development shell.
 runs:
   using: composite

@@ -4,10 +4,10 @@
   // Supplied by the Nix development shell, not npm.
   "ignoreBinaries": ["nixfmt", "pg_dump", "psql", "restic"],
   "workspaces": {
-    // AGENTS.md points to the version-matched guides and source under node_modules/effect.
+    // labs/cy/AGENTS.md points to the version-matched guides and source under node_modules/effect.
     ".": { "ignoreDependencies": ["effect"] },
     // Node loads these by path, not through static imports.
-    "apps/cli": { "entry": ["test/runtime/disk.ts"] },
-    "packages/core": { "entry": ["test/runtime/slow-host.ts"] },
+    "labs/cy/apps/cli": { "entry": ["test/runtime/disk.ts"] },
+    "labs/cy/packages/core": { "entry": ["test/runtime/slow-host.ts"] },
   },
 }

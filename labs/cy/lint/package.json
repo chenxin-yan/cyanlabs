@@ -1,0 +1,14 @@
+{
+  "name": "@cyanlabs/cy-lint",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "vp run test:task"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "effect": "catalog:",
+    "vite": "catalog:",
+    "vite-plus": "catalog:"
+  }
+}

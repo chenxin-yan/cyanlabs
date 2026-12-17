@@ -1,0 +1,13 @@
+{
+  "name": "@cyanlabs/cy-testing",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./host": "./src/host.ts",
+    "./postgres": "./src/postgres.ts",
+    "./restic": "./src/restic.ts"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:"
+  }
+}

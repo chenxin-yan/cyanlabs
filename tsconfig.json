@@ -1,5 +1,5 @@
 {
   "extends": "./tsconfig.base.json",
-  "include": ["apps", "packages", "test", "lint", "vite.config.ts", "vite.shared.ts"],
+  "include": ["labs/cy", "vite.config.ts", "vite.shared.ts"],
   "exclude": ["**/node_modules", "**/dist", "**/.crust", "**/.crust.lock"]
 }
