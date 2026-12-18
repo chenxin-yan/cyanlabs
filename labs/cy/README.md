@@ -196,7 +196,7 @@ Every command follows the conventions `cy status` set:
 
 `up/down` means lifecycle, not upload/download: the replica reconciles both directions under hub authority. Only the local Sync runtime entry loads `@cy/sync/replica`; command parsing/presentation does not implement reconciliation. Local lifecycle commands are the explicit exception to the ordinary CLI's remote-only rule. CLI help and skill generation must not start a replica. Replica bookkeeping works offline and never requires direct access to hosted Postgres.
 
-The desktop contract below is owner-approved in [Desktop distribution and Sync lifecycle](https://github.com/chenxin-yan/cyanlabs/issues/29), with rationale in [ADR-0015](docs/adr/0015-desktop-distribution-and-sync-lifecycle.md). It specifies requirements, not implemented or verified packaging/service behavior.
+The desktop contract below is owner-approved in [Desktop distribution and Sync lifecycle](https://github.com/chenxin-yan/cyanlabs/issues/29), with rationale in [ADR-0015](docs/adr/0015-desktop-distribution-and-sync-lifecycle.md). The CLI package and server address are implemented; Sync lifecycle requirements are still planned.
 
 ### Desktop distribution and configuration
 
@@ -462,7 +462,7 @@ Decided in [Build order: first slice and Module sequence](https://github.com/che
 
 ## Verification and remaining decisions
 
-This remains a planning contract, not a production scaffold. [ADR-0012](docs/adr/0012-runtime-and-development-tooling.md) records the owner-approved tooling reconsideration. The [earlier Bun baseline](docs/research/stack-compatibility.md) preserves valid historical evidence, not a compatible catalog for this Node/pnpm/Vite+ selection. Production packages, Nix derivations and deployment/service lifecycles remain unimplemented. [Current tooling research](docs/research/runtime-tooling-reconsideration.md) records technical and community evidence; [earlier tooling research](docs/research/monorepo-tooling.md) is historical.
+[ADR-0012](docs/adr/0012-runtime-and-development-tooling.md) records the owner-approved tooling reconsideration. The [earlier Bun baseline](docs/research/stack-compatibility.md) preserves valid historical evidence, not a compatible catalog for this Node/pnpm/Vite+ selection. The packaged CLI and server have been built on x86_64 Linux. Native Mac and Pi builds and actual deployments still need verification. [Current tooling research](docs/research/runtime-tooling-reconsideration.md) records technical and community evidence; [earlier tooling research](docs/research/monorepo-tooling.md) is historical.
 
 - [Verify the Node and Vite+ stack](https://github.com/chenxin-yan/cyanlabs/issues/32) is complete, and [Refresh pins and rerun the stack checks](https://github.com/chenxin-yan/cyanlabs/issues/41) brought every pin up to date on 6 Dec 2026. The [probe](https://github.com/chenxin-yan/cyanlabs/tree/probe/node-vite-nub/prototypes/node-vite-nub) holds the authoritative catalog (`pnpm-workspace.yaml`) and lockfile, and its `verify.sh` passes every gate from a fresh clone.
   - The verified versions are the probe's catalog and `flake.lock`; its [results](https://github.com/chenxin-yan/cyanlabs/blob/probe/node-vite-nub/prototypes/node-vite-nub/evidence/RESULTS.md) list each pin before and after the refresh. pnpm and Playwright follow what Nixpkgs ships, not the newest npm release. The repository has since moved the Crust packages to 0.8, which the probe never ran.
