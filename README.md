@@ -29,7 +29,7 @@ This example installs the root tools (`cyanlabs`), the Cy CLI and its dependenci
 
 ## Repository checks
 
-For the whole workspace, run `pnpm install --frozen-lockfile`, then `pnpm peers check`, `pnpm check`, `pnpm knip` and `pnpm check:types` from the root. The root runs shared checks and discovers lab checks through Vite Task (`lint:task`, `check:types:task`). Keep product rules in the lab, including any [Knip workspace settings](knip.ts). `pnpm build` and `pnpm test` run participating packages’ tasks. The full test suite currently needs Cy’s native tools:
+For the JavaScript workspace, run `pnpm install --frozen-lockfile`, then `pnpm peers check`, `pnpm check`, `pnpm knip` and `pnpm check:types` from the root. The root runs shared checks and discovers lab checks through Vite Task (`lint:task`, `check:types:task`). Keep product rules in the lab, including any [Knip workspace settings](knip.ts). `pnpm build` and `pnpm test` run participating packages’ tasks. The JavaScript test suite currently needs Cy’s native tools:
 
 ```sh
 nix develop .#cy -c pnpm test
@@ -37,12 +37,13 @@ nix develop .#cy -c pnpm test
 
 ## CI and releases
 
-[CI](.github/workflows/ci.yml) runs on every PR and push to `main`. Formatting, root lint and type checks, peer checks and Knip’s workspace dependency analysis are shared. [Change detection](.github/affected.sh) selects additional lab checks:
+[CI](.github/workflows/ci.yml) always runs [change detection](.github/affected.sh) and the required **CI passed** gate. Everything else depends on the diff:
 
-- Code under `labs/<name>/` or changes to `ci-<name>.yml` select that lab. A move between labs selects both.
-- README, agent, glossary and documentation changes alone don’t trigger product builds.
-- Shared inputs (including the lockfile, Nix, CI setup and root configuration) and unknown root files select every lab.
+- Code or workflow changes select the owning lab. A move selects both labs. Native-only code changes run no pnpm jobs.
+- JS lab changes also run Knip across the JS dependency graph. Changes to package manifests or shared tooling also check peer dependencies.
+- Shared JS tooling, pnpm and root Nix inputs run root checks and all JS labs. Shared CI and unknown root inputs select every lab.
+- Documentation alone runs formatting, not product builds.
 
-To register a lab, add a reusable workflow like [Cy’s](.github/workflows/ci-cy.yml). In `ci.yml`, pass its directory name to `affected.sh`, expose the output, call the workflow conditionally and add its expected result to `CI passed`. Keep native tools and tests in that workflow. Run `bash .github/test-affected.sh` on Linux to check routing.
+Register a lab by passing `js:<name>` or `native:<name>` to `affected.sh` in `ci.yml`. Expose its output, call its reusable workflow conditionally, and include its expected result in `CI passed`. Follow [Cy’s example](.github/workflows/ci-cy.yml) for a JS lab. Native workflows supply their own tools and skip the JS setup action. Run `bash .github/test-affected.sh` on Linux to check routing.
 
-Wait for **CI passed** before squash-merging. It requires successful detection and shared checks, successful selected labs and only intentional skips. Releases are independent: CI does not deploy labs.
+Wait for **CI passed** before squash-merging. It rejects detection failures and unexpected skips. Releases are independent: CI does not deploy labs.

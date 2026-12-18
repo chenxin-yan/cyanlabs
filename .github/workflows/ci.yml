@@ -18,13 +18,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
+      root: ${{ steps.labs.outputs.root }}
+      js: ${{ steps.labs.outputs.js }}
       cy: ${{ steps.labs.outputs.cy }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
-      - run: bash .github/test-affected.sh
       - id: labs
         shell: bash
         env:
@@ -35,11 +36,16 @@ jobs:
           if [[ $GITHUB_EVENT_NAME == pull_request ]]; then
             BASE=$(git merge-base "$BASE" "$TIP")
           fi
+          if ! git diff --quiet "$BASE" "$TIP" -- .github/affected.sh .github/test-affected.sh .github/workflows/ci.yml; then
+            bash .github/test-affected.sh
+          fi
           git diff --no-renames --name-only -z "$BASE" "$TIP" -- |
-            bash .github/affected.sh cy >> "$GITHUB_OUTPUT"
+            bash .github/affected.sh js:cy >> "$GITHUB_OUTPUT"
 
-  shared:
-    name: Workspace checks
+  root:
+    name: Repository tooling
+    needs: changes
+    if: needs.changes.outputs.root != 'none'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -47,10 +53,29 @@ jobs:
         with:
           persist-credentials: false
       - uses: $/.github/actions/setup
-      - run: nix develop -c pnpm peers check
-      - run: nix develop -c pnpm format
-      - run: nix develop -c pnpm exec vp lint --ignore-pattern 'labs/**'
-      - run: nix develop -c pnpm exec tsc --noEmit -p tsconfig.json
+        with:
+          lab: .
+      - run: nix develop -c pnpm exec vp fmt --check '*.md' 'docs/**' 'labs/*/*.md' 'labs/*/docs/**'
+      - if: needs.changes.outputs.root == 'full'
+        run: |
+          nix develop -c nixfmt --check flake.nix
+          nix develop -c pnpm exec vp fmt --check . '!labs/**'
+          nix develop -c pnpm exec vp lint --ignore-pattern 'labs/**'
+          nix develop -c pnpm exec tsc --noEmit -p tsconfig.json
+
+  js:
+    name: JavaScript workspace
+    needs: changes
+    if: needs.changes.outputs.js != 'none'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: $/.github/actions/setup
+      - if: needs.changes.outputs.js == 'deps'
+        run: nix develop -c pnpm peers check
       - run: nix develop -c pnpm knip
 
   cy:
@@ -60,21 +85,31 @@ jobs:
 
   passed:
     name: CI passed
-    needs: [changes, shared, cy]
+    needs: [changes, root, js, cy]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions: {}
     steps:
-      - name: Require shared checks and the exact expected lab results
+      - name: Require successful detection and the exact expected results
         env:
           CHANGES: ${{ needs.changes.result }}
-          SHARED: ${{ needs.shared.result }}
+          ROOT_EXPECTED: ${{ needs.changes.outputs.root }}
+          ROOT_RESULT: ${{ needs.root.result }}
+          JS_EXPECTED: ${{ needs.changes.outputs.js }}
+          JS_RESULT: ${{ needs.js.result }}
           CY_EXPECTED: ${{ needs.changes.outputs.cy }}
           CY_RESULT: ${{ needs.cy.result }}
         run: |
           test "$CHANGES" = success
-          test "$SHARED" = success
+          case "$ROOT_EXPECTED:$ROOT_RESULT" in
+            full:success|docs:success|none:skipped) ;;
+            *) exit 1 ;;
+          esac
+          case "$JS_EXPECTED:$JS_RESULT" in
+            deps:success|code:success|none:skipped) ;;
+            *) exit 1 ;;
+          esac
           case "$CY_EXPECTED:$CY_RESULT" in
             true:success|false:skipped) ;;
             *) exit 1 ;;
