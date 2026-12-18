@@ -221,18 +221,27 @@ importers:
       '@cloudflare/oxlint-config':
         specifier: 'catalog:'
         version: 0.2.0(oxlint@1.96.0(vite-plus@1.9.0(@types/node@26.6.11)(@vitest/ui@5.1.2)(jiti@2.7.0)(typescript@7.0.2)(yaml@2.9.1)))(tsrs@7.1.0-beta.tsrs7)(vite-plus@1.9.0(@types/node@26.6.11)(@vitest/ui@5.1.2)(jiti@2.7.0)(typescript@7.0.2)(yaml@2.9.1))
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.11
+      knip:
+        specifier: 'catalog:'
+        version: 6.55.0
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
+      vite-plus:
+        specifier: 'catalog:'
+        version: 1.9.0(@types/node@26.6.11)(@vitest/ui@5.1.2)(jiti@2.7.0)(typescript@7.0.2)(yaml@2.9.1)
+
+  labs/cy:
+    devDependencies:
       '@effect/tsgo':
         specifier: 'catalog:'
         version: 0.76.2
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.11
-      effect:
-        specifier: 'catalog:'
-        version: 4.2.0
-      knip:
-        specifier: 'catalog:'
-        version: 6.55.0
       typescript:
         specifier: 'catalog:'
         version: 7.0.2
@@ -302,21 +311,6 @@ importers:
         specifier: 'catalog:'
         version: 1.9.0(@types/node@26.6.11)(@vitest/ui@5.1.2)(jiti@2.7.0)(typescript@7.0.2)(yaml@2.9.1)
 
-  labs/cy/lint:
-    devDependencies:
-      '@types/node':
-        specifier: 'catalog:'
-        version: 26.6.11
-      effect:
-        specifier: 'catalog:'
-        version: 4.2.0
-      vite:
-        specifier: 'catalog:'
-        version: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2)(yaml@2.9.1)'
-      vite-plus:
-        specifier: 'catalog:'
-        version: 1.9.0(@types/node@26.6.11)(@vitest/ui@5.1.2)(jiti@2.7.0)(typescript@7.0.2)(yaml@2.9.1)
-
   labs/cy/packages/api-client:
     dependencies:
       '@cyanlabs/cy-core':
@@ -359,6 +353,24 @@ importers:
       drizzle-orm:
         specifier: 'catalog:'
         version: 1.0.0-rc.6(@effect/sql-pg@4.2.0(effect@4.2.0))(effect@4.2.0)(zod@4.6.7)
+      vite-plus:
+        specifier: 'catalog:'
+        version: 1.9.0(@types/node@26.6.11)(@vitest/ui@5.1.2)(jiti@2.7.0)(typescript@7.0.2)(yaml@2.9.1)
+
+  labs/cy/packages/lint:
+    devDependencies:
+      '@cyanlabs/cy':
+        specifier: workspace:*
+        version: link:../..
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.11
+      effect:
+        specifier: 'catalog:'
+        version: 4.2.0
+      vite:
+        specifier: 'catalog:'
+        version: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2)(yaml@2.9.1)'
       vite-plus:
         specifier: 'catalog:'
         version: 1.9.0(@types/node@26.6.11)(@vitest/ui@5.1.2)(jiti@2.7.0)(typescript@7.0.2)(yaml@2.9.1)

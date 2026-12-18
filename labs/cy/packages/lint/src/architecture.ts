@@ -3,13 +3,12 @@ import { globSync, readFileSync, realpathSync } from 'node:fs';
 import { isBuiltin } from 'node:module';
 import { dirname, matchesGlob, relative, resolve } from 'node:path';
 
+import { packageTests } from '@cyanlabs/cy/test-config';
 import { Schema } from 'effect';
 import { configDefaults } from 'vite-plus/test/config';
 // Oxc parser and resolver as shipped inside the Vite+ core (the `vite` alias); no extra dependency.
 import { ResolverFactory } from 'vite/rolldown/experimental';
 import { parseSync, Visitor } from 'vite/rolldown/utils';
-
-import { packageTests } from '../../vite.shared.ts';
 
 const readProjects = Schema.decodeUnknownSync(
   Schema.fromJsonString(Schema.Array(Schema.Struct({ path: Schema.NonEmptyString }))),
@@ -31,8 +30,8 @@ const readManifest = Schema.decodeUnknownSync(
 // type-only edges included.
 export function checkArchitecture(root: string) {
   const resolver = new ResolverFactory({
-    // Explicit root tsconfig, so `paths` aliases resolve and are then rejected as non-canonical.
-    tsconfig: { configFile: resolve(root, 'tsconfig.json') },
+    // Resolve Cy aliases before rejecting non-canonical imports.
+    tsconfig: { configFile: resolve(root, 'labs/cy/tsconfig.json') },
     conditionNames: ['import', 'default'],
     extensions: ['.ts', '.js', '.mjs'],
   });
@@ -60,7 +59,7 @@ export function checkArchitecture(root: string) {
   })) {
     const absolute = resolve(rootDir, file);
     const owner = ownerOf(absolute);
-    if (!owner) {
+    if (!owner || owner.dir === cy) {
       throw new Error(`${file}: undiscovered test; put tests in the package they exercise`);
     }
     const local = relative(owner.dir, absolute);

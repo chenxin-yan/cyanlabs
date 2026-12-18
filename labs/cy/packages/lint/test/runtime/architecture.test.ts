@@ -24,7 +24,7 @@ it('the dependency gate accepts the allowed edges and rejects one fixture per ru
       root,
     );
     // The lab package must not claim the tests or imports of its nested workspaces.
-    write('package.json', '{"name":"@cyanlabs/cy"}');
+    write('package.json', '{"name":"@cyanlabs/cy","scripts":{"test":"vp run -r test:task"}}');
     write('labs/other/package.json', '{"name":"@cyanlabs/other"}', root);
     write('labs/other/src/App.svelte', '<p>Other lab</p>', root);
     write('labs/other/src/index.ts', 'export const value = 1;', root);
@@ -52,12 +52,11 @@ it('the dependency gate accepts the allowed edges and rejects one fixture per ru
       JSON.stringify({
         compilerOptions: {
           paths: {
-            'shortcut/*': ['./labs/cy/packages/tasks/src/*'],
-            fixture: ['./labs/cy/apps/api/test/runtime/probe.ts'],
+            'shortcut/*': ['./packages/tasks/src/*'],
+            fixture: ['./apps/api/test/runtime/probe.ts'],
           },
         },
       }),
-      root,
     );
     write(
       'apps/api/src/main.ts',
@@ -76,7 +75,7 @@ it('the dependency gate accepts the allowed edges and rejects one fixture per ru
       ['alias to test fixture', 'apps/api/src/bad.ts', 'void import("fixture");', /test directory/],
       ['root test import', 'apps/api/src/bad.ts', 'import "../../../../../test/runtime/probe.ts";', /test directory/],
       ['root test', '../../test/runtime/example.test.ts', '', /undiscovered test/],
-      ['lab test without script', 'test/runtime/example.test.ts', '', /cy needs a test script/],
+      ['orphan lab test', 'test/runtime/example.test.ts', '', /undiscovered test/],
       ['misplaced test', 'apps/api/test/misplaced.test.ts', '', /undiscovered test/],
       ['test in source', 'apps/api/src/hidden.test.ts', '', /undiscovered test/],
       ['wrong suffix', 'apps/api/test/unit/hidden.spec.ts', '', /undiscovered test/],

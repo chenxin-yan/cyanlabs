@@ -1,6 +1,6 @@
 import { defineConfig } from 'vite-plus';
 
-import { packageTests, testTask } from '../vite.shared.ts';
+import { packageTests, testTask } from '../../vite.shared.ts';
 
 export default defineConfig({
   test: packageTests,

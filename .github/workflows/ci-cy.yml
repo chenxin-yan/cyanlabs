@@ -18,10 +18,9 @@ jobs:
       - uses: $/.github/actions/setup
         with:
           lab: cy
-      - run: nix develop -c pnpm exec vp lint labs/cy
-      - run: nix develop -c pnpm exec vp run check:architecture
-      - run: nix develop -c pnpm check:types
-      - run: nix develop -c pnpm check:effect --severity error
-      - run: nix develop .#cy -c pnpm exec vp run --filter './labs/cy/**' --fail-if-no-match test:task
+      - run: nix develop -c pnpm --filter @cyanlabs/cy check
+      - run: nix develop -c pnpm --filter @cyanlabs/cy check:types
+      - run: nix develop -c pnpm --filter @cyanlabs/cy check:effect --severity error
+      - run: nix develop .#cy -c pnpm --filter @cyanlabs/cy test
         env:
           CY_RELEASE: ${{ github.sha }}

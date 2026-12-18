@@ -2,7 +2,7 @@
 
 12 Dec 2026
 
-**Use Effect’s v4 learning path for concepts and the installed package for implementation.** At `c3fed78`, Cy already has `effect` as a [root dev dependency](../../../../package.json), [pinned to 4.2.0](../../../../pnpm-workspace.yaml). Reading the bundled docs requires no additional install. The [live v4 API reference](https://effect.website/docs/v4/api/effect) showed 4.2.1 when checked.
+**Use Effect’s v4 learning path for concepts and the installed package for implementation.** Cy uses `effect` as a [Core dependency](../../packages/core/package.json), [pinned to 4.2.0](../../../../pnpm-workspace.yaml). Reading the bundled docs requires no additional install. The [live v4 API reference](https://effect.website/docs/v4/api/effect) showed 4.2.1 when checked.
 
 ## For developers
 
@@ -16,7 +16,7 @@ For new code, follow the [4.2.0 guide](https://github.com/Effect-TS/effect/blob/
 
 [Effect-TS/skills](https://github.com/Effect-TS/skills) targets projects **using** Effect. Its [`effect-ts` setup skill](https://github.com/Effect-TS/skills/blob/main/skills/effect-ts/SKILL.md) recommends a project instruction. Adopt the instruction rather than running setup or installing the separate v3-to-v4 migration skill:
 
-> Before writing Effect code, read `node_modules/effect/AGENTS.md` in full. Follow relevant links into `node_modules/effect/ai-docs/src/`. For unanswered questions, search `node_modules/effect/src/`.
+See [Cy’s instructions](../../AGENTS.md) for the installed guide and examples.
 
 The installed guide matched the tagged `LLMS.md` byte for byte. Its [HTTP testing example](https://github.com/Effect-TS/effect/blob/effect@4.2.0/ai-docs/src/51_http-server/20_testing.ts) demonstrates `HttpApiTest` in memory; Cy’s [runtime test](../../apps/api/test/runtime/status.test.ts) instead exercises the packaged server and PostgreSQL. Keep that coverage.
 

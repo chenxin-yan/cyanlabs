@@ -10,21 +10,18 @@
   "scripts": {
     "build": "vp run -r build:task",
     "knip": "knip",
-    "lint": "vp run check:architecture && vp lint",
+    "lint": "vp run -r lint:task && vp lint",
     "lint:fix": "vp run lint --fix",
     "format": "nixfmt --check flake.nix && vp fmt --check",
     "format:fix": "nixfmt flake.nix && vp fmt",
     "check": "vp run check:task",
-    "check:fix": "nixfmt flake.nix && vp check --fix && vp run check:architecture",
-    "check:types": "vp run check:types:task",
-    "check:effect": "effect-tsgo diagnostics --project tsconfig.json --lspconfig {} --format text",
+    "check:fix": "nixfmt flake.nix && vp check --fix && vp run -r lint:task",
+    "check:types": "vp run -r check:types:task",
     "test": "vp run -r test:task"
   },
   "devDependencies": {
     "@cloudflare/oxlint-config": "catalog:",
-    "@effect/tsgo": "catalog:",
     "@types/node": "catalog:",
-    "effect": "catalog:",
     "knip": "catalog:",
     "typescript": "catalog:",
     "vite-plus": "catalog:"

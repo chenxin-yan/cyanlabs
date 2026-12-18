@@ -38,7 +38,7 @@ Run commands from the [repository root](../../README.md#work-on-one-lab). The de
 ```sh
 nix develop .#cy
 pnpm install --frozen-lockfile
-pnpm --filter './labs/cy/**' test
+pnpm --filter @cyanlabs/cy test
 ```
 
 The dependency gate reports itself as incomplete until the web slice adds the fixtures that need a web app.
@@ -99,10 +99,12 @@ packages/
   db/                   # @cyanlabs/cy-db: migration tooling, never a runtime library
     drizzle.config.ts
     migrations/         # one committed SQL/snapshot history
-lint/                   # @cyanlabs/cy-lint: dependency gate and lint integration tests
+  lint/                 # @cyanlabs/cy-lint: dependency gate and lint integration tests
 infra/                  # @cyanlabs/cy-infra: Alchemy cloud resources (ADR-0023); never imported by apps
 nix/                    # CLI package, development shell, Home Manager module
                         # and the NixOS module the server imports (ADR-0023)
+package.json            # @cyanlabs/cy: lab commands
+vite.config.ts          # Cy verification tasks
 vite.shared.ts          # Cy test settings
 ```
 
@@ -113,7 +115,7 @@ Internal packages export TypeScript source through explicit package exports. The
 ### Adding a package
 
 - Declare each dependency where it is used. Use `workspace:*` for local packages and `catalog:` for external versions. Root tools belong at the root; package-specific build and test tools belong in that package's `devDependencies`. For the API, `dependencies` also defines which external packages the shipped Node code may import.
-- [tsconfig.base.json](../../tsconfig.base.json) owns compiler options. [tsconfig.json](../../tsconfig.json) selects Cy and shared tooling. Add a local project extending the base only for a distinct consumer or target, as with the [CLI](apps/cli/tsconfig.json). [Vite+](https://viteplus.dev/guide/monorepo) uses ordinary imports instead: package configs opt into [shared settings](vite.shared.ts), and the [root config](../../vite.config.ts) owns lint and format policy.
+- [tsconfig.base.json](../../tsconfig.base.json) owns compiler options. [tsconfig.json](tsconfig.json) selects Cy files. Add a local project extending the base only for a distinct consumer or target, as with the [CLI](apps/cli/tsconfig.json). [Vite+](https://viteplus.dev/guide/monorepo) uses ordinary imports instead: package configs opt into [shared settings](vite.shared.ts), and the [root config](../../vite.config.ts) owns lint and format policy.
 - If a library needs independent publication, revisit [ADR-0008](docs/adr/0008-monorepo-contract.md) for that package first. Give it its own build and declaration output, explicit exports and a consumer test against the packed tarball. Don't make private packages build just to support that possibility.
 
 ## Module contract
@@ -163,8 +165,8 @@ Inside `apps/web`, each Module's screens are one slice ([ADR-0021](docs/adr/0021
 
 Enforce each rule at the simplest layer that can prove it. Prefer compiler checks, package exports and native lint rules over custom code. Test the forbidden case before adding a new check. Document the reason and any remaining judgment calls, not a manual checklist for what CI already enforces.
 
-- [Oxlint](../../vite.config.ts) extends `@cloudflare/oxlint-config/vite-plus`. Native rules reject `require` and `createRequire` across the repository. [Lint fixtures](lint/test/runtime/) exercise the real configuration. Add a custom rule only for a source-level restriction the built-ins cannot express.
-- [The architecture check](lint/src/architecture.ts) selects Cy workspaces from pnpm, rejects cross-lab imports, resolves imports in `src/` and follows them across files. For example, `contracts.ts` must not indirectly re-export its own `server.ts`. The [fixtures](lint/test/runtime/architecture.test.ts) cover aliases, relative paths, re-exports and type-only cycles. This does not yet prove that every dependency is declared locally or that every portable import is browser-safe.
+- [Oxlint](../../vite.config.ts) extends `@cloudflare/oxlint-config/vite-plus`. Native rules reject `require` and `createRequire` across the repository. [Lint fixtures](packages/lint/test/runtime/) exercise the real configuration. Add a custom rule only for a source-level restriction the built-ins cannot express.
+- [The architecture check](packages/lint/src/architecture.ts) selects Cy workspaces from pnpm, rejects cross-lab imports, resolves imports in `src/` and follows them across files. For example, `contracts.ts` must not indirectly re-export its own `server.ts`. The [fixtures](packages/lint/test/runtime/architecture.test.ts) cover aliases, relative paths, re-exports and type-only cycles. This does not yet prove that every dependency is declared locally or that every portable import is browser-safe.
 
 Use Oxlint's import restrictions/cycle checks where supported, plus a small Cy architecture check for workspace edges and prohibited access paths not covered by those rules. Rules must cover Svelte script imports as well as TypeScript. Package exports and tree-shaking alone are not a browser-safety proof. Acceptance fixtures must reject a web Store import, cross-Module implementation access, alias/relative-path bypasses and a type-only cycle; a production browser build must exclude server-only runtime dependencies. Do not label the gate complete if a selected tool silently skips a fixture.
 
@@ -391,25 +393,26 @@ The web probe required a TS6 companion for compiler APIs and `svelte-check --tsg
 
 ### Checks
 
-[Shared CI](../../README.md#ci-and-releases) selects [Cy’s workflow](../../.github/workflows/ci-cy.yml) when Cy or shared inputs change. After setup, reproduce the Cy checks from the root:
+[Shared CI](../../README.md#ci-and-releases) selects [Cy’s workflow](../../.github/workflows/ci-cy.yml) when Cy or shared inputs change. After setup, run these commands in `labs/cy/` or prefix each command with `pnpm --filter @cyanlabs/cy` in place of `pnpm` at the repository root:
 
 ```sh
-pnpm exec vp lint labs/cy
-pnpm exec vp run check:architecture
+pnpm check
 pnpm check:types
 pnpm check:effect --severity error
-CY_RELEASE=$(git rev-parse HEAD) pnpm exec vp run --filter './labs/cy/**' --fail-if-no-match test:task
+CY_RELEASE=$(git rev-parse HEAD) pnpm test
 ```
+
+Use `pnpm check:architecture` here to run only Cy’s dependency gate.
 
 Changes under `.github/` also run [zizmor](../../.github/workflows/zizmor.yml). Review that result before merging; it is separate because the workflow skips unrelated changes. CI never deploys to the Pi. See [hosted deployment](#hosted-deployment).
 
-Run `pnpm run` to list scripts. Checks are read-only; use `format:fix`, `lint:fix` or `check:fix` to write changes. The stock TypeScript and Oxlint binaries are unchanged. See the [Effect tooling trial](docs/research/effect-developer-guidance.md#diagnostics-trial-and-review).
+At the repository root, run `pnpm run` to list shared scripts. Checks are read-only; use `format:fix`, `lint:fix` or `check:fix` to write changes. The stock TypeScript and Oxlint binaries are unchanged. See the [Effect tooling trial](docs/research/effect-developer-guidance.md#diagnostics-trial-and-review).
 
 | Check                   | Contract                                                                                                                                                                                                  |
 | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `format` / `format:fix` | Oxfmt for supported application/config/document formats; Svelte support explicitly enabled through its documented npm/Node path. Nix syntax uses a Nix formatter rather than pretending Oxfmt supports it |
 | `lint`                  | Oxlint plus the Cy dependency gate; no second general JS/TS linter                                                                                                                                        |
-| `knip`                  | Find unused files, exports and dependencies, plus unlisted dependencies. [Configuration](../../knip.jsonc) identifies process entry points and Nix tools. Stale configuration hints fail the check.       |
+| `knip`                  | Find unused files, exports and dependencies, plus unlisted dependencies. [Cy configuration](knip.ts) identifies process entry points and Nix tools. Stale configuration hints fail the check.             |
 | `check`                 | Vite+ format, lint and type-aware checks, plus nixfmt and the workspace dependency gate                                                                                                                   |
 | `check:effect`          | Standalone Effect diagnostics, including advisory warnings and suggestions                                                                                                                                |
 | `check:types`           | Strict TypeScript checks; SvelteKit generation and `svelte-check` for web. Fail actionable compiler/type/accessibility diagnostics rather than hiding them                                                |

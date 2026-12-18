@@ -29,7 +29,7 @@ This example installs the root tools (`cyanlabs`), the Cy CLI and its dependenci
 
 ## Repository checks
 
-For the whole workspace, run `pnpm install --frozen-lockfile`, then `pnpm peers check`, `pnpm check` (format, lint and Cy boundaries), `pnpm knip`, `pnpm check:types` and `pnpm check:effect --severity error` from the root. TypeScript and Effect currently cover the root tooling and Cy. `pnpm build` and `pnpm test` run participating packages’ tasks. The full test suite currently needs Cy’s native tools:
+For the whole workspace, run `pnpm install --frozen-lockfile`, then `pnpm peers check`, `pnpm check`, `pnpm knip` and `pnpm check:types` from the root. The root runs shared checks and discovers lab checks through Vite Task (`lint:task`, `check:types:task`). Keep product rules in the lab, including any [Knip workspace settings](knip.ts). `pnpm build` and `pnpm test` run participating packages’ tasks. The full test suite currently needs Cy’s native tools:
 
 ```sh
 nix develop .#cy -c pnpm test
@@ -37,7 +37,7 @@ nix develop .#cy -c pnpm test
 
 ## CI and releases
 
-[CI](.github/workflows/ci.yml) runs on every PR and push to `main`. Formatting, root lint, peer checks and Knip’s workspace dependency analysis are shared. [Change detection](.github/affected.sh) selects additional lab checks:
+[CI](.github/workflows/ci.yml) runs on every PR and push to `main`. Formatting, root lint and type checks, peer checks and Knip’s workspace dependency analysis are shared. [Change detection](.github/affected.sh) selects additional lab checks:
 
 - Code under `labs/<name>/` or changes to `ci-<name>.yml` select that lab. A move between labs selects both.
 - README, agent, glossary and documentation changes alone don’t trigger product builds.

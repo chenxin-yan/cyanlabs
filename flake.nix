@@ -19,13 +19,7 @@
         in
         {
           default = shared;
-          cy = pkgs.mkShell {
-            inputsFrom = [ shared ];
-            packages = [
-              pkgs.postgresql_18
-              pkgs.restic
-            ];
-          };
+          cy = import ./labs/cy/nix/dev-shell.nix { inherit pkgs shared; };
         }
       );
     };

@@ -6,6 +6,7 @@
     "test": "vp run test:task"
   },
   "devDependencies": {
+    "@cyanlabs/cy": "workspace:*",
     "@types/node": "catalog:",
     "effect": "catalog:",
     "vite": "catalog:",

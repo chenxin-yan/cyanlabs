@@ -50,6 +50,7 @@ jobs:
       - run: nix develop -c pnpm peers check
       - run: nix develop -c pnpm format
       - run: nix develop -c pnpm exec vp lint --ignore-pattern 'labs/**'
+      - run: nix develop -c pnpm exec tsc --noEmit -p tsconfig.json
       - run: nix develop -c pnpm knip
 
   cy:
