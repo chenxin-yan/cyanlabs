@@ -4,13 +4,13 @@ status: accepted
 
 # Private source workspaces with explicit portable and runtime entry points
 
-Keep one private pnpm workspace per Module, orchestrated by Vite Task, with its contracts, Effect interface and implementation together but exposed through separate entry points. Applications compose implementations; Surfaces consume the browser-safe HTTP contract/client in `@cyanlabs/cy-api-client`. The [Cy contract](../../README.md) is the single specification for paths, imports, tooling, artifacts and verification requirements.
+Keep one private pnpm workspace per Module, orchestrated by Vite Task, with its contracts, Effect interface and implementation together but exposed through separate entry points. Applications compose implementations; Surfaces consume the browser-safe HTTP contract/client in `@cy/api-client`. The [Cy contract](../../README.md) is the single specification for paths, imports, tooling, artifacts and verification requirements.
 
 The owner chose locality over separate contract/implementation packages, accepting mandatory dependency checks to prevent server implementation from leaking through a convenient barrel or source-path shortcut. Internal packages export TypeScript source; only application artifacts require builds. All Cy workspaces ship as one Cy release, with no independent publishing or compatibility matrix.
 
-`@cyanlabs/cy-db` is a tooling-only workspace collecting Module-owned schema declarations into one reviewed migration history. Putting it under `packages/` makes its scripts and dependencies ordinary workspace members; it does not centralize domain schema ownership or grant Surfaces access to Stores.
+`@cy/db` is a tooling-only workspace collecting Module-owned schema declarations into one reviewed migration history. Putting it under `packages/` makes its scripts and dependencies ordinary workspace members; it does not centralize domain schema ownership or grant Surfaces access to Stores.
 
-The CLI also hosts the desktop replica through the narrow `@cyanlabs/cy-sync/replica` entry. This is an explicit exception to the CLI's ordinary HTTP-caller role, not permission for other commands to load server Layers. Replica transport uses Sync's own HTTP contract to avoid a cycle through the aggregate client. Existing OS service managers supervise the foreground command rather than introducing a custom daemon supervisor.
+The CLI also hosts the desktop replica through the narrow `@cy/sync/replica` entry. This is an explicit exception to the CLI's ordinary HTTP-caller role, not permission for other commands to load server Layers. Replica transport uses Sync's own HTTP contract to avoid a cycle through the aggregate client. Existing OS service managers supervise the foreground command rather than introducing a custom daemon supervisor.
 
 Home Manager owns declarative desktop installation/configuration and persistent enablement; CLI lifecycle commands change running state only. Nix supplies desktop packaging and the development shell. [ADR-0018](0018-nixos-server-and-declarative-infrastructure.md) replaces Alchemy and Railway: the NixOS server configuration and OpenTofu (terranix) cloud resources live in Nix outside application packages. [ADR-0023](0023-raspberry-pi-server-and-alchemy.md) later moves the cloud resources to an Alchemy `infra/` workspace, which applications never import.
 

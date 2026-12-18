@@ -7,13 +7,13 @@ Cyanlabs is a public software factory. Each product lives in `labs/<name>/` and 
 
 ## Work on one lab
 
-From the repository root on Linux (x86-64) or macOS (Apple Silicon), use Nix with flakes enabled:
+Follow the lab’s README for its native toolchain. For a JavaScript lab, start at the repository root on Linux (x86-64) or macOS (Apple Silicon) with Nix flakes enabled:
 
 ```sh
 nix develop
 pnpm -r list --depth -1
-pnpm --filter cyanlabs --filter '@cyanlabs/cy-cli...' install --frozen-lockfile
-pnpm --filter @cyanlabs/cy-cli build
+pnpm --filter cyanlabs --filter '@cy/cli...' install --frozen-lockfile
+pnpm --filter @cy/cli build
 ```
 
 The default shell provides Node 26, pnpm 12 and nixfmt. Optionally review [`.envrc`](.envrc) and the flake, then run `direnv allow` with direnv and nix-direnv installed. Neither method starts services.
@@ -22,9 +22,9 @@ This example installs the root tools (`cyanlabs`), the Cy CLI and its dependenci
 
 ## Add a lab
 
-1. Start in `labs/<name>/` with the upstream layout for your stack. Document its commands and native prerequisites there. Keep non-JS tooling such as a Cargo workspace and lockfile inside the lab.
-2. For a compatible JS lab, name its package `@cyanlabs/<name>`. If it needs multiple packages, use `@cyanlabs/<name>-<part>`. pnpm discovers lab roots and their `apps/*` and `packages/*` directories. These are options, not required scaffolding.
-3. Use `catalog:` for external dependencies and `workspace:*` within a lab. Run `pnpm install` from the root and commit the updated lockfile. Keep secrets and private data out of this public repository.
+1. Start in `labs/<name>/` with the upstream layout for your stack. Document its commands and native prerequisites there. Keep non-JS tooling such as a Cargo workspace and lockfile inside the lab. Keep secrets and private data out of this public repository.
+2. Only JS labs need a `package.json`. Use `<lab>` for the private root and `@<lab>/<part>` for private packages (for example, `cy` and `@cy/core`). Reserve `@cyanlabs/*` for packages published to npm.
+3. For JS workspaces, set `"private": true` on internal packages. Use `catalog:` for external dependencies and `workspace:*` for internal ones. pnpm discovers lab roots and their `apps/*` and `packages/*` directories. Run `pnpm install` from the root and commit the updated lockfile.
 4. Keep lab-specific checks in the lab. To participate in the root Vite Task runs, define `build:task` or `test:task` in the package’s `vite.config.ts`. Wire in framework-specific type checks separately when the root TypeScript configuration does not apply.
 
 ## Repository checks

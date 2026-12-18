@@ -1,12 +1,12 @@
 {
-  "name": "@cyanlabs/cy-lint",
+  "name": "@cy/lint",
   "private": true,
   "type": "module",
   "scripts": {
     "test": "vp run test:task"
   },
   "devDependencies": {
-    "@cyanlabs/cy": "workspace:*",
+    "cy": "workspace:*",
     "@types/node": "catalog:",
     "effect": "catalog:",
     "vite": "catalog:",

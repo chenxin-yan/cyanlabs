@@ -3,9 +3,9 @@ import { mkdtempDisposableSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { release } from '@cyanlabs/cy-core';
-import { BackupKind } from '@cyanlabs/cy-core/contracts';
-import { PostgresLive, postgres, postgresSocket } from '@cyanlabs/cy-core/server';
+import { release } from '@cy/core';
+import { BackupKind } from '@cy/core/contracts';
+import { PostgresLive, postgres, postgresSocket } from '@cy/core/server';
 import { makeWithDefaults } from 'drizzle-orm/effect-postgres';
 import type { EffectPgDatabase } from 'drizzle-orm/effect-postgres';
 import { readMigrationFiles } from 'drizzle-orm/migrator';

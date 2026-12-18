@@ -7,7 +7,7 @@ it('the committed migration history matches the declared schema', () => {
     encoding: 'utf8',
   });
   expect(result.status, result.stderr + result.stdout).toBe(0);
-  expect(JSON.parse(result.stdout), 'Run pnpm --filter @cyanlabs/cy-db generate and review the SQL').toMatchObject({
+  expect(JSON.parse(result.stdout), 'Run pnpm --filter @cy/db generate and review the SQL').toMatchObject({
     status: 'no_changes',
   });
 });

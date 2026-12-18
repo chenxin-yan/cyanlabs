@@ -1,4 +1,4 @@
-import { release } from '@cyanlabs/cy-core';
+import { release } from '@cy/core';
 import { defineConfig } from 'vite-plus';
 
 import { toolchain } from '../../../../vite.shared.ts';
@@ -25,7 +25,7 @@ export default defineConfig({
           output: ['.crust/**'],
         },
       },
-      'test:task': { ...testTask, dependsOn: ['build:task', '@cyanlabs/cy-api#build:task'] },
+      'test:task': { ...testTask, dependsOn: ['build:task', '@cy/api#build:task'] },
     },
   },
 });

@@ -1,5 +1,5 @@
-import { Api } from '@cyanlabs/cy-api-client/contract';
-import { HttpLive, PostgresLive, stateDirectory } from '@cyanlabs/cy-core/server';
+import { Api } from '@cy/api-client/contract';
+import { HttpLive, PostgresLive, stateDirectory } from '@cy/core/server';
 import { NodeRuntime } from '@effect/platform-node';
 import { makeWithDefaults } from 'drizzle-orm/effect-postgres';
 import { Effect, Layer } from 'effect';

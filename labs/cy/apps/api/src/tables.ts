@@ -1,4 +1,4 @@
-import { BackupKind } from '@cyanlabs/cy-core/contracts';
+import { BackupKind } from '@cy/core/contracts';
 import { boolean, integer, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
 
 export const backupRuns = pgTable('backup_runs', {

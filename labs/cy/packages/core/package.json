@@ -1,5 +1,5 @@
 {
-  "name": "@cyanlabs/cy-core",
+  "name": "@cy/core",
   "private": true,
   "type": "module",
   "exports": {
@@ -17,7 +17,7 @@
     "effect": "catalog:"
   },
   "devDependencies": {
-    "@cyanlabs/cy-testing": "workspace:*",
+    "@cy/testing": "workspace:*",
     "@types/node": "catalog:",
     "vite-plus": "catalog:"
   }

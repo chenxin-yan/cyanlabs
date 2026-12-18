@@ -1,9 +1,9 @@
 import { execFileSync } from 'node:child_process';
 import { readdirSync } from 'node:fs';
 
-import { makeClient } from '@cyanlabs/cy-api-client';
-import { startHost } from '@cyanlabs/cy-testing/host';
-import { startPostgres } from '@cyanlabs/cy-testing/postgres';
+import { makeClient } from '@cy/api-client';
+import { startHost } from '@cy/testing/host';
+import { startPostgres } from '@cy/testing/postgres';
 import { Effect } from 'effect';
 import { afterAll, beforeAll, expect, it } from 'vite-plus/test';
 

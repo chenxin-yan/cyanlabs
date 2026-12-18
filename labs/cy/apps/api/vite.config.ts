@@ -1,4 +1,4 @@
-import { release } from '@cyanlabs/cy-core';
+import { release } from '@cy/core';
 import { defineConfig } from 'vite-plus';
 
 import { toolchain } from '../../../../vite.shared.ts';

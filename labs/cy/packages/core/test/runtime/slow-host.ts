@@ -1,4 +1,4 @@
-import { HttpLive } from '@cyanlabs/cy-core/server';
+import { HttpLive } from '@cy/core/server';
 // Fixture: Core's HTTP host with one slow route, launched the way an application entry does.
 import { NodeRuntime } from '@effect/platform-node';
 import { Effect, Layer } from 'effect';

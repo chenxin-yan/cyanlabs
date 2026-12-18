@@ -1,4 +1,4 @@
-import { Status } from '@cyanlabs/cy-core/contracts';
+import { Status } from '@cy/core/contracts';
 import { Schema } from 'effect';
 import { expect, it } from 'vite-plus/test';
 

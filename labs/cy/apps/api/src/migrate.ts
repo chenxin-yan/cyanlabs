@@ -1,4 +1,4 @@
-import { PostgresLive } from '@cyanlabs/cy-core/server';
+import { PostgresLive } from '@cy/core/server';
 import { makeWithDefaults } from 'drizzle-orm/effect-postgres';
 import { Effect } from 'effect';
 

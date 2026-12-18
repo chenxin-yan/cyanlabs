@@ -2,10 +2,10 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { cpSync, mkdirSync, readdirSync, symlinkSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-import { Status } from '@cyanlabs/cy-core/contracts';
-import { startHost } from '@cyanlabs/cy-testing/host';
-import { startPostgres } from '@cyanlabs/cy-testing/postgres';
-import { initRestic } from '@cyanlabs/cy-testing/restic';
+import { Status } from '@cy/core/contracts';
+import { startHost } from '@cy/testing/host';
+import { startPostgres } from '@cy/testing/postgres';
+import { initRestic } from '@cy/testing/restic';
 import { Schema } from 'effect';
 import { afterAll, beforeAll, expect, it } from 'vite-plus/test';
 

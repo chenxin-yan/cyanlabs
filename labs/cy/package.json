@@ -1,5 +1,5 @@
 {
-  "name": "@cyanlabs/cy",
+  "name": "cy",
   "private": true,
   "type": "module",
   "exports": {

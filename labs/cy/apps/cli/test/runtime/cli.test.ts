@@ -5,9 +5,9 @@ import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
-import { startHost } from '@cyanlabs/cy-testing/host';
-import { startPostgres } from '@cyanlabs/cy-testing/postgres';
-import { initRestic } from '@cyanlabs/cy-testing/restic';
+import { startHost } from '@cy/testing/host';
+import { startPostgres } from '@cy/testing/postgres';
+import { initRestic } from '@cy/testing/restic';
 import { afterAll, beforeAll, expect, test } from 'vite-plus/test';
 
 // The packaged `cy` (`.crust/root` from `pnpm build`), copied outside the repository and run as

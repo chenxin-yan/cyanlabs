@@ -1,8 +1,8 @@
 import { statfs } from 'node:fs/promises';
 
-import { Api } from '@cyanlabs/cy-api-client/contract';
-import { release } from '@cyanlabs/cy-core';
-import { diskLimitPercent } from '@cyanlabs/cy-core/contracts';
+import { Api } from '@cy/api-client/contract';
+import { release } from '@cy/core';
+import { diskLimitPercent } from '@cy/core/contracts';
 import { and, desc, eq } from 'drizzle-orm';
 import type { EffectPgDatabase } from 'drizzle-orm/effect-postgres';
 import { Clock, Effect } from 'effect';

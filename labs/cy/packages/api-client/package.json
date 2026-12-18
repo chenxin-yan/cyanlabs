@@ -1,5 +1,5 @@
 {
-  "name": "@cyanlabs/cy-api-client",
+  "name": "@cy/api-client",
   "private": true,
   "type": "module",
   "exports": {
@@ -7,7 +7,7 @@
     "./contract": "./src/contract.ts"
   },
   "dependencies": {
-    "@cyanlabs/cy-core": "workspace:*",
+    "@cy/core": "workspace:*",
     "effect": "catalog:"
   }
 }

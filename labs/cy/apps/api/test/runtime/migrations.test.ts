@@ -2,7 +2,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { cpSync, mkdirSync, symlinkSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-import { startPostgres } from '@cyanlabs/cy-testing/postgres';
+import { startPostgres } from '@cy/testing/postgres';
 import { afterEach, beforeEach, expect, it } from 'vite-plus/test';
 
 let pg: ReturnType<typeof startPostgres>;

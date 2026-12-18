@@ -1,6 +1,6 @@
 import { spawnSync } from 'node:child_process';
 
-import { startHost } from '@cyanlabs/cy-testing/host';
+import { startHost } from '@cy/testing/host';
 import { expect, it } from 'vite-plus/test';
 
 it.each(['-1', '65536'])('rejects PORT=%s as invalid configuration before binding', port => {

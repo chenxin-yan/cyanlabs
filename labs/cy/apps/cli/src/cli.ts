@@ -1,7 +1,7 @@
 import { handler, standardSchema } from '@crustjs/effect';
-import { makeClient } from '@cyanlabs/cy-api-client';
-import { release } from '@cyanlabs/cy-core';
-import { Status } from '@cyanlabs/cy-core/contracts';
+import { makeClient } from '@cy/api-client';
+import { release } from '@cy/core';
+import { Status } from '@cy/core/contracts';
 import { Crust, errorDetails } from 'crustjs';
 import { defineConfig } from 'crustjs/config';
 import { help, json, version } from 'crustjs/extensions';

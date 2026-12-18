@@ -3,7 +3,7 @@ import { globSync, readFileSync, realpathSync } from 'node:fs';
 import { isBuiltin } from 'node:module';
 import { dirname, matchesGlob, relative, resolve } from 'node:path';
 
-import { packageTests } from '@cyanlabs/cy/test-config';
+import { packageTests } from 'cy/test-config';
 import { Schema } from 'effect';
 import { configDefaults } from 'vite-plus/test/config';
 // Oxc parser and resolver as shipped inside the Vite+ core (the `vite` alias); no extra dependency.
@@ -13,10 +13,16 @@ import { parseSync, Visitor } from 'vite/rolldown/utils';
 const readProjects = Schema.decodeUnknownSync(
   Schema.fromJsonString(Schema.Array(Schema.Struct({ path: Schema.NonEmptyString }))),
 );
+const dependencyGroup = Schema.optionalKey(Schema.Record(Schema.String, Schema.String));
 const readManifest = Schema.decodeUnknownSync(
   Schema.fromJsonString(
     Schema.Struct({
       name: Schema.NonEmptyString,
+      private: Schema.Literal(true),
+      dependencies: dependencyGroup,
+      devDependencies: dependencyGroup,
+      optionalDependencies: dependencyGroup,
+      peerDependencies: dependencyGroup,
       scripts: Schema.optionalKey(Schema.Struct({ test: Schema.optionalKey(Schema.NonEmptyString) })),
       exports: Schema.optionalKey(Schema.Record(Schema.String, Schema.String)),
     }),
@@ -45,7 +51,16 @@ export function checkArchitecture(root: string) {
     // The closest package owns a file, even when the lab itself has a manifest.
     .sort((a, b) => b.length - a.length)
     .map(dir => {
-      const { name, exports = {}, scripts } = readManifest(readFileSync(resolve(dir, 'package.json'), 'utf8'));
+      const manifest = readManifest(readFileSync(resolve(dir, 'package.json'), 'utf8'));
+      const { name, exports = {}, scripts } = manifest;
+      // The private Cy names are not ours on npm. Never allow registry fallback.
+      for (const group of ['dependencies', 'devDependencies', 'optionalDependencies', 'peerDependencies'] as const) {
+        for (const [dependency, version] of Object.entries(manifest[group] ?? {})) {
+          if ((dependency === 'cy' || dependency.startsWith('@cy/')) && version !== 'workspace:*') {
+            throw new Error(`${name}: ${dependency} must use workspace:*`);
+          }
+        }
+      }
       return { name, exports, scripts, dir };
     });
   if (!workspaces.length) {
@@ -122,10 +137,10 @@ export function checkArchitecture(root: string) {
         if (specifier !== destination.name && !specifier.startsWith(`${destination.name}/`)) {
           fail('non-canonical workspace import');
         }
-        if (destination.name === '@cyanlabs/cy-testing') {
+        if (destination.name === '@cy/testing') {
           fail('test helper imported at runtime');
         }
-        if (destination.name === '@cyanlabs/cy-db') {
+        if (destination.name === '@cy/db') {
           fail('migration tooling imported at runtime');
         }
         if (destination.dir.includes('/apps/')) {
@@ -137,7 +152,7 @@ export function checkArchitecture(root: string) {
         }
         // shortcut: only the API composes server entries today; when the first Module arrives,
         // also allow a `/server` entry to import another one from a file only server entries reach.
-        if (entry === './server' && workspace.name !== '@cyanlabs/cy-api') {
+        if (entry === './server' && workspace.name !== '@cy/api') {
           fail('server entry imported outside the API');
         }
         dependencies.add(destination.name);

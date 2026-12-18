@@ -18,9 +18,9 @@ jobs:
       - uses: $/.github/actions/setup
         with:
           lab: cy
-      - run: nix develop -c pnpm --filter @cyanlabs/cy check
-      - run: nix develop -c pnpm --filter @cyanlabs/cy check:types
-      - run: nix develop -c pnpm --filter @cyanlabs/cy check:effect --severity error
-      - run: nix develop .#cy -c pnpm --filter @cyanlabs/cy test
+      - run: nix develop -c pnpm --filter cy check
+      - run: nix develop -c pnpm --filter cy check:types
+      - run: nix develop -c pnpm --filter cy check:effect --severity error
+      - run: nix develop .#cy -c pnpm --filter cy test
         env:
           CY_RELEASE: ${{ github.sha }}

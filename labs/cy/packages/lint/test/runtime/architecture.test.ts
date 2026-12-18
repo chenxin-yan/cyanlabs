@@ -24,11 +24,11 @@ it('the dependency gate accepts the allowed edges and rejects one fixture per ru
       root,
     );
     // The lab package must not claim the tests or imports of its nested workspaces.
-    write('package.json', '{"name":"@cyanlabs/cy","scripts":{"test":"vp run -r test:task"}}');
-    write('labs/other/package.json', '{"name":"@cyanlabs/other"}', root);
+    write('package.json', '{"name":"cy","private":true,"scripts":{"test":"vp run -r test:task"}}');
+    write('labs/other/package.json', '{"name":"other"}', root);
     write('labs/other/src/App.svelte', '<p>Other lab</p>', root);
     write('labs/other/src/index.ts', 'export const value = 1;', root);
-    write('labs/other/packages/lib/package.json', '{"name":"@cyanlabs/other-lib"}', root);
+    write('labs/other/packages/lib/package.json', '{"name":"@other/lib"}', root);
     write('labs/other/packages/lib/src/example.spec.ts', '', root);
     for (const [dir, name, exports] of [
       ['apps/api', 'api', undefined],
@@ -41,11 +41,14 @@ it('the dependency gate accepts the allowed edges and rejects one fixture per ru
       ['packages/db', 'db', { '.': './src/index.ts' }],
     ] as const) {
       const scripts = name === 'api' ? { test: 'vp run test:task' } : undefined;
-      write(`${dir}/package.json`, JSON.stringify({ name: `@cyanlabs/cy-${name}`, type: 'module', exports, scripts }));
+      write(
+        `${dir}/package.json`,
+        JSON.stringify({ name: `@cy/${name}`, private: true, type: 'module', exports, scripts }),
+      );
       write(`${dir}/src/index.ts`, 'export type Value = number;\n');
       write(`${dir}/src/server.ts`, 'export const store = 1;\n');
-      mkdirSync(join(root, 'node_modules/@cyanlabs'), { recursive: true });
-      symlinkSync(join(cy, dir), join(root, 'node_modules/@cyanlabs', `cy-${name}`), 'dir');
+      mkdirSync(join(root, 'node_modules/@cy'), { recursive: true });
+      symlinkSync(join(cy, dir), join(root, 'node_modules/@cy', name), 'dir');
     }
     write(
       'tsconfig.json',
@@ -58,12 +61,9 @@ it('the dependency gate accepts the allowed edges and rejects one fixture per ru
         },
       }),
     );
-    write(
-      'apps/api/src/main.ts',
-      'import { store } from "@cyanlabs/cy-tasks/server"; import "@cyanlabs/cy-core/server"; void store;',
-    );
-    write('apps/cli/src/cli.ts', 'import type { Value } from "@cyanlabs/cy-api-client"; export type Result = Value;');
-    write('apps/api/test/runtime/probe.ts', 'export * from "@cyanlabs/cy-testing/host";');
+    write('apps/api/src/main.ts', 'import { store } from "@cy/tasks/server"; import "@cy/core/server"; void store;');
+    write('apps/cli/src/cli.ts', 'import type { Value } from "@cy/api-client"; export type Result = Value;');
+    write('apps/api/test/runtime/probe.ts', 'export * from "@cy/testing/host";');
     write('apps/api/test/unit/nested/example.test.ts', '');
     write('test/runtime/probe.ts', '', root);
     const baseline = checkArchitecture(root);
@@ -80,9 +80,22 @@ it('the dependency gate accepts the allowed edges and rejects one fixture per ru
       ['test in source', 'apps/api/src/hidden.test.ts', '', /undiscovered test/],
       ['wrong suffix', 'apps/api/test/unit/hidden.spec.ts', '', /undiscovered test/],
       ['no test task', 'packages/tasks/test/runtime/hidden.test.ts', '', /test script/],
-      ['test helper in production', 'apps/api/src/bad.ts', 'import "@cyanlabs/cy-testing/host";', /test helper/],
-      ['missing workspace name', 'packages/invalid/package.json', '{}', /name/],
-      ['migration tooling at runtime', 'apps/api/src/bad.ts', 'import "@cyanlabs/cy-db";', /migration tooling/],
+      ['test helper in production', 'apps/api/src/bad.ts', 'import "@cy/testing/host";', /test helper/],
+      ['missing workspace name', 'packages/invalid/package.json', '{"private":true}', /name/],
+      ['publishable workspace', 'packages/invalid/package.json', '{"name":"@cy/invalid"}', /private/],
+      [
+        'registry dependency',
+        'packages/invalid/package.json',
+        '{"name":"@cy/invalid","private":true,"dependencies":{"@cy/core":"latest"}}',
+        /workspace:\*/,
+      ],
+      [
+        'registry dev dependency',
+        'packages/invalid/package.json',
+        '{"name":"@cy/invalid","private":true,"devDependencies":{"cy":"^1"}}',
+        /workspace:\*/,
+      ],
+      ['migration tooling at runtime', 'apps/api/src/bad.ts', 'import "@cy/db";', /migration tooling/],
       [
         'cross-package relative import',
         'apps/cli/src/bad.ts',
@@ -93,57 +106,37 @@ it('the dependency gate accepts the allowed edges and rejects one fixture per ru
       [
         'application importing an application',
         'apps/cli/src/bad.ts',
-        'import "@cyanlabs/cy-api/src/main.ts";',
+        'import "@cy/api/src/main.ts";',
         /application source/,
       ],
       [
         'server entry from a browser-safe package',
         'packages/api-client/src/bad.ts',
-        'import "@cyanlabs/cy-core/server";',
+        'import "@cy/core/server";',
         /server entry/,
       ],
       [
         'server entry through a re-export',
         'packages/api-client/src/bad.ts',
-        'export * from "@cyanlabs/cy-tasks/server";',
+        'export * from "@cy/tasks/server";',
         /server entry/,
       ],
       [
         'server entry through a named re-export',
         'packages/api-client/src/bad.ts',
-        'export { store } from "@cyanlabs/cy-tasks/server";',
+        'export { store } from "@cy/tasks/server";',
         /server entry/,
       ],
-      [
-        'server entry through a lazy import',
-        'apps/cli/src/bad.ts',
-        'void import("@cyanlabs/cy-tasks/server");',
-        /server entry/,
-      ],
+      ['server entry through a lazy import', 'apps/cli/src/bad.ts', 'void import("@cy/tasks/server");', /server entry/],
       [
         'server entry through a type import',
         'apps/cli/src/bad.ts',
-        'type S = import("@cyanlabs/cy-tasks/server").store;',
+        'type S = import("@cy/tasks/server").store;',
         /server entry/,
       ],
-      [
-        'entry that is not exported',
-        'apps/cli/src/bad.ts',
-        'import "@cyanlabs/cy-api-client/src/index.ts";',
-        /unresolved/,
-      ],
-      [
-        'entry of a package without exports',
-        'apps/cli/src/bad.ts',
-        'import "@cyanlabs/cy-bare/src/index.ts";',
-        /private entry/,
-      ],
-      [
-        'computed import',
-        'apps/cli/src/bad.ts',
-        'const name = "@cyanlabs/cy-tasks"; void import(name);',
-        /computed import/,
-      ],
+      ['entry that is not exported', 'apps/cli/src/bad.ts', 'import "@cy/api-client/src/index.ts";', /unresolved/],
+      ['entry of a package without exports', 'apps/cli/src/bad.ts', 'import "@cy/bare/src/index.ts";', /private entry/],
+      ['computed import', 'apps/cli/src/bad.ts', 'const name = "@cy/tasks"; void import(name);', /computed import/],
       [
         'server entry behind a portable entry of its own package',
         'packages/tasks/src/http.ts',
@@ -153,7 +146,7 @@ it('the dependency gate accepts the allowed edges and rejects one fixture per ru
       [
         'file the gate cannot parse yet',
         'apps/cli/src/Bad.svelte',
-        '<script>import "@cyanlabs/cy-tasks/server";</script>',
+        '<script>import "@cy/tasks/server";</script>',
         /cannot check/,
       ],
     ] as const;
@@ -164,14 +157,8 @@ it('the dependency gate accepts the allowed edges and rejects one fixture per ru
       expect(checkArchitecture(root), rule).toEqual(baseline);
     }
 
-    write(
-      'packages/tasks/src/cycle.ts',
-      'import type { Value } from "@cyanlabs/cy-api-client"; export type A = Value;',
-    );
-    write(
-      'packages/api-client/src/cycle.ts',
-      'import type { Value } from "@cyanlabs/cy-tasks"; export type B = Value;',
-    );
+    write('packages/tasks/src/cycle.ts', 'import type { Value } from "@cy/api-client"; export type A = Value;');
+    write('packages/api-client/src/cycle.ts', 'import type { Value } from "@cy/tasks"; export type B = Value;');
     expect(() => checkArchitecture(root), 'type-only cycle between workspaces').toThrow(/workspace cycle/);
   } finally {
     rmSync(root, { recursive: true, force: true });
