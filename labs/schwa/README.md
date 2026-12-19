@@ -1,0 +1,47 @@
+# Schwa
+
+Schwa is a macOS experiment in dictating text by mouthing words or whispering. **This build only plays a simulation.** It does not use a camera, microphone, screen capture, clipboard, network service or global shortcut. It cannot read or change text in other apps.
+
+## Try the menu-bar demo
+
+On macOS, install the Xcode Command Line Tools and [rustup](https://rustup.rs/). Check that `cc --version` reports Apple Clang. If your shell selects GCC instead, put `/usr/bin` before GCC on `PATH` for the build.
+
+Run these commands from this directory. The first build downloads Rust and dependencies, including the Rune revision pinned in `Cargo.toml`. You do not need Node, pnpm, the Rune CLI or another lab.
+
+```sh
+rustup toolchain install
+cargo run --locked
+```
+
+Select **ə → Show Demo** in the menu bar, then **Play**. The overlay simulates preparation, a hold, release and processing. It shows the fixed draft “Let's meet at three.” for five seconds. **Cancel** discards a running simulation. **Done** dismisses the draft. Use **ə → Quit Schwa** to exit.
+
+## Check the lab
+
+The root package owns the Rune host and demo clock. `crates/engine` owns the session lifecycle. It has no dependencies and requires no display, devices or credentials. Cargo still needs to resolve the workspace dependencies on first use.
+
+```sh
+cargo fmt --all -- --check
+cargo test --locked -p schwa-engine
+cargo clippy --locked --workspace --all-targets -- -D warnings
+cargo test --locked --workspace
+cargo build --locked --workspace
+```
+
+To check isolation, copy this directory without `target/` outside the repository and repeat the commands there. The workspace tests drive the overlay view with pointer events and a virtual clock. To replay **Play** on the overlay itself without starting the menu bar, use `--realtime` so the overlay timers elapse during the replay:
+
+```sh
+printf '%s\n' '[{"t":0.1,"type":"tap","key":"Play"}]' > target/play.json
+RUNE_CPU_FIRST=only cargo run --locked -- --window schwa-demo --realtime \
+  --script target/play.json --at 4.5 --snap target/demo.png --scale 2
+```
+
+## Check focus on a Mac
+
+Headless tests cannot verify native focus or menu-bar behavior. Use a disposable TextEdit document and a browser text area with synthetic text only.
+
+1. Put the caret between two words. Open the demo and play it. While it runs, type a character. Check that it appears at the original caret without clicking back into the field.
+2. Repeat with a selection. Cancel during the hold, then during processing on a second run. Check that the overlay disappears, no draft reappears and the selection and text stay unchanged.
+3. Play again, switch tabs or windows and let the preview expire. Check that focus stays where you moved it, no field changes and nothing submits.
+4. Reopen the overlay. Check that it starts idle. Quit and check that the menu item disappears.
+
+Record focus loss or unexpected changes separately from a refused or unavailable overlay. This test does not establish that future automatic insertion is safe.

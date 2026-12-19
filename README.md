@@ -3,6 +3,7 @@
 Cyanlabs is a monorepo for independent products. Each lab lives in `labs/<name>/` and can stay here or move to its own repository. Labs share development tools, not application code or release schedules.
 
 - [Cy](labs/cy/README.md) is a personal productivity system. Its CLI, API, packages, architecture and operating instructions live in `labs/cy/`.
+- [Schwa](labs/schwa/README.md) is a macOS dictation experiment. Its Rust workspace includes a menu-bar demo and a headless session engine.
 - The root owns [workspace discovery and dependency versions](pnpm-workspace.yaml), the JS lockfile, the [shared development shell](flake.nix), [Vite+ checks](vite.config.ts) and [CI](.github/workflows/ci.yml).
 
 ## Work on one lab

@@ -1,0 +1,12 @@
+[workspace]
+members = ["crates/engine"]
+
+[package]
+name = "schwa"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+schwa-engine = { path = "crates/engine" }
+rune = { git = "https://github.com/anomalyco/rune", rev = "eb4f479589ca25ded8e15c0324ee300c4e393581" }
