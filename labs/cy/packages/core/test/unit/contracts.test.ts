@@ -6,6 +6,7 @@ const decode = Schema.decodeUnknownSync(Status);
 const finishedAt = '2024-02-29T12:34:56.789Z';
 const status = {
   release: 'dev',
+  clientRelease: null,
   database: { available: true, schemaVersion: 'example' },
   disk: { usedPercent: 86, limitPercent: 85 },
   backup: {

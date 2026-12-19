@@ -1,6 +1,7 @@
 import { execFileSync, spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import type { RequestListener } from 'node:http';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -20,6 +21,7 @@ const release = process.env.CY_RELEASE ?? 'dev';
 const schemaVersion = readdirSync('../api/dist/migrations').sort().at(-1);
 const healthy = {
   release,
+  clientRelease: release,
   database: { available: true, schemaVersion },
   disk: { usedPercent: 85, limitPercent: 85 },
 };
@@ -40,8 +42,12 @@ async function cy(args: Array<string>, extra: Record<string, string> = {}) {
   return { status, stdout, stderr };
 }
 // A local address where something answers `body` to every request or, without one, nothing listens.
-async function listen(body?: string) {
-  const server = createServer((_, response) => response.setHeader('content-type', 'application/json').end(body));
+async function listen(body?: string | RequestListener) {
+  const server = createServer(
+    typeof body === 'function'
+      ? body
+      : (_, response) => response.setHeader('content-type', 'application/json').end(body),
+  );
   await once(server.listen(0, '127.0.0.1'), 'listening');
   const address = server.address();
   if (!address || typeof address === 'string') {
@@ -164,7 +170,6 @@ it.each([
 it('warns about a failed attempt without hiding the recent backup or changing JSON', async () => {
   const body = {
     ...healthy,
-    release: 'abcdef0123456789abcdef0123456789abcdef01',
     backup: {
       latestRun: { kind: 'backup', succeeded: false, finishedAt: '2026-12-10T13:00:00.000Z' },
       lastSuccess: { finishedAt: '2026-12-10T12:00:00.000Z', ageSeconds: 7200 },
@@ -174,7 +179,8 @@ it('warns about a failed attempt without hiding the recent backup or changing JS
   try {
     const text = await cy(['status'], { CY_SERVER: server.url });
     expect(text.status).toBe(0);
-    expect(text.stdout).toContain('Backup     2h ago\n  Release    abcdef0\n');
+    const version = /^[a-f0-9]{40}$/i.test(release) ? release.slice(0, 7) : release;
+    expect(text.stdout).toContain(`Backup     2h ago\n  Release    ${version}\n`);
     expect(text.stdout).toContain('Warning: Latest backup attempt failed.');
     const json = await cy(['status', '--json'], { CY_SERVER: server.url });
     expect(json.stderr).toBe('');
@@ -184,18 +190,108 @@ it('warns about a failed attempt without hiding the recent backup or changing JS
   }
 });
 
-it('the release shown is the one the server reports, not the one the CLI was built as', async () => {
+it('reports both releases and prioritizes a mismatch over unhealthy status', async () => {
+  const other = `other-${release}`;
   const server = await listen(
     JSON.stringify({
       ...healthy,
-      release: 'another-release',
-      backup: { latestRun: null, lastSuccess: { finishedAt: '2026-12-10T12:00:00.000Z', ageSeconds: 60 } },
+      release: other,
+      backup: { latestRun: null, lastSuccess: null },
     }),
   );
   try {
-    expect((await cy(['status'], { CY_SERVER: server.url })).stdout).toContain(
-      'Backup     1m ago\n  Release    another-release\n',
-    );
+    const answer = await cy(['status', '--json'], { CY_SERVER: server.url });
+    expect(answer).toMatchObject({ status: 1, stdout: '' });
+    expect(JSON.parse(answer.stderr)).toMatchObject({
+      code: 'RELEASE_MISMATCH',
+      details: { clientRelease: release, release: other },
+    });
+    const human = await cy(['status'], { CY_SERVER: server.url });
+    expect(human).toMatchObject({ status: 1, stdout: '' });
+    expect(human.stderr).toContain(`CLI ${release}`);
+    expect(human.stderr).toContain(`server ${other}`);
+  } finally {
+    server.close();
+  }
+});
+
+it('reports a different release even when the server predates clientRelease', async () => {
+  const other = `older-${release}`;
+  const server = await listen(
+    JSON.stringify({
+      release: other,
+      database: healthy.database,
+      disk: healthy.disk,
+      backup: { latestRun: null, lastSuccess: null },
+    }),
+  );
+  try {
+    const answer = await cy(['status', '--json'], { CY_SERVER: server.url });
+    expect(answer).toMatchObject({ status: 1, stdout: '' });
+    expect(JSON.parse(answer.stderr)).toMatchObject({
+      code: 'RELEASE_MISMATCH',
+      details: { clientRelease: release, release: other },
+    });
+  } finally {
+    server.close();
+  }
+});
+
+it('still rejects an incomplete status from the matching release', async () => {
+  const server = await listen(JSON.stringify({ release }));
+  try {
+    const answer = await cy(['status', '--json'], { CY_SERVER: server.url });
+    expect(answer).toMatchObject({ status: 1, stdout: '' });
+    expect(JSON.parse(answer.stderr)).toMatchObject({ message: expect.stringContaining('Missing key') });
+  } finally {
+    server.close();
+  }
+});
+
+it('reports a typed HTTP conflict as a release mismatch too', async () => {
+  const other = `other-${release}`;
+  const server = await listen((_, response) => {
+    response.writeHead(409, { 'Content-Type': 'application/json' });
+    response.end(JSON.stringify({ _tag: 'ReleaseMismatch', release: other, clientRelease: release }));
+  });
+  try {
+    const answer = await cy(['status', '--json'], { CY_SERVER: server.url });
+    expect(answer).toMatchObject({ status: 1, stdout: '' });
+    expect(JSON.parse(answer.stderr)).toMatchObject({
+      code: 'RELEASE_MISMATCH',
+      details: { release: other, clientRelease: release },
+    });
+  } finally {
+    server.close();
+  }
+});
+
+it('reports a database stall before the CLI deadline', async ({ apiUrl, pg }) => {
+  const lock = spawn('psql', ['-XqAtw', '-v', 'ON_ERROR_STOP=1', '-h', pg.env.CY_POSTGRES_SOCKET, '-d', 'cy'], {
+    env: pg.env,
+    timeout: 10_000,
+  });
+  const closed = once(lock, 'close');
+  try {
+    lock.stdin.write('BEGIN; LOCK TABLE backup_runs IN ACCESS EXCLUSIVE MODE;\n\\echo locked\n');
+    await Promise.race([once(lock.stdout, 'data'), closed]);
+    const answer = await cy(['status', '--json'], { CY_SERVER: apiUrl });
+    expect(answer.status).toBe(1);
+    expect(JSON.parse(answer.stderr)).toMatchObject({ code: 'UNHEALTHY', details: { database: { available: false } } });
+  } finally {
+    lock.stdin.end();
+    await closed;
+  }
+});
+
+it('bounds the entire status request even when the response body stalls', async () => {
+  const server = await listen((_, response) => {
+    response.setHeader('content-type', 'application/json').write('{');
+  });
+  try {
+    const answer = await cy(['status', '--json'], { CY_SERVER: server.url });
+    expect(answer).toMatchObject({ status: 1, stdout: '' });
+    expect(JSON.parse(answer.stderr)).toMatchObject({ code: 'TIMEOUT', message: expect.stringMatching(/timed out/i) });
   } finally {
     server.close();
   }
