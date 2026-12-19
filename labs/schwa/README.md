@@ -2,14 +2,29 @@
 
 Schwa is a macOS experiment in dictating text by mouthing words or whispering. **This build only plays a simulation.** It does not use a camera, microphone, screen capture, clipboard, network service or global shortcut. It cannot read or change text in other apps.
 
-## Try the menu-bar demo
+## Development shell
 
-On macOS, install the Xcode Command Line Tools and [rustup](https://rustup.rs/). Check that `cc --version` reports Apple Clang. If your shell selects GCC instead, put `/usr/bin` before GCC on `PATH` for the build.
+Choose one setup. Both use Cargo to build Schwa. The first build fetches dependencies, including the Rune revision pinned in `Cargo.toml`.
 
-Run these commands from this directory. The first build downloads Rust and dependencies, including the Rune revision pinned in `Cargo.toml`. You do not need Node, pnpm, the Rune CLI or another lab.
+**In Cyanlabs with Nix:** from the repository root, on Apple Silicon macOS or x86-64 Linux:
 
 ```sh
-rustup toolchain install
+nix develop .#schwa
+cd labs/schwa
+cargo test --locked -p schwa-engine
+```
+
+The [Schwa shell](nix/dev-shell.nix) adds Rust, Cargo, Clippy and rustfmt to the shared Node, pnpm and nixfmt tools. The default shell does not include Rust. When updating `flake.lock`, keep the nixpkgs compiler version aligned with [rust-toolchain.toml](rust-toolchain.toml). Linux is for headless development; use a Mac for the menu bar.
+
+For [automatic activation](../../README.md#automatic-shells-optional), review [the lab’s .envrc](.envrc) and the Nix files it loads. With direnv and nix-direnv configured, run `direnv allow` once **inside `labs/schwa`**. The shell also applies in `crates/engine`. To enter it explicitly from the lab, run `nix develop ../..#schwa`.
+
+**Standalone with rustup:** no Nix, Node, pnpm, Rune CLI or other lab required. On macOS, install the Xcode Command Line Tools and [rustup](https://rustup.rs/). Check that `cc --version` reports Apple Clang. If your shell selects GCC instead, put `/usr/bin` before GCC on `PATH` for the build. In this directory, run `rustup toolchain install` with a current rustup.
+
+## Try the menu-bar demo
+
+From this directory on macOS:
+
+```sh
 cargo run --locked
 ```
 
@@ -37,7 +52,7 @@ RUNE_CPU_FIRST=only cargo run --locked -- --window schwa-demo --realtime \
 
 ## Optional Vite+ shortcuts
 
-If you work in Cyanlabs, [Vite+ tasks](vite.config.ts) can run the same Cargo commands. You still need Rust and the native prerequisites on `PATH`. From the repository root, with Node 26 and pnpm 12:
+If you work in Cyanlabs, [Vite+ tasks](vite.config.ts) can run the same Cargo commands. You still need Rust and the native prerequisites on `PATH`. From the repository root in `nix develop .#schwa` (or with Node 26, pnpm 12 and Rust installed):
 
 ```sh
 node scripts/check-workspaces.ts

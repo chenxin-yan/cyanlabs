@@ -24,7 +24,7 @@ This builds only the CLI. The `...` selects its dependencies, not every package 
 
 ### Automatic shells (optional)
 
-With [direnv](https://direnv.net/docs/hook.html) and [nix-direnv](https://github.com/nix-community/nix-direnv), review each `.envrc` and the Nix files it loads, then run `direnv allow` in that directory. The nearest `.envrc` applies to its whole subtree. The [root](.envrc) selects the shared shell; [Cy](labs/cy/.envrc) selects its own shell for all its apps and packages.
+With [direnv](https://direnv.net/docs/hook.html) and [nix-direnv](https://github.com/nix-community/nix-direnv), review each `.envrc` and the Nix files it loads, then run `direnv allow` in that directory. The nearest `.envrc` applies to its whole subtree. The [root](.envrc) selects the shared shell. [Cy](labs/cy/.envrc) and [Schwa](labs/schwa/.envrc) each extend it for their own subtree. For [Schwa’s Rust and Vite+ tools](labs/schwa/README.md#development-shell), use `nix develop .#schwa` from the root or allow `labs/schwa/.envrc` in that directory.
 
 Changes to watched Nix files can reload without another approval. If evaluation fails, nix-direnv can reuse the last working shell (`NIX_DIRENV_DID_FALLBACK=1`). Run the lab’s explicit `nix develop` command to see the error.
 

@@ -20,6 +20,7 @@
         {
           default = shared;
           cy = import ./labs/cy/nix/dev-shell.nix { inherit pkgs shared; };
+          schwa = import ./labs/schwa/nix/dev-shell.nix { inherit pkgs shared; };
         }
       );
     };
