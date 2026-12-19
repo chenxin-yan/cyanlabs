@@ -55,9 +55,10 @@ These commands are opt-in. They don't join the root’s recursive JavaScript `:t
 
 Headless tests cannot verify native focus or menu-bar behavior. Use a disposable TextEdit document and a browser text area with synthetic text only.
 
-1. Put the caret between two words. Open the demo and play it. With multiple displays, check that it opens on the display where you selected **Show Demo**. While it runs, type a character. Check that it appears at the original caret without clicking back into the field.
-2. Repeat with a selection. Cancel during the hold, then during processing on a second run. Check that the overlay disappears, no draft reappears and the selection and text stay unchanged.
-3. Play again, switch tabs or windows and let the preview expire. Check that focus stays where you moved it, no field changes and nothing submits.
-4. Reopen the overlay. Check that it starts idle. Quit and check that the menu item disappears.
+1. With multiple displays, select **Show Demo** on one display. Leave the panel open and select **Show Demo** on another. Check that the same panel moves there and stays put when you move the pointer away.
+2. Put the caret between two words. Open the demo and play it. While it runs, type a character. Check that it appears at the original caret without clicking back into the field.
+3. Repeat with a selection. Cancel during the hold, then during processing on a second run. Check that the overlay disappears, no draft reappears and the selection and text stay unchanged.
+4. Play again, switch tabs or windows and let the preview expire. Check that focus stays where you moved it, no field changes and nothing submits.
+5. Reopen the overlay. Check that it starts idle. Quit and check that the menu item disappears.
 
 Record focus loss or unexpected changes separately from a refused or unavailable overlay. This test does not establish that future automatic insertion is safe.

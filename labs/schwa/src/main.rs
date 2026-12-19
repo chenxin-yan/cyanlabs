@@ -15,7 +15,6 @@ fn host() -> (App<demo::Demo>, OverlayHandle<demo::Demo>) {
         OverlaySpec::new("schwa-demo", demo::SIZE, demo::view)
             .margin(40.0)
             .options(OverlayOptions {
-                display: DisplayTarget::UnderPointer,
                 input: OverlayInput::Regions,
                 keys: KeyPolicy::None,
                 ..Default::default()
@@ -35,10 +34,16 @@ fn host() -> (App<demo::Demo>, OverlayHandle<demo::Demo>) {
     (app, overlay)
 }
 
+fn show_demo(overlay: &OverlayHandle<demo::Demo>) {
+    // show() alone keeps an already visible panel on its previous display.
+    overlay.set_display(DisplayTarget::UnderPointer);
+    overlay.show();
+}
+
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let (app, overlay) = host();
     if rune::is_headless() {
-        overlay.show();
+        show_demo(&overlay);
         app.run();
         return Ok(());
     }
@@ -56,7 +61,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let _tray = Tray::new(menu, move |event| {
         if let TrayEvent::Menu(id) = event {
             match id.as_str() {
-                "demo" => overlay.show(),
+                "demo" => show_demo(&overlay),
                 "quit" => handle.quit(),
                 _ => {}
             }
@@ -70,7 +75,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 fn cancel_hides_the_registered_overlay() {
     let (app, overlay) = host();
     let (hidden, observed) = std::sync::mpsc::channel();
-    overlay.show();
+    show_demo(&overlay);
     overlay.after_hidden(move |_, _| hidden.send(()).unwrap());
     app.cpu_first(rune::CpuFirst::Only)
         .args(
