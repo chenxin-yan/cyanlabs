@@ -14,13 +14,14 @@ permissions:
 
 jobs:
   changes:
-    name: Affected labs
+    name: Affected labs and development shells
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
       root: ${{ steps.labs.outputs.root }}
       js: ${{ steps.labs.outputs.js }}
       cy: ${{ steps.labs.outputs.cy }}
+      schwa: ${{ steps.labs.outputs.schwa }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -39,15 +40,33 @@ jobs:
           # The final gate checks the selected jobs, not whether routing selected the right ones.
           if ! git diff --quiet "$BASE" "$TIP" -- .github/affected.sh .github/workflows/ci.yml; then
             route() { printf '%s\0' "$@" | bash .github/affected.sh js:alpha native:beta; }
-            [[ $(route M labs/beta/Cargo.lock) == $'root=none\njs=false\nalpha=false\nbeta=true' ]]
-            [[ $(route A labs/alpha/docs/example.test.ts) == $'root=none\njs=true\nalpha=true\nbeta=false' ]]
-            [[ $(route M CONTRIBUTING.md A labs/new/README.md) == $'root=docs\njs=false\nalpha=false\nbeta=false' ]]
-            [[ $(route D labs/old/main.rs) == $'root=none\njs=false\nalpha=false\nbeta=false' ]]
+            [[ $(route M labs/beta/Cargo.lock) == $'root=none\njs=false\ncheck_shells=false\nalpha=false\nbeta=true' ]]
+            for path in flake.nix flake.lock; do
+              [[ $(route M "$path") == $'root=full\njs=true\ncheck_shells=true\nalpha=true\nbeta=false' ]]
+            done
+            for path in labs/beta/nix/dev-shell.nix labs/beta/rust-toolchain.toml; do
+              [[ $(route M "$path") == $'root=none\njs=false\ncheck_shells=true\nalpha=false\nbeta=true' ]]
+            done
+            [[ $(route M labs/beta/package.json) == $'root=none\njs=true\ncheck_shells=false\nalpha=false\nbeta=true' ]]
+            [[ $(route M labs/beta/vite.config.ts) == $'root=none\njs=true\ncheck_shells=false\nalpha=false\nbeta=true' ]]
+            [[ $(route A labs/alpha/docs/example.test.ts) == $'root=none\njs=true\ncheck_shells=false\nalpha=true\nbeta=false' ]]
+            [[ $(route M labs/alpha/index.ts A .github/workflows/ci-beta.yml) == $'root=none\njs=true\ncheck_shells=false\nalpha=true\nbeta=true' ]]
+            [[ $(route M pnpm-lock.yaml) == $'root=full\njs=true\ncheck_shells=false\nalpha=true\nbeta=false' ]]
+            [[ $(route M .github/workflows/ci.yml) == $'root=full\njs=true\ncheck_shells=false\nalpha=true\nbeta=true' ]]
+            [[ $(route M CONTRIBUTING.md A labs/new/README.md) == $'root=docs\njs=false\ncheck_shells=false\nalpha=false\nbeta=false' ]]
+            [[ $(route D labs/old/main.rs) == $'root=none\njs=false\ncheck_shells=false\nalpha=false\nbeta=false' ]]
             if error=$(route A labs/new/main.rs 2>&1); then exit 1; fi
             [[ $error == *'No registered lab owns labs/new/main.rs'* ]]
           fi
           git diff --no-renames --name-status -z "$BASE" "$TIP" -- |
-            bash .github/affected.sh js:cy >> "$GITHUB_OUTPUT"
+            bash .github/affected.sh js:cy native:schwa >> "$GITHUB_OUTPUT"
+      # Evaluate all shells without installing pnpm dependencies or building toolchains.
+      - if: steps.labs.outputs.check_shells == 'true'
+        uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
+        with:
+          enable_kvm: false
+      - if: steps.labs.outputs.check_shells == 'true'
+        run: nix flake check --no-build --all-systems
 
   root:
     name: Repository tooling
@@ -77,6 +96,8 @@ jobs:
         with:
           persist-credentials: false
       - uses: $/.github/actions/setup
+      # Load task definitions without resolving native executables.
+      - run: nix develop -c pnpm exec vp run --json > /dev/null
       - run: nix develop -c pnpm peers check
       - run: nix develop -c pnpm check:deps
 
@@ -85,10 +106,15 @@ jobs:
     if: needs.changes.outputs.cy == 'true'
     uses: $/.github/workflows/ci-cy.yml
 
+  schwa:
+    needs: changes
+    if: needs.changes.outputs.schwa == 'true'
+    uses: $/.github/workflows/ci-schwa.yml
+
   # Keep this check unconditional: a skipped job is valid only if detection excluded it.
   passed:
     name: CI passed
-    needs: [changes, root, js, cy]
+    needs: [changes, root, js, cy, schwa]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -103,6 +129,8 @@ jobs:
           JS_RESULT: ${{ needs.js.result }}
           CY_EXPECTED: ${{ needs.changes.outputs.cy }}
           CY_RESULT: ${{ needs.cy.result }}
+          SCHWA_EXPECTED: ${{ needs.changes.outputs.schwa }}
+          SCHWA_RESULT: ${{ needs.schwa.result }}
         run: |
           test "$CHANGES" = success
           case "$ROOT_EXPECTED:$ROOT_RESULT" in
@@ -114,6 +142,10 @@ jobs:
             *) exit 1 ;;
           esac
           case "$CY_EXPECTED:$CY_RESULT" in
+            true:success|false:skipped) ;;
+            *) exit 1 ;;
+          esac
+          case "$SCHWA_EXPECTED:$SCHWA_RESULT" in
             true:success|false:skipped) ;;
             *) exit 1 ;;
           esac

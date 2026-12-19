@@ -3,6 +3,7 @@
 Cyanlabs is a monorepo for independent products. Each lab lives in `labs/<name>/` and can stay here or move to its own repository. Labs share development tools, not application code or release schedules.
 
 - [Cy](labs/cy/README.md) is a personal productivity system. Its CLI, API, packages, architecture and operating instructions live in `labs/cy/`.
+- [Schwa](labs/schwa/README.md) is a macOS dictation experiment. Its Rust workspace includes a menu-bar demo and a headless session engine.
 - The root owns [workspace discovery and dependency versions](pnpm-workspace.yaml), the JS lockfile, the [shared development shell](flake.nix), [Vite+ checks](vite.config.ts) and [CI](.github/workflows/ci.yml).
 
 ## Work on one lab
@@ -23,14 +24,14 @@ This builds only the CLI. The `...` selects its dependencies, not every package 
 
 ### Automatic shells (optional)
 
-With [direnv](https://direnv.net/docs/hook.html) and [nix-direnv](https://github.com/nix-community/nix-direnv), review each `.envrc` and the Nix files it loads, then run `direnv allow` in that directory. The nearest `.envrc` applies to its whole subtree. The [root](.envrc) selects the shared shell; [Cy](labs/cy/.envrc) selects its own shell for all its apps and packages.
+With [direnv](https://direnv.net/docs/hook.html) and [nix-direnv](https://github.com/nix-community/nix-direnv), review each `.envrc` and the Nix files it loads, then run `direnv allow` in that directory. The nearest `.envrc` applies to its whole subtree. The [root](.envrc) selects the shared shell. [Cy](labs/cy/.envrc) and [Schwa](labs/schwa/.envrc) each extend it for their own subtree. For [Schwa’s Rust and Vite+ tools](labs/schwa/README.md#development-shell), use `nix develop .#schwa` from the root or allow `labs/schwa/.envrc` in that directory.
 
 Changes to watched Nix files can reload without another approval. If evaluation fails, nix-direnv can reuse the last working shell (`NIX_DIRENV_DID_FALLBACK=1`). Run the lab’s explicit `nix develop` command to see the error.
 
 ## Add a lab
 
 1. Start in `labs/<name>/` with the upstream layout for your stack. Document its commands and native prerequisites there. Keep non-JS tooling such as a Cargo workspace and lockfile inside the lab. Labs with independent toolchains can use a lab-local `flake.nix` and `flake.lock` instead of inheriting the JS tools. Keep secrets and private data out of this public repository.
-2. Only JS labs need a `package.json`. Use `<lab>` for the private root and `@<lab>/<part>` for private packages (for example, `cy` and `@cy/core`). Reserve `@cyanlabs/*` for packages published to npm.
+2. JS labs need a `package.json`. Native labs can opt into Vite+ task discovery with a private manifest, as [Schwa](labs/schwa/README.md#optional-vite-shortcuts) does. Keep the native build independent of pnpm. Use `<lab>` for the private root and `@<lab>/<part>` for private packages (for example, `cy` and `@cy/core`). Reserve `@cyanlabs/*` for packages published to npm.
 3. Use `catalog:` for external JS dependencies and `workspace:*` for private links within a lab. Set `"private": true` on internal packages. pnpm discovers lab roots and their `apps/*` and `packages/*` directories. From the root, validate the manifests with `node scripts/check-workspaces.ts`, then run `pnpm install` and commit the updated lockfile.
 4. Keep checks in the lab. Use the [script conventions](#javascript-scripts) for JS packages and [register the lab in CI](#ci-and-releases).
 
@@ -71,7 +72,7 @@ nix develop .#cy -c pnpm test
 
 ## CI and releases
 
-On PRs and pushes to `main`, [CI](.github/workflows/ci.yml) uses the [changed paths](.github/affected.sh) to select jobs. Only detection and the required **CI passed** gate always run.
+On PRs and pushes to `main`, [CI](.github/workflows/ci.yml) uses the [changed paths](.github/affected.sh) to select jobs. Only detection and the required **CI passed** gate always run. When the root flake or lockfile, a lab’s `nix/dev-shell.nix` or its `rust-toolchain.toml` changes, the detection job also runs `nix flake check --no-build --all-systems`. This catches a compiler pin mismatch without building either platform’s toolchain.
 
 | Job                  | What it checks                                                                                                                                              |
 | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -79,7 +80,7 @@ On PRs and pushes to `main`, [CI](.github/workflows/ci.yml) uses the [changed pa
 | JavaScript workspace | `pnpm peers check` checks peer dependencies. `pnpm check:deps` runs Knip.                                                                                   |
 | Lab workflow         | Code and workflow changes select the owning lab. Shared JS and root Nix inputs select all JS labs. Unknown shared inputs select all labs.                   |
 
-Markdown at the root of the repository or a lab, or in their `docs/` trees, needs formatting only. Native code changes alone need no pnpm jobs.
+Markdown at the root of the repository or a lab, or in their `docs/` trees, needs formatting only. Native code changes alone need no pnpm jobs. A change to a native lab’s `package.json` or `vite.config.ts` also selects the JavaScript workspace job, which loads the task definitions without running Cargo.
 
 Detection fails if a new or modified file under `labs/<name>/` or a workflow named `.github/workflows/ci-<name>.yml` has no registered lab. The Markdown paths above are exempt. Deletions are allowed so you can remove a lab and its registration together.
 
