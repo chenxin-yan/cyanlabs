@@ -39,11 +39,14 @@ jobs:
           # The final gate checks the selected jobs, not whether routing selected the right ones.
           if ! git diff --quiet "$BASE" "$TIP" -- .github/affected.sh .github/workflows/ci.yml; then
             route() { printf '%s\0' "$@" | bash .github/affected.sh js:alpha native:beta; }
-            [[ $(route labs/beta/Cargo.lock) == $'root=none\njs=none\nalpha=false\nbeta=true' ]]
-            [[ $(route labs/alpha/docs/example.test.ts) == $'root=none\njs=code\nalpha=true\nbeta=false' ]]
-            [[ $(route CONTRIBUTING.md labs/alpha/CHANGELOG.md) == $'root=docs\njs=none\nalpha=false\nbeta=false' ]]
+            [[ $(route M labs/beta/Cargo.lock) == $'root=none\njs=false\nalpha=false\nbeta=true' ]]
+            [[ $(route A labs/alpha/docs/example.test.ts) == $'root=none\njs=true\nalpha=true\nbeta=false' ]]
+            [[ $(route M CONTRIBUTING.md A labs/new/README.md) == $'root=docs\njs=false\nalpha=false\nbeta=false' ]]
+            [[ $(route D labs/old/main.rs) == $'root=none\njs=false\nalpha=false\nbeta=false' ]]
+            if error=$(route A labs/new/main.rs 2>&1); then exit 1; fi
+            [[ $error == *'No registered lab owns labs/new/main.rs'* ]]
           fi
-          git diff --no-renames --name-only -z "$BASE" "$TIP" -- |
+          git diff --no-renames --name-status -z "$BASE" "$TIP" -- |
             bash .github/affected.sh js:cy >> "$GITHUB_OUTPUT"
 
   root:
@@ -66,7 +69,7 @@ jobs:
   js:
     name: JavaScript workspace
     needs: changes
-    if: needs.changes.outputs.js != 'none'
+    if: needs.changes.outputs.js == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -74,8 +77,7 @@ jobs:
         with:
           persist-credentials: false
       - uses: $/.github/actions/setup
-      - if: needs.changes.outputs.js == 'deps'
-        run: nix develop -c pnpm peers check
+      - run: nix develop -c pnpm peers check
       - run: nix develop -c pnpm check:deps
 
   cy:
@@ -108,7 +110,7 @@ jobs:
             *) exit 1 ;;
           esac
           case "$JS_EXPECTED:$JS_RESULT" in
-            deps:success|code:success|none:skipped) ;;
+            true:success|false:skipped) ;;
             *) exit 1 ;;
           esac
           case "$CY_EXPECTED:$CY_RESULT" in

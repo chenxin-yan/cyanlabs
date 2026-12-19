@@ -72,10 +72,12 @@ On PRs and pushes to `main`, [CI](.github/workflows/ci.yml) uses the [changed pa
 | Job                  | What it checks                                                                                                                            |
 | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
 | Repository tooling   | `pnpm format:docs` checks Markdown. Shared changes also run `pnpm check:root` for the root flake, formatting, lint and TypeScript config. |
-| JavaScript workspace | `pnpm check:deps` runs Knip. Manifest or shared tooling changes also run `pnpm peers check`.                                              |
+| JavaScript workspace | `pnpm peers check` checks peer dependencies. `pnpm check:deps` runs Knip.                                                                 |
 | Lab workflow         | Code and workflow changes select the owning lab. Shared JS and root Nix inputs select all JS labs. Unknown shared inputs select all labs. |
 
 Markdown at the root of the repository or a lab, or in their `docs/` trees, needs formatting only. Native code changes alone need no pnpm jobs.
+
+Detection fails if a new or modified file under `labs/<name>/` or a workflow named `.github/workflows/ci-<name>.yml` has no registered lab. The Markdown paths above are exempt. Deletions are allowed so you can remove a lab and its registration together.
 
 **Register a lab:** In [`ci.yml`](.github/workflows/ci.yml), pass `js:<name>` or `native:<name>` to `affected.sh`. Expose the output, call the reusable workflow conditionally and add it to both `needs` and the result checks in `CI passed`. A skipped job is valid only when detection excluded it. [Cy’s workflow](.github/workflows/ci-cy.yml) uses the [JS setup action](.github/actions/setup/action.yml); native workflows provide their own tools.
 

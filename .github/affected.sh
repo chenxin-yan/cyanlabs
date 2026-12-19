@@ -1,22 +1,35 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Only registered names become outputs. Paths (including deleted files) are NUL-delimited data.
-paths=()
+# git diff --no-renames --name-status -z gives one status and one path per change.
+changed=()
 root=none
-js=none
+js=false
 all=false
-while IFS= read -r -d '' path; do
+while IFS= read -r -d '' status; do
+  IFS= read -r -d '' path
   # Only Markdown at the repo or lab root or in their docs trees is documentation.
   if [[ $path =~ ^(labs/[^/]+/)?(docs/.*|[^/]+)\.md$ ]]; then
     if [[ $root == none ]]; then root=docs; fi
     continue
   fi
   case "$path" in
-    labs/*/*|.github/workflows/ci-*.yml) paths+=("$path") ;;
+    labs/*/*|.github/workflows/ci-*.yml)
+      for spec in "$@"; do
+        lab=${spec#*:}
+        if [[ $path == labs/"$lab"/* || $path == .github/workflows/ci-"$lab".yml ]]; then
+          changed+=("$lab")
+          continue 2
+        fi
+      done
+      # A lab and its registration can be removed in the same change.
+      if [[ $status != D ]]; then
+        printf 'No registered lab owns %q. Register it in .github/workflows/ci.yml.\n' "$path" >&2
+        exit 1
+      fi ;;
     package.json|pnpm-*|*.ts|tsconfig*.json|flake.nix|flake.lock|.envrc|.github/actions/setup/*)
-      root=full; js=deps ;;
-    *) root=full; js=deps; all=true ;; # Unknown shared inputs may affect every lab.
+      root=full; js=true ;;
+    *) root=full; js=true; all=true ;; # Unknown shared inputs may affect every lab.
   esac
 done
 
@@ -28,15 +41,10 @@ for spec in "$@"; do
     native:*) affected=$all ;;
     *) exit 1 ;;
   esac
-  for path in "${paths[@]}"; do
-    case "$path" in
-      labs/"$lab"/package.json|labs/"$lab"/*/package.json)
-        affected=true
-        if [[ $spec == js:* ]]; then js=deps; fi ;;
-      labs/"$lab"/*|.github/workflows/ci-"$lab".yml) affected=true ;;
-    esac
+  for name in "${changed[@]}"; do
+    if [[ $name == "$lab" ]]; then affected=true; break; fi
   done
-  if [[ $spec == js:* && $affected == true && $js == none ]]; then js=code; fi
+  if [[ $spec == js:* && $affected == true ]]; then js=true; fi
   outputs+=("$lab=$affected")
 done
 
