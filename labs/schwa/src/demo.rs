@@ -133,7 +133,8 @@ pub fn view(demo: &Demo, _: &mut Cx<Demo>) -> El {
     if *phase == Phase::Idle {
         pill = pill.child(button("Play", "Play", Demo::play));
     }
-    pill.child(button("dismiss", close, Demo::close))
+    // Keep the hit area under a held pointer when Cancel becomes Done.
+    pill.child(button("dismiss", close, Demo::close).min_w(72.0))
 }
 
 pub fn app() -> App<Demo> {
@@ -219,12 +220,15 @@ mod tests {
         rt.frame(2.1);
         rt.frame(0.74);
         assert_eq!(rt.state.session.phase(), &Phase::Processing);
-        let (x, y) = center(&rt, "Cancel");
+        // Start near the left edge and move one point inward as the label changes.
+        let [left, top, _, height] = rt.find_by_role("button", "Cancel").unwrap().rect;
+        let (x, y) = (left + 5.0, top + height / 2.0);
         rt.pointer_down(x, y);
         rt.frame(0.0);
         rt.frame(0.17);
         rt.find_by_role("button", "Done").unwrap();
-        rt.pointer_up(x, y);
+        rt.pointer_move(x + 1.0, y);
+        rt.pointer_up(x + 1.0, y);
         rt.frame(0.0);
         assert_eq!(rt.state.session.phase(), &Phase::Idle);
         assert_eq!(rt.take_shell_request(), Some(rune::Shell::Close));
