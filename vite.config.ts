@@ -1,7 +1,10 @@
 import cloudflare from '@cloudflare/oxlint-config/vite-plus';
 import { defineConfig } from 'vite-plus';
 
+import { importRestrictions } from './labs/cy/vite.shared.ts';
 import { toolchain } from './vite.shared.ts';
+
+const paths = ['node:module', 'module'].map(name => ({ name, importNames: ['createRequire'] }));
 
 // The root checks read the whole repository, but never application build output.
 const inputs = [...toolchain, '!**/dist/**', '!**/.crust/**'];
@@ -23,18 +26,19 @@ export default defineConfig({
     options: { typeAware: true, typeCheck: true, reportUnusedDisableDirectives: 'error' },
     // Listing plugins replaces Oxlint's defaults, so keep them next to import.
     plugins: ['import', 'typescript', 'unicorn', 'oxc'],
-    // Vitest requires parameter destructuring even when a fixture has no dependencies.
     overrides: [
+      // Vite+ applies lint overrides from the root, even when run inside a lab.
+      ...importRestrictions.map(({ files, patterns }) => ({
+        files,
+        rules: { 'no-restricted-imports': ['error', { paths, patterns }] satisfies ['error', object] },
+      })),
+      // Vitest requires parameter destructuring even when a fixture has no dependencies.
       { files: ['**/*.test.ts'], rules: { 'no-empty-pattern': ['error', { allowObjectPatternsAsParameters: true }] } },
     ],
     // Oxlint's default severity for correctness is a warning, which exits 0.
     categories: { correctness: 'error' },
     rules: {
-      // Keep module loading visible to the workspace dependency checker.
-      'no-restricted-imports': [
-        'error',
-        { paths: ['node:module', 'module'].map(name => ({ name, importNames: ['createRequire'] })) },
-      ],
+      'no-restricted-imports': ['error', { paths }],
       'no-restricted-properties': ['error', { property: 'createRequire' }],
       'import/no-cycle': ['error', { ignoreTypes: false }],
       'typescript/consistent-type-exports': 'error',

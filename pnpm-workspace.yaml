@@ -3,6 +3,7 @@ packages:
   - labs/*/apps/*
   - labs/*/packages/*
 strictPeerDependencies: true
+disallowWorkspaceCycles: true
 minimumReleaseAge: 1440
 minimumReleaseAgeStrict: true
 # Owner-approved Crust 0.9 release only, including the builder's platform packages.

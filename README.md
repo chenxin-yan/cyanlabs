@@ -30,7 +30,7 @@ Changes to watched Nix files can reload without another approval. If evaluation 
 
 1. Start in `labs/<name>/` with the upstream layout for your stack. Document its commands and native prerequisites there. Keep non-JS tooling such as a Cargo workspace and lockfile inside the lab. Labs with independent toolchains can use a lab-local `flake.nix` and `flake.lock` instead of inheriting the JS tools. Keep secrets and private data out of this public repository.
 2. Only JS labs need a `package.json`. Use `<lab>` for the private root and `@<lab>/<part>` for private packages (for example, `cy` and `@cy/core`). Reserve `@cyanlabs/*` for packages published to npm.
-3. For JS workspaces, set `"private": true` on internal packages. Use `catalog:` for external dependencies and `workspace:*` for internal ones. pnpm discovers lab roots and their `apps/*` and `packages/*` directories. Run `pnpm install` from the root and commit the updated lockfile.
+3. Use `catalog:` for external JS dependencies and `workspace:*` for private links within a lab. Set `"private": true` on internal packages. pnpm discovers lab roots and their `apps/*` and `packages/*` directories. Run `pnpm install` from the root and commit the updated lockfile.
 4. Keep checks in the lab. Use the [script conventions](#javascript-scripts) for JS packages and [register the lab in CI](#ci-and-releases).
 
 ## JavaScript scripts
@@ -38,21 +38,28 @@ Changes to watched Nix files can reload without another approval. If evaluation 
 Use `pnpm run` to list commands in the current package. The [root scripts](package.json) run across the workspace. Use `pnpm --filter <package> <command>` for one package.
 
 - Put commands people run in `package.json`: `dev`, `build`, `test`, `check`, `lint` and `format`. Add only the commands the package needs.
-- Use `check:<subject>` for a focused check and `:fix` for commands that rewrite source files. For example, [Cy](labs/cy/package.json) owns `check:architecture`.
+- Use `check:<subject>` for a focused check (e.g. `check:types` or `check:deps`). Use `:fix` for commands that rewrite source files. Keep generation explicit, such as `pnpm --filter @cy/db generate`.
 - Put prerequisites and caching in `vite.config.ts`. Use the suffix `:task` to distinguish a [Vite task](https://viteplus.dev/guide/run#task-definitions) from its pnpm script. The root discovers these names with `vp run -r`:
 
-| Root command                 | Task selected in participating packages | Example                                                                                  |
-| ---------------------------- | --------------------------------------- | ---------------------------------------------------------------------------------------- |
-| `pnpm build`                 | `build:task`                            | [Build the API](labs/cy/apps/api/vite.config.ts)                                         |
-| `pnpm test`                  | `test:task`                             | [Build the CLI and API before CLI tests](labs/cy/apps/cli/vite.config.ts)                |
-| `pnpm check:types`           | `check:types:task`                      | [Type-check the root tools](vite.config.ts) and [Cy](labs/cy/vite.config.ts) separately  |
-| `pnpm check` and `pnpm lint` | `check:extra:task`                      | [Cy’s architecture and Nix checks](labs/cy/vite.config.ts), in addition to shared checks |
+| Root command                      | Task selected in participating packages | Example                                                                                 |
+| --------------------------------- | --------------------------------------- | --------------------------------------------------------------------------------------- |
+| `pnpm build`                      | `build:task`                            | [Build the API](labs/cy/apps/api/vite.config.ts)                                        |
+| `pnpm test`                       | `test:task`                             | [Build the CLI and API before CLI tests](labs/cy/apps/cli/vite.config.ts)               |
+| `pnpm check:types`                | `check:types:task`                      | [Type-check the root tools](vite.config.ts) and [Cy](labs/cy/vite.config.ts) separately |
+| `pnpm format` / `pnpm format:fix` | `format:task` / `format:fix:task`       | [Cy Nix files](labs/cy/vite.config.ts) alongside the root flake and Oxfmt               |
+| `pnpm check`                      | `check:extra:task`                      | [Cy’s test discovery, Nix formatting and Effect diagnostics](labs/cy/vite.config.ts)    |
 
 Run `pnpm exec vp run -r --dry-run test:task` to see which suites and builds will run. Replace `test:task` with any task in the table to check its coverage.
 
 ## Repository checks
 
-From the root, run `pnpm install --frozen-lockfile`, then `pnpm peers check`, `pnpm check`, [`pnpm knip`](knip.ts) and `pnpm check:types`. The JavaScript test suite currently needs Cy’s native tools:
+After `pnpm install --frozen-lockfile`, run `pnpm check` for all JS static checks: formatting, lint, TypeScript, lab checks, peers, [Knip](knip.ts) and [workspace declarations](check-workspaces.ts). It does not build applications or run tests. Use `pnpm check:fix` to apply available format and lint fixes, then recheck.
+
+Use `pnpm lint` for Oxlint alone and `pnpm format` for formatting alone. Each has a matching `:fix` command. `pnpm check:deps` runs Knip; `pnpm check:workspaces` checks private package names, local links and cross-lab dependencies. CI runs `node check-workspaces.ts` before installing JS dependencies. A fresh pnpm install rejects declared workspace cycles.
+
+Never import another lab’s implementation. The manifest check catches direct dependencies on private lab names, not every source import. Review aliases, relative paths, computed imports and indirect re-exports across lab boundaries.
+
+The JS test suite needs Cy’s native tools:
 
 ```sh
 nix develop .#cy -c pnpm test
@@ -65,7 +72,7 @@ On PRs and pushes to `main`, [CI](.github/workflows/ci.yml) uses the [changed pa
 | Job                  | What it checks                                                                                                                            |
 | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
 | Repository tooling   | `pnpm format:docs` checks Markdown. Shared changes also run `pnpm check:root` for the root flake, formatting, lint and TypeScript config. |
-| JavaScript workspace | Knip checks dependencies across JS packages. Manifest or shared tooling changes also run `pnpm peers check`.                              |
+| JavaScript workspace | `pnpm check:deps` runs Knip. Manifest or shared tooling changes also run `pnpm peers check`.                                              |
 | Lab workflow         | Code and workflow changes select the owning lab. Shared JS and root Nix inputs select all JS labs. Unknown shared inputs select all labs. |
 
 Markdown at the root of the repository or a lab, or in their `docs/` trees, needs formatting only. Native code changes alone need no pnpm jobs.

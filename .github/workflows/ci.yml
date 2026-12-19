@@ -76,7 +76,7 @@ jobs:
       - uses: $/.github/actions/setup
       - if: needs.changes.outputs.js == 'deps'
         run: nix develop -c pnpm peers check
-      - run: nix develop -c pnpm knip
+      - run: nix develop -c pnpm check:deps
 
   cy:
     needs: changes

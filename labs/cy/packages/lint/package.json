@@ -9,7 +9,6 @@
     "cy": "workspace:*",
     "@types/node": "catalog:",
     "effect": "catalog:",
-    "vite": "catalog:",
     "vite-plus": "catalog:"
   }
 }

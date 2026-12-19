@@ -8,9 +8,17 @@ export default defineConfig({
   run: {
     tasks: {
       'check:extra:task': {
+        command: 'vp run check:effect --severity error',
+        dependsOn: ['check:tests', 'format:task'],
+        cache: false,
+      },
+      'format:task': {
         command: "sh -c 'nixfmt --check nix/*.nix'",
-        dependsOn: ['check:architecture'],
         cache: { input: inputs, output: [] },
+      },
+      'format:fix:task': {
+        command: "sh -c 'nixfmt nix/*.nix'",
+        cache: false,
       },
       'check:types:task': {
         command: 'tsc --noEmit -p tsconfig.json',

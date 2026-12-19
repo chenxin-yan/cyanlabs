@@ -19,8 +19,6 @@ jobs:
         with:
           lab: cy
       - run: nix develop .#cy -c pnpm --filter cy check
-      - run: nix develop .#cy -c pnpm --filter cy check:types
-      - run: nix develop .#cy -c pnpm --filter cy check:effect --severity error
       - run: nix develop .#cy -c pnpm --filter cy test
         env:
           CY_RELEASE: ${{ github.sha }}
