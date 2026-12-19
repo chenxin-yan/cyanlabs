@@ -13,7 +13,7 @@
     "lint:fix": "vp lint --fix",
     "format": "nixfmt --check flake.nix && vp fmt --check && vp run -r format:task",
     "format:fix": "nixfmt flake.nix && vp fmt && vp run -r format:fix:task",
-    "check": "node scripts/check-workspaces.ts && vp run check:task && vp run check:types && pnpm peers check && vp run check:deps",
+    "check": "node scripts/check-workspaces.ts && vp run -r check:task && vp run check:types && pnpm peers check && vp run check:deps",
     "check:deps": "knip",
     "check:fix": "vp run format:fix && vp run lint:fix && vp run check",
     "check:root": "nixfmt --check flake.nix && vp fmt --check . '!labs/**' '!**/*.md' && vp lint --ignore-pattern 'labs/**' && vp run check:types:task",

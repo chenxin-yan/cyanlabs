@@ -38,7 +38,7 @@ Changes to watched Nix files can reload without another approval. If evaluation 
 
 Use `pnpm run` to list commands in the current package. The [root scripts](package.json) run across the workspace. Use `pnpm --filter <package> <command>` for one package.
 
-- Keep tool configuration in its standard location. Put standalone utilities in the owning workspace’s `scripts/` directory and tests in `test/`. For example, the [manifest check](scripts/check-workspaces.ts) belongs to the repository; [test discovery](labs/cy/scripts/check-tests.ts) belongs to Cy. Use a separate package for a shared library or a toolchain with its own dependencies and lifecycle.
+- Keep tool configuration in its standard location. Put standalone utilities in the owning workspace’s `scripts/` directory and tests in `test/`. For example, the [manifest check](scripts/check-workspaces.ts) belongs to the repository; [Cy’s architecture tests](labs/cy/test/runtime/architecture.test.ts) belong to the lab. Use a separate package for a shared library or a toolchain with its own dependencies and lifecycle.
 - Put commands people run in `package.json`: `dev`, `build`, `test`, `check`, `lint` and `format`. Add only the commands the package needs.
 - Use `check:<subject>` for a focused check (e.g. `check:types` or `check:deps`). Use `:fix` for commands that rewrite source files. Keep generation explicit, such as `pnpm --filter @cy/db generate`.
 - Put prerequisites and caching in `vite.config.ts`. Use the suffix `:task` to distinguish a [Vite task](https://viteplus.dev/guide/run#task-definitions) from its pnpm script. The root discovers these names with `vp run -r`:
@@ -49,7 +49,7 @@ Use `pnpm run` to list commands in the current package. The [root scripts](packa
 | `pnpm test`                       | `test:task`                             | [Build the CLI and API before CLI tests](labs/cy/apps/cli/vite.config.ts)               |
 | `pnpm check:types`                | `check:types:task`                      | [Type-check the root tools](vite.config.ts) and [Cy](labs/cy/vite.config.ts) separately |
 | `pnpm format` / `pnpm format:fix` | `format:task` / `format:fix:task`       | [Cy Nix files](labs/cy/vite.config.ts) alongside the root flake and Oxfmt               |
-| `pnpm check`                      | `check:extra:task`                      | [Cy’s test discovery, Nix formatting and Effect diagnostics](labs/cy/vite.config.ts)    |
+| `pnpm check`                      | `check:task`                            | [Root checks](vite.config.ts) and [Cy’s checks](labs/cy/vite.config.ts)                 |
 
 Run `pnpm exec vp run -r --dry-run test:task` to see which suites and builds will run. Replace `test:task` with any task in the table to check its coverage.
 

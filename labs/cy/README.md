@@ -99,8 +99,7 @@ packages/
   db/                   # @cy/db: migration tooling, never a runtime library
     drizzle.config.ts
     migrations/         # one committed SQL/snapshot history
-scripts/                # Cy test discovery
-test/runtime/           # Workspace and lint integration tests
+test/runtime/           # Test discovery, workspace and lint integration tests
 infra/                  # @cy/infra: Alchemy cloud resources (ADR-0023); never imported by apps
 nix/                    # CLI package, development shell, Home Manager module
                         # and the NixOS module the server imports (ADR-0023)
@@ -394,7 +393,7 @@ pnpm check
 CY_RELEASE=$(git rev-parse HEAD) pnpm test
 ```
 
-The [lab scripts](package.json) follow the [workspace conventions](../../README.md#javascript-scripts). `pnpm check` runs Vite+ formatting and lint, TypeScript, Nix formatting, test discovery and Effect diagnostics at error severity. Use `pnpm check:types`, `pnpm check:tests` or `pnpm check:effect` for one area. The last command also shows advisory diagnostics ([tooling trial](docs/research/effect-developer-guidance.md#diagnostics-trial-and-review)).
+The [lab scripts](package.json) follow the [workspace conventions](../../README.md#javascript-scripts). `pnpm check` runs Vite+ formatting and lint, TypeScript, Nix formatting and Effect diagnostics at error severity. Use `pnpm check:types` for TypeScript alone or `pnpm check:effect` for Effect diagnostics, including advisory messages ([tooling trial](docs/research/effect-developer-guidance.md#diagnostics-trial-and-review)).
 
 Changes under `.github/` also run [zizmor](../../.github/workflows/zizmor.yml). Review that result before merging; it is separate because the workflow skips unrelated changes. CI never deploys to the Pi. See [hosted deployment](#hosted-deployment).
 
@@ -412,7 +411,7 @@ At the root, `pnpm test` runs each participating package’s `test:task`. `pnpm 
 
 Oxlint does not provide full Svelte template lint coverage. The owner accepts compiler/type/accessibility diagnostics as the initial complement; no Svelte-specific ESLint pass is selected. These checks are not a substitute for accessible UI design or browser verification. Add component-level Vitest tests when meaningful behavior warrants them; do not duplicate whole suites merely to use both runners.
 
-Keep tests in the package they exercise, outside `src/`. Packages using `packageTests` discover `*.test.ts` under `test/unit/` (portable behavior) and `test/runtime/` (processes, files, sockets and databases). [Test discovery](scripts/check-tests.ts) checks Vitest filenames against that pattern, requires a local `test` script and verifies the lab’s Vite dry-run plan selects the package’s `test:task`. Create only the directories a suite needs. Use the matching Effect v4/Vitest helper for portable Module and Workflow behavior. Test built artifacts where packaging matters. Keep package-specific fixtures with the suite that owns them.
+Keep tests in the package they exercise, outside `src/`. Packages using `packageTests` discover `*.test.ts` under `test/unit/` (portable behavior) and `test/runtime/` (processes, files, sockets and databases). During `pnpm test`, an [architecture test](test/runtime/architecture.test.ts) compares conventional Vitest filenames with the suites in Cy’s Vite dry-run plan. Each suite needs a local `test` script and a `test:task` that uses the shared layout. Create only the directories a suite needs. Use the matching Effect v4/Vitest helper for portable Module and Workflow behavior. Test built artifacts where packaging matters. Keep package-specific fixtures with the suite that owns them.
 
 For shared process fixtures, declare `@cy/testing` as a workspace devDependency. Its [host, Postgres and restic helpers](packages/testing/src/) manage disposable resources, not application builds. The calling suite chooses the migration executable and owns cleanup. Production source must not import `@cy/testing` or files in `test/`, even through an alias or re-export. In the CLI suite, only request the file-scoped `apiUrl` fixture when a test needs the live server. It starts Postgres and creates a backup on first use, then stops the API before database cleanup.
 

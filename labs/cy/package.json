@@ -5,8 +5,7 @@
   "scripts": {
     "build": "vp run -F './apps/*' --fail-if-no-match build:task",
     "test": "vp run -F './**' --fail-if-no-match test:task",
-    "check": "vp check . && vp run check:types && vp run check:extra:task",
-    "check:tests": "node scripts/check-tests.ts",
+    "check": "vp check . && vp run check:types && vp run check:task",
     "check:types": "vp run check:types:task",
     "check:effect": "effect-tsgo diagnostics --project tsconfig.json --lspconfig {} --format text"
   },

@@ -1,32 +1,46 @@
-import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { globSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
+import { Schema } from 'effect';
 import { expect, it } from 'vite-plus/test';
+import { configDefaults } from 'vite-plus/test/config';
 
-import { checkTests } from '../../scripts/check-tests.ts';
+import { packageTests } from '../../vite.shared.ts';
 
-it('rejects missing test tasks and misplaced tests without imposing Cy’s layout on other labs', () => {
-  const root = mkdtempSync(join(tmpdir(), 'cy-tests-'));
-  const dir = 'labs/cy/packages/example';
-  const selected = [dir];
-  try {
-    mkdirSync(join(root, 'labs/other/src'), { recursive: true });
-    writeFileSync(join(root, 'labs/other/src/other.spec.ts'), '');
-    mkdirSync(join(root, dir, 'test/unit'), { recursive: true });
-    writeFileSync(join(root, dir, 'test/unit/example.test.ts'), '');
-    const manifest = join(root, dir, 'package.json');
-    writeFileSync(manifest, '{}');
-    expect(() => checkTests(root, selected)).toThrow(/needs a test script/);
-    writeFileSync(manifest, '{"scripts":{"test":"vp test run"}}');
-    expect(() => checkTests(root, [])).toThrow(/undiscovered test/);
-    expect(() => checkTests(root, selected)).not.toThrow();
-    writeFileSync(join(root, dir, 'test/unit/hidden.spec.ts'), '');
-    expect(() => checkTests(root, selected)).toThrow(/hidden.spec.ts/);
-  } finally {
-    rmSync(root, { recursive: true, force: true });
+it('includes every Cy test in the lab plan and exposes a local test script for each suite', () => {
+  // Vite expands the lab script into steps that include builds as well as tests.
+  const task = Schema.Struct({ name: Schema.String, package: Schema.String });
+  const step = Schema.Struct({ plan: Schema.Record(Schema.String, task) });
+  const plan = Schema.Struct({ 'labs/cy#test': Schema.Struct({ steps: Schema.Array(step) }) });
+  const readPlan = Schema.decodeUnknownSync(Schema.fromJsonString(Schema.Struct({ plan })));
+  const json = execFileSync('vp', ['run', '--dry-run', '--json', 'test'], { encoding: 'utf8' });
+  const { steps } = readPlan(json).plan['labs/cy#test'];
+
+  const root = resolve('../..');
+  const selected = new Set<string>();
+  for (const { name, package: dir } of steps.flatMap(entry => Object.values(entry.plan))) {
+    if (name !== 'test:task') {
+      continue;
+    }
+    const cwd = join(root, dir);
+    const manifest: unknown = JSON.parse(readFileSync(join(cwd, 'package.json'), 'utf8'));
+    expect(manifest, `${dir} needs a test script`).toHaveProperty('scripts.test', expect.stringMatching(/\S/));
+    for (const file of globSync(packageTests.include, { cwd })) {
+      selected.add(join(dir, file));
+    }
   }
+
+  // Include orphaned repository tests, but leave sibling labs to their own runners.
+  const files = globSync(configDefaults.include, {
+    cwd: root,
+    exclude: [...configDefaults.exclude, '**/dist/**', 'labs/!(cy)/**'],
+  });
+  expect(
+    files.filter(file => !selected.has(file)),
+    'Check test:task and the test/{unit,runtime} layout',
+  ).toEqual([]);
 });
 
 it('rejects registry versions of private packages and dependencies between labs before install', () => {

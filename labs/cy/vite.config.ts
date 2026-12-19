@@ -10,9 +10,9 @@ export default defineConfig({
   run: {
     tasks: {
       'test:task': testTask,
-      'check:extra:task': {
+      'check:task': {
         command: 'vp run check:effect --severity error',
-        dependsOn: ['check:tests', 'format:task'],
+        dependsOn: ['format:task'],
         cache: false,
       },
       'format:task': {

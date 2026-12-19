@@ -12,7 +12,7 @@
 ## Checks and builds
 
 - [By default](https://viteplus.dev/config/run), `vp run` caches `run.tasks` but not `package.json` scripts. Keep Cy’s process tests uncached (`cache: false`). Preserve [`dependsOn`](https://viteplus.dev/config/run#dependson): API tests need `build:task`; CLI tests need both `build:task` and `@cy/api#build:task`. Direct `vp test` bypasses these prerequisites.
-- Vite+ recommends [`vp check`](https://viteplus.dev/guide/check) for development. It checks formatting first, then lint and TypeScript diagnostics with both `lint.options.typeAware` and `typeCheck` enabled. Formatting failure stops it unless `--continue-on-error` is set. It doesn’t run Cy’s separate `tsc --noEmit`, nixfmt, test discovery, Effect or test commands.
+- Vite+ recommends [`vp check`](https://viteplus.dev/guide/check) for development. It checks formatting first, then lint and TypeScript diagnostics with both `lint.options.typeAware` and `typeCheck` enabled. Formatting failure stops it unless `--continue-on-error` is set. It doesn’t run Cy’s separate `tsc --noEmit`, nixfmt, Effect or test commands.
 
 ## Test selection
 

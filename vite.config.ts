@@ -50,7 +50,7 @@ export default defineConfig({
   // Non-emitting checks are fingerprinted, with nothing to restore.
   run: {
     tasks: {
-      'check:task': check('vp check && nixfmt --check flake.nix && vp run -r check:extra:task'),
+      'check:task': check('vp check && nixfmt --check flake.nix'),
       'check:types:task': check('tsc --noEmit -p tsconfig.json'),
     },
   },
