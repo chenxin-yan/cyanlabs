@@ -81,9 +81,9 @@ pub fn poll(demo: &mut Demo, now: f64, tx: &mut Tx) -> bool {
     true
 }
 
-fn button(label: &'static str, action: fn(&mut Demo, &mut Tx)) -> El {
+fn button(key: &'static str, label: &'static str, action: fn(&mut Demo, &mut Tx)) -> El {
     row()
-        .key(label)
+        .key(key)
         .role("button")
         .label(label)
         .hit()
@@ -131,9 +131,9 @@ pub fn view(demo: &Demo, _: &mut Cx<Demo>) -> El {
                 ),
         );
     if *phase == Phase::Idle {
-        pill = pill.child(button("Play", Demo::play));
+        pill = pill.child(button("Play", "Play", Demo::play));
     }
-    pill.child(button(close, Demo::close))
+    pill.child(button("dismiss", close, Demo::close))
 }
 
 pub fn app() -> App<Demo> {
@@ -160,9 +160,13 @@ mod tests {
         rt
     }
 
+    fn center(rt: &Runtime<Demo>, label: &str) -> (f32, f32) {
+        let [left, top, width, height] = rt.find_by_role("button", label).unwrap().rect;
+        (left + width / 2.0, top + height / 2.0)
+    }
+
     fn click(rt: &mut Runtime<Demo>, label: &str) {
-        rt.find_by_role("button", label).unwrap();
-        let (x, y) = rt.find(label).unwrap();
+        let (x, y) = center(rt, label);
         rt.pointer_down(x, y);
         rt.pointer_up(x, y);
         rt.frame(0.0);
@@ -208,6 +212,25 @@ mod tests {
     }
 
     #[test]
+    fn cancel_press_survives_the_change_to_done() {
+        let mut rt = render();
+        click(&mut rt, "Play");
+        rt.frame(0.9);
+        rt.frame(2.1);
+        rt.frame(0.74);
+        assert_eq!(rt.state.session.phase(), &Phase::Processing);
+        let (x, y) = center(&rt, "Cancel");
+        rt.pointer_down(x, y);
+        rt.frame(0.0);
+        rt.frame(0.17);
+        rt.find_by_role("button", "Done").unwrap();
+        rt.pointer_up(x, y);
+        rt.frame(0.0);
+        assert_eq!(rt.state.session.phase(), &Phase::Idle);
+        assert_eq!(rt.take_shell_request(), Some(rune::Shell::Close));
+    }
+
+    #[test]
     fn cancel_removes_the_pending_result() {
         let mut rt = render();
         click(&mut rt, "Play");
@@ -218,6 +241,6 @@ mod tests {
         assert_eq!(rt.take_shell_request(), Some(rune::Shell::Close));
         rt.frame(1.1);
         assert_eq!(rt.state.session.phase(), &Phase::Idle);
-        assert!(rt.find("Done").is_none());
+        assert!(rt.find_all_by_role("button", "Done").is_empty());
     }
 }

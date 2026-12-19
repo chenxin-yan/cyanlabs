@@ -27,7 +27,7 @@ cargo test --locked --workspace
 cargo build --locked --workspace
 ```
 
-To check isolation, copy this directory without `target/` outside the repository and repeat the commands there. The workspace tests drive the overlay view with pointer events and a virtual clock. To replay **Play** on the overlay itself without starting the menu bar, use `--realtime` so the overlay timers elapse during the replay:
+To check isolation, copy this directory without `target/` outside the repository and repeat the commands there. The workspace tests drive the view with pointer events and a virtual clock. A separate replay checks that cancelling hides the registered overlay. To replay **Play** on the overlay itself without starting the menu bar, use `--realtime` so the overlay timers elapse during the replay:
 
 ```sh
 printf '%s\n' '[{"t":0.1,"type":"tap","key":"Play"}]' > target/play.json
@@ -39,7 +39,7 @@ RUNE_CPU_FIRST=only cargo run --locked -- --window schwa-demo --realtime \
 
 Headless tests cannot verify native focus or menu-bar behavior. Use a disposable TextEdit document and a browser text area with synthetic text only.
 
-1. Put the caret between two words. Open the demo and play it. While it runs, type a character. Check that it appears at the original caret without clicking back into the field.
+1. Put the caret between two words. Open the demo and play it. With multiple displays, check that it opens on the display where you selected **Show Demo**. While it runs, type a character. Check that it appears at the original caret without clicking back into the field.
 2. Repeat with a selection. Cancel during the hold, then during processing on a second run. Check that the overlay disappears, no draft reappears and the selection and text stay unchanged.
 3. Play again, switch tabs or windows and let the preview expire. Check that focus stays where you moved it, no field changes and nothing submits.
 4. Reopen the overlay. Check that it starts idle. Quit and check that the menu item disappears.
