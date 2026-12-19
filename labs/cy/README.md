@@ -99,7 +99,8 @@ packages/
   db/                   # @cy/db: migration tooling, never a runtime library
     drizzle.config.ts
     migrations/         # one committed SQL/snapshot history
-  lint/                 # @cy/lint: test discovery and lint fixtures
+scripts/                # Cy test discovery
+test/runtime/           # Workspace and lint integration tests
 infra/                  # @cy/infra: Alchemy cloud resources (ADR-0023); never imported by apps
 nix/                    # CLI package, development shell, Home Manager module
                         # and the NixOS module the server imports (ADR-0023)
@@ -114,7 +115,7 @@ Internal packages export TypeScript source through explicit package exports. The
 
 ### Adding a package
 
-- Declare each dependency where it is used. Keep `cy` and `@cy/*` private and use `workspace:*` for every reference to them. The [root manifest check](../../check-workspaces.ts) enforces this because the npm scope is not ours. Use `catalog:` for external versions. Root tools belong at the root; package-specific build and test tools belong in that package's `devDependencies`. For the API, `dependencies` also defines which external packages the shipped Node code may import.
+- Declare each dependency where it is used. Keep `cy` and `@cy/*` private and use `workspace:*` for every reference to them. The [root manifest check](../../scripts/check-workspaces.ts) enforces this because the npm scope is not ours. Use `catalog:` for external versions. Root tools belong at the root; package-specific build and test tools belong in that package's `devDependencies`. For the API, `dependencies` also defines which external packages the shipped Node code may import.
 - [tsconfig.base.json](../../tsconfig.base.json) owns compiler options. [tsconfig.json](tsconfig.json) selects Cy files. Add a local project extending the base only for a distinct consumer or target, as with the [CLI](apps/cli/tsconfig.json). [Vite+](https://viteplus.dev/guide/monorepo) uses ordinary imports instead: package configs opt into [shared settings](vite.shared.ts), and the [root config](../../vite.config.ts) owns lint and format policy.
 - If a library needs independent publication, revisit [ADR-0008](docs/adr/0008-monorepo-contract.md) for that package first. Give it its own build and declaration output, explicit exports and a consumer test against the packed tarball. Don't make private packages build just to support that possibility.
 
@@ -407,11 +408,11 @@ pnpm --filter @cy/cli test -t 'unreachable'
 pnpm --filter @cy/cli build
 ```
 
-At the root, `pnpm test` runs each participating package’s `test:task`. Each package with tests exposes `pnpm test` for its own suite. [Vite Task](docs/research/workspace-scripts.md) can reuse builds but runs every test suite uncached. Bare `vp test` skips build prerequisites. Share defaults in `vite.shared.ts` and declare package-specific dependencies in each `vite.config.ts`.
+At the root, `pnpm test` runs each participating package’s `test:task`. `pnpm --filter cy test` selects Cy’s own [tooling tests](test/runtime/architecture.test.ts) and the suites in its child workspaces. Each package with tests exposes `pnpm test` for its own suite. [Vite Task](docs/research/workspace-scripts.md) can reuse builds but runs every test suite uncached. Bare `vp test` skips build prerequisites. Share defaults in `vite.shared.ts` and declare package-specific dependencies in each `vite.config.ts`.
 
 Oxlint does not provide full Svelte template lint coverage. The owner accepts compiler/type/accessibility diagnostics as the initial complement; no Svelte-specific ESLint pass is selected. These checks are not a substitute for accessible UI design or browser verification. Add component-level Vitest tests when meaningful behavior warrants them; do not duplicate whole suites merely to use both runners.
 
-Keep tests in the package they exercise, outside `src/`. Packages using `packageTests` discover `*.test.ts` under `test/unit/` (portable behavior) and `test/runtime/` (processes, files, sockets and databases). [Test discovery](packages/lint/src/check-tests.ts) checks Vitest filenames against that pattern, requires a local `test` script and verifies the lab’s Vite dry-run plan selects the package’s `test:task`. Create only the directories a suite needs. Use the matching Effect v4/Vitest helper for portable Module and Workflow behavior. Test built artifacts where packaging matters. Keep package-specific fixtures with the suite that owns them.
+Keep tests in the package they exercise, outside `src/`. Packages using `packageTests` discover `*.test.ts` under `test/unit/` (portable behavior) and `test/runtime/` (processes, files, sockets and databases). [Test discovery](scripts/check-tests.ts) checks Vitest filenames against that pattern, requires a local `test` script and verifies the lab’s Vite dry-run plan selects the package’s `test:task`. Create only the directories a suite needs. Use the matching Effect v4/Vitest helper for portable Module and Workflow behavior. Test built artifacts where packaging matters. Keep package-specific fixtures with the suite that owns them.
 
 For shared process fixtures, declare `@cy/testing` as a workspace devDependency. Its [host, Postgres and restic helpers](packages/testing/src/) manage disposable resources, not application builds. The calling suite chooses the migration executable and owns cleanup. Production source must not import `@cy/testing` or files in `test/`, even through an alias or re-export. In the CLI suite, only request the file-scoped `apiUrl` fixture when a test needs the live server. It starts Postgres and creates a backup on first use, then stops the API before database cleanup.
 

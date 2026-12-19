@@ -22,5 +22,5 @@ runs:
             filters+=(--filter "./labs/$LAB" --filter "./labs/$LAB/**")
           fi
         fi
-        nix develop -c node check-workspaces.ts
+        nix develop -c node scripts/check-workspaces.ts
         nix develop -c pnpm "${filters[@]}" install --frozen-lockfile

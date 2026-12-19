@@ -6,6 +6,12 @@ function isObject(value: unknown): value is object {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
+// Check both the declared name and any named target, e.g. "alias": "workspace:@cy/core@*".
+function dependencyNames(name: string, version: unknown) {
+  const target = typeof version === 'string' && /^(?:npm|workspace):((?:@[^/]+\/)?[^@/]+)/.exec(version)?.[1];
+  return target ? [name, target] : [name];
+}
+
 // Run before installation using pnpm's workspace list and only Node built-ins.
 const paths = execFileSync('pnpm', ['-r', 'list', '--depth', '-1', '--parseable'], { encoding: 'utf8' });
 const projects = paths
@@ -37,16 +43,18 @@ for (const { dir, lab, child } of projects) {
     ) {
       continue;
     }
-    for (const [name, version] of Object.entries(group)) {
-      const owner = name.startsWith('@') ? name.slice(1).split('/')[0] : name;
-      if (!labs.has(owner)) {
-        continue;
-      }
-      if (owner !== lab) {
-        throw new Error(`${file}: cross-lab dependency on ${name}`);
-      }
-      if (version !== 'workspace:*') {
-        throw new Error(`${file}: ${name} must use workspace:*`);
+    for (const [dependency, version] of Object.entries(group)) {
+      for (const name of dependencyNames(dependency, version)) {
+        const owner = name.startsWith('@') ? name.slice(1).split('/')[0] : name;
+        if (!labs.has(owner)) {
+          continue;
+        }
+        if (owner !== lab) {
+          throw new Error(`${file}: cross-lab dependency on ${name}`);
+        }
+        if (version !== 'workspace:*') {
+          throw new Error(`${file}: ${name} must use workspace:*`);
+        }
       }
     }
   }

@@ -3,6 +3,8 @@ packages:
   - labs/*/apps/*
   - labs/*/packages/*
 strictPeerDependencies: true
+# Running a check must not install dependencies or rewrite the lockfile.
+verifyDepsBeforeRun: error
 disallowWorkspaceCycles: true
 minimumReleaseAge: 1440
 minimumReleaseAgeStrict: true

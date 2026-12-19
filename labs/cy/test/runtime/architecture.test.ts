@@ -5,7 +5,7 @@ import { join, resolve } from 'node:path';
 
 import { expect, it } from 'vite-plus/test';
 
-import { checkTests } from '../../src/check-tests.ts';
+import { checkTests } from '../../scripts/check-tests.ts';
 
 it('rejects missing test tasks and misplaced tests without imposing Cy’s layout on other labs', () => {
   const root = mkdtempSync(join(tmpdir(), 'cy-tests-'));
@@ -39,15 +39,21 @@ it('rejects registry versions of private packages and dependencies between labs 
     writeFileSync(join(cwd, 'labs/cy/package.json'), '{"name":"cy","private":true}');
     writeFileSync(join(cwd, 'labs/cy/packages/core/package.json'), '{"name":"@cy/core","private":true}');
     const check = () =>
-      spawnSync(process.execPath, [resolve('../../../../check-workspaces.ts')], { cwd, encoding: 'utf8' });
+      spawnSync(process.execPath, [resolve('../../scripts/check-workspaces.ts')], { cwd, encoding: 'utf8' });
     const other = join(cwd, 'labs/other/package.json');
     writeFileSync(other, '{"name":"other","private":true,"dependencies":{"@cy/core":"workspace:*"}}');
     expect(check().stderr).toContain('cross-lab dependency');
+    for (const alias of ['workspace:@cy/core@*', 'npm:@cy/core@1.0.0', 'workspace:cy@*', 'npm:cy']) {
+      writeFileSync(other, JSON.stringify({ name: 'other', private: true, dependencies: { alias } }));
+      expect(check().stderr, alias).toContain('cross-lab dependency');
+    }
     writeFileSync(other, '{"name":"other"}');
     expect(check().stderr).toContain('expected a private package');
-    writeFileSync(other, '{"name":"other","private":true}');
+    writeFileSync(other, '{"name":"other","private":true,"dependencies":{"alias":"npm:@cycle/core@1"}}');
     const manifest = join(cwd, 'labs/cy/package.json');
     writeFileSync(manifest, '{"name":"cy","private":true,"devDependencies":{"@cy/core":"latest"}}');
+    expect(check().stderr).toContain('must use workspace:*');
+    writeFileSync(manifest, '{"name":"cy","private":true,"devDependencies":{"alias":"npm:@cy/core@1"}}');
     expect(check().stderr).toContain('must use workspace:*');
     writeFileSync(manifest, '{"name":"cy","private":true,"devDependencies":{"@cy/core":"workspace:*"}}');
     expect(check().status).toBe(0);
@@ -57,8 +63,10 @@ it('rejects registry versions of private packages and dependencies between labs 
 });
 
 it('Oxlint rejects server and test imports, type-only cycles and CommonJS loaders but permits ESM', () => {
-  const dir = mkdtempSync('src/fixture-');
+  const fixture = mkdtempSync('packages/fixture-');
+  const dir = join(fixture, 'src');
   try {
+    mkdirSync(dir);
     writeFileSync(join(dir, 'a.ts'), "import type { B } from './b.ts';\nexport type A = B;\n");
     writeFileSync(join(dir, 'b.ts'), "import type { A } from './a.ts';\nexport type B = A | 1;\n");
     writeFileSync(join(dir, 'require.ts'), 'require("node:fs");');
@@ -75,6 +83,6 @@ it('Oxlint rejects server and test imports, type-only cycles and CommonJS loader
     }
     expect(lint.stdout).not.toContain('valid.ts:');
   } finally {
-    rmSync(dir, { recursive: true, force: true });
+    rmSync(fixture, { recursive: true, force: true });
   }
 });

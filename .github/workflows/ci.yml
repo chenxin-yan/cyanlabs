@@ -62,7 +62,7 @@ jobs:
       - uses: $/.github/actions/setup
         with:
           lab: .
-      - run: nix develop -c pnpm format:docs
+      - run: nix develop -c pnpm exec vp fmt --check '**/*.md'
       - if: needs.changes.outputs.root == 'full'
         run: nix develop -c pnpm check:root
 

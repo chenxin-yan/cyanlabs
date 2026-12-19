@@ -2,9 +2,10 @@ import { execFileSync } from 'node:child_process';
 import { globSync, readFileSync } from 'node:fs';
 import { join, matchesGlob, relative } from 'node:path';
 
-import { packageTests } from 'cy/test-config';
 import { Schema } from 'effect';
 import { configDefaults } from 'vite-plus/test/config';
+
+import { packageTests } from '../vite.shared.ts';
 
 const hasTest = Schema.is(Schema.Struct({ scripts: Schema.Struct({ test: Schema.NonEmptyString }) }));
 

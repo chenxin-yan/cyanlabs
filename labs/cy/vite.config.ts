@@ -1,12 +1,15 @@
 import { defineConfig } from 'vite-plus';
 
 import { toolchain } from '../../vite.shared.ts';
+import { packageTests, testTask } from './vite.shared.ts';
 
 const inputs = [...toolchain, '!apps/api/dist/**', '!apps/cli/.crust/**'];
 
 export default defineConfig({
+  test: packageTests,
   run: {
     tasks: {
+      'test:task': testTask,
       'check:extra:task': {
         command: 'vp run check:effect --severity error',
         dependsOn: ['check:tests', 'format:task'],
