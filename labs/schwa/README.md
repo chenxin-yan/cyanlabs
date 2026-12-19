@@ -45,7 +45,9 @@ pnpm --filter cyanlabs --filter schwa install --frozen-lockfile
 pnpm exec vp run schwa#dev
 ```
 
-Use `schwa#check` for a quick compiler check, `schwa#build` to build, `schwa#test` to run the full suite and `schwa#lint` for Clippy. `schwa#format` only checks formatting; `schwa#format:fix` rewrites Rust files. Inside `labs/schwa`, omit the prefix, for example `pnpm exec vp run test`.
+Use `schwa#check` for all static checks. It runs `schwa#format` (read-only) and `schwa#lint` (Clippy, including compilation checks for all targets). For quicker compiler feedback without formatting or linting, use `schwa#check:types` (`cargo check --locked --workspace`).
+
+`schwa#format:fix` rewrites Rust files. `schwa#build` builds the workspace and `schwa#test` runs the full suite. Inside `labs/schwa`, omit the prefix, for example `pnpm exec vp run check`.
 
 These commands are opt-in. They don't join the root’s recursive JavaScript `:task` groups. Cargo handles incremental builds, and native CI runs Cargo directly.
 
