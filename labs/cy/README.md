@@ -33,7 +33,9 @@ See [versions and runtime](#versions-and-runtime) for the files that pin the sta
 
 ## Working in the repository
 
-Run commands from the [repository root](../../README.md#work-on-one-lab). The default shell (including root direnv) supplies the shared tools only. Use the [Cy shell](../../flake.nix) in each terminal for PostgreSQL 18 and restic:
+The [Cy shell](nix/dev-shell.nix) adds PostgreSQL 18 and restic to the shared tools. With [automatic shells](../../README.md#automatic-shells-optional), review [`.envrc`](.envrc), run `direnv allow` in `labs/cy/` and use `pnpm test` there after installation. The root shell alone does not provide these tools.
+
+For manual setup or CI, start at the repository root. A pnpm filter selects packages, not a shell:
 
 ```sh
 nix develop .#cy
