@@ -1,6 +1,6 @@
 # Cyanlabs
 
-Cyanlabs is a public software factory. Each product lives in `labs/<name>/` and can stay here indefinitely or graduate to its own repository. Labs share development tools, not application code or release schedules.
+Cyanlabs is a monorepo for independent products. Each lab lives in `labs/<name>/` and can stay here or move to its own repository. Labs share development tools, not application code or release schedules.
 
 - [Cy](labs/cy/README.md) is a personal productivity system. Its CLI, API, packages, architecture and operating instructions live in `labs/cy/`.
 - The root owns [workspace discovery and dependency versions](pnpm-workspace.yaml), the JS lockfile, [development shells](flake.nix), [Vite+ checks](vite.config.ts) and [CI](.github/workflows/ci.yml).
@@ -18,18 +18,35 @@ pnpm --filter @cy/cli build
 
 The default shell provides Node 26, pnpm 12 and nixfmt. Optionally review [`.envrc`](.envrc) and the flake, then run `direnv allow` with direnv and nix-direnv installed. Neither method starts services.
 
-This example installs the root tools (`cyanlabs`), the Cy CLI and its dependencies (`...`), then builds only the CLI. Substitute your package name and script to work on another lab. To work on Cy with PostgreSQL and restic, use [Cy’s shell and test commands](labs/cy/README.md#working-in-the-repository).
+This builds only the CLI. The `...` selects its dependencies, not every package in the lab. For a whole lab, select its directory and child packages as in [Cy’s setup](labs/cy/README.md#working-in-the-repository).
 
 ## Add a lab
 
 1. Start in `labs/<name>/` with the upstream layout for your stack. Document its commands and native prerequisites there. Keep non-JS tooling such as a Cargo workspace and lockfile inside the lab. Keep secrets and private data out of this public repository.
 2. Only JS labs need a `package.json`. Use `<lab>` for the private root and `@<lab>/<part>` for private packages (for example, `cy` and `@cy/core`). Reserve `@cyanlabs/*` for packages published to npm.
 3. For JS workspaces, set `"private": true` on internal packages. Use `catalog:` for external dependencies and `workspace:*` for internal ones. pnpm discovers lab roots and their `apps/*` and `packages/*` directories. Run `pnpm install` from the root and commit the updated lockfile.
-4. Keep lab-specific checks in the lab. To participate in the root Vite Task runs, define `build:task` or `test:task` in the package’s `vite.config.ts`. Wire in framework-specific type checks separately when the root TypeScript configuration does not apply.
+4. Keep checks in the lab. Use the [script conventions](#javascript-scripts) for JS packages and [register the lab in CI](#ci-and-releases).
+
+## JavaScript scripts
+
+Use `pnpm run` to list commands in the current package. The [root scripts](package.json) run across the workspace. Use `pnpm --filter <package> <command>` for one package.
+
+- Put commands people run in `package.json`: `dev`, `build`, `test`, `check`, `lint` and `format`. Add only the commands the package needs.
+- Use `check:<subject>` for a focused check and `:fix` for commands that rewrite source files. For example, [Cy](labs/cy/package.json) owns `check:architecture`.
+- Put prerequisites and caching in `vite.config.ts`. Use the suffix `:task` to distinguish a [Vite task](https://viteplus.dev/guide/run#task-definitions) from its pnpm script. The root discovers these names with `vp run -r`:
+
+| Root command                 | Task selected in participating packages | Example                                                                                  |
+| ---------------------------- | --------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `pnpm build`                 | `build:task`                            | [Build the API](labs/cy/apps/api/vite.config.ts)                                         |
+| `pnpm test`                  | `test:task`                             | [Build the CLI and API before CLI tests](labs/cy/apps/cli/vite.config.ts)                |
+| `pnpm check:types`           | `check:types:task`                      | [Type-check the root tools](vite.config.ts) and [Cy](labs/cy/vite.config.ts) separately  |
+| `pnpm check` and `pnpm lint` | `check:extra:task`                      | [Cy’s architecture and Nix checks](labs/cy/vite.config.ts), in addition to shared checks |
+
+Run `pnpm exec vp run -r --dry-run test:task` to see which suites and builds will run. Replace `test:task` with any task in the table to check its coverage.
 
 ## Repository checks
 
-For the JavaScript workspace, run `pnpm install --frozen-lockfile`, then `pnpm peers check`, `pnpm check`, `pnpm knip` and `pnpm check:types` from the root. The root runs shared checks and discovers lab checks through Vite Task (`lint:task`, `check:types:task`). Keep product rules in the lab, including any [Knip workspace settings](knip.ts). `pnpm build` and `pnpm test` run participating packages’ tasks. The JavaScript test suite currently needs Cy’s native tools:
+From the root, run `pnpm install --frozen-lockfile`, then `pnpm peers check`, `pnpm check`, [`pnpm knip`](knip.ts) and `pnpm check:types`. The JavaScript test suite currently needs Cy’s native tools:
 
 ```sh
 nix develop .#cy -c pnpm test
@@ -37,13 +54,16 @@ nix develop .#cy -c pnpm test
 
 ## CI and releases
 
-[CI](.github/workflows/ci.yml) always runs [change detection](.github/affected.sh) and the required **CI passed** gate. Everything else depends on the diff:
+On PRs and pushes to `main`, [CI](.github/workflows/ci.yml) uses the [changed paths](.github/affected.sh) to select jobs. Only detection and the required **CI passed** gate always run.
 
-- Code or workflow changes select the owning lab. A move selects both labs. Native-only code changes run no pnpm jobs.
-- JS lab changes also run Knip across the JS dependency graph. Changes to package manifests or shared tooling also check peer dependencies.
-- Shared JS tooling, pnpm and root Nix inputs run root checks and all JS labs. Shared CI and unknown root inputs select every lab.
-- Documentation alone runs formatting, not product builds.
+| Job                  | What it checks                                                                                                                            |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Repository tooling   | `pnpm format:docs` checks Markdown. Shared changes also run `pnpm check:root` for the root flake, formatting, lint and TypeScript config. |
+| JavaScript workspace | Knip checks dependencies across JS packages. Manifest or shared tooling changes also run `pnpm peers check`.                              |
+| Lab workflow         | Code and workflow changes select the owning lab. Shared JS and root Nix inputs select all JS labs. Unknown shared inputs select all labs. |
 
-Register a lab by passing `js:<name>` or `native:<name>` to `affected.sh` in `ci.yml`. Expose its output, call its reusable workflow conditionally, and include its expected result in `CI passed`. Follow [Cy’s example](.github/workflows/ci-cy.yml) for a JS lab. Native workflows supply their own tools and skip the JS setup action. Run `bash .github/test-affected.sh` on Linux to check routing.
+Markdown at the root of the repository or a lab, or in their `docs/` trees, needs formatting only. Native code changes alone need no pnpm jobs.
 
-Wait for **CI passed** before squash-merging. It rejects detection failures and unexpected skips. Releases are independent: CI does not deploy labs.
+**Register a lab:** In [`ci.yml`](.github/workflows/ci.yml), pass `js:<name>` or `native:<name>` to `affected.sh`. Expose the output, call the reusable workflow conditionally and add it to both `needs` and the result checks in `CI passed`. A skipped job is valid only when detection excluded it. [Cy’s workflow](.github/workflows/ci-cy.yml) uses the [JS setup action](.github/actions/setup/action.yml); native workflows provide their own tools.
+
+Wait for **CI passed** before squash-merging. CI does not deploy labs.

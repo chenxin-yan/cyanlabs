@@ -36,8 +36,12 @@ jobs:
           if [[ $GITHUB_EVENT_NAME == pull_request ]]; then
             BASE=$(git merge-base "$BASE" "$TIP")
           fi
-          if ! git diff --quiet "$BASE" "$TIP" -- .github/affected.sh .github/test-affected.sh .github/workflows/ci.yml; then
-            bash .github/test-affected.sh
+          # The final gate checks the selected jobs, not whether routing selected the right ones.
+          if ! git diff --quiet "$BASE" "$TIP" -- .github/affected.sh .github/workflows/ci.yml; then
+            route() { printf '%s\0' "$@" | bash .github/affected.sh js:alpha native:beta; }
+            [[ $(route labs/beta/Cargo.lock) == $'root=none\njs=none\nalpha=false\nbeta=true' ]]
+            [[ $(route labs/alpha/docs/example.test.ts) == $'root=none\njs=code\nalpha=true\nbeta=false' ]]
+            [[ $(route CONTRIBUTING.md labs/alpha/CHANGELOG.md) == $'root=docs\njs=none\nalpha=false\nbeta=false' ]]
           fi
           git diff --no-renames --name-only -z "$BASE" "$TIP" -- |
             bash .github/affected.sh js:cy >> "$GITHUB_OUTPUT"
@@ -55,13 +59,9 @@ jobs:
       - uses: $/.github/actions/setup
         with:
           lab: .
-      - run: nix develop -c pnpm exec vp fmt --check '*.md' 'docs/**' 'labs/*/*.md' 'labs/*/docs/**'
+      - run: nix develop -c pnpm format:docs
       - if: needs.changes.outputs.root == 'full'
-        run: |
-          nix develop -c nixfmt --check flake.nix
-          nix develop -c pnpm exec vp fmt --check . '!labs/**'
-          nix develop -c pnpm exec vp lint --ignore-pattern 'labs/**'
-          nix develop -c pnpm exec tsc --noEmit -p tsconfig.json
+        run: nix develop -c pnpm check:root
 
   js:
     name: JavaScript workspace
@@ -83,6 +83,7 @@ jobs:
     if: needs.changes.outputs.cy == 'true'
     uses: $/.github/workflows/ci-cy.yml
 
+  # Keep this check unconditional: a skipped job is valid only if detection excluded it.
   passed:
     name: CI passed
     needs: [changes, root, js, cy]

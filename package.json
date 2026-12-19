@@ -10,12 +10,14 @@
   "scripts": {
     "build": "vp run -r build:task",
     "knip": "knip",
-    "lint": "vp run -r lint:task && vp lint",
+    "lint": "vp run -r check:extra:task && vp lint",
     "lint:fix": "vp run lint --fix",
     "format": "nixfmt --check flake.nix && vp fmt --check",
+    "format:docs": "vp fmt --check '**/*.md'",
     "format:fix": "nixfmt flake.nix && vp fmt",
     "check": "vp run check:task",
-    "check:fix": "nixfmt flake.nix && vp check --fix && vp run -r lint:task",
+    "check:fix": "nixfmt flake.nix && vp check --fix && vp run -r check:extra:task",
+    "check:root": "nixfmt --check flake.nix && vp fmt --check . '!labs/**' '!**/*.md' && vp lint --ignore-pattern 'labs/**' && vp run check:types:task",
     "check:types": "vp run -r check:types:task",
     "test": "vp run -r test:task"
   },

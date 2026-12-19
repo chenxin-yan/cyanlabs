@@ -37,7 +37,7 @@ Run commands from the [repository root](../../README.md#work-on-one-lab). The de
 
 ```sh
 nix develop .#cy
-pnpm install --frozen-lockfile
+pnpm --filter cyanlabs --filter './labs/cy' --filter './labs/cy/**' install --frozen-lockfile
 pnpm --filter cy test
 ```
 
@@ -402,7 +402,7 @@ pnpm check:effect --severity error
 CY_RELEASE=$(git rev-parse HEAD) pnpm test
 ```
 
-Use `pnpm check:architecture` here to run only Cy’s dependency gate.
+The [lab scripts](package.json) follow the [workspace naming conventions](../../README.md#javascript-scripts). `pnpm check` runs Vite+ checks, then [`check:extra:task`](vite.config.ts) runs the [dependency gate](packages/lint/src/architecture.ts) and checks Nix formatting. Run `pnpm check:architecture` for the gate alone or `nixfmt nix/*.nix` to fix Nix formatting from `labs/cy/`.
 
 Changes under `.github/` also run [zizmor](../../.github/workflows/zizmor.yml). Review that result before merging; it is separate because the workflow skips unrelated changes. CI never deploys to the Pi. See [hosted deployment](#hosted-deployment).
 

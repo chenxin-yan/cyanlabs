@@ -2,15 +2,18 @@
 set -euo pipefail
 
 # Only registered names become outputs. Paths (including deleted files) are NUL-delimited data.
-mapfile -d '' -t paths
+paths=()
 root=none
 js=none
 all=false
-for path in "${paths[@]}"; do
+while IFS= read -r -d '' path; do
+  # Only Markdown at the repo or lab root or in their docs trees is documentation.
+  if [[ $path =~ ^(labs/[^/]+/)?(docs/.*|[^/]+)\.md$ ]]; then
+    if [[ $root == none ]]; then root=docs; fi
+    continue
+  fi
   case "$path" in
-    README.md|AGENTS.md|docs/*|labs/*/README.md|labs/*/AGENTS.md|labs/*/GLOSSARY.md|labs/*/docs/*)
-      if [[ $root == none ]]; then root=docs; fi ;;
-    labs/*/*|.github/workflows/ci-*.yml) ;;
+    labs/*/*|.github/workflows/ci-*.yml) paths+=("$path") ;;
     package.json|pnpm-*|*.ts|tsconfig*.json|flake.nix|flake.lock|.envrc|.github/actions/setup/*)
       root=full; js=deps ;;
     *) root=full; js=deps; all=true ;; # Unknown shared inputs may affect every lab.
@@ -27,7 +30,6 @@ for spec in "$@"; do
   esac
   for path in "${paths[@]}"; do
     case "$path" in
-      labs/"$lab"/README.md|labs/"$lab"/AGENTS.md|labs/"$lab"/GLOSSARY.md|labs/"$lab"/docs/*) ;;
       labs/"$lab"/package.json|labs/"$lab"/*/package.json)
         affected=true
         if [[ $spec == js:* ]]; then js=deps; fi ;;

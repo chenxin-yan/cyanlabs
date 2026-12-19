@@ -7,7 +7,7 @@ const inputs = [...toolchain, '!apps/api/dist/**', '!apps/cli/.crust/**'];
 export default defineConfig({
   run: {
     tasks: {
-      'lint:task': {
+      'check:extra:task': {
         command: "sh -c 'nixfmt --check nix/*.nix'",
         dependsOn: ['check:architecture'],
         cache: { input: inputs, output: [] },

@@ -8,7 +8,7 @@
   "scripts": {
     "build": "vp run -F './apps/*' --fail-if-no-match build:task",
     "test": "vp run -F './apps/*' -F './packages/*' --fail-if-no-match test:task",
-    "check": "vp check . && vp run lint:task",
+    "check": "vp check . && vp run check:extra:task",
     "check:architecture": "node packages/lint/src/architecture.ts ../..",
     "check:types": "vp run check:types:task",
     "check:effect": "effect-tsgo diagnostics --project tsconfig.json --lspconfig {} --format text"
