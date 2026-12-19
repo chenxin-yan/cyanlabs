@@ -21,6 +21,25 @@ function addMigration(name: string, sql: string) {
   writeFileSync(folder + '/migration.sql', sql);
 }
 
+it('enforces backup kinds even in raw SQL', () => {
+  const { env } = pg;
+  execFileSync(process.execPath, ['dist/migrate.mjs'], { env });
+  const sql = (statement: string) =>
+    spawnSync('psql', ['-XAtw', '-v', 'ON_ERROR_STOP=1', '-h', env.CY_POSTGRES_SOCKET, '-d', 'cy', '-c', statement], {
+      env,
+      encoding: 'utf8',
+    });
+  const insert = 'INSERT INTO backup_runs (kind, finished_at, succeeded, release, schema_version) VALUES';
+  const valid = sql(`${insert}
+    ('backup', now(), true, 'fixture', 'fixture'),
+    ('weekly', now(), true, 'fixture', 'fixture'),
+    ('monthly', now(), false, 'fixture', 'fixture')`);
+  expect(valid.status, valid.stderr).toBe(0);
+  const rejected = sql(`${insert} ('unknown', now(), true, 'fixture', 'fixture')`);
+  expect(rejected.status).not.toBe(0);
+  expect(rejected.stderr).toContain('backup_runs_kind_check');
+});
+
 it.each(['empty', 'migrated'])('rolls back every pending migration on a previously %s database', state => {
   const { env } = pg;
   const dir = env.CY_STATE_DIR;

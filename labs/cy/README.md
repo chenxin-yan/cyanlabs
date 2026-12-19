@@ -49,7 +49,9 @@ To run the built server, set `CY_POSTGRES_SOCKET` to an absolute socket director
 
 For development, use the same settings with a disposable database. Run `pnpm --filter @cy/api exec vpx src/migrate.ts`, then `PORT=3000 pnpm --filter @cy/api dev`. In another terminal run `pnpm --filter @cy/cli dev status --server http://127.0.0.1:3000`. Source runs use the committed migration directory directly.
 
-`cy status` reports the release, the schema verified at startup, live database availability, state disk use (rounded up as in `df`), the latest run and the age of the last successful backup. It exits 1 if no backup has succeeded, the last success is over 24 hours old, Postgres stops answering, usage exceeds 85% or disk use cannot be measured. With `--json`, the `UNHEALTHY` error includes the status in `details`. Backup timestamps use UTC with millisecond precision (`YYYY-MM-DDTHH:mm:ss.sssZ`).
+`cy status` summarizes database availability, disk use, backup age and release. It warns if the latest backup or check failed. It exits 1 if no backup has succeeded, the last success is over 24 hours old, Postgres stops answering, disk use exceeds 85% or disk use cannot be measured.
+
+`GET /api/status` and successful `cy status --json` return the full `release`, `database` (`available`, `schemaVersion`), `disk` (`usedPercent`, `limitPercent`) and `backup` (`latestRun`, `lastSuccess`). Only a successful backup resets `lastSuccess.ageSeconds`, not an integrity or restore check. Backup timestamps use UTC with millisecond precision (`YYYY-MM-DDTHH:mm:ss.sssZ`). The CLI’s `UNHEALTHY` JSON error carries the same status in `details`.
 
 `CY_RELEASE` names the release when the applications are built. Unset means `dev`; an explicitly empty value is invalid. Both builds embed it as a constant, so nothing in the environment changes what a built application reports.
 
@@ -145,12 +147,12 @@ An implementation Layer receives its dependencies. Package import must not read 
 
 ### Reading Core and the API
 
-Trace `cy status` in two passes. **At startup**, [main.ts](apps/api/src/main.ts) supplies [Core’s server resources](packages/core/src/server.ts), checks the full [migration history](apps/api/src/database.ts) and connects the handlers to the router before listening. **On each request**, [statusLive](apps/api/src/status.ts) reuses that verified schema version but reads current backup history and disk usage. If Postgres stops responding, the API can still report `databaseUp: false`. If startup verification fails, there is no listening API.
+Trace `cy status` in two passes. **At startup**, [main.ts](apps/api/src/main.ts) supplies [Core’s server resources](packages/core/src/server.ts), checks the full [migration history](apps/api/src/database/migrations.ts) and wires [`Status.live`](apps/api/src/status.ts) into the router before listening. **On each request**, the handler reuses that verified schema version but reads current backup history and disk usage. If Postgres stops responding, the API can still report `database.available: false`. If startup verification fails, there is no listening API.
 
 Use the change you want to make to find its owner:
 
-- **Change the data crossing HTTP:** start with the owning package’s [contract](packages/core/src/contracts.ts). A valid response can report an unhealthy system. For a new operation, describe the [endpoint](packages/core/src/http.ts) alongside its contract. Register new groups in [the assembled API](packages/api-client/src/contract.ts); the [typed client](packages/api-client/src/index.ts) derives its methods from it.
-- **Change how the answer is computed:** edit the handler or the Module it calls. Pass resources in rather than opening connections inside a request. Storage-only changes belong with the [table declaration](apps/api/src/tables.ts) and [migration workflow](#migration-tooling).
+- **Change the data crossing HTTP:** start with the owning package’s [contract](packages/core/src/contracts.ts). A valid response can report an unhealthy system. For a new operation, describe the [endpoint](packages/core/src/http.ts) alongside its contract. Register new groups in [the assembled API](packages/api-client/src/contract.ts); [`ApiClient.make`](packages/api-client/src/index.ts) derives the client methods from it.
+- **Change how the answer is computed:** edit the handler or the Module it calls. Pass resources in rather than opening connections inside a request. Storage-only changes belong with the [table declaration](apps/api/src/database/tables.ts) and [migration workflow](#migration-tooling).
 - **Change presentation or exit behavior:** edit the [CLI](apps/cli/src/cli.ts). Test the packaged command for output and exit codes; use the [API tests](apps/api/test/runtime/status.test.ts) for observable HTTP behavior.
 
 Status describes Cy itself, so its contract lives in Core. A Tasks endpoint would belong to Tasks, not Core.

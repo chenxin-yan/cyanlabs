@@ -12,7 +12,7 @@ class SchemaMismatch extends Schema.TaggedError<SchemaMismatch, { readonly brand
 // vpx runs the sources in place. A built release must only use the history shipped beside it.
 export const migrationsFolder = resolve(
   import.meta.dirname,
-  import.meta.filename.endsWith('.ts') ? '../../../packages/db/migrations' : 'migrations',
+  import.meta.filename.endsWith('.ts') ? '../../../../packages/db/migrations' : 'migrations',
 );
 
 // The release includes its own history. Matching just the last name would miss edited or skipped SQL.

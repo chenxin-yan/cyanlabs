@@ -1,5 +1,5 @@
 import { handler, standardSchema } from '@crustjs/effect';
-import { makeClient } from '@cy/api-client';
+import { ApiClient } from '@cy/api-client';
 import { release } from '@cy/core';
 import { Status } from '@cy/core/contracts';
 import { Crust, errorDetails } from 'crustjs';
@@ -38,6 +38,16 @@ class Unhealthy extends Data.TaggedError('Unhealthy')<{
   readonly code = 'UNHEALTHY';
 }
 
+function backupAge(seconds: number) {
+  if (seconds < 60) {
+    return 'Just now';
+  }
+  if (seconds < 3600) {
+    return `${Math.floor(seconds / 60)}m ago`;
+  }
+  return `${Math.floor(seconds / 3600)}h ago`;
+}
+
 export const app = new Crust('cy', { description: 'Cy from the terminal', version: release })
   .extend(help(), version(), json(), skillFiles(), config.extension)
   .command('status', { description: 'Report whether Cy is healthy and which release is running' }, command =>
@@ -46,43 +56,47 @@ export const app = new Crust('cy', { description: 'Cy from the terminal', versio
       .output(standardSchema(Status))
       .action(
         handler(function* ({ flags, stdout }) {
-          const client = yield* makeClient(flags.server);
+          const client = yield* ApiClient.make(flags.server);
           const status = yield* client.status.get().pipe(
             Effect.catchIf(
               error => error._tag === 'HttpClientError' && error.reason._tag === 'TransportError',
               () => new Unreachable({ message: `Cannot reach the Cy server at ${flags.server}.` }),
             ),
           );
-          const { schemaVersion, databaseUp, diskUsedPercent, diskLimitPercent, latestRun, lastGoodBackup } = status;
-          const disk = diskUsedPercent === null ? 'unknown' : diskUsedPercent + '%';
-          const diskReport = `${disk} (limit ${diskLimitPercent}%)`;
-          const database = databaseUp ? 'up' : 'down';
-          const missing = databaseUp ? 'none' : 'unknown';
-          const latest = latestRun
-            ? `${latestRun.kind} ${latestRun.succeeded ? 'succeeded' : 'failed'} at ${latestRun.finishedAt}`
-            : missing;
-          const stale = lastGoodBackup && lastGoodBackup.ageSeconds > 24 * 60 * 60;
-          const backup = lastGoodBackup
-            ? `${lastGoodBackup.finishedAt} (${Math.floor(lastGoodBackup.ageSeconds / 3600)}h ago${stale ? ', stale' : ''})`
-            : missing;
-          if (
-            !databaseUp ||
-            diskUsedPercent === null ||
-            diskUsedPercent > diskLimitPercent ||
-            !lastGoodBackup ||
-            stale
-          ) {
+          const { database, disk, backup } = status;
+          const { lastSuccess, latestRun } = backup;
+          const issues = [];
+          if (!database.available) {
+            issues.push('database down');
+          } else if (!lastSuccess) {
+            issues.push('no successful backup');
+          } else if (lastSuccess.ageSeconds > 24 * 3600) {
+            issues.push(`backup stale (last success ${backupAge(lastSuccess.ageSeconds)})`);
+          }
+          if (disk.usedPercent === null) {
+            issues.push('disk usage unknown');
+          } else if (disk.usedPercent > disk.limitPercent) {
+            issues.push(`disk ${disk.usedPercent}% used (limit ${disk.limitPercent}%)`);
+          }
+          const failed =
+            latestRun && !latestRun.succeeded
+              ? `Latest ${latestRun.kind === 'backup' ? 'backup attempt' : `${latestRun.kind} check`} failed.`
+              : null;
+          const version = /^[a-f0-9]{40}$/i.test(status.release) ? status.release.slice(0, 7) : status.release;
+          if (issues.length) {
             return yield* new Unhealthy({
-              message: `Cy unhealthy: database ${database}, disk ${diskReport}, latest run ${latest}, last good backup ${backup}, release ${status.release}, schema ${schemaVersion}`,
+              message: `Cy is unhealthy (release ${version}): ${issues.join(', ')}.${failed ? ` ${failed}` : ''}`,
               [errorDetails]: status,
             });
           }
-          stdout(`release  ${status.release}`);
-          stdout(`schema   ${schemaVersion}`);
-          stdout(`database ${database}`);
-          stdout(`disk     ${diskReport}`);
-          stdout(`latest run        ${latest}`);
-          stdout(`last good backup  ${backup}`);
+          stdout('Cy is healthy\n');
+          stdout('  Database   Connected');
+          stdout(`  Disk       ${disk.usedPercent}% used`);
+          stdout(`  Backup     ${lastSuccess ? backupAge(lastSuccess.ageSeconds) : 'Unknown'}`);
+          stdout(`  Release    ${version}`);
+          if (failed) {
+            stdout(`\nWarning: ${failed}`);
+          }
           return status;
         }),
       ),
