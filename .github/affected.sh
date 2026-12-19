@@ -5,9 +5,14 @@ set -euo pipefail
 changed=()
 root=none
 js=false
+check_shells=false
 all=false
 while IFS= read -r -d '' status; do
   IFS= read -r -d '' path
+  case "$path" in
+    flake.nix|flake.lock|labs/*/nix/dev-shell.nix|labs/*/rust-toolchain.toml)
+      check_shells=true ;;
+  esac
   # Only Markdown at the repo or lab root or in their docs trees is documentation.
   if [[ $path =~ ^(labs/[^/]+/)?(docs/.*|[^/]+)\.md$ ]]; then
     if [[ $root == none ]]; then root=docs; fi
@@ -52,4 +57,4 @@ for spec in "$@"; do
   outputs+=("$lab=$affected")
 done
 
-printf '%s\n' "root=$root" "js=$js" "${outputs[@]}"
+printf '%s\n' "root=$root" "js=$js" "check_shells=$check_shells" "${outputs[@]}"

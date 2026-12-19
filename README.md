@@ -72,7 +72,7 @@ nix develop .#cy -c pnpm test
 
 ## CI and releases
 
-On PRs and pushes to `main`, [CI](.github/workflows/ci.yml) uses the [changed paths](.github/affected.sh) to select jobs. Only detection and the required **CI passed** gate always run.
+On PRs and pushes to `main`, [CI](.github/workflows/ci.yml) uses the [changed paths](.github/affected.sh) to select jobs. Only detection and the required **CI passed** gate always run. When the root flake or lockfile, a lab’s `nix/dev-shell.nix` or its `rust-toolchain.toml` changes, the detection job also runs `nix flake check --no-build --all-systems`. This catches a compiler pin mismatch without building either platform’s toolchain.
 
 | Job                  | What it checks                                                                                                                                              |
 | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
