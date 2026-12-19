@@ -19,6 +19,10 @@ while IFS= read -r -d '' status; do
         lab=${spec#*:}
         if [[ $path == labs/"$lab"/* || $path == .github/workflows/ci-"$lab".yml ]]; then
           changed+=("$lab")
+          # A native lab can also expose optional commands to the JS workspace.
+          if [[ $path == labs/"$lab"/package.json || $path == labs/"$lab"/vite.config.ts ]]; then
+            js=true
+          fi
           continue 2
         fi
       done

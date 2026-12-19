@@ -41,6 +41,8 @@ jobs:
           if ! git diff --quiet "$BASE" "$TIP" -- .github/affected.sh .github/workflows/ci.yml; then
             route() { printf '%s\0' "$@" | bash .github/affected.sh js:alpha native:beta; }
             [[ $(route M labs/beta/Cargo.lock) == $'root=none\njs=false\nalpha=false\nbeta=true' ]]
+            [[ $(route M labs/beta/package.json) == $'root=none\njs=true\nalpha=false\nbeta=true' ]]
+            [[ $(route M labs/beta/vite.config.ts) == $'root=none\njs=true\nalpha=false\nbeta=true' ]]
             [[ $(route A labs/alpha/docs/example.test.ts) == $'root=none\njs=true\nalpha=true\nbeta=false' ]]
             [[ $(route M labs/alpha/index.ts A .github/workflows/ci-beta.yml) == $'root=none\njs=true\nalpha=true\nbeta=true' ]]
             [[ $(route M pnpm-lock.yaml) == $'root=full\njs=true\nalpha=true\nbeta=false' ]]
@@ -81,6 +83,8 @@ jobs:
         with:
           persist-credentials: false
       - uses: $/.github/actions/setup
+      # Load task definitions without resolving native executables.
+      - run: nix develop -c pnpm exec vp run --json > /dev/null
       - run: nix develop -c pnpm peers check
       - run: nix develop -c pnpm check:deps
 

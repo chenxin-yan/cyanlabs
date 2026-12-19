@@ -31,7 +31,7 @@ Changes to watched Nix files can reload without another approval. If evaluation 
 ## Add a lab
 
 1. Start in `labs/<name>/` with the upstream layout for your stack. Document its commands and native prerequisites there. Keep non-JS tooling such as a Cargo workspace and lockfile inside the lab. Labs with independent toolchains can use a lab-local `flake.nix` and `flake.lock` instead of inheriting the JS tools. Keep secrets and private data out of this public repository.
-2. Only JS labs need a `package.json`. Use `<lab>` for the private root and `@<lab>/<part>` for private packages (for example, `cy` and `@cy/core`). Reserve `@cyanlabs/*` for packages published to npm.
+2. JS labs need a `package.json`. Native labs can opt into Vite+ task discovery with a private manifest, as [Schwa](labs/schwa/README.md#optional-vite-shortcuts) does. Keep the native build independent of pnpm. Use `<lab>` for the private root and `@<lab>/<part>` for private packages (for example, `cy` and `@cy/core`). Reserve `@cyanlabs/*` for packages published to npm.
 3. Use `catalog:` for external JS dependencies and `workspace:*` for private links within a lab. Set `"private": true` on internal packages. pnpm discovers lab roots and their `apps/*` and `packages/*` directories. From the root, validate the manifests with `node scripts/check-workspaces.ts`, then run `pnpm install` and commit the updated lockfile.
 4. Keep checks in the lab. Use the [script conventions](#javascript-scripts) for JS packages and [register the lab in CI](#ci-and-releases).
 
@@ -80,7 +80,7 @@ On PRs and pushes to `main`, [CI](.github/workflows/ci.yml) uses the [changed pa
 | JavaScript workspace | `pnpm peers check` checks peer dependencies. `pnpm check:deps` runs Knip.                                                                                   |
 | Lab workflow         | Code and workflow changes select the owning lab. Shared JS and root Nix inputs select all JS labs. Unknown shared inputs select all labs.                   |
 
-Markdown at the root of the repository or a lab, or in their `docs/` trees, needs formatting only. Native code changes alone need no pnpm jobs.
+Markdown at the root of the repository or a lab, or in their `docs/` trees, needs formatting only. Native code changes alone need no pnpm jobs. A change to a native lab’s `package.json` or `vite.config.ts` also selects the JavaScript workspace job, which loads the task definitions without running Cargo.
 
 Detection fails if a new or modified file under `labs/<name>/` or a workflow named `.github/workflows/ci-<name>.yml` has no registered lab. The Markdown paths above are exempt. Deletions are allowed so you can remove a lab and its registration together.
 

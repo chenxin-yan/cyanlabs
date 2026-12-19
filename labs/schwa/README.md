@@ -35,6 +35,20 @@ RUNE_CPU_FIRST=only cargo run --locked -- --window schwa-demo --realtime \
   --script target/play.json --at 4.5 --snap target/demo.png --scale 2
 ```
 
+## Optional Vite+ shortcuts
+
+If you work in Cyanlabs, [Vite+ tasks](vite.config.ts) can run the same Cargo commands. You still need Rust and the native prerequisites on `PATH`. From the repository root, with Node 26 and pnpm 12:
+
+```sh
+node scripts/check-workspaces.ts
+pnpm --filter cyanlabs --filter schwa install --frozen-lockfile
+pnpm exec vp run schwa#dev
+```
+
+Use `schwa#check` for a quick compiler check, `schwa#build` to build, `schwa#test` to run the full suite and `schwa#lint` for Clippy. `schwa#format` only checks formatting; `schwa#format:fix` rewrites Rust files. Inside `labs/schwa`, omit the prefix, for example `pnpm exec vp run test`.
+
+These commands are opt-in. They don't join the root’s recursive JavaScript `:task` groups. Cargo handles incremental builds, and native CI runs Cargo directly.
+
 ## Check focus on a Mac
 
 Headless tests cannot verify native focus or menu-bar behavior. Use a disposable TextEdit document and a browser text area with synthetic text only.
