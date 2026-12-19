@@ -79,6 +79,8 @@ Run `node labs/cy/apps/api/dist/backup.mjs` with one action:
 - `monthly`: restore into a disposable database and read its history, then drop it. This job needs `CREATEDB` and space for a second database. After a release change, take a new backup first: the monthly check refuses a previous release’s snapshot just like manual restore.
 - `restore`: with the API and other writers stopped, use the restore-only credentials and an empty `cy` database. Run the exact release tagged on the latest Cy snapshot. The command downloads to a private temporary directory, loads in one transaction, then runs that release's forward migrations. If migration fails, the loaded database remains; fix forward or retry on a fresh empty target. Run the newer release's migration command separately to upgrade. Manual restore preserves the backed-up history.
 
+For the owner-led R2 drill and disaster recovery, follow the [Foundation restore runbook](docs/restore.md).
+
 The first three actions record success or failure in Postgres. If the database is unavailable or its schema does not match, the command refuses to start, reports the error and exits nonzero without writing history. Timers belong to the NixOS module.
 
 Only the owner prunes, from a separate machine with the prune credential, never from the server. Review `restic forget --keep-within 2d --keep-daily 30 --keep-monthly 12 --dry-run` before replacing `--dry-run` with `--prune`. This keeps everything for two days, then daily copies for 30 days and monthly copies for 12 months, subject to R2's 30-day lock ([ADR-0017](docs/adr/0017-backup-and-recovery.md)).
@@ -305,7 +307,7 @@ On x86_64 Linux with KVM, `nix build --no-link --builders '' -L .#checks.x86_64-
 
 - A deploy is a dotfiles change: point the Cy flake input at a commit, push, and switch the Pi, which builds the system itself. The dotfiles' nightly upgrade also activates whatever is pushed. Brief restart downtime is accepted.
 - Pending migrations run as a one-shot unit before `cy-api` starts:
-  1. A fresh backup runs first.
+  1. A fresh backup runs first on an existing database. [Record its full snapshot ID off-host](docs/restore.md#record-the-recovery-point-during-deployment) during the manual switch, including on a failed upgrade.
   2. All pending migrations apply in one transaction.
   3. If they fail, nothing changes and `cy-api` stays down until the owner switches back to the previous generation or fixes forward. Activate a deploy that carries a migration by hand, not through the nightly upgrade.
   4. If they succeed and the new release then fails, fix forward or restore from that backup. An older release refuses a newer schema ([ADR-0003](docs/adr/0003-tech-stack.md)).
