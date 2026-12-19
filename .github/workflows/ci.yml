@@ -13,8 +13,63 @@ permissions:
   contents: read
 
 jobs:
-  check:
-    name: Static checks
+  changes:
+    name: Affected labs
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      root: ${{ steps.labs.outputs.root }}
+      js: ${{ steps.labs.outputs.js }}
+      cy: ${{ steps.labs.outputs.cy }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: labs
+        shell: bash
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          TIP: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          # PRs: just the branch's changes. Pushes: every commit in the push.
+          if [[ $GITHUB_EVENT_NAME == pull_request ]]; then
+            BASE=$(git merge-base "$BASE" "$TIP")
+          fi
+          # The final gate checks the selected jobs, not whether routing selected the right ones.
+          if ! git diff --quiet "$BASE" "$TIP" -- .github/affected.sh .github/workflows/ci.yml; then
+            route() { printf '%s\0' "$@" | bash .github/affected.sh js:alpha native:beta; }
+            [[ $(route M labs/beta/Cargo.lock) == $'root=none\njs=false\nalpha=false\nbeta=true' ]]
+            [[ $(route A labs/alpha/docs/example.test.ts) == $'root=none\njs=true\nalpha=true\nbeta=false' ]]
+            [[ $(route M CONTRIBUTING.md A labs/new/README.md) == $'root=docs\njs=false\nalpha=false\nbeta=false' ]]
+            [[ $(route D labs/old/main.rs) == $'root=none\njs=false\nalpha=false\nbeta=false' ]]
+            if error=$(route A labs/new/main.rs 2>&1); then exit 1; fi
+            [[ $error == *'No registered lab owns labs/new/main.rs'* ]]
+          fi
+          git diff --no-renames --name-status -z "$BASE" "$TIP" -- |
+            bash .github/affected.sh js:cy >> "$GITHUB_OUTPUT"
+
+  root:
+    name: Repository tooling
+    needs: changes
+    if: needs.changes.outputs.root != 'none'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: $/.github/actions/setup
+        with:
+          lab: .
+      - run: nix develop -c pnpm exec vp fmt --check '**/*.md'
+      - if: needs.changes.outputs.root == 'full'
+        run: nix develop -c pnpm check:root
+
+  js:
+    name: JavaScript workspace
+    needs: changes
+    if: needs.changes.outputs.js == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -23,32 +78,42 @@ jobs:
           persist-credentials: false
       - uses: $/.github/actions/setup
       - run: nix develop -c pnpm peers check
-      - run: nix develop -c pnpm check
-      - run: nix develop -c pnpm knip
-      - run: nix develop -c pnpm check:types
-      - run: nix develop -c pnpm check:effect --severity error
+      - run: nix develop -c pnpm check:deps
 
-  test:
-    name: Test (Linux)
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: $/.github/actions/setup
-      - run: nix develop -c pnpm test
-        env:
-          CY_RELEASE: ${{ github.sha }}
+  cy:
+    needs: changes
+    if: needs.changes.outputs.cy == 'true'
+    uses: $/.github/workflows/ci-cy.yml
 
+  # Keep this check unconditional: a skipped job is valid only if detection excluded it.
   passed:
     name: CI passed
-    needs: [check, test]
+    needs: [changes, root, js, cy]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions: {}
     steps:
-      - name: Require both jobs to succeed
-        if: needs.check.result != 'success' || needs.test.result != 'success'
-        run: exit 1
+      - name: Require successful detection and the exact expected results
+        env:
+          CHANGES: ${{ needs.changes.result }}
+          ROOT_EXPECTED: ${{ needs.changes.outputs.root }}
+          ROOT_RESULT: ${{ needs.root.result }}
+          JS_EXPECTED: ${{ needs.changes.outputs.js }}
+          JS_RESULT: ${{ needs.js.result }}
+          CY_EXPECTED: ${{ needs.changes.outputs.cy }}
+          CY_RESULT: ${{ needs.cy.result }}
+        run: |
+          test "$CHANGES" = success
+          case "$ROOT_EXPECTED:$ROOT_RESULT" in
+            full:success|docs:success|none:skipped) ;;
+            *) exit 1 ;;
+          esac
+          case "$JS_EXPECTED:$JS_RESULT" in
+            true:success|false:skipped) ;;
+            *) exit 1 ;;
+          esac
+          case "$CY_EXPECTED:$CY_RESULT" in
+            true:success|false:skipped) ;;
+            *) exit 1 ;;
+          esac

@@ -1,10 +1,13 @@
 import cloudflare from '@cloudflare/oxlint-config/vite-plus';
 import { defineConfig } from 'vite-plus';
 
-import { packageTests, testTask, toolchain } from './vite.shared.ts';
+import { importRestrictions } from './labs/cy/vite.shared.ts';
+import { toolchain } from './vite.shared.ts';
+
+const paths = ['node:module', 'module'].map(name => ({ name, importNames: ['createRequire'] }));
 
 // The root checks read the whole repository, but never application build output.
-const inputs = [...toolchain, '!apps/api/dist/**', '!apps/cli/.crust/**'];
+const inputs = [...toolchain, '!**/dist/**', '!**/.crust/**'];
 const check = (command: string) => ({ command, cache: { input: inputs, output: [] } });
 
 export default defineConfig({
@@ -23,18 +26,19 @@ export default defineConfig({
     options: { typeAware: true, typeCheck: true, reportUnusedDisableDirectives: 'error' },
     // Listing plugins replaces Oxlint's defaults, so keep them next to import.
     plugins: ['import', 'typescript', 'unicorn', 'oxc'],
-    // Vitest requires parameter destructuring even when a fixture has no dependencies.
     overrides: [
+      // Vite+ applies lint overrides from the root, even when run inside a lab.
+      ...importRestrictions.map(({ files, patterns }) => ({
+        files,
+        rules: { 'no-restricted-imports': ['error', { paths, patterns }] satisfies ['error', object] },
+      })),
+      // Vitest requires parameter destructuring even when a fixture has no dependencies.
       { files: ['**/*.test.ts'], rules: { 'no-empty-pattern': ['error', { allowObjectPatternsAsParameters: true }] } },
     ],
     // Oxlint's default severity for correctness is a warning, which exits 0.
     categories: { correctness: 'error' },
     rules: {
-      // Keep module loading visible to the workspace dependency checker.
-      'no-restricted-imports': [
-        'error',
-        { paths: ['node:module', 'module'].map(name => ({ name, importNames: ['createRequire'] })) },
-      ],
+      'no-restricted-imports': ['error', { paths }],
       'no-restricted-properties': ['error', { property: 'createRequire' }],
       'import/no-cycle': ['error', { ignoreTypes: false }],
       'typescript/consistent-type-exports': 'error',
@@ -43,14 +47,11 @@ export default defineConfig({
       'vitest/valid-expect': ['error', { maxArgs: 2 }],
     },
   },
-  test: packageTests,
   // Non-emitting checks are fingerprinted, with nothing to restore.
   run: {
     tasks: {
-      'check:task': check('vp check && nixfmt --check flake.nix && vp run check:architecture'),
-      'check:architecture': check('node lint/src/architecture.ts'),
+      'check:task': check('vp check && nixfmt --check flake.nix'),
       'check:types:task': check('tsc --noEmit -p tsconfig.json'),
-      'test:task': testTask,
     },
   },
 });

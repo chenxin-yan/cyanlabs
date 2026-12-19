@@ -1,5 +1,9 @@
-name: Set up Cy
+name: Set up Cyanlabs
 description: Install Nix and the locked workspace dependencies in the pinned development shell.
+inputs:
+  lab:
+    description: Install the root tools and this lab. Use . for root tools only, or omit for the whole JS workspace.
+    default: ''
 runs:
   using: composite
   steps:
@@ -8,4 +12,15 @@ runs:
         enable_kvm: false
     - name: Install dependencies
       shell: bash
-      run: nix develop -c pnpm install --frozen-lockfile
+      env:
+        LAB: ${{ inputs.lab }}
+      run: |
+        filters=()
+        if [[ -n "$LAB" ]]; then
+          filters=(--filter cyanlabs)
+          if [[ "$LAB" != . ]]; then
+            filters+=(--filter "./labs/$LAB" --filter "./labs/$LAB/**")
+          fi
+        fi
+        nix develop -c node scripts/check-workspaces.ts
+        nix develop -c pnpm "${filters[@]}" install --frozen-lockfile

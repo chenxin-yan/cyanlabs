@@ -7,7 +7,3 @@ export const toolchain = [
   { pattern: 'pnpm-lock.yaml', base: 'workspace' },
   { pattern: 'pnpm-workspace.yaml', base: 'workspace' },
 ] as const;
-
-export const packageTests = { include: ['test/{unit,runtime}/**/*.test.ts'], testTimeout: 20_000 };
-
-export const testTask = { command: 'vp test run', cache: false };
