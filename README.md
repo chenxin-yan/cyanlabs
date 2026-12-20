@@ -74,13 +74,13 @@ nix develop .#cy -c pnpm test
 
 On PRs and pushes to `main`, [CI](.github/workflows/ci.yml) uses the [changed paths](.github/affected.sh) to select jobs. Only detection and the required **CI passed** gate always run. When the root flake or lockfile, a lab’s `nix/dev-shell.nix` or its `rust-toolchain.toml` changes, the detection job also runs `nix flake check --no-build --all-systems`. This catches a compiler pin mismatch without building either platform’s toolchain.
 
-| Job                  | What it checks                                                                                                                                              |
-| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Repository tooling   | `pnpm exec vp fmt --check '**/*.md'` checks Markdown. Shared changes also run `pnpm check:root` for the root flake, formatting, lint and TypeScript config. |
-| JavaScript workspace | `pnpm peers check` checks peer dependencies. `pnpm check:deps` runs Knip.                                                                                   |
-| Lab workflow         | Code and workflow changes select the owning lab. Shared JS and root Nix inputs select all JS labs. Unknown shared inputs select all labs.                   |
+| Job                           | What it checks                                                                                                                                              |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Checks (repository)           | `pnpm exec vp fmt --check '**/*.md'` checks Markdown. Shared changes also run `pnpm check:root` for the root flake, formatting, lint and TypeScript config. |
+| Checks (JavaScript workspace) | `pnpm peers check` checks peer dependencies. `pnpm check:deps` runs Knip.                                                                                   |
+| Lab workflow                  | Code and workflow changes select the owning lab. Shared JS and root Nix inputs select all JS labs. Unknown shared inputs select all labs.                   |
 
-Markdown at the root of the repository or a lab, or in their `docs/` trees, needs formatting only. Native code changes alone need no pnpm jobs. A change to a native lab’s `package.json` or `vite.config.ts` also selects the JavaScript workspace job, which loads the task definitions without running Cargo.
+Markdown at the root of the repository or a lab, or in their `docs/` trees, needs formatting only. Native code changes alone need no pnpm jobs. A change to a native lab’s `package.json` or `vite.config.ts` also selects **Checks (JavaScript workspace)**, which loads the task definitions without running Cargo.
 
 Detection fails if a new or modified file under `labs/<name>/` or a workflow named `.github/workflows/ci-<name>.yml` has no registered lab. The Markdown paths above are exempt. Deletions are allowed so you can remove a lab and its registration together.
 
