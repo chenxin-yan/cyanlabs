@@ -30,6 +30,27 @@ cargo run --locked
 
 Select **ə → Show Demo** in the menu bar, then **Play**. The overlay simulates preparation, a hold, release and processing. It shows the fixed draft “Let's meet at three.” for five seconds. **Cancel** discards a running simulation. **Done** dismisses the draft. Use **ə → Quit Schwa** to exit.
 
+## Evaluate synthetic recognition results
+
+From `labs/schwa`, after Cargo has fetched the workspace dependencies, run:
+
+```sh
+cargo test --locked --offline -p schwa-engine --test evaluate -- --show-output
+```
+
+The [evaluator](crates/engine/tests/evaluate/main.rs) replays scripted replies through the session engine without launching the app. Both the raw transcript and the cleaned draft are fixtures. Passing tests verify how we score and handle them, not whether a model can read lips.
+
+```text
+expanded contraction: raw 2/6 word edits, Preserved → draft 0/6 word edits, Preserved
+lost negation: raw 0/6 word edits, Preserved → draft 1/6 word edits, Critical
+```
+
+The [scorer](crates/engine/tests/evaluate/score.rs) counts word insertions, deletions and substitutions against the same reference for both stages. It splits on whitespace, ignores ASCII case and trims trailing sentence punctuation. For a no-speech control, invented words count as insertions, not a percentage.
+
+Meaning is labelled by hand. The reference and listed equivalents count as `Preserved`. Listed errors and invented speech count as `Critical`. Other wording needs `Review`. To add a case, pair a synthetic reply with a reference and independently specify the expected scores. Keep real transcripts out of fixtures.
+
+The harness withholds the draft if the reply marks any span uncertain or if either text contains no letters or digits. It simulates no speech, refusal and timeout. It also cancels sessions during preparation, recording and processing. Each case checks that late callbacks cannot revive a cancelled session or disrupt a retry. These tests do not measure real provider timing.
+
 ## Check the lab
 
 The root package owns the Rune host and demo clock. `crates/engine` owns the session lifecycle. It has no dependencies and requires no display, devices or credentials. Cargo still needs to resolve the workspace dependencies on first use.
