@@ -4,5 +4,6 @@ CREATE TABLE "backup_runs" (
 	"finished_at" timestamp with time zone NOT NULL,
 	"succeeded" boolean NOT NULL,
 	"release" text NOT NULL,
-	"schema_version" text NOT NULL
+	"schema_version" text NOT NULL,
+	CONSTRAINT "backup_runs_kind_check" CHECK ("kind" in ('backup', 'weekly', 'monthly'))
 );

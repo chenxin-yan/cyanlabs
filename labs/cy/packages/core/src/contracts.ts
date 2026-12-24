@@ -12,18 +12,15 @@ export const diskLimitPercent = 85;
 export const BackupKind = Schema.Literals(['backup', 'weekly', 'monthly']);
 export const Status = Schema.Struct({
   release: Release,
-  databaseUp: Schema.Boolean,
-  latestRun: Schema.NullOr(
-    Schema.Struct({
-      kind: BackupKind,
-      finishedAt: FinishedAt,
-      succeeded: Schema.Boolean,
-    }),
-  ),
-  lastGoodBackup: Schema.NullOr(
-    Schema.Struct({ finishedAt: FinishedAt, ageSeconds: Schema.Int.check(Schema.isGreaterThanOrEqualTo(0)) }),
-  ),
-  schemaVersion: Schema.NonEmptyString,
-  diskUsedPercent: Schema.NullOr(Schema.Int.check(Schema.isBetween({ minimum: 0, maximum: 100 }))),
-  diskLimitPercent: Schema.Literal(diskLimitPercent),
+  database: Schema.Struct({ available: Schema.Boolean, schemaVersion: Schema.NonEmptyString }),
+  disk: Schema.Struct({
+    usedPercent: Schema.NullOr(Schema.Int.check(Schema.isBetween({ minimum: 0, maximum: 100 }))),
+    limitPercent: Schema.Literal(diskLimitPercent),
+  }),
+  backup: Schema.Struct({
+    latestRun: Schema.NullOr(Schema.Struct({ kind: BackupKind, finishedAt: FinishedAt, succeeded: Schema.Boolean })),
+    lastSuccess: Schema.NullOr(
+      Schema.Struct({ finishedAt: FinishedAt, ageSeconds: Schema.Int.check(Schema.isGreaterThanOrEqualTo(0)) }),
+    ),
+  }),
 });
