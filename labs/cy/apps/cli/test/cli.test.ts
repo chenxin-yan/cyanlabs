@@ -76,7 +76,7 @@ const it = test.extend<{ $file: { pg: ReturnType<typeof startPostgres>; apiUrl: 
       writeFileSync(join(pg.env.CY_STATE_DIR, 'free'), '150');
       const api = startHost('../api/dist/main.mjs', pg.env, [
         '--experimental-test-module-mocks',
-        '--import=./test/runtime/disk.ts',
+        '--import=./test/fixtures/disk.ts',
       ]);
       try {
         await run(await api.url);
