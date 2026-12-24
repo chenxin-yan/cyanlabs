@@ -4,7 +4,7 @@ import { startHost } from '@cy/testing/host';
 import { expect, it } from 'vite-plus/test';
 
 it.each(['-1', '65536'])('rejects PORT=%s as invalid configuration before binding', port => {
-  const host = spawnSync(process.execPath, ['test/runtime/slow-host.ts'], {
+  const host = spawnSync(process.execPath, ['test/fixtures/slow-host.ts'], {
     env: { PATH: process.env.PATH, PORT: port },
     encoding: 'utf8',
     timeout: 5000,
@@ -14,7 +14,7 @@ it.each(['-1', '65536'])('rejects PORT=%s as invalid configuration before bindin
 });
 
 it('the host listens locally, finishes an in-flight request on SIGTERM, then exits 130', async () => {
-  const host = startHost('test/runtime/slow-host.ts');
+  const host = startHost('test/fixtures/slow-host.ts');
   try {
     const url = await host.url;
     expect(new URL(url).hostname).toBe('127.0.0.1');
