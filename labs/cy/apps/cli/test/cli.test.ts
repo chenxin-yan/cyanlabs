@@ -18,7 +18,11 @@ const bin = join(scratch, 'cy/bin/cy.js');
 const env = { PATH: process.env.PATH, HOME: join(scratch, 'home'), XDG_CONFIG_HOME: join(scratch, 'config') };
 const release = process.env.CY_RELEASE ?? 'dev';
 const schemaVersion = readdirSync('../api/dist/migrations').sort().at(-1);
-const healthy = { release, schemaVersion, databaseUp: true, diskUsedPercent: 85, diskLimitPercent: 85 };
+const healthy = {
+  release,
+  database: { available: true, schemaVersion },
+  disk: { usedPercent: 85, limitPercent: 85 },
+};
 
 function skill(file: string) {
   return readFileSync(join(scratch, 'cy/skills/cy', file), 'utf8');
@@ -76,7 +80,7 @@ const it = test.extend<{ $file: { pg: ReturnType<typeof startPostgres>; apiUrl: 
       writeFileSync(join(pg.env.CY_STATE_DIR, 'free'), '150');
       const api = startHost('../api/dist/main.mjs', pg.env, [
         '--experimental-test-module-mocks',
-        '--import=./test/runtime/disk.ts',
+        '--import=./test/fixtures/disk.ts',
       ]);
       try {
         await run(await api.url);
@@ -93,18 +97,24 @@ it('status --json prints the answer as one line of JSON on standard output and n
   expect(answer).toMatchObject({ status: 0, stderr: '', stdout: /^[^\n]+\n$/ });
   expect(JSON.parse(answer.stdout)).toEqual({
     ...healthy,
-    latestRun: { kind: 'backup', succeeded: true, finishedAt: expect.any(String) },
-    lastGoodBackup: { finishedAt: expect.any(String), ageSeconds: expect.any(Number) },
+    backup: {
+      latestRun: { kind: 'backup', succeeded: true, finishedAt: expect.any(String) },
+      lastSuccess: { finishedAt: expect.any(String), ageSeconds: expect.any(Number) },
+    },
   });
 });
 
 it('status reports health and succeeds at exactly 85% disk use', async ({ apiUrl }) => {
   const answer = await cy(['status'], { CY_SERVER: apiUrl });
   expect(answer).toMatchObject({ status: 0, stderr: '' });
-  expect(answer.stdout).toContain(
-    `release  ${release}\nschema   ${schemaVersion}\ndatabase up\ndisk     85% (limit 85%)\n`,
-  );
-  expect(answer.stdout).toMatch(/latest run +backup succeeded at .+\nlast good backup +.+ago/);
+  expect(answer.stdout.trim().split('\n')).toEqual([
+    'Cy is healthy',
+    '',
+    '  Database   Connected',
+    '  Disk       85% used',
+    '  Backup     Just now',
+    expect.stringMatching(/^ +Release +\S+$/),
+  ]);
 });
 
 it.for([
@@ -122,13 +132,11 @@ it.for([
     expect(answer).toMatchObject({ status: 1, stdout: '' });
     expect(JSON.parse(answer.stderr)).toMatchObject({
       code: 'UNHEALTHY',
-      details: { ...healthy, diskUsedPercent: used },
+      details: { ...healthy, disk: { ...healthy.disk, usedPercent: used } },
     });
-    expect(await cy(['status'], { CY_SERVER: apiUrl })).toMatchObject({
-      status: 1,
-      stdout: '',
-      stderr: expect.stringMatching(warning),
-    });
+    const text = await cy(['status'], { CY_SERVER: apiUrl });
+    expect(text).toMatchObject({ status: 1, stdout: '', stderr: expect.stringMatching(warning) });
+    expect(text.stderr).toContain(`release ${release.slice(0, 7)}`);
   } finally {
     writeFileSync(free, '150');
   }
@@ -141,13 +149,36 @@ it.each([
 ])('checks the 24-hour backup limit at age $age seconds', async ({ age, code }) => {
   const finishedAt = '2026-12-10T12:00:00.000Z';
   const latestRun = age === null ? null : { kind: 'backup', succeeded: true, finishedAt };
-  const lastGoodBackup = age === null ? null : { finishedAt, ageSeconds: age };
-  const server = await listen(JSON.stringify({ ...healthy, latestRun, lastGoodBackup }));
+  const backup = { latestRun, lastSuccess: age === null ? null : { finishedAt, ageSeconds: age } };
+  const server = await listen(JSON.stringify({ ...healthy, backup }));
   try {
     const result = await cy(['status', '--json'], { CY_SERVER: server.url });
     expect(result.status).toBe(code);
-    const expected = code === 0 ? { lastGoodBackup } : { code: 'UNHEALTHY', details: { lastGoodBackup } };
+    const expected = code === 0 ? { backup } : { code: 'UNHEALTHY', details: { backup } };
     expect(JSON.parse(code === 0 ? result.stdout : result.stderr)).toMatchObject(expected);
+  } finally {
+    server.close();
+  }
+});
+
+it('warns about a failed attempt without hiding the recent backup or changing JSON', async () => {
+  const body = {
+    ...healthy,
+    release: 'abcdef0123456789abcdef0123456789abcdef01',
+    backup: {
+      latestRun: { kind: 'backup', succeeded: false, finishedAt: '2026-12-10T13:00:00.000Z' },
+      lastSuccess: { finishedAt: '2026-12-10T12:00:00.000Z', ageSeconds: 7200 },
+    },
+  };
+  const server = await listen(JSON.stringify(body));
+  try {
+    const text = await cy(['status'], { CY_SERVER: server.url });
+    expect(text.status).toBe(0);
+    expect(text.stdout).toContain('Backup     2h ago\n  Release    abcdef0\n');
+    expect(text.stdout).toContain('Warning: Latest backup attempt failed.');
+    const json = await cy(['status', '--json'], { CY_SERVER: server.url });
+    expect(json.stderr).toBe('');
+    expect(JSON.parse(json.stdout)).toEqual(body);
   } finally {
     server.close();
   }
@@ -158,12 +189,13 @@ it('the release shown is the one the server reports, not the one the CLI was bui
     JSON.stringify({
       ...healthy,
       release: 'another-release',
-      latestRun: null,
-      lastGoodBackup: { finishedAt: '2026-12-10T12:00:00.000Z', ageSeconds: 60 },
+      backup: { latestRun: null, lastSuccess: { finishedAt: '2026-12-10T12:00:00.000Z', ageSeconds: 60 } },
     }),
   );
   try {
-    expect((await cy(['status'], { CY_SERVER: server.url })).stdout).toContain('release  another-release\n');
+    expect((await cy(['status'], { CY_SERVER: server.url })).stdout).toContain(
+      'Backup     1m ago\n  Release    another-release\n',
+    );
   } finally {
     server.close();
   }
@@ -185,7 +217,7 @@ it('the server address comes from the configuration file, and CY_SERVER override
   mkdirSync(join(scratch, 'config/cy'), { recursive: true });
   writeFileSync(join(scratch, 'config/cy/config.json'), JSON.stringify({ server: apiUrl }));
   try {
-    expect(await cy(['status'])).toMatchObject({ status: 0, stdout: expect.stringContaining(`release  ${release}\n`) });
+    expect(await cy(['status'])).toMatchObject({ status: 0, stdout: expect.stringContaining('Cy is healthy') });
     expect((await cy(['status'], { CY_SERVER: url })).stderr).toContain(url);
   } finally {
     rmSync(join(scratch, 'config'), { recursive: true });
@@ -221,7 +253,7 @@ it('the package runs outside any dependency tree and carries the skills generate
   expect(skill('SKILL.md')).toContain(`version: "${release}"`);
   expect(skill('SKILL.md')).toContain('| `cy status` | runnable |');
   // The skill documents the result an agent gets from --json.
-  expect(skill('commands/status.md')).toContain('"diskUsedPercent"');
+  expect(skill('commands/status.md')).toContain('"usedPercent"');
 });
 
 it('distinguishes a stopped database from an unreachable API', async ({ pg, apiUrl }) => {
@@ -231,6 +263,10 @@ it('distinguishes a stopped database from an unreachable API', async ({ pg, apiU
   expect(JSON.parse(answer.stderr)).toMatchObject({
     code: 'UNHEALTHY',
     message: expect.stringMatching(/database.*down/i),
-    details: { ...healthy, databaseUp: false },
+    details: {
+      ...healthy,
+      database: { ...healthy.database, available: false },
+      backup: { latestRun: null, lastSuccess: null },
+    },
   });
 });

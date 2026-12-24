@@ -49,7 +49,9 @@ To run the built server, set `CY_POSTGRES_SOCKET` to an absolute socket director
 
 For development, use the same settings with a disposable database. Run `pnpm --filter @cy/api exec vpx src/migrate.ts`, then `PORT=3000 pnpm --filter @cy/api dev`. In another terminal run `pnpm --filter @cy/cli dev status --server http://127.0.0.1:3000`. Source runs use the committed migration directory directly.
 
-`cy status` reports the release, the schema verified at startup, live database availability, state disk use (rounded up as in `df`), the latest run and the age of the last successful backup. It exits 1 if no backup has succeeded, the last success is over 24 hours old, Postgres stops answering, usage exceeds 85% or disk use cannot be measured. With `--json`, the `UNHEALTHY` error includes the status in `details`. Backup timestamps use UTC with millisecond precision (`YYYY-MM-DDTHH:mm:ss.sssZ`).
+`cy status` summarizes database availability, disk use, backup age and release. It warns if the latest backup or check failed. It exits 1 if no backup has succeeded, the last success is over 24 hours old, Postgres stops answering, disk use exceeds 85% or disk use cannot be measured.
+
+`GET /api/status` and successful `cy status --json` return the full `release`, `database` (`available`, `schemaVersion`), `disk` (`usedPercent`, `limitPercent`) and `backup` (`latestRun`, `lastSuccess`). Only a successful backup resets `lastSuccess.ageSeconds`, not an integrity or restore check. Backup timestamps use UTC with millisecond precision (`YYYY-MM-DDTHH:mm:ss.sssZ`). The CLI’s `UNHEALTHY` JSON error carries the same status in `details`.
 
 `CY_RELEASE` names the release when the applications are built. Unset means `dev`; an explicitly empty value is invalid. Both builds embed it as a constant, so nothing in the environment changes what a built application reports.
 
@@ -99,7 +101,7 @@ packages/
   db/                   # @cy/db: migration tooling, never a runtime library
     drizzle.config.ts
     migrations/         # one committed SQL/snapshot history
-test/runtime/           # Test discovery, workspace and lint integration tests
+test/                   # Test discovery, workspace and lint integration tests
 infra/                  # @cy/infra: Alchemy cloud resources (ADR-0023); never imported by apps
 nix/                    # CLI package, development shell, Home Manager module
                         # and the NixOS module the server imports (ADR-0023)
@@ -145,13 +147,13 @@ An implementation Layer receives its dependencies. Package import must not read 
 
 ### Reading Core and the API
 
-Trace `cy status` in two passes. **At startup**, [main.ts](apps/api/src/main.ts) supplies [Core’s server resources](packages/core/src/server.ts), checks the full [migration history](apps/api/src/database.ts) and connects the handlers to the router before listening. **On each request**, [statusLive](apps/api/src/status.ts) reuses that verified schema version but reads current backup history and disk usage. If Postgres stops responding, the API can still report `databaseUp: false`. If startup verification fails, there is no listening API.
+Trace `cy status` in two passes. **At startup**, [main.ts](apps/api/src/main.ts) supplies [Core’s server resources](packages/core/src/server.ts), checks the full [migration history](apps/api/src/database/migrations.ts) and wires [`Status.live`](apps/api/src/status.ts) into the router before listening. **On each request**, the handler reuses that verified schema version but reads current backup history and disk usage. If Postgres stops responding, the API can still report `database.available: false`. If startup verification fails, there is no listening API.
 
 Use the change you want to make to find its owner:
 
-- **Change the data crossing HTTP:** start with the owning package’s [contract](packages/core/src/contracts.ts). A valid response can report an unhealthy system. For a new operation, describe the [endpoint](packages/core/src/http.ts) alongside its contract. Register new groups in [the assembled API](packages/api-client/src/contract.ts); the [typed client](packages/api-client/src/index.ts) derives its methods from it.
-- **Change how the answer is computed:** edit the handler or the Module it calls. Pass resources in rather than opening connections inside a request. Storage-only changes belong with the [table declaration](apps/api/src/tables.ts) and [migration workflow](#migration-tooling).
-- **Change presentation or exit behavior:** edit the [CLI](apps/cli/src/cli.ts). Test the packaged command for output and exit codes; use the [API tests](apps/api/test/runtime/status.test.ts) for observable HTTP behavior.
+- **Change the data crossing HTTP:** start with the owning package’s [contract](packages/core/src/contracts.ts). A valid response can report an unhealthy system. For a new operation, describe the [endpoint](packages/core/src/http.ts) alongside its contract. Register new groups in [the assembled API](packages/api-client/src/contract.ts); [`ApiClient.make`](packages/api-client/src/index.ts) derives the client methods from it.
+- **Change how the answer is computed:** edit the handler or the Module it calls. Pass resources in rather than opening connections inside a request. Storage-only changes belong with the [table declaration](apps/api/src/database/tables.ts) and [migration workflow](#migration-tooling).
+- **Change presentation or exit behavior:** edit the [CLI](apps/cli/src/cli.ts). Test the packaged command for output and exit codes; use the [API tests](apps/api/test/status.test.ts) for observable HTTP behavior.
 
 Status describes Cy itself, so its contract lives in Core. A Tasks endpoint would belong to Tasks, not Core.
 
@@ -407,11 +409,13 @@ pnpm --filter @cy/cli test -t 'unreachable'
 pnpm --filter @cy/cli build
 ```
 
-At the root, `pnpm test` runs each participating package’s `test:task`. `pnpm --filter cy test` selects Cy’s own [tooling tests](test/runtime/architecture.test.ts) and the suites in its child workspaces. Each package with tests exposes `pnpm test` for its own suite. [Vite Task](docs/research/workspace-scripts.md) can reuse builds but runs every test suite uncached. Bare `vp test` skips build prerequisites. Share defaults in `vite.shared.ts` and declare package-specific dependencies in each `vite.config.ts`.
+At the root, `pnpm test` runs each participating package’s `test:task`. `pnpm --filter cy test` selects Cy’s own [tooling tests](test/architecture.test.ts) and the suites in its child workspaces. Each package with tests exposes `pnpm test` for its own suite. [Vite Task](docs/research/workspace-scripts.md) can reuse builds but runs every test suite uncached. Bare `vp test` skips build prerequisites. Share defaults in `vite.shared.ts` and declare package-specific dependencies in each `vite.config.ts`.
 
 Oxlint does not provide full Svelte template lint coverage. The owner accepts compiler/type/accessibility diagnostics as the initial complement; no Svelte-specific ESLint pass is selected. These checks are not a substitute for accessible UI design or browser verification. Add component-level Vitest tests when meaningful behavior warrants them; do not duplicate whole suites merely to use both runners.
 
-Keep tests in the package they exercise, outside `src/`. Packages using `packageTests` discover `*.test.ts` under `test/unit/` (portable behavior) and `test/runtime/` (processes, files, sockets and databases). During `pnpm test`, an [architecture test](test/runtime/architecture.test.ts) compares conventional Vitest filenames with the suites in Cy’s Vite dry-run plan. Each suite needs a local `test` script and a `test:task` that uses the shared layout. Create only the directories a suite needs. Use the matching Effect v4/Vitest helper for portable Module and Workflow behavior. Test built artifacts where packaging matters. Keep package-specific fixtures with the suite that owns them.
+Keep tests in the owning package’s `test/` directory, next to `src/`. Start flat and group by feature as the suite grows. Use `*.test.ts` for tests Vitest runs and `*.test-d.ts` for compiler-only checks. Put helpers shared within the package in `test/support/` and child programs or sample data in `test/fixtures/`.
+
+`packageTests` discovers `test/**/*.test.ts`. During `pnpm test`, an [architecture test](test/architecture.test.ts) compares conventional Vitest filenames with the suites in Cy’s Vite dry-run plan. Each suite needs a local `test` script and a `test:task` that uses the shared layout. Use the matching Effect v4/Vitest helper for portable Module and Workflow behavior. Test built artifacts where packaging matters.
 
 For shared process fixtures, declare `@cy/testing` as a workspace devDependency. Its [host, Postgres and restic helpers](packages/testing/src/) manage disposable resources, not application builds. The calling suite chooses the migration executable and owns cleanup. Production source must not import `@cy/testing` or files in `test/`, even through an alias or re-export. In the CLI suite, only request the file-scoped `apiUrl` fixture when a test needs the live server. It starts Postgres and creates a backup on first use, then stops the API before database cleanup.
 

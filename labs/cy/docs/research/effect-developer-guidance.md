@@ -18,7 +18,7 @@ For new code, follow the [4.2.0 guide](https://github.com/Effect-TS/effect/blob/
 
 See [Cy’s instructions](../../AGENTS.md) for the installed guide and examples.
 
-The installed guide matched the tagged `LLMS.md` byte for byte. Its [HTTP testing example](https://github.com/Effect-TS/effect/blob/effect@4.2.0/ai-docs/src/51_http-server/20_testing.ts) demonstrates `HttpApiTest` in memory; Cy’s [runtime test](../../apps/api/test/runtime/status.test.ts) instead exercises the packaged server and PostgreSQL. Keep that coverage.
+The installed guide matched the tagged `LLMS.md` byte for byte. Its [HTTP testing example](https://github.com/Effect-TS/effect/blob/effect@4.2.0/ai-docs/src/51_http-server/20_testing.ts) demonstrates `HttpApiTest` in memory; Cy’s [runtime test](../../apps/api/test/status.test.ts) instead exercises the packaged server and PostgreSQL. Keep that coverage.
 
 [Kit Langton’s `effect-solutions`](https://github.com/kitlangton/effect-solutions) is third-party, opinionated guidance. Its [0.5.3 CLI](https://registry.npmjs.org/effect-solutions/0.5.3) depends on Effect `4.0.0-beta.59`. Cy’s developer machine already has this version on `PATH`. Don’t use it as Cy’s version reference.
 

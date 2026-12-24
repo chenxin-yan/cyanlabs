@@ -7,7 +7,7 @@ import { Schema } from 'effect';
 import { expect, it } from 'vite-plus/test';
 import { configDefaults } from 'vite-plus/test/config';
 
-import { packageTests } from '../../vite.shared.ts';
+import { packageTests } from '../vite.shared.ts';
 
 it('includes every Cy test in the lab plan and exposes a local test script for each suite', () => {
   // Vite expands the lab script into steps that include builds as well as tests.
@@ -39,7 +39,7 @@ it('includes every Cy test in the lab plan and exposes a local test script for e
   });
   expect(
     files.filter(file => !selected.has(file)),
-    'Check test:task and the test/{unit,runtime} layout',
+    'Check test:task and the test/**/*.test.ts layout',
   ).toEqual([]);
 });
 
