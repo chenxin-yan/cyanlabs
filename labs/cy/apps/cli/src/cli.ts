@@ -1,12 +1,16 @@
-import { handler, standardSchema } from '@crustjs/effect';
+import { handler, layer, standardSchema } from '@crustjs/effect';
 import { ApiClient } from '@cy/api-client';
+import { Api } from '@cy/api-client/contract';
 import { release } from '@cy/core';
-import { Status } from '@cy/core/contracts';
+import { Release, Status } from '@cy/core/contracts';
+import { NodeHttpClient } from '@effect/platform-node';
 import { Crust, errorDetails } from 'crustjs';
 import { defineConfig } from 'crustjs/config';
 import { help, json, version } from 'crustjs/extensions';
 import { skillFiles } from 'crustjs/skills';
-import { Data, Effect } from 'effect';
+import { Data, Effect, Schema } from 'effect';
+import type { HttpClientResponse } from 'effect/http';
+import { HttpApiClient } from 'effect/http-api';
 
 const config = defineConfig({
   name: 'cy',
@@ -31,6 +35,44 @@ class Unreachable extends Data.TaggedError('Unreachable')<{ readonly message: st
   readonly code = 'UNREACHABLE';
 }
 
+class TimedOut extends Data.TaggedError('TimedOut')<{ readonly message: string }> {
+  readonly code = 'TIMEOUT';
+}
+
+class Mismatch extends Data.TaggedError('Mismatch')<{
+  readonly message: string;
+  readonly [errorDetails]: Pick<typeof Status.Type, 'release' | 'clientRelease'>;
+}> {
+  readonly code = 'RELEASE_MISMATCH';
+}
+
+function mismatch(serverRelease: string) {
+  return new Mismatch({
+    message: `Release mismatch: CLI ${release}, server ${serverRelease}. Update them to the same release.`,
+    [errorDetails]: { clientRelease: release, release: serverRelease },
+  });
+}
+
+const decodeStatus = HttpApiClient.decodeResponse(Api, { group: 'status', endpoint: 'get' });
+const hasRelease = Schema.is(Schema.Struct({ release: Release }));
+
+function readStatus(response: HttpClientResponse.HttpClientResponse) {
+  // Older servers can identify their release even when their health payload no longer decodes.
+  return decodeStatus(response).pipe(
+    Effect.catchTag('SchemaError', error =>
+      Effect.gen(function* () {
+        if (response.status === 200) {
+          const body = yield* response.json;
+          if (hasRelease(body) && body.release !== release) {
+            return yield* mismatch(body.release);
+          }
+        }
+        return yield* error;
+      }),
+    ),
+  );
+}
+
 class Unhealthy extends Data.TaggedError('Unhealthy')<{
   readonly message: string;
   readonly [errorDetails]: typeof Status.Type;
@@ -52,17 +94,27 @@ export const app = new Crust('cy', { description: 'Cy from the terminal', versio
   .extend(help(), version(), json(), skillFiles(), config.extension)
   .command('status', { description: 'Report whether Cy is healthy and which release is running' }, command =>
     command
+      .provide(layer('http', NodeHttpClient.layerNodeHttp)())
       .flags({ server: config.flag('server') })
       .output(standardSchema(Status))
       .action(
         handler(function* ({ flags, stdout }) {
-          const client = yield* ApiClient.make(flags.server);
-          const status = yield* client.status.get().pipe(
+          const client = yield* ApiClient.make(flags.server, release);
+          const status = yield* client.status.get({ responseMode: 'response-only' }).pipe(
+            Effect.flatMap(readStatus),
+            Effect.timeoutOrElse({
+              duration: '5 seconds',
+              orElse: () => new TimedOut({ message: 'Cy status timed out after 5 seconds.' }),
+            }),
+            Effect.catchTag('ReleaseMismatch', error => mismatch(error.release)),
             Effect.catchIf(
               error => error._tag === 'HttpClientError' && error.reason._tag === 'TransportError',
               () => new Unreachable({ message: `Cannot reach the Cy server at ${flags.server}.` }),
             ),
           );
+          if (status.release !== release) {
+            return yield* mismatch(status.release);
+          }
           const { database, disk, backup } = status;
           const { lastSuccess, latestRun } = backup;
           const issues = [];
