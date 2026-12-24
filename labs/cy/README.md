@@ -196,23 +196,25 @@ Every command follows the conventions `cy status` set:
 
 `up/down` means lifecycle, not upload/download: the replica reconciles both directions under hub authority. Only the local Sync runtime entry loads `@cy/sync/replica`; command parsing/presentation does not implement reconciliation. Local lifecycle commands are the explicit exception to the ordinary CLI's remote-only rule. CLI help and skill generation must not start a replica. Replica bookkeeping works offline and never requires direct access to hosted Postgres.
 
-The desktop contract below is owner-approved in [Desktop distribution and Sync lifecycle](https://github.com/chenxin-yan/cyanlabs/issues/29), with rationale in [ADR-0015](docs/adr/0015-desktop-distribution-and-sync-lifecycle.md). It specifies requirements, not implemented or verified packaging/service behavior.
+The desktop contract below is owner-approved in [Desktop distribution and Sync lifecycle](https://github.com/chenxin-yan/cyanlabs/issues/29), with rationale in [ADR-0015](docs/adr/0015-desktop-distribution-and-sync-lifecycle.md). The CLI package and server address are implemented; Sync lifecycle requirements are still planned.
 
 ### Desktop distribution and configuration
 
 Require Nix and Home Manager on every supported desktop: `x86_64-linux` with systemd (NixOS is primary) and `aarch64-darwin`. Other architectures, non-systemd Linux, non-Nix installers, system-wide/root Sync services and a custom supervisor are outside v1. The ordinary CLI may be installed without enabling a local replica.
 
-Expose these planned flake outputs; consumers pin the Cy source and flake inputs rather than installing a floating release:
+Pin the Cy flake instead of following a floating release. Build without activation using `nix build --no-link .#cy`, or run `nix run .#cy -- --version`. A clean Git checkout embeds its commit; a dirty checkout builds as `dev`. The CLI also targets `aarch64-linux` for the Pi. Both Linux targets expose the server release as `.#server`.
+
+To install the CLI, import `cy.homeManagerModules.default` in the user's Home Manager configuration and set `programs.cy.enable = true` and `programs.cy.server = "https://cy.example.com"` with the real address. `programs.cy.package` optionally selects another package. The module writes `$XDG_CONFIG_HOME/cy/config.json`. Sync options and service management are planned, not implemented.
 
 | Output                       | Contract                                                                                             |
 | ---------------------------- | ---------------------------------------------------------------------------------------------------- |
 | `packages.<system>.cy`       | CLI, matching generated skills and runtime closure for that target                                   |
 | `apps.<system>.cy`           | Invoke the packaged CLI, not a development loader                                                    |
 | `devShells.<system>.default` | The pinned development toolchain; not a packaging proof                                              |
-| `homeManagerModules.default` | Reusable desktop installation, configuration and Sync service integration                            |
+| `homeManagerModules.default` | Desktop installation and server address; Sync service integration is deferred                        |
 | `checks.<system>`            | Explicit packaging and Home Manager evaluation fixtures; lifecycle checks also need real supervisors |
 
-Build with the same workspace catalog, frozen pnpm lockfile and application/skill scripts as other releases. The Nix package includes the pinned Node runtime, required production dependencies/native assets and generated skills under `share/cy/skills`; it runs outside the source checkout and dev shell, without pnpm or network downloads at runtime. Skills are generated with the CLI, not copied from a separate version. Linking skills into an agent's configuration is an explicit Home Manager/owner choice, never an automatic build side effect. Use locked Nixpkgs pnpm helpers, with separately hash-locked dependency fetching and network-isolated builds; establish exact helper options against the selected pins.
+Build with the same workspace catalog, frozen pnpm lockfile and application/skill scripts as other releases. The Nix package includes the pinned Node runtime, required production dependencies/native assets and generated skills under `share/cy/skills`; it runs outside the source checkout and dev shell, without pnpm or network downloads at runtime. Skills are generated with the CLI, not copied from a separate version. Linking skills into an agent's configuration is an explicit Home Manager/owner choice, never an automatic build side effect. The CLI and server share the fixed-output pnpm fetch in [nix/packages.nix](nix/packages.nix). When the dependency lock changes, refresh its hash and rebuild both packages. Use `nix flake check --no-build --all-systems` to evaluate every platform; this does not replace native builds.
 
 The Home Manager integration owns CLI installation/package selection, common non-secret settings and persistent Sync enablement. The service must use the same selected package as the installed CLI, not an independently versioned executable. Reuse one shared module in the owner's machine configuration and apply host-specific overrides there. Sharing a module does not distribute updates: each machine still pins and activates its generation explicitly.
 
@@ -462,7 +464,7 @@ Decided in [Build order: first slice and Module sequence](https://github.com/che
 
 ## Verification and remaining decisions
 
-This remains a planning contract, not a production scaffold. [ADR-0012](docs/adr/0012-runtime-and-development-tooling.md) records the owner-approved tooling reconsideration. The [earlier Bun baseline](docs/research/stack-compatibility.md) preserves valid historical evidence, not a compatible catalog for this Node/pnpm/Vite+ selection. Production packages, Nix derivations and deployment/service lifecycles remain unimplemented. [Current tooling research](docs/research/runtime-tooling-reconsideration.md) records technical and community evidence; [earlier tooling research](docs/research/monorepo-tooling.md) is historical.
+[ADR-0012](docs/adr/0012-runtime-and-development-tooling.md) records the owner-approved tooling reconsideration. The [earlier Bun baseline](docs/research/stack-compatibility.md) preserves valid historical evidence, not a compatible catalog for this Node/pnpm/Vite+ selection. The packaged CLI and server have been built on x86_64 Linux. Native Mac and Pi builds and actual deployments still need verification. [Current tooling research](docs/research/runtime-tooling-reconsideration.md) records technical and community evidence; [earlier tooling research](docs/research/monorepo-tooling.md) is historical.
 
 - [Verify the Node and Vite+ stack](https://github.com/chenxin-yan/cyanlabs/issues/32) is complete, and [Refresh pins and rerun the stack checks](https://github.com/chenxin-yan/cyanlabs/issues/41) brought every pin up to date on 6 Dec 2026. The [probe](https://github.com/chenxin-yan/cyanlabs/tree/probe/node-vite-nub/prototypes/node-vite-nub) holds the authoritative catalog (`pnpm-workspace.yaml`) and lockfile, and its `verify.sh` passes every gate from a fresh clone.
   - The verified versions are the probe's catalog and `flake.lock`; its [results](https://github.com/chenxin-yan/cyanlabs/blob/probe/node-vite-nub/prototypes/node-vite-nub/evidence/RESULTS.md) list each pin before and after the refresh. pnpm and Playwright follow what Nixpkgs ships, not the newest npm release. The repository has since moved the Crust packages to 0.8, which the probe never ran.
