@@ -57,6 +57,16 @@ it.each(['empty', 'migrated'])('rolls back every pending migration on a previous
   execFileSync(process.execPath, ['dist/migrate.mjs'], { env });
 });
 
+it('checks a release against the database without applying its pending migration', () => {
+  const { env } = pg;
+  execFileSync(process.execPath, ['dist/migrate.mjs'], { env });
+  const check = (entry: string) => spawnSync(process.execPath, [entry, '--check'], { env, encoding: 'utf8' });
+  const pending = check(env.CY_STATE_DIR + '/dist/migrate.mjs');
+  expect(pending.status).toBe(1);
+  expect(pending.stderr).toContain('Schema mismatch');
+  expect(check('dist/migrate.mjs').status).toBe(0);
+});
+
 it('refuses older and newer schemas before listening', () => {
   const env = { ...pg.env, PORT: '0' };
   function refuses(file: string) {

@@ -27,6 +27,7 @@ in
   });
 
   homeManagerModules.default = import ./home-manager.nix self.packages;
+  nixosModules.default = import ./server.nix { inherit self; };
 
   checks = lib.genAttrs systems (
     system:
@@ -41,6 +42,9 @@ in
         inherit (packages) cy;
         module = self.homeManagerModules.default;
       };
+    }
+    // lib.optionalAttrs (system == "x86_64-linux") {
+      server-vm = import ./server-test.nix { inherit pkgs self; };
     }
   );
 }
